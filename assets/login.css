@@ -1,0 +1,162 @@
+/* ========================================================
+   RESIK-RESIK ELEMEN BAWAAN 
+======================================================== */
+#MainMenu, footer, .stDeployButton, .stAppDeployButton,
+[data-testid="stToolbar"], header[data-testid="stHeader"], 
+section[data-testid="stSidebar"] {
+    display: none !important;
+}
+
+/* Jarak antar elemen dikembalikan ke batas wajar agar tidak bertabrakan */
+div[data-testid="stVerticalBlock"] {
+    gap: 0.8rem !important; 
+}
+
+/* ========================================================
+   LATAR BELAKANG GRADASI HIJAU HALUS
+======================================================== */
+.stApp {
+    background: linear-gradient(135deg, #eaf5e9 0%, #c8e6c9 100%) !important;
+}
+
+/* ========================================================
+   KOTAK KARTU LOGIN UTAMA
+======================================================== */
+.block-container {
+    max-width: 480px !important; 
+    background-color: #ffffff !important; 
+    padding: 40px 45px !important;
+    border-radius: 20px !important; 
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08) !important; 
+    margin-top: 5vh !important; 
+    margin-bottom: 5vh !important;
+    position: relative;
+}
+
+/* Tulisan Copyright di luar kotak (Sesuai referensi) */
+.block-container::after {
+    content: "© 2026 Sistem Informasi Tanaman Pangan Kabupaten Banyumas. All rights reserved.";
+    position: absolute;
+    bottom: -40px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+/* ========================================================
+   TYPOGRAPHY (Header)
+======================================================== */
+.login-header { text-align: center; margin-bottom: 5px; }
+.icon-wrapper { 
+    background: #f1f8f1; 
+    width: 70px; height: 70px; 
+    border-radius: 50%; 
+    margin: 0 auto 15px auto; 
+    display: flex; align-items: center; justify-content: center; 
+    border: 1px solid #c8e6c9;
+}
+.main-title { font-size: 28px !important; font-weight: 800 !important; color: #1b5e20 !important; margin: 0 0 5px 0 !important; letter-spacing: 0.5px; }
+.sub-title { font-size: 13px !important; color: #6b7280 !important; margin: 0 0 25px 0 !important; }
+.login-title { font-size: 24px !important; font-weight: 700 !important; color: #1f2937 !important; margin: 0 0 8px 0 !important; }
+.login-desc { font-size: 14px !important; color: #6b7280 !important; margin: 0 !important; line-height: 1.5 !important; }
+
+/* ========================================================
+   MEMAKSA INPUTAN MENJADI PUTIH (ANTI DARK-MODE)
+======================================================== */
+/* Styling Label Bawaan Streamlit */
+div[data-testid="stTextInput"] label p {
+    font-size: 14px !important; 
+    font-weight: 700 !important; 
+    color: #1f2937 !important; 
+    margin-bottom: 5px !important;
+}
+
+/* Styling Kotak Input */
+div[data-baseweb="input"] > div {
+    background-color: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 8px !important;
+    padding: 4px 10px !important;
+}
+/* Styling Teks Input */
+div[data-baseweb="input"] input {
+    color: #1f2937 !important;
+    background-color: #ffffff !important;
+    font-size: 14px !important;
+    -webkit-text-fill-color: #1f2937 !important; /* Paksa teks gelap */
+}
+/* Saat input diklik/aktif */
+div[data-baseweb="input"] > div:focus-within {
+    border-color: #1b5e20 !important;
+    box-shadow: 0 0 0 1px #1b5e20 !important;
+}
+
+/* ========================================================
+   MEMAKSA CHECKBOX MENJADI PUTIH/HIJAU
+======================================================== */
+div[data-testid="stCheckbox"] label p {
+    font-size: 13px !important;
+    color: #4b5563 !important;
+    margin-top: 5px !important;
+}
+div[data-testid="stCheckbox"] div[role="checkbox"] {
+    background-color: #ffffff !important;
+    border-color: #d1d5db !important;
+    border-radius: 4px !important;
+}
+div[data-testid="stCheckbox"] div[aria-checked="true"] {
+    background-color: #1b5e20 !important;
+    border-color: #1b5e20 !important;
+}
+.forgot-link { color: #1b5e20 !important; font-size: 13px !important; font-weight: 600 !important; text-decoration: none !important; }
+
+/* ========================================================
+   KUSTOMISASI TOMBOL
+======================================================== */
+button[kind="primary"] {
+    background-color: #277e38 !important; 
+    color: #ffffff !important;
+    border-radius: 8px !important;
+    border: none !important;
+    padding: 20px !important; 
+    transition: all 0.3s ease !important;
+    margin-top: 5px !important;
+}
+button[kind="primary"] p { font-size: 16px !important; color: #ffffff !important; font-weight: 700 !important; }
+button[kind="primary"]:hover { background-color: #1b5e20 !important; }
+
+button[kind="secondary"] {
+    background-color: #ffffff !important;
+    color: #4b5563 !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 8px !important;
+    padding: 20px !important;
+    transition: all 0.3s ease !important;
+    margin-top: -5px !important;
+}
+button[kind="secondary"] p { font-size: 14px !important; color: #4b5563 !important; font-weight: 700 !important; }
+button[kind="secondary"]:hover { background-color: #f9fafb !important; border-color: #9ca3af !important; }
+
+/* ========================================================
+   FOOTER PERINGATAN (Akses Terbatas)
+======================================================== */
+.login-footer { 
+    display: flex; 
+    align-items: center; 
+    background: #f8fafc; 
+    padding: 16px; 
+    border-radius: 10px; 
+    margin-top: 25px; 
+    border: 1px solid #e5e7eb;
+}
+.footer-icon { 
+    background: #e8f5e9; 
+    width: 38px; height: 38px; 
+    border-radius: 50%; 
+    display: flex; align-items: center; justify-content: center; 
+    margin-right: 14px; flex-shrink: 0; 
+}
+.footer-text { font-size: 13px; color: #6b7280; line-height: 1.4; text-align: left; }
+.footer-text strong { color: #1f2937; font-size: 14px;}

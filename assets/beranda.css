@@ -1,0 +1,479 @@
+/* ========================================================
+   GLOBAL BERANDA SETTINGS
+======================================================== */
+.beranda-container {
+    max-width: 100%; 
+    margin: 0 auto;
+    padding: 0px 30px 60px 30px; 
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ========================================================
+   HERO SECTION
+======================================================== */
+.hero-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #e0efe1 0%, #bce0bf 100%);
+    padding: 50px 60px;
+    margin-top: -35px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(22, 58, 46, 0.05);
+    position: relative;
+    overflow: hidden;
+}
+
+/* DEKORASI KANAN */
+.hero-wrapper::before {
+    content: "";
+    position: absolute;
+    right: -100px;
+    bottom: -150px;
+    width: 650px;
+    height: 650px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 100%);
+    border-radius: 43% 57% 33% 67% / 43% 35% 65% 57%; 
+    z-index: 1;
+    transform: rotate(-15deg);
+}
+
+.hero-wrapper::after {
+    content: "";
+    position: absolute;
+    right: 150px;
+    top: -100px;
+    width: 400px;
+    height: 400px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.1) 100%);
+    border-radius: 56% 44% 63% 37% / 37% 55% 45% 63%;
+    z-index: 1;
+}
+
+.hero-left { 
+    max-width: 650px; 
+    z-index: 2; 
+    position: relative; 
+}
+
+/* DEKORASI KIRI */
+.hero-wrapper .hero-left h1.hero-title,
+.hero-wrapper .hero-left h1.hero-title span {
+    font-size: 56px;
+    font-weight: 800;
+    color: #0f172a !important; 
+    line-height: 1.2;
+    margin-bottom: 20px;
+}
+
+.hero-wrapper .hero-left h1.hero-title span span {
+    color: #1b5e20 !important; 
+}
+
+.hero-desc { 
+    font-size: 24px; 
+    color: #475569; 
+    line-height: 1.7; 
+    margin-bottom: 30px; 
+    font-weight: 400;
+}
+
+a.hero-btn,
+.hero-btn { 
+    background-color: #1b5e20; 
+    color: white !important; 
+    padding: 12px 24px; 
+    border-radius: 8px; 
+    font-weight: 600; 
+    font-size: 15px; 
+    text-decoration: none !important; 
+    display: inline-flex; 
+    align-items: center; 
+    gap: 8px; 
+    border: none; 
+    cursor: pointer; 
+    transition: all 0.3s ease; 
+    box-shadow: 0 4px 15px rgba(27, 94, 32, 0.2); 
+}
+
+a.hero-btn:hover,
+.hero-btn:hover { 
+    background-color: #144016; 
+    color: white !important;
+    text-decoration: none !important;
+    transform: translateY(-2px); 
+}
+
+.hero-right { 
+    z-index: 2; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+}
+
+/* ========================================================
+   METRICS CARDS
+======================================================== */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px; 
+    margin-bottom: 30px;
+    padding: 0 60px; 
+}
+
+.metric-card { 
+    background: white; 
+    border-radius: 16px; 
+    padding: 12px 16px; 
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03); 
+    border: 1px solid #f1f5f9; 
+}
+
+.metric-icon { 
+    width: clamp(50px, 6vw, 75px); 
+    height: clamp(50px, 6vw, 75px); 
+    border-radius: 50%; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    flex-shrink: 0;
+}
+
+.metric-icon svg {
+    width: clamp(26px, 3vw, 40px) !important;
+    height: clamp(26px, 3vw, 40px) !important;
+}
+
+.icon-green { 
+    background-color: #e8f5e9; 
+    color: #2e7d32; 
+}
+
+.icon-orange { 
+    background-color: #fff8e1; 
+    color: #d97706;  
+}
+
+.metric-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0px !important;
+    margin-top: 10px;    
+    margin-bottom: 10px;
+}
+
+.metric-title { 
+    font-size: clamp(12px, 1.1vw, 16px) !important; 
+    color: #475569 !important; 
+    margin: 0 !important; 
+    padding: 0 !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+}
+
+.metric-value { 
+    font-size: clamp(20px, 2.5vw, 36px) !important;
+    color: #0f172a !important; 
+    margin: 2px 0 !important; 
+    padding: 0 !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.5px; 
+    line-height: 1 !important; 
+    white-space: nowrap;
+}
+
+.metric-value span { 
+    font-size: clamp(12px, 1vw, 18px) !important; 
+    font-weight: 700 !important; 
+    color: #64748b !important; 
+    margin-left: 4px;
+}
+
+.metric-trend { 
+    font-size: 14px !important; 
+    font-weight: 700 !important; 
+    display: flex; 
+    align-items: center; 
+    gap: 4px; 
+    margin: 0 !important; 
+    padding: 0 !important;
+    line-height: 1 !important;
+}
+
+.trend-up { 
+    color: #16a34a !important; 
+}
+
+.trend-down { 
+    color: #dc2626 !important; 
+}
+
+.trend-neutral { 
+    color: #64748b !important; 
+    font-weight: 500 !important; 
+}
+
+/* ========================================================
+   MAIN CONTENT GRID
+======================================================== */
+
+div[data-testid="stHorizontalBlock"]:has(.dashboard-card) {
+    padding: 0 60px !important;
+}
+
+div[data-testid="column"]:has(.chart-column-marker) {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border-radius: 16px !important;
+    padding: 24px !important; 
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
+    border: 1px solid #f1f5f9 !important;
+}
+
+[data-testid="stVegaLiteChart"] {
+    background-color: transparent !important;
+}
+
+.dashboard-card {
+    background-color: #ffffff !important;    
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    border: 1px solid #f1f5f9;
+    height: 100%; 
+}
+
+.card-title { 
+    background: transparent !important; 
+    background-color: transparent !important; 
+    font-size: clamp(16px, 2vw, 20px) !important; 
+    font-weight: 800 !important;
+    color: #0f172a; 
+    margin-top: 0 !important;
+    margin-bottom: 20px; 
+    padding-top: 0px !important; 
+    padding-bottom: 15px; 
+    border-bottom: 1px solid #f1f5f9; 
+    display: block; 
+}
+
+/* TOP LIST */
+.top-list { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 20px; 
+}
+
+.list-item { 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+}
+
+.list-left { 
+    display: flex; 
+    align-items: center; 
+    gap: 15px; 
+}
+
+.rank-circle { 
+    width: 32px; 
+    height: 32px; 
+    border-radius: 50%; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    color: white; 
+    font-weight: 700; 
+    font-size: 14px; 
+}
+
+.rank-1 { 
+    background-color: #f59e0b; 
+}
+
+.rank-2 { 
+    background-color: #94a3b8; 
+}
+
+.rank-3 { 
+    background-color: #d97706; 
+}
+
+.kec-name { 
+    margin: 0 0 4px 0 !important; 
+    padding: 0 !important;
+    font-size: clamp(14px, 1.5vw, 16px) !important; 
+    color: #0f172a !important; 
+    font-weight: 800 !important; 
+    line-height: 1.1 !important;
+}
+
+.kec-trend { 
+    font-size: clamp(10px, 1vw, 12px) !important; 
+    font-weight: 700 !important; 
+    display: flex; 
+    gap: 4px; 
+}
+
+.list-right { 
+    font-weight: 800 !important; 
+    font-size: clamp(13px, 1.5vw, 16px) !important; 
+    color: #0f172a !important; 
+    display: flex; 
+    align-items: center; 
+    gap: 8px;
+}
+
+.arrow-icon { 
+    color: #cbd5e1; 
+    font-size: 18px; 
+    line-height: 1; 
+}
+
+/* ========================================================
+   ALERT / CATATAN
+======================================================== */
+.alert-card { 
+    background-color: #f0fdf4; 
+    border-radius: 16px; 
+    padding: 24px; 
+    display: flex; 
+    gap: 20px; 
+    border: 1px solid #bbf7d0; 
+    margin: 30px 60px; /* Samakan margin kiri/kanan dengan grid lain */
+}
+
+.alert-icon { 
+    width: 48px; 
+    height: 48px; 
+    border-radius: 50%; 
+    background-color: #22c55e; 
+    color: white; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    flex-shrink: 0; 
+}
+
+.alert-title { 
+    margin: 0 0 8px 0 !important; 
+    font-size: 16px !important; 
+    font-weight: 800 !important; 
+    color: #166534; 
+}
+
+.alert-text { 
+    margin: 0 !important; 
+    font-size: 15px !important; 
+    color: #166534; 
+    line-height: 1.6 !important; 
+}
+
+/* ========================================================
+   MOBILE RESPONSIVENESS
+======================================================== */
+@media (max-width: 768px) {
+ 
+    .st-emotion-cache-140j12g, 
+    .vega-embed details {
+        display: none !important;
+    }
+    
+    div[data-testid="stHorizontalBlock"],
+    div[data-testid="stHorizontalBlock"] > div {
+        display: block !important;
+        flex: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 100% !important;
+        padding: 0 20px !important;
+        margin: 0 !important;
+    }
+
+    .stVegaLiteChart, 
+    .stVegaLiteChart > div,
+    .dashboard-card {
+        width: 100% !important;
+        margin: 0 auto !important;
+    }
+
+    .vega-embed, .vega-embed svg {
+        width: 100% !important;
+        height: auto !important;
+    }
+
+    .hero-wrapper, .metrics-grid {
+        padding: 0 20px !important;
+    }
+    
+    .hero-wrapper { 
+        flex-direction: column; 
+        text-align: center; 
+        margin-top: -85px; 
+        padding: 40px 20px; 
+    }
+    
+    .hero-right { 
+        display: none; 
+    }
+
+    .metrics-grid { 
+        grid-template-columns: 1fr; 
+        padding: 0 20px !important; 
+        margin-top: 20px !important; 
+    }
+    
+    .hero-wrapper .hero-left h1.hero-title,
+    .hero-wrapper .hero-left h1.hero-title span {
+        font-size: 36px !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.dashboard-card) {
+        padding: 0 20px !important;
+        flex-direction: column !important; 
+        gap: 20px !important; 
+        width: 100% !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.dashboard-card) > div[data-testid="column"] {
+        width: 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
+        flex: 1 1 100% !important; 
+        margin: 0 !important;
+    }
+
+    div[data-testid="column"]:has(.chart-column-marker),
+    .dashboard-card {
+        height: auto !important; 
+        padding: 20px !important; 
+    }
+
+    .card-title {
+        font-size: 18px !important;
+    }
+    
+    .kec-name {
+        font-size: 16px !important;
+    }
+    
+    .list-right {
+        font-size: 15px !important;
+    }
+    
+    .kec-trend {
+        font-size: 13px !important;
+    }
+    
+    .rank-circle {
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 13px !important;
+    }
+}

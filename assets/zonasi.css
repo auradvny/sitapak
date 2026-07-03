@@ -1,0 +1,125 @@
+/* ========================================================
+   1. GLOBAL PADDING
+======================================================== */
+/* Hapus padding kanan-kiri bawaan agar Navbar & Hero tetap full width */
+.block-container {
+    padding: 0px 0px 60px 0px !important; /* Atas 0, Kanan 0, Bawah 60px, Kiri 0 */
+    max-width: 100% !important;
+}
+
+/* ========================================================
+   2. HERO SECTION
+======================================================== */
+.hero-wrapper {
+    /* Tambahkan margin-top negatif untuk menarik Hero agar menempel pas dengan Navbar. 
+       Sesuaikan angkanya (misal -20px atau -35px) jika masih ada celah */
+    margin-top: -25px !important; 
+}
+
+.hero-wrapper .hero-left h1.hero-title {
+    font-size: 42px; 
+}
+.hero-desc {
+    font-size: 18px; 
+}
+
+/* ========================================================
+   3. FILTER SECTION (Targeting Super Akurat)
+======================================================== */
+/* Menargetkan secara otomatis st.columns yang memiliki elemen .stSelectbox */
+div[data-testid="stHorizontalBlock"]:has(.stSelectbox) {
+    background-color: #ffffff;
+    padding: 20px; 
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+    
+    margin-left: 30px;
+    margin-right: 30px;
+    margin-bottom: 30px;
+    
+    width: calc(100% - 60px) !important; 
+}
+
+/* Memastikan tombol "Terapkan Filter" sejajar di bawah */
+div[data-testid="stHorizontalBlock"]:has(.stSelectbox) > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+/* ========================================================
+   3.5. KONTEN UTAMA (PETA & SUMMARY)
+======================================================== */
+/* Menargetkan secara otomatis st.columns yang memiliki class .summary-card */
+div[data-testid="stHorizontalBlock"]:has(.summary-card) {
+    padding-left: 30px !important;
+    padding-right: 30px !important;
+    width: 100% !important;
+}
+
+/* ========================================================
+   4. SUMMARY CARDS (RINGKASAN ZONA)
+======================================================== */
+.summary-card {
+    padding: 16px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    border: 1px solid #e2e8f0;
+    background-color: #ffffff;
+    position: relative;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.summary-card h4 {
+    margin: 0;
+    font-size: 15px;
+    color: #1e293b;
+    font-weight: 600;
+}
+
+.summary-card p {
+    margin: 0 0 0 32px;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.produksi-text {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: right;
+    font-size: 11px;
+    color: #64748b;
+}
+
+.produksi-text b {
+    font-size: 16px;
+    color: #0f172a;
+}
+
+.tinggi { border-left: 5px solid #16a34a; }
+.sedang { border-left: 5px solid #84cc16; }
+.rendah { border-left: 5px solid #facc15; }
+.sangat-rendah { border-left: 5px solid #ef4444; }
+
+/* ========================================================
+   5. STREAMLIT OVERRIDES
+======================================================== */
+div[data-testid="stButton"] button {
+    background-color: #16a34a;
+    color: white;
+    border-radius: 6px;
+}
+div[data-testid="stButton"] button:hover {
+    background-color: #15803d;
+    border-color: #15803d;
+}

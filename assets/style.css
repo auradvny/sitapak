@@ -1,0 +1,280 @@
+/* ========================================================
+   GLOBAL RESET & PENGHANCUR ELEMEN MENGGANGGU
+======================================================== */
+#MainMenu, 
+footer, 
+.stDeployButton, 
+.stAppDeployButton,
+[data-testid="stToolbarActions"], 
+header[data-testid="stHeader"] .stActionButton {
+    visibility: hidden !important;
+    display: none !important;
+}
+
+.block-container {
+    padding-top: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    max-width: 100% !important;
+}
+
+.stApp {
+    background: linear-gradient(180deg, #f8faf8 0%, #eef8ef 100%);
+}
+
+/* ========================================================
+   GLOBAL HERO SECTION (Pindahkan ke file global/load_css)
+======================================================== */
+.hero-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #e0efe1 0%, #bce0bf 100%);
+    padding: 50px 60px;
+    margin-top: -35px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(22, 58, 46, 0.05);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-wrapper::before {
+    content: "";
+    position: absolute;
+    right: -100px;
+    bottom: -150px;
+    width: 650px;
+    height: 650px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 100%);
+    border-radius: 43% 57% 33% 67% / 43% 35% 65% 57%; 
+    z-index: 1;
+    transform: rotate(-15deg);
+}
+
+.hero-wrapper::after {
+    content: "";
+    position: absolute;
+    right: 150px;
+    top: -100px;
+    width: 400px;
+    height: 400px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.1) 100%);
+    border-radius: 56% 44% 63% 37% / 37% 55% 45% 63%;
+    z-index: 1;
+}
+
+.hero-left { 
+    max-width: 650px; 
+    z-index: 2; 
+    position: relative; 
+}
+
+.hero-wrapper .hero-left h1.hero-title,
+.hero-wrapper .hero-left h1.hero-title span {
+    font-size: 56px;
+    font-weight: 800;
+    color: #0f172a !important; 
+    line-height: 1.2;
+    margin-bottom: 20px;
+}
+
+.hero-wrapper .hero-left h1.hero-title span span {
+    color: #1b5e20 !important; 
+}
+
+.hero-desc { 
+    font-size: 24px; 
+    color: #475569; 
+    line-height: 1.7; 
+    margin-bottom: 30px; 
+    font-weight: 400;
+}
+
+/* ========================================================
+   1. MODE DESKTOP & LAPTOP (Layar Lebar)
+======================================================== */
+@media (min-width: 769px) {
+    header[data-testid="stHeader"] { display: none !important; }
+    section[data-testid="stSidebar"] { display: none !important; }
+    
+    /* MENGGUNAKAN :has(.navbar-logo) AGAR TARGET SUPER AKURAT */
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) {
+        background-color: #163A2E !important;
+        padding: 25px 30px !important;
+        border-bottom: 1px solid rgba(255,255,255,.08) !important;
+        box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
+        margin-top: -2rem; 
+        align-items: center !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="column"] {
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) .element-container,
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) .stButton,
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) .stMarkdownContainer {
+        margin-bottom: 0 !important;
+        margin-top: 0 !important;
+        padding-bottom: 0 !important;
+        padding-top: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    .navbar-logo {
+        color: white;
+        font-size: 26px !important;
+        font-weight: 700;    
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 1 !important;
+        white-space: nowrap;
+        display: flex;
+        align-items: center; 
+    }
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) div[data-testid="stMarkdownContainer"] p {
+        margin-bottom: 0 !important;
+        margin-top: 0 !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"] {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        width: max-content !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"] p {
+        color: #E5E7EB !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"]:hover p {
+        color: white !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"] {
+        background-color: #D4A017 !important;
+        border: none !important;
+        border-radius: 6px !important;
+        padding: 8px 18px !important; 
+        font-size: 14px !important;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.15) !important;
+        width: max-content !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"] p {
+        color: white !important;
+        font-weight: 600 !important;
+        font-size: 15px !important;
+        margin: 0 !important;
+        white-space: nowrap !important; 
+    }
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"]:hover {
+        background-color: #B88A12 !important;
+        transform: translateY(-2px) !important;
+    }
+}
+
+/* ========================================================
+   2. MODE MOBILE & TABLET KECIL (Layar HP)
+======================================================== */
+@media (max-width: 768px) {
+    /* TERAPKAN JUGA DISINI */
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) {
+        display: none !important;
+    }
+    
+    header[data-testid="stHeader"] {
+        display: block !important;
+        background-color: #163A2E !important; 
+        border-bottom: 1px solid rgba(255,255,255,.08) !important;
+        box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
+        height: 70px !important;
+        width: 100vw !important;
+    }
+    
+    /* KUNCI BARU: Menambahkan `button[data-testid="stBaseButton-header"]` yang merupakan identitas asli Hamburger Anda */
+    [data-testid="collapsedControl"],
+    [data-testid="stSidebarCollapsedControl"],
+    header[data-testid="stHeader"] button[data-testid="stBaseButton-header"] {
+        position: absolute !important;
+        left: auto !important;    /* Cabut dari posisi kiri */
+        right: 20px !important;   /* Tarik kuat-kuat ke kanan */
+        margin-left: auto !important; 
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        z-index: 999999 !important;
+        
+        display: flex !important;
+        visibility: visible !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background-color: rgba(255, 255, 255, 0.1) !important; 
+        border-radius: 8px !important; 
+        padding: 6px 10px !important;
+        transition: all 0.3s ease !important;
+    }
+    
+    [data-testid="collapsedControl"]:hover,
+    [data-testid="stSidebarCollapsedControl"]:hover,
+    header[data-testid="stHeader"] button[data-testid="stBaseButton-header"]:hover {
+        background-color: rgba(255, 255, 255, 0.25) !important;
+    }
+    
+    [data-testid="collapsedControl"] svg,
+    [data-testid="stSidebarCollapsedControl"] svg,
+    header[data-testid="stHeader"] button[data-testid="stBaseButton-header"] svg {
+        stroke: white !important;
+        fill: white !important;
+        color: white !important;
+        width: 24px !important; 
+        height: 24px !important;
+    }
+
+    /* Logo SIPANGAN Sejajar Tengah di Kiri */
+    header[data-testid="stHeader"]::after {
+        content: "🌾 SIPANGAN";
+        color: white;
+        font-size: 24px;
+        font-weight: 700;
+        position: absolute;
+        left: 20px !important; 
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        pointer-events: none; 
+        z-index: 999999 !important;
+    }
+
+    .block-container {
+        padding-top: 6rem !important; 
+    }
+}
+
+/* =================================
+   HERO & FOOTER
+================================= */
+.hero-container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 60px 40px;
+}
+.hero-title {
+    font-size: 56px;
+    font-weight: 700;
+    color: #183153;
+    line-height: 1.15;
+}
+.hero-desc {
+    font-size: 20px;
+    color: #6b7280;
+    margin-top: 20px;
+}
+.footer {
+    text-align: center;
+    color: #6b7280;
+    margin-top: 60px;
+    padding-bottom: 30px;
+}
