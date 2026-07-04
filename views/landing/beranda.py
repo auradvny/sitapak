@@ -1,3 +1,4 @@
+# beranda.py
 import sys
 import os
 import pandas as pd
@@ -5,12 +6,15 @@ import streamlit as st
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
 
-from components.styles import load_css, load_beranda_css
+# 1. Tambahkan import untuk footer dan CSS footer
+from components.styles import load_css, load_beranda_css, load_footer_css
 from components.navbar import show_navbar
+from components.footer import show_footer
 
 def show_beranda():
     load_css()
-    load_beranda_css()    
+    load_beranda_css()
+    load_footer_css()  # 2. Load CSS footer
     show_navbar()
 
     # ==========================================
@@ -20,7 +24,7 @@ def show_beranda():
         <div class="hero-wrapper">
             <div class="hero-left">
                 <h1 class="hero-title">Selamat Datang di<br><span>SIPANGAN</span> Banyumas</h1>
-                <p class="hero-desc">Platform digital untuk memetakan potensi pertanian dan memproyeksikan tren produksi komoditas pangan mendatang guna mendukung kebijakan strategis pemerintah daerah.</p>                
+                <p class="hero-desc">Platform digital untuk memvisualisasikan potensi pertanian dan memproyeksikan tren produksi komoditas pangan mendatang guna mendukung kebijakan strategis pemerintah daerah.</p>                
                 <a href="?page=zonasi" class="hero-btn" target="_self">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
                 Eksplorasi Zonasi
@@ -160,13 +164,15 @@ def show_beranda():
         <div class="alert-content">
             <p class="alert-title">Informasi Analisis</p>
             <p class="alert-text">Dashboard ini menyajikan ringkasan data produksi tanaman pangan Kabupaten Banyumas. 
-            Gunakan menu <b><a href="?page=zonasi" target="_self" style="color:#166534; font-weight:800;">Peta Zonasi</a></b> 
+            Gunakan menu <b><a href="?page=zonasi" target="_self" style="color:#166534; font-weight:800;">Zonasi Wilayah</a></b> 
             untuk melihat hasil pengelompokan wilayah menggunakan K-Medoids dan menu 
             <b><a href="?page=prediksi" target="_self" style="color:#166534; font-weight:800;">Prediksi Produksi</a></b> 
             untuk memperkirakan produksi pada periode berikutnya menggunakan metode ARIMA.</p>
         </div>
     </div>
     """, unsafe_allow_html=True)
+
+    show_footer()
 
 if __name__ == "__main__":
     show_beranda()

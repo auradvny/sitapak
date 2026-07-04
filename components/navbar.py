@@ -2,10 +2,8 @@ import streamlit as st
 
 def show_navbar():
     # ==========================================
-    # 1. NAVBAR DESKTOP (Rata Kanan & Anti-Pecah)
+    # 1. NAVBAR DESKTOP
     # ==========================================
-    # Mengurangi ukuran col_space dan menambah ukuran col_login dkk
-    # agar teks "Login Admin" tidak turun ke baris bawah
     col_logo, col_space, col_menu1, col_menu2, col_menu3, col_login = st.columns(
         [3.5, 1.5, 1.2, 1.5, 1.2, 1.8], 
         vertical_alignment="center"
@@ -38,7 +36,7 @@ def show_navbar():
             st.rerun()
 
     # ==========================================
-    # 2. HAMBURGER MENU (Khusus Layar Mobile)
+    # 2. HAMBURGER MENU
     # ==========================================
     with st.sidebar:
         st.markdown("<h2 style='color:#163A2E; margin-bottom:20px;'>🌾 SIPANGAN</h2>", unsafe_allow_html=True)

@@ -1,0 +1,164 @@
+/* ========================================================
+   MODE DESKTOP
+======================================================== */
+@media (min-width: 769px) {
+    header[data-testid="stHeader"] { display: none !important; }
+    section[data-testid="stSidebar"] { display: none !important; }
+    
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) {
+        background-color: #163A2E !important;
+        padding: 25px 30px !important;
+        border-bottom: 1px solid rgba(255,255,255,.08) !important;
+        box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
+        margin-top: -2rem; 
+        align-items: center !important;
+    }
+    
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="column"] {
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) .element-container,
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) .stButton,
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) .stMarkdownContainer {
+        margin-bottom: 0 !important;
+        margin-top: 0 !important;
+        padding-bottom: 0 !important;
+        padding-top: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    .navbar-logo {
+        color: white;
+        font-size: 26px !important;
+        font-weight: 700;    
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 1 !important;
+        white-space: nowrap;
+        display: flex;
+        align-items: center; 
+    }
+    
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) div[data-testid="stMarkdownContainer"] p {
+        margin-bottom: 0 !important;
+        margin-top: 0 !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"] {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        width: max-content !important;
+    }
+    
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"] p {
+        color: #E5E7EB !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+    }
+    
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"]:hover p {
+        color: white !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"] {
+        background-color: #D4A017 !important;
+        border: none !important;
+        border-radius: 6px !important;
+        padding: 8px 18px !important; 
+        font-size: 14px !important;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.15) !important;
+        width: max-content !important;
+    }
+    
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"] p {
+        color: white !important;
+        font-weight: 600 !important;
+        font-size: 15px !important;
+        margin: 0 !important;
+        white-space: nowrap !important; 
+    }
+    
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"]:hover {
+        background-color: #B88A12 !important;
+        transform: translateY(-2px) !important;
+    }
+}
+
+/* ========================================================
+   MODE MOBILE
+======================================================== */
+@media (max-width: 768px) {
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) {
+        display: none !important;
+    }
+    
+    header[data-testid="stHeader"] {
+        display: block !important;
+        background-color: #163A2E !important; 
+        border-bottom: 1px solid rgba(255,255,255,.08) !important;
+        box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
+        height: 70px !important;
+        width: 100vw !important;
+    }
+    
+    [data-testid="collapsedControl"],
+    [data-testid="stSidebarCollapsedControl"],
+    header[data-testid="stHeader"] button[data-testid="stBaseButton-header"] {
+        position: absolute !important;
+        left: auto !important;
+        right: 20px !important;
+        margin-left: auto !important; 
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        z-index: 999999 !important;
+        
+        display: flex !important;
+        visibility: visible !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background-color: rgba(255, 255, 255, 0.1) !important; 
+        border-radius: 8px !important; 
+        padding: 6px 10px !important;
+        transition: all 0.3s ease !important;
+    }
+    
+    [data-testid="collapsedControl"]:hover,
+    [data-testid="stSidebarCollapsedControl"]:hover,
+    header[data-testid="stHeader"] button[data-testid="stBaseButton-header"]:hover {
+        background-color: rgba(255, 255, 255, 0.25) !important;
+    }
+    
+    [data-testid="collapsedControl"] svg,
+    [data-testid="stSidebarCollapsedControl"] svg,
+    header[data-testid="stHeader"] button[data-testid="stBaseButton-header"] svg {
+        stroke: white !important;
+        fill: white !important;
+        color: white !important;
+        width: 24px !important; 
+        height: 24px !important;
+    }
+
+    header[data-testid="stHeader"]::after {
+        content: "🌾 SIPANGAN";
+        color: white;
+        font-size: 24px;
+        font-weight: 700;
+        position: absolute;
+        left: 20px !important; 
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        pointer-events: none; 
+        z-index: 999999 !important;
+    }
+
+    .block-container {
+        padding-top: 6rem !important; 
+    }
+}

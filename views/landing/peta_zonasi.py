@@ -7,11 +7,14 @@ import os
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
 
-from components.styles import load_css, load_zonasi_css
+from components.styles import load_css, load_zonasi_css, load_footer_css
 from components.navbar import show_navbar
+from components.footer import show_footer
 
 load_css()
 load_zonasi_css()
+load_footer_css()  
+
 show_navbar()
 
 # ==========================================
@@ -97,3 +100,5 @@ with summary_col:
         <div class="produksi-text">Produksi<br><b>98.800 Ton</b></div>
     </div>
     """, unsafe_allow_html=True)
+
+    show_footer()

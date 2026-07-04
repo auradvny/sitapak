@@ -1,5 +1,15 @@
 import streamlit as st
 
+def load_navbar_css():
+    # Navbar
+    with open("assets/navbar.css", encoding="utf-8") as f:
+        st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+
+def load_footer_css():
+    # Footer
+    with open("assets/footer.css", encoding="utf-8") as f:
+        st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+
 def load_css():
     # Halaman Landing Page
     with open("assets/style.css", encoding="utf-8") as f:

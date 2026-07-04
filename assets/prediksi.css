@@ -14,29 +14,29 @@
 /* ========================================================
    LAYOUT PADDING (Margin Kanan Kiri untuk Konten)
 ======================================================== */
-/* Menargetkan baris Layout Utama (Filter & Main) */
-div[data-testid="stHorizontalBlock"]:has(.filter-marker) {
-    padding-left: 30px;
-    padding-right: 30px;
+div[data-testid="stHorizontalBlock"]:has(.filter-title) {
+    padding-left: 50px !important;
+    padding-right: 50px !important;
+    box-sizing: border-box !important;
 }
 
-/* Menargetkan blok bawah (Catatan dll) jika dirender dalam kolom */
-div[data-testid="element-container"]:has(.bottom-marker) {
-    padding-left: 30px;
-    padding-right: 30px;
+div[data-testid="stVerticalBlock"]:has(.bottom-grid) {
+    padding-left: 50px !important;
+    padding-right: 50px !important;
+    box-sizing: border-box !important;
 }
-
 /* ========================================================
    KOLOM KIRI: FILTER CARD
 ======================================================== */
-/* Membuat kolom filter menjadi card putih utuh */
-div[data-testid="column"]:has(.filter-marker) {
-    background-color: #ffffff;
-    padding: 24px 20px;
-    border-radius: 12px;
-    box-shadow: 0 4px 6px rgba(22, 58, 46, 0.04);
-    border: 1px solid #e2e8f0;
-    height: max-content;
+div[data-testid="stColumn"]:has(.filter-title),
+div[data-testid="column"]:has(.filter-title),
+div[data-testid="stHorizontalBlock"]:has(.filter-title) > div:nth-child(1) {
+    background-color: #ffffff !important;
+    padding: 24px 20px !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 6px rgba(22, 58, 46, 0.04) !important;
+    border: 1px solid #e2e8f0 !important;
+    height: max-content !important;
 }
 
 /* Styling Info Box di bawah Filter */
@@ -60,7 +60,21 @@ div.row-widget.stRadio > div[role="radiogroup"] > label {
     color: #334155;
     margin-bottom: 8px;
 }
+/* ========================================================
+   KOLOM KANAN: GRAFIK CARD
+======================================================== */
+div[data-testid="stVerticalBlockBorderWrapper"]:has(.chart-title) {
+    background-color: #ffffff !important;
+    border-radius: 12px !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 4px 6px rgba(22, 58, 46, 0.04) !important;
+    padding: 20px !important;
+}
 
+/* Memastikan elemen inner tidak menimpa background putih */
+div[data-testid="stVerticalBlockBorderWrapper"]:has(.chart-title) > div {
+    background-color: transparent !important;
+}
 /* ========================================================
    KOLOM KANAN: KPI CARDS
 ======================================================== */
