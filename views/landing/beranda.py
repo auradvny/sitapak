@@ -1,4 +1,3 @@
-# beranda.py
 import sys
 import os
 import pandas as pd
@@ -6,7 +5,6 @@ import streamlit as st
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
 
-# 1. Tambahkan import untuk footer dan CSS footer
 from components.styles import load_css, load_beranda_css, load_footer_css
 from components.navbar import show_navbar
 from components.footer import show_footer
