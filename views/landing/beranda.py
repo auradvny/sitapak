@@ -1,3 +1,4 @@
+#beranda.py
 import sys
 import os
 import pandas as pd
@@ -95,31 +96,30 @@ def show_beranda():
     # ==========================================
     # 3. MAIN GRID (Chart & Top List)
     # ==========================================
-    
     col_chart, col_list = st.columns([1.5, 1])
 
     with col_chart:
-        with st.container(border=True):
-            st.markdown('<div class="card-title">Komposisi Panen (2024)</div>', unsafe_allow_html=True)
-            
-            df_panen = pd.DataFrame({
-                "Komoditas": ["Padi", "Jagung", "Ubi Kayu", "Kedelai"],
-                "Produksi (Ton)": [950000, 450000, 400000, 300000],
-                "Warna": ["#16a34a", "#eab308", "#ea580c", "#dc2626"] 
-            })
-            
-            st.bar_chart(
-                data=df_panen, 
-                x="Komoditas", 
-                y="Produksi (Ton)", 
-                color="Warna", 
-                use_container_width=True
-            )
+        st.markdown('<div class="chart-column-marker"></div>\n<div class="card-title">Komposisi Panen (2024)</div>', unsafe_allow_html=True)
+        
+        df_panen = pd.DataFrame({
+            "Komoditas": ["Padi Sawah", "Padi Ladang", "Jagung", "Ketela Pohon", "Ubi Jalar", "Kedelai"],
+            "Produksi (Ton)": [850000, 100000, 450000, 400000, 150000, 300000],
+            "Warna": ["#16a34a", "#22c55e", "#eab308", "#ea580c", "#f97316", "#dc2626"] 
+        })
+        
+        st.bar_chart(
+            data=df_panen, 
+            x="Komoditas", 
+            y="Produksi (Ton)", 
+            color="Warna", 
+            use_container_width=True,
+            height=340  
+        )
 
     with col_list:
         st.markdown("""
             <div class="dashboard-card">
-                <div class="card-title">Top 3 Kecamatan Produktif (2024)</div>
+                <div class="card-title">Top 5 Kecamatan Produktif (2024)</div>
                 <div class="top-list">
                     <div class="list-item">
                         <div class="list-left">
@@ -151,6 +151,26 @@ def show_beranda():
                         </div>
                         <div class="list-right">51,800 Ton <span class="arrow-icon">›</span></div>
                     </div>
+                    <div class="list-item">
+                        <div class="list-left">
+                            <div class="rank-circle rank-4">4</div>
+                            <div class="kec-info">
+                                <p class="kec-name">Wangon</p>
+                                <div class="kec-trend trend-down">▼ 48,100 Ton</div>
+                            </div>
+                        </div>
+                        <div class="list-right">48,100 Ton <span class="arrow-icon">›</span></div>
+                    </div>
+                    <div class="list-item">
+                        <div class="list-left">
+                            <div class="rank-circle rank-5">5</div>
+                            <div class="kec-info">
+                                <p class="kec-name">Sokaraja</p>
+                                <div class="kec-trend trend-up">▲ 45,300 Ton</div>
+                            </div>
+                        </div>
+                        <div class="list-right">45,300 Ton <span class="arrow-icon">›</span></div>
+                    </div>
                 </div>
             </div>
         """, unsafe_allow_html=True)
@@ -166,7 +186,7 @@ def show_beranda():
         <div class="alert-content">
             <p class="alert-title">Informasi Analisis</p>
             <p class="alert-text">Dashboard ini menyajikan ringkasan data produksi tanaman pangan Kabupaten Banyumas. 
-            Gunakan menu <b><a href="?page=zonasi" target="_self" style="color:#166534; font-weight:800;">Zonasi Wilayah</a></b> 
+            <br>Gunakan menu <b><a href="?page=zonasi" target="_self" style="color:#166534; font-weight:800;">Zonasi Wilayah</a></b> 
             untuk melihat hasil pengelompokan wilayah menggunakan K-Medoids dan menu 
             <b><a href="?page=prediksi" target="_self" style="color:#166534; font-weight:800;">Prediksi Produksi</a></b> 
             untuk memperkirakan produksi pada periode berikutnya menggunakan metode ARIMA.</p>

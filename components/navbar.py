@@ -24,7 +24,7 @@ def show_navbar():
 
     with col_logo:
 
-        st.markdown('<div class="navbar-logo">🌾 SIPANGAN</div>', unsafe_allow_html=True)
+        st.markdown('<div class="navbar-logo">🌾 SITAPAK</div>', unsafe_allow_html=True)
 
        
 

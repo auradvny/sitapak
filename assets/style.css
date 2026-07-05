@@ -196,7 +196,7 @@ background: red;
     }
 
     header[data-testid="stHeader"]::after {
-        content: "🌾 SIPANGAN";
+        content: "🌾 SITAPAK";
         color: white;
         font-size: 24px;
         font-weight: 700;

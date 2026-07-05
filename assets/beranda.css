@@ -176,7 +176,7 @@
     flex-direction: column;
     justify-content: center;
     gap: 0px !important;
-    margin-top: 10px;    
+    margin-top: 10px;   
     margin-bottom: 10px;
 }
 
@@ -232,20 +232,18 @@
 }
 
 /* ========================================================
-   MAIN CONTENT GRID
+   MAIN GRID
 ======================================================== */
 
 div[data-testid="stHorizontalBlock"]:has(.dashboard-card) {
-    padding: 0 60px !important;
+    padding: 0 clamp(20px, 4vw, 60px) !important;
 }
 
-div[data-testid="column"]:has(.chart-column-marker) {
-    background: #ffffff !important;
-    background-color: #ffffff !important;
+div[data-testid="stColumn"]:has(.chart-column-marker),
+div[data-testid="stColumn"]:has(.dashboard-card) {
+    background-color: white !important;
     border-radius: 16px !important;
-    padding: 24px !important; 
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
-    border: 1px solid #f1f5f9 !important;
+padding: 12px 24px 12px 24px !important;    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
 }
 
 [data-testid="stVegaLiteChart"] {
@@ -253,12 +251,11 @@ div[data-testid="column"]:has(.chart-column-marker) {
 }
 
 .dashboard-card {
-    background-color: #ffffff !important;    
-    border-radius: 16px;
-    padding: 24px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-    border: 1px solid #f1f5f9;
-    height: 100%; 
+    background-color: transparent !important;    
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    height: auto; 
 }
 
 .card-title { 
@@ -268,10 +265,8 @@ div[data-testid="column"]:has(.chart-column-marker) {
     font-weight: 800 !important;
     color: #0f172a; 
     margin-top: 0 !important;
-    margin-bottom: 20px; 
     padding-top: 0px !important; 
-    padding-bottom: 15px; 
-    border-bottom: 1px solid #f1f5f9; 
+    margin-bottom: 16px !important;
     display: block; 
 }
 
@@ -279,13 +274,28 @@ div[data-testid="column"]:has(.chart-column-marker) {
 .top-list { 
     display: flex; 
     flex-direction: column; 
-    gap: 20px; 
+    gap: 0;
 }
 
 .list-item { 
     display: flex; 
     align-items: center; 
     justify-content: space-between; 
+    border: 1px solid #e2e8f0;
+    padding: 12px 16px;
+    background-color: transparent; 
+    box-shadow: none;            
+    margin-bottom: -1px; 
+    transition: background-color 0.2s ease;
+}
+
+.list-item:first-child {
+    border-radius: 12px 12px 0 0;
+}
+
+.list-item:last-child {
+    border-radius: 0 0 12px 12px;
+    margin-bottom: 0;
 }
 
 .list-left { 
@@ -307,15 +317,24 @@ div[data-testid="column"]:has(.chart-column-marker) {
 }
 
 .rank-1 { 
-    background-color: #f59e0b; 
+    background-color: #eab308; 
+    color: white; 
 }
-
 .rank-2 { 
     background-color: #94a3b8; 
+    color: white; 
 }
-
 .rank-3 { 
-    background-color: #d97706; 
+    background-color: #b45309; 
+    color: white; 
+}
+.rank-4 { 
+    background-color: #e2e8f0;
+    color: #475569; 
+}
+.rank-5 { 
+    background-color: #f1f5f9; 
+    color: #64748b; 
 }
 
 .kec-name { 
@@ -350,7 +369,10 @@ div[data-testid="column"]:has(.chart-column-marker) {
 }
 
 /* ========================================================
-   ALERT / CATATAN
+   ALERT SECTION
+======================================================== */
+/* ========================================================
+   ALERT SECTION
 ======================================================== */
 .alert-card { 
     background-color: #f0fdf4; 
@@ -359,7 +381,7 @@ div[data-testid="column"]:has(.chart-column-marker) {
     display: flex; 
     gap: 20px; 
     border: 1px solid #bbf7d0; 
-    margin: 30px 60px; /* Samakan margin kiri/kanan dengan grid lain */
+    margin: 30px clamp(20px, 4vw, 60px);
 }
 
 .alert-icon { 
@@ -374,8 +396,9 @@ div[data-testid="column"]:has(.chart-column-marker) {
     flex-shrink: 0; 
 }
 
+/* Jarak alert title ke teks dihilangkan */
 .alert-title { 
-    margin: 0 0 8px 0 !important; 
+    margin: 0 !important; 
     font-size: 16px !important; 
     font-weight: 800 !important; 
     color: #166534; 
@@ -388,52 +411,42 @@ div[data-testid="column"]:has(.chart-column-marker) {
     line-height: 1.6 !important; 
 }
 
+/* Menghilangkan underline pada link */
+.alert-text a {
+    text-decoration: none !important;
+}
 /* ========================================================
    RESPONSIVE DESIGN
 ======================================================== */
+@media (max-width: 1024px) {
+    div[data-testid="stHorizontalBlock"]:has(.dashboard-card) {
+        flex-direction: column !important;
+        width: 100% !important;
+        margin-top: 20px !important; 
+    }
+    
+    div[data-testid="stHorizontalBlock"]:has(.dashboard-card) > div[data-testid="stColumn"] {
+        width: 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
+        flex: 1 1 100% !important;
+        height: auto !important;       /* Mencegah grafik bocor ke bawah */
+        margin: 0 0 20px 0 !important; /* Memberi jarak antar card putih saat ditumpuk */
+    }
+}
+
 @media (max-width: 768px) {
+    div[data-testid="stHorizontalBlock"]:has(.dashboard-card) {
+        padding: 0 20px !important;
+        flex-direction: column !important; 
+        gap: 20px !important; 
+        width: 100% !important;
+        margin-top: 20px !important; 
+    }
+    
+    /* HERO SECTION */
     .hero-wrapper {
         padding: 70px 20px 40px 20px !important;    
-    }
-
-    .hero-wrapper .hero-left a.hero-btn {
-        margin-top: -5px !important; 
-        padding: 10px 20px !important;
-        font-size: 14px !important;
-        gap: 8px !important;
-    }
-    
-    .hero-wrapper .hero-left a.hero-btn svg {
-        width: 16px !important;
-        height: 16px !important;
-    }
-
-    .st-emotion-cache-140j12g, 
-    .vega-embed details {
-        display: none !important;
-    }
-    
-    div[data-testid="stHorizontalBlock"],
-    div[data-testid="stHorizontalBlock"] > div {
-        display: block !important;
-        flex: none !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 100% !important;
-        padding: 0 20px !important;
-        margin: 0 !important;
-    }
-
-    .stVegaLiteChart, 
-    .stVegaLiteChart > div,
-    .dashboard-card {
-        width: 100% !important;
-        margin: 0 auto !important;
-    }
-
-    .vega-embed, .vega-embed svg {
-        width: 100% !important;
-        height: auto !important;
     }
 
     .hero-badge {
@@ -456,6 +469,19 @@ div[data-testid="column"]:has(.chart-column-marker) {
         margin-bottom: 18px !important; 
     }
 
+    .hero-wrapper .hero-left a.hero-btn {
+        margin-top: -5px !important; 
+        padding: 10px 20px !important;
+        font-size: 14px !important;
+        gap: 8px !important;
+    }
+    
+    .hero-wrapper .hero-left a.hero-btn svg {
+        width: 16px !important;
+        height: 16px !important;
+    }
+
+    /* METRICS GRID */
     .metrics-grid {
         padding: 0 20px !important;
         grid-template-columns: 1fr; 
@@ -487,26 +513,58 @@ div[data-testid="column"]:has(.chart-column-marker) {
     .hero-right { 
         display: none; 
     }
+
+   .st-emotion-cache-140j12g, 
+    .vega-embed details {
+        display: none !important;
+    }
     
-    div[data-testid="stHorizontalBlock"]:has(.dashboard-card) {
-        padding: 0 20px !important;
-        flex-direction: column !important; 
-        gap: 20px !important; 
+    div[data-testid="stHorizontalBlock"],
+    div[data-testid="stHorizontalBlock"] > div {
+        display: block !important;
+        flex: none !important;
         width: 100% !important;
+        max-width: 100% !important;
+        min-width: 100% !important;
+        padding: 0 20px !important;
+        margin: 0 !important;
     }
 
-    div[data-testid="stHorizontalBlock"]:has(.dashboard-card) > div[data-testid="column"] {
+    .stVegaLiteChart, 
+    .stVegaLiteChart > div,
+    .dashboard-card {
+        width: 100% !important;
+        margin: 0 auto !important;
+    }
+
+    .vega-embed, .vega-embed svg {
+        width: 100% !important;
+        height: 100% !important;
+    }
+    
+    [data-testid="stVegaLiteChart"] {
+        height: 280px !important;
+        width: 100% !important;
+        overflow: hidden !important;
+    }
+
+    
+    
+
+    div[data-testid="stHorizontalBlock"]:has(.dashboard-card) > div[data-testid="stColumn"] {
         width: 100% !important;
         min-width: 100% !important;
         max-width: 100% !important;
         flex: 1 1 100% !important; 
-        margin: 0 !important;
+        margin: 0 0 8px 0 !important;
     }
 
-    div[data-testid="column"]:has(.chart-column-marker),
-    .dashboard-card {
+    /* PERBAIKAN: Mengganti 'column' menjadi 'stColumn' */
+    div[data-testid="stColumn"]:has(.chart-column-marker),
+    div[data-testid="stColumn"]:has(.dashboard-card) {
         height: auto !important; 
-        padding: 20px !important; 
+        /* Ubah padding menjadi: Atas 12px, Kanan 20px, Bawah 24px, Kiri 20px */
+        padding: 12px 20px 24px 20px !important; 
     }
 
     .card-title {
@@ -530,4 +588,31 @@ div[data-testid="column"]:has(.chart-column-marker) {
         height: 28px !important;
         font-size: 13px !important;
     }  
+
+    /* ALERT SECTION */
+    .alert-icon {
+        width: 36px !important;
+        height: 36px !important;
+    }
+    
+    .alert-icon svg {
+        width: 18px !important;
+        height: 18px !important;
+    }
+
+    .alert-title {
+        font-size: 14px !important;
+    }
+
+    .alert-text {
+        font-size: 13px !important;
+        line-height: 1.5 !important;
+    }
+
+    .alert-card {
+        padding: 16px !important;
+        gap: 12px !important;
+        margin: 20px 20px !important; 
+    }
+
 }
