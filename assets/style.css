@@ -1,5 +1,5 @@
 /* ========================================================
-   GLOBAL RESET & PENGHANCUR ELEMEN MENGGANGGU
+   GLOBAL
 ======================================================== */
 #MainMenu, 
 footer, 
@@ -33,17 +33,22 @@ background: red;
     header[data-testid="stHeader"] { display: none !important; }
     section[data-testid="stSidebar"] { display: none !important; }
     
-    /* 🔥 FIX UTAMA: Tambahkan stColumns agar support Streamlit versi terbaru */
     div[data-testid="stHorizontalBlock"]:has(.navbar-logo),
     div[data-testid="stColumns"]:has(.navbar-logo) {
         background-color: #163A2E !important;
-        padding: 20px 30px !important;
+        /* PERBAIKAN: Padding diperbesar & diberi min-height agar desktop lebih tinggi */
+        padding: 25px 30px !important; 
+        min-height: 85px !important; 
         border-bottom: 1px solid rgba(255,255,255,.08) !important;
         box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
-        margin-top: -3.5rem !important; /* Tarik mentok ke atas */
-        margin-bottom: 2rem !important; /* Dorong hero section ke bawah biar nggak nabrak */
+        margin-top: -3.5rem !important; 
+        margin-bottom: 0 !important;
         align-items: center !important;
         border-radius: 0 !important;
+        transition: all 0.4s ease-in-out !important;
+        display: flex !important;
+        flex-direction: row !important;
+        gap: 15px !important;
     }
     
     div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="column"],
@@ -84,7 +89,6 @@ background: red;
         margin-top: 0 !important;
     }
 
-    /* Styling Tombol Menu */
     div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"],
     div[data-testid="stColumns"]:has(.navbar-logo) button[kind="secondary"] {
         background: transparent !important;
@@ -137,7 +141,7 @@ background: red;
 }
 
 /* ========================================================
-   2. MODE MOBILE & TABLET KECIL (Layar HP)
+   RESPONSIVE DESIGN
 ======================================================== */
 @media (max-width: 768px) {
     div[data-testid="stHorizontalBlock"]:has(.navbar-logo),
@@ -202,9 +206,5 @@ background: red;
         transform: translateY(-50%) !important;
         pointer-events: none; 
         z-index: 999999 !important;
-    }
-
-    .block-container {
-        padding-top: 6rem !important; 
     }
 }

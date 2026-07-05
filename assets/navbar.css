@@ -1,101 +1,166 @@
 /* ========================================================
-   MODE DESKTOP
+   RESPONSIVE DESIGN NAVBAR
 ======================================================== */
 @media (min-width: 769px) {
     header[data-testid="stHeader"] { display: none !important; }
     section[data-testid="stSidebar"] { display: none !important; }
     
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) {
+    /* Atur Kontainer Navbar Utama */
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo),
+    div[data-testid="stColumns"]:has(.navbar-logo) {
         background-color: #163A2E !important;
-        padding: 25px 30px !important;
+        padding: 20px 30px !important;
         border-bottom: 1px solid rgba(255,255,255,.08) !important;
         box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
-        margin-top: -2rem; 
+        margin-top: -3.5rem !important;
+        margin-bottom: 0 !important;
         align-items: center !important;
+        border-radius: 0 !important;
+        
+        /* TRANSISI SMOOTH: Efek mulus saat layar mengecil */
+        transition: all 0.4s ease-in-out !important;
+        
+        /* Modifikasi Layout */
+        display: flex !important;
+        flex-direction: row !important;
+        gap: 15px !important;
     }
-    
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="column"] {
+
+    /* MATIKAN lebar persentase bawaan Streamlit untuk Navbar ini */
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="column"],
+    div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="column"] {
+        width: auto !important;
+        flex: 0 0 auto !important;
+        min-width: 0 !important;
         display: flex !important;
         align-items: center !important;
     }
 
+    /* KUNCI UTAMA: Paksa kolom ke-2 (Spacer Kiri) dan ke-7 (Spacer Kanan) untuk melar/meregang */
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="column"]:nth-child(2),
+    div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="column"]:nth-child(2),
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="column"]:nth-child(7),
+    div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="column"]:nth-child(7) {
+        flex: 1 1 auto !important;
+    }
+
+    /* Styling Teks dan Tombol */
     div[data-testid="stHorizontalBlock"]:has(.navbar-logo) .element-container,
+    div[data-testid="stColumns"]:has(.navbar-logo) .element-container,
     div[data-testid="stHorizontalBlock"]:has(.navbar-logo) .stButton,
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) .stMarkdownContainer {
+    div[data-testid="stColumns"]:has(.navbar-logo) .stButton {
         margin-bottom: 0 !important;
         margin-top: 0 !important;
         padding-bottom: 0 !important;
         padding-top: 0 !important;
-        display: flex !important;
-        align-items: center !important;
     }
 
     .navbar-logo {
-        color: white;
+        color: white !important;
         font-size: 26px !important;
-        font-weight: 700;    
+        font-weight: 700 !important;    
         margin: 0 !important;
         padding: 0 !important;
         line-height: 1 !important;
-        white-space: nowrap;
-        display: flex;
-        align-items: center; 
+        white-space: nowrap !important;
+        display: flex !important;
+        align-items: center !important;
+        
+        /* Transisi font agar mengecil dengan mulus */
+        transition: font-size 0.4s ease-in-out !important; 
     }
     
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) div[data-testid="stMarkdownContainer"] p {
-        margin-bottom: 0 !important;
-        margin-top: 0 !important;
-    }
-
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"] {
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"],
+    div[data-testid="stColumns"]:has(.navbar-logo) button[kind="secondary"] {
         background: transparent !important;
         border: none !important;
         box-shadow: none !important;
         padding: 0 !important;
         width: max-content !important;
+        transition: all 0.3s ease !important;
     }
     
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"] p {
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"] p,
+    div[data-testid="stColumns"]:has(.navbar-logo) button[kind="secondary"] p {
         color: #E5E7EB !important;
-        font-size: 14px !important;
-        font-weight: 500 !important;
+        font-size: 15px !important;
+        font-weight: 600 !important;
         margin: 0 !important;
         white-space: nowrap !important;
+        transition: all 0.4s ease-in-out !important;
     }
     
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"]:hover p {
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"]:hover p,
+    div[data-testid="stColumns"]:has(.navbar-logo) button[kind="secondary"]:hover p {
         color: white !important;
     }
 
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"] {
+    /* Styling Tombol Login Admin */
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"],
+    div[data-testid="stColumns"]:has(.navbar-logo) button[kind="primary"] {
         background-color: #D4A017 !important;
         border: none !important;
         border-radius: 6px !important;
-        padding: 8px 18px !important; 
-        font-size: 14px !important;
+        padding: 8px 18px !important;
         box-shadow: 0 2px 5px rgba(0,0,0,0.15) !important;
         width: max-content !important;
+        transition: all 0.4s ease-in-out !important;
     }
     
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"] p {
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"] p,
+    div[data-testid="stColumns"]:has(.navbar-logo) button[kind="primary"] p {
         color: white !important;
-        font-weight: 600 !important;
+        font-weight: 700 !important;
         font-size: 15px !important;
         margin: 0 !important;
-        white-space: nowrap !important; 
+        white-space: nowrap !important;
+        transition: font-size 0.4s ease-in-out !important;
     }
     
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"]:hover {
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"]:hover,
+    div[data-testid="stColumns"]:has(.navbar-logo) button[kind="primary"]:hover {
         background-color: #B88A12 !important;
         transform: translateY(-2px) !important;
     }
 }
 
 /* ========================================================
-   MODE MOBILE
+   BREAKPOINT BARU: LAYAR MEDIUM (Laptop Kecil / Tablet)
+   Agar Navbar mengecil secara perlahan sebelum jadi HP
+======================================================== */
+@media (min-width: 769px) and (max-width: 1024px) {
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo),
+    div[data-testid="stColumns"]:has(.navbar-logo) {
+        padding: 12px 20px !important; /* Padding mengecil, tinggi navbar turun */
+        gap: 10px !important; /* Jarak menu agak didekatkan */
+    }
+
+    .navbar-logo {
+        font-size: 22px !important; /* Logo mengecil */
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"] p,
+    div[data-testid="stColumns"]:has(.navbar-logo) button[kind="secondary"] p {
+        font-size: 13.5px !important; /* Teks menu mengecil */
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"],
+    div[data-testid="stColumns"]:has(.navbar-logo) button[kind="primary"] {
+        padding: 6px 14px !important; /* Tombol admin mengecil */
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"] p,
+    div[data-testid="stColumns"]:has(.navbar-logo) button[kind="primary"] p {
+        font-size: 13.5px !important;
+    }
+}
+
+/* ========================================================
+   RESPONSIVE DESIGN (MOBILE / SMARTPHONE <= 768px)
 ======================================================== */
 @media (max-width: 768px) {
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo) {
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo),
+    div[data-testid="stColumns"]:has(.navbar-logo) {
         display: none !important;
     }
     
@@ -104,8 +169,19 @@
         background-color: #163A2E !important; 
         border-bottom: 1px solid rgba(255,255,255,.08) !important;
         box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
-        height: 70px !important;
+        /* PERBAIKAN: Tinggi disesuaikan agar lebih pendek dari desktop */
+        height: 60px !important; 
         width: 100vw !important;
+        transition: height 0.4s ease-in-out !important;
+    }
+
+    .block-container {
+padding-top: 5px !important;    }
+
+.block-container > div:first-child,
+    .block-container .element-container:first-child {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
     }
     
     [data-testid="collapsedControl"],
@@ -113,7 +189,7 @@
     header[data-testid="stHeader"] button[data-testid="stBaseButton-header"] {
         position: absolute !important;
         left: auto !important;
-        right: 20px !important;
+        right: 15px !important;
         margin-left: auto !important; 
         top: 50% !important;
         transform: translateY(-50%) !important;
@@ -141,14 +217,14 @@
         stroke: white !important;
         fill: white !important;
         color: white !important;
-        width: 24px !important; 
-        height: 24px !important;
+        width: 22px !important; 
+        height: 22px !important;
     }
 
     header[data-testid="stHeader"]::after {
         content: "🌾 SIPANGAN";
         color: white;
-        font-size: 24px;
+        font-size: 20px;
         font-weight: 700;
         position: absolute;
         left: 20px !important; 
@@ -156,9 +232,6 @@
         transform: translateY(-50%) !important;
         pointer-events: none; 
         z-index: 999999 !important;
-    }
-
-    .block-container {
-        padding-top: 6rem !important; 
+        transition: font-size 0.4s ease-in-out !important;
     }
 }

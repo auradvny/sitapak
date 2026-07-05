@@ -14,7 +14,7 @@ from components.footer import show_footer
 def show_beranda():
     load_css()
     load_beranda_css()
-    load_footer_css()  # 2. Load CSS footer
+    load_footer_css() 
     show_navbar()
 
     # ==========================================
@@ -23,14 +23,18 @@ def show_beranda():
     st.markdown("""
         <div class="hero-wrapper">
             <div class="hero-left">
-                <h1 class="hero-title">Selamat Datang di<br><span>SIPANGAN</span> Banyumas</h1>
+                <div class="hero-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.97-4.97 8-9.68 8-14a8 8 0 1 0-16 0c0 4.32 3.03 9.03 8 14z"/><path d="M12 22c-4.97-4.97-8-9.68-8-14a8 8 0 1 1 16 0c0 4.32-3.03 9.03-8 14z"/><path d="M12 12v10"/></svg> 
+                    SISTEM INFORMASI TANAMAN PANGAN
+                </div>
+                <div class="hero-title">SITAPAK<br><span class="subtitle">Kabupaten Banyumas</span></div>
                 <p class="hero-desc">Platform digital untuk memvisualisasikan potensi pertanian dan memproyeksikan tren produksi komoditas pangan mendatang guna mendukung kebijakan strategis pemerintah daerah.</p>                
                 <a href="?page=zonasi" class="hero-btn" target="_self">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
-                Eksplorasi Zonasi
-            </a>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                    Eksplorasi Zonasi
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 4px;"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
             </div>
-            
         </div>
     """, unsafe_allow_html=True)
 

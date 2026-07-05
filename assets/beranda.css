@@ -1,5 +1,5 @@
 /* ========================================================
-   GLOBAL BERANDA SETTINGS
+   GLOBAL
 ======================================================== */
 .beranda-container {
     max-width: 100%; 
@@ -51,64 +51,101 @@
 }
 
 .hero-left { 
-    max-width: 650px; 
+    max-width: 600px; 
     z-index: 2; 
     position: relative; 
 }
 
 /* DEKORASI KIRI */
-.hero-wrapper .hero-left h1.hero-title,
-.hero-wrapper .hero-left h1.hero-title span {
-    font-size: 56px;
-    font-weight: 800;
-    color: #0f172a !important; 
-    line-height: 1.2;
-    margin-bottom: 20px;
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #e8f5e9;
+    color: #1b5e20;
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-size: 15px;     
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-top: 15px; 
+    margin-bottom: 20px; 
 }
 
-.hero-wrapper .hero-left h1.hero-title span span {
-    color: #1b5e20 !important; 
+/* PERBESAR ICON DI DALAM BADGE */
+.hero-badge svg {
+    width: 20px;
+    height: 20px;
+}
+
+.hero-wrapper .hero-left .hero-title {
+    /* PERBAIKAN: Font size diperbesar dari 64px */
+    font-size: 82px;
+    
+    font-weight: 900;
+    color: #0b3d17 !important; 
+    line-height: 1.05; /* Disesuaikan agar tidak terlalu renggang jika 2 baris */
+    margin-bottom: 12px; 
+    margin-top: 0;
+    text-transform: uppercase;
+}
+
+.hero-wrapper .hero-left .hero-title .subtitle {
+    /* PERBAIKAN: Font size diperbesar dari 38px */
+    font-size: 48px;
+    
+    font-weight: 700;
+    color: #1e293b !important; 
+    text-transform: none;
+    display: block;
+    margin-top: 5px;
 }
 
 .hero-desc { 
-    font-size: 24px; 
+    /* PERBAIKAN: Font size diperbesar dari 17px */
+    font-size: 20px; 
+    
     color: #475569; 
-    line-height: 1.7; 
-    margin-bottom: 30px; 
+    line-height: 1.7; /* Disesuaikan agar nyaman dibaca */
+    margin-top: 0;
+    margin-bottom: 35px; 
     font-weight: 400;
+    
+    /* PERBAIKAN: Max-width sedikit ditambah agar teks tidak terlalu cepat turun baris saat diperbesar */
+    max-width: 98%; 
 }
 
-a.hero-btn,
-.hero-btn { 
-    background-color: #1b5e20; 
+/* ========================================================
+   TOMBOL EKSPLORASI (HERO BUTTON)
+======================================================== */
+.hero-wrapper .hero-left a.hero-btn { 
+    background-color: #115e34 !important; /* Warna hijau solid seperti contoh */
     color: white !important; 
-    padding: 12px 24px; 
-    border-radius: 8px; 
-    font-weight: 600; 
-    font-size: 15px; 
+    padding: 12px 28px !important; 
+    border-radius: 8px !important; 
+    font-weight: 600 !important; 
+    font-size: 16px !important; 
     text-decoration: none !important; 
-    display: inline-flex; 
-    align-items: center; 
-    gap: 8px; 
-    border: none; 
-    cursor: pointer; 
-    transition: all 0.3s ease; 
-    box-shadow: 0 4px 15px rgba(27, 94, 32, 0.2); 
+    display: inline-flex !important; 
+    align-items: center !important; 
+    gap: 12px !important; /* Jarak antara ikon dan teks */
+    border: none !important; 
+    cursor: pointer !important; 
+    transition: all 0.3s ease !important; 
+    box-shadow: 0 4px 15px rgba(17, 94, 52, 0.25) !important; 
+    width: max-content !important;
 }
 
-a.hero-btn:hover,
-.hero-btn:hover { 
-    background-color: #144016; 
+.hero-wrapper .hero-left a.hero-btn:hover { 
+    background-color: #0b3d22 !important; 
+    transform: translateY(-2px) !important; 
+    box-shadow: 0 6px 20px rgba(17, 94, 52, 0.35) !important; 
     color: white !important;
-    text-decoration: none !important;
-    transform: translateY(-2px); 
 }
 
-.hero-right { 
-    z-index: 2; 
-    display: flex; 
-    justify-content: center; 
-    align-items: center; 
+/* Memastikan ketebalan garis ikon selaras */
+.hero-wrapper .hero-left a.hero-btn svg {
+    stroke-width: 2.5px !important;
 }
 
 /* ========================================================
@@ -376,10 +413,25 @@ div[data-testid="column"]:has(.chart-column-marker) {
 }
 
 /* ========================================================
-   MOBILE RESPONSIVENESS
+   RESPONSIVE DESIGN
 ======================================================== */
 @media (max-width: 768px) {
- 
+    .hero-wrapper {
+        padding: 70px 20px 40px 20px !important;    
+    }
+
+    .hero-wrapper .hero-left a.hero-btn {
+        margin-top: -5px !important; 
+        padding: 10px 20px !important;
+        font-size: 14px !important;
+        gap: 8px !important;
+    }
+    
+    .hero-wrapper .hero-left a.hero-btn svg {
+        width: 16px !important;
+        height: 16px !important;
+    }
+
     .st-emotion-cache-140j12g, 
     .vega-embed details {
         display: none !important;
@@ -408,32 +460,36 @@ div[data-testid="column"]:has(.chart-column-marker) {
         height: auto !important;
     }
 
-    .hero-wrapper, .metrics-grid {
+    .metrics-grid {
         padding: 0 20px !important;
+        grid-template-columns: 1fr; 
+        margin-top: 20px !important; 
+    }
+
+    .hero-badge {
+        font-size: 11px;
+        margin-top: 10px !important; 
+        margin-bottom: 0px !important; 
+    }
+
+    .hero-wrapper .hero-left .hero-title {
+        font-size: 56px !important; 
+        line-height: 1.1 !important; 
     }
     
-    .hero-wrapper { 
-        flex-direction: column; 
-        text-align: center; 
-        margin-top: -85px; 
-        padding: 40px 20px; 
+    .hero-wrapper .hero-left .hero-title .subtitle {
+        font-size: 32px !important; 
+        margin-top: 8px !important;
     }
-    
+
+    .hero-desc {
+        margin-bottom: 15px !important; 
+    }
+
     .hero-right { 
         display: none; 
     }
-
-    .metrics-grid { 
-        grid-template-columns: 1fr; 
-        padding: 0 20px !important; 
-        margin-top: 20px !important; 
-    }
     
-    .hero-wrapper .hero-left h1.hero-title,
-    .hero-wrapper .hero-left h1.hero-title span {
-        font-size: 36px !important;
-    }
-
     div[data-testid="stHorizontalBlock"]:has(.dashboard-card) {
         padding: 0 20px !important;
         flex-direction: column !important; 
@@ -475,5 +531,5 @@ div[data-testid="column"]:has(.chart-column-marker) {
         width: 28px !important;
         height: 28px !important;
         font-size: 13px !important;
-    }
+    }  
 }
