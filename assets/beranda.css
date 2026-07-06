@@ -236,14 +236,19 @@
 ======================================================== */
 
 div[data-testid="stHorizontalBlock"]:has(.dashboard-card) {
-    padding: 0 clamp(20px, 4vw, 60px) !important;
+    padding-left: clamp(20px, 4vw, 60px) !important;
+    padding-right: clamp(20px, 4vw, 60px) !important;
+    box-sizing: border-box !important; 
+    width: 100% !important;
+    gap: clamp(15px, 2vw, 30px) !important; 
 }
 
 div[data-testid="stColumn"]:has(.chart-column-marker),
 div[data-testid="stColumn"]:has(.dashboard-card) {
     background-color: white !important;
     border-radius: 16px !important;
-padding: 12px 24px 12px 24px !important;    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
+    padding: 12px clamp(10px, 2vw, 24px) !important;    
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
 }
 
 [data-testid="stVegaLiteChart"] {
@@ -320,18 +325,22 @@ padding: 12px 24px 12px 24px !important;    box-shadow: 0 4px 20px rgba(0, 0, 0,
     background-color: #eab308; 
     color: white; 
 }
+
 .rank-2 { 
     background-color: #94a3b8; 
     color: white; 
 }
+
 .rank-3 { 
     background-color: #b45309; 
     color: white; 
 }
+
 .rank-4 { 
     background-color: #e2e8f0;
     color: #475569; 
 }
+
 .rank-5 { 
     background-color: #f1f5f9; 
     color: #64748b; 
@@ -371,9 +380,6 @@ padding: 12px 24px 12px 24px !important;    box-shadow: 0 4px 20px rgba(0, 0, 0,
 /* ========================================================
    ALERT SECTION
 ======================================================== */
-/* ========================================================
-   ALERT SECTION
-======================================================== */
 .alert-card { 
     background-color: #f0fdf4; 
     border-radius: 16px; 
@@ -396,7 +402,6 @@ padding: 12px 24px 12px 24px !important;    box-shadow: 0 4px 20px rgba(0, 0, 0,
     flex-shrink: 0; 
 }
 
-/* Jarak alert title ke teks dihilangkan */
 .alert-title { 
     margin: 0 !important; 
     font-size: 16px !important; 
@@ -411,30 +416,13 @@ padding: 12px 24px 12px 24px !important;    box-shadow: 0 4px 20px rgba(0, 0, 0,
     line-height: 1.6 !important; 
 }
 
-/* Menghilangkan underline pada link */
 .alert-text a {
     text-decoration: none !important;
 }
+
 /* ========================================================
    RESPONSIVE DESIGN
 ======================================================== */
-@media (max-width: 1024px) {
-    div[data-testid="stHorizontalBlock"]:has(.dashboard-card) {
-        flex-direction: column !important;
-        width: 100% !important;
-        margin-top: 20px !important; 
-    }
-    
-    div[data-testid="stHorizontalBlock"]:has(.dashboard-card) > div[data-testid="stColumn"] {
-        width: 100% !important;
-        min-width: 100% !important;
-        max-width: 100% !important;
-        flex: 1 1 100% !important;
-        height: auto !important;       /* Mencegah grafik bocor ke bawah */
-        margin: 0 0 20px 0 !important; /* Memberi jarak antar card putih saat ditumpuk */
-    }
-}
-
 @media (max-width: 768px) {
     div[data-testid="stHorizontalBlock"]:has(.dashboard-card) {
         padding: 0 20px !important;
@@ -443,7 +431,7 @@ padding: 12px 24px 12px 24px !important;    box-shadow: 0 4px 20px rgba(0, 0, 0,
         width: 100% !important;
         margin-top: 20px !important; 
     }
-    
+
     /* HERO SECTION */
     .hero-wrapper {
         padding: 70px 20px 40px 20px !important;    
@@ -510,7 +498,56 @@ padding: 12px 24px 12px 24px !important;    box-shadow: 0 4px 20px rgba(0, 0, 0,
         font-size: 13px !important;
     }
 
-    .hero-right { 
+   
+
+  /* MAIN GRID */
+    [data-testid="stVegaLiteChart"] {
+        height: 280px !important;
+        width: 100% !important;
+        margin-bottom: 0 !important;
+        display: flex !important;
+        align-items: flex-start !important;
+    }
+
+    div[data-testid="stColumn"]:has(.chart-column-marker) > div[data-testid="stVerticalBlock"] {
+        gap: 0 !important;
+        padding-bottom: 0 !important;
+        max-height: 315px !important; 
+        overflow: hidden !important; 
+    }
+
+    div[data-testid="stColumn"]:has(.chart-column-marker) {
+        height: max-content !important; 
+        min-height: auto !important;
+        padding: 12px 20px 12px 20px !important; 
+    }
+    
+    div[data-testid="stColumn"]:has(.dashboard-card) {
+        height: auto !important;
+        min-height: fit-content !important;
+        padding-bottom: 35px !important; 
+    }
+
+    div[data-testid="stColumn"]:has(.dashboard-card) > div[data-testid="stVerticalBlock"] {
+        height: auto !important;
+        min-height: fit-content !important;
+        overflow: visible !important; 
+    }
+
+    .list-item {
+        padding: 6px 10px !important;
+    }
+
+    .dashboard-card .card-title {
+        margin-bottom: 5px !important;
+    }
+
+    .top-list {
+        gap: 0 !important;
+    }
+    
+    
+ .hero-right { 
         display: none; 
     }
 
@@ -519,14 +556,14 @@ padding: 12px 24px 12px 24px !important;    box-shadow: 0 4px 20px rgba(0, 0, 0,
         display: none !important;
     }
     
-    div[data-testid="stHorizontalBlock"],
+   div[data-testid="stHorizontalBlock"],
     div[data-testid="stHorizontalBlock"] > div {
         display: block !important;
         flex: none !important;
         width: 100% !important;
         max-width: 100% !important;
         min-width: 100% !important;
-        padding: 0 20px !important;
+        padding: 0 !important; 
         margin: 0 !important;
     }
 
@@ -542,13 +579,9 @@ padding: 12px 24px 12px 24px !important;    box-shadow: 0 4px 20px rgba(0, 0, 0,
         height: 100% !important;
     }
     
-    [data-testid="stVegaLiteChart"] {
-        height: 280px !important;
-        width: 100% !important;
-        overflow: hidden !important;
+    div[data-testid="stColumn"]:has(.chart-column-marker) [data-testid="element-container"]:last-child {
+        margin-bottom: 0 !important;
     }
-
-    
     
 
     div[data-testid="stHorizontalBlock"]:has(.dashboard-card) > div[data-testid="stColumn"] {
@@ -559,18 +592,12 @@ padding: 12px 24px 12px 24px !important;    box-shadow: 0 4px 20px rgba(0, 0, 0,
         margin: 0 0 8px 0 !important;
     }
 
-    /* PERBAIKAN: Mengganti 'column' menjadi 'stColumn' */
-    div[data-testid="stColumn"]:has(.chart-column-marker),
-    div[data-testid="stColumn"]:has(.dashboard-card) {
-        height: auto !important; 
-        /* Ubah padding menjadi: Atas 12px, Kanan 20px, Bawah 24px, Kiri 20px */
-        padding: 12px 20px 24px 20px !important; 
-    }
+    
 
     .card-title {
         font-size: 18px !important;
     }
-    
+     
     .kec-name {
         font-size: 16px !important;
     }
