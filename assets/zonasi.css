@@ -1,66 +1,197 @@
 /* ========================================================
-   1. GLOBAL PADDING
+   COLOR PALETTE
 ======================================================== */
-/* Hapus padding kanan-kiri bawaan agar Navbar & Hero tetap full width */
-.block-container {
-    padding: 0px 0px 60px 0px !important; /* Atas 0, Kanan 0, Bawah 60px, Kiri 0 */
-    max-width: 100% !important;
+:root {
+    --hero-grad-start: #e0efe1;
+    --hero-grad-end: #bce0bf;
+    --hero-title-color: #0b3d17;
+    
+    --text-slate-800: #1e293b;   
+    --text-slate-600: #475569;   
+    
+    --green-light-bg: #e8f5e9;   
+    --green-badge-text: #1b5e20;
+
+    --border-medium: #e2e8f0;
 }
 
 /* ========================================================
-   2. HERO SECTION
+   HERO SECTION
 ======================================================== */
 .hero-wrapper {
-    /* Tambahkan margin-top negatif untuk menarik Hero agar menempel pas dengan Navbar. 
-       Sesuaikan angkanya (misal -20px atau -35px) jika masih ada celah */
-    margin-top: -25px !important; 
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, var(--hero-grad-start) 0%, var(--hero-grad-end) 100%);
+    padding: 50px 60px;
+    margin-top: -35px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(22, 58, 46, 0.05);
+    position: relative;
+    overflow: hidden;
 }
 
-.hero-wrapper .hero-left h1.hero-title {
-    font-size: 42px; 
+.hero-wrapper::before {
+    content: "";
+    position: absolute;
+    right: -100px;
+    bottom: -150px;
+    width: 650px;
+    height: 650px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 100%);
+    border-radius: 43% 57% 33% 67% / 43% 35% 65% 57%; 
+    z-index: 1;
+    transform: rotate(-15deg);
 }
-.hero-desc {
-    font-size: 18px; 
+
+.hero-wrapper::after {
+    content: "";
+    position: absolute;
+    right: 150px;
+    top: -100px;
+    width: 400px;
+    height: 400px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.1) 100%);
+    border-radius: 56% 44% 63% 37% / 37% 55% 45% 63%;
+    z-index: 1;
+}
+
+.hero-left { 
+    max-width: 600px; 
+    z-index: 2; 
+    position: relative; 
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--green-light-bg);
+    color: var(--green-badge-text);
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-size: 15px;     
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-top: 15px; 
+    margin-bottom: 12px;
+}
+
+.hero-wrapper .hero-left .hero-title {
+    font-size: 58px;    
+    font-weight: 900;
+    color: var(--hero-title-color) !important; 
+    line-height: 1.05; 
+    margin-bottom: 12px; 
+    margin-top: 0;
+    text-transform: uppercase;
+}
+
+.hero-wrapper .hero-left .hero-title .subtitle {
+    font-size: 42px;    
+    font-weight: 700;
+    color: var(--text-slate-800) !important; 
+    text-transform: none;
+    display: block;
+    margin-top: 5px;
+}
+
+.hero-desc { 
+    font-size: 20px;     
+    color: var(--text-slate-600); 
+    line-height: 1.7;    
+    margin-top: 0;
+    margin-bottom: 20px; 
+    font-weight: 400;
+    max-width: 98%; 
 }
 
 /* ========================================================
-   3. FILTER SECTION (Targeting Super Akurat)
+   FILTER SECTION
 ======================================================== */
-/* Menargetkan secara otomatis st.columns yang memiliki elemen .stSelectbox */
 div[data-testid="stHorizontalBlock"]:has(.stSelectbox) {
-    background-color: #ffffff;
-    padding: 20px; 
-    border-radius: 10px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-    border: 1px solid #e2e8f0;
-    
-    margin-left: 30px;
-    margin-right: 30px;
-    margin-bottom: 30px;
-    
-    width: calc(100% - 60px) !important; 
+    background-color: white;
+    padding: clamp(16px, 2vw, 20px) clamp(16px, 2vw, 24px) !important;    
+    border-radius: 16px !important; 
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03) !important; 
+    margin-left: clamp(20px, 4vw, 60px) !important;
+    margin-right: clamp(20px, 4vw, 60px) !important;
+    margin-bottom: 30px !important;
+    width: calc(100% - (clamp(20px, 4vw, 60px) * 2)) !important; 
+    box-sizing: border-box !important;
+    overflow: hidden !important;
 }
 
-/* Memastikan tombol "Terapkan Filter" sejajar di bawah */
 div[data-testid="stHorizontalBlock"]:has(.stSelectbox) > div {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
 }
 
-/* ========================================================
-   3.5. KONTEN UTAMA (PETA & SUMMARY)
-======================================================== */
-/* Menargetkan secara otomatis st.columns yang memiliki class .summary-card */
-div[data-testid="stHorizontalBlock"]:has(.summary-card) {
-    padding-left: 30px !important;
-    padding-right: 30px !important;
-    width: 100% !important;
+div[data-testid="stSelectbox"] label p {
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    color: var(--hero-title-color) !important;
+    margin-bottom: 4px !important;
+}
+
+/* BUTTON */
+div[data-testid="stButton"] {
+    padding-top: 32px !important; 
+}
+
+div[data-testid="stButton"] button {
+    background-color: #16a34a !important; 
+    color: white !important;
+    border-radius: 8px !important; 
+    border: none !important;
+    box-shadow: 0 4px 10px rgba(22, 163, 74, 0.2) !important;
+    transition: all 0.3s ease !important;
+    height: 38px !important; 
+    white-space: nowrap !important; 
+    min-width: max-content !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    margin-top: 0 !important; 
+}
+
+div[data-testid="stButton"] button:hover {
+    background-color: #15803d !important; 
+    box-shadow: 0 6px 15px rgba(21, 128, 61, 0.35) !important;
+    transform: translateY(-2px) !important; 
+    color: white !important;
+}
+
+div[data-testid="stButton"] button p {
+    font-weight: 600 !important; 
+    font-size: 14px !important; 
 }
 
 /* ========================================================
-   4. SUMMARY CARDS (RINGKASAN ZONA)
+   PENYELARASAN TINGGI (ALIGNMENT)
 ======================================================== */
+/* Pastikan kontainer tombol selaras ke bawah dengan input selectbox */
+div[data-testid="stHorizontalBlock"]:has(.stSelectbox) > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end; /* Memaksa semua elemen menempel ke garis bawah (baseline) */
+}
+
+/* ========================================================
+   MAIN LAYOUT
+======================================================== */
+
+/* PETA */
+div[data-testid="stHorizontalBlock"]:has(.summary-card) {
+    padding-left: clamp(20px, 4vw, 60px) !important;
+    padding-right: clamp(20px, 4vw, 60px) !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    gap: clamp(15px, 2vw, 30px) !important;
+}
+
+/* SUMMARY */
 .summary-card {
     padding: 16px;
     border-radius: 10px;
@@ -111,15 +242,42 @@ div[data-testid="stHorizontalBlock"]:has(.summary-card) {
 .rendah { border-left: 5px solid #facc15; }
 .sangat-rendah { border-left: 5px solid #ef4444; }
 
+
+
 /* ========================================================
-   5. STREAMLIT OVERRIDES
+   RESPONSIVE DESIGN
 ======================================================== */
-div[data-testid="stButton"] button {
-    background-color: #16a34a;
-    color: white;
-    border-radius: 6px;
-}
-div[data-testid="stButton"] button:hover {
-    background-color: #15803d;
-    border-color: #15803d;
+@media (max-width: 768px) {
+    .hero-wrapper {
+        padding: 70px 20px 40px 20px !important;    
+    }
+    
+    .hero-wrapper .hero-left .hero-title {
+        font-size: 42px !important; 
+    }
+    
+    .hero-wrapper .hero-left .hero-title .subtitle {
+        font-size: 28px !important; 
+    }
+    
+    div[data-testid="stHorizontalBlock"]:has(.stSelectbox) {
+        margin-left: 20px !important;
+        margin-right: 20px !important;
+        width: calc(100% - 40px) !important;
+        padding: 16px !important;
+        flex-direction: column !important; 
+        gap: 12px !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.stSelectbox) > div {
+        width: 100% !important;
+        padding: 0 !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.summary-card) {
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+        flex-direction: column !important; 
+        gap: 20px !important;
+    }
 }
