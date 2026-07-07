@@ -33,7 +33,7 @@ def show_zonasi():
                     ANALISIS CLUSTERING
                 </div>
                 <div class="hero-title">Visualisasi Zonasi<br><span class="subtitle">Potensi Pertanian</span></div>
-                <p class="hero-desc">Eksplorasi pengelompokan wilayah berdasarkan tingkat produktivitas komoditas pangan menggunakan algoritma K-Medoids.</p>                
+                <p class="hero-desc">Eksplorasi pengelompokan wilayah berdasarkan tingkat produktivitas komoditas tanaman pangan menggunakan algoritma K-Medoids.</p>                
             </div>
         </div>
     """, unsafe_allow_html=True)
@@ -44,9 +44,9 @@ def show_zonasi():
     col1, col2, col3, col4 = st.columns([1.2, 1.2, 1.2, 1])
 
     with col1:
-        komoditas = st.selectbox("Filter Komoditas", ["Padi Sawah", "Jagung", "Kedelai", "Ubi Kayu", "Ubi Jalar", "Padi Ladang"])
+        komoditas = st.selectbox("Filter Komoditas", ["Semua Komoditas","Padi Sawah", "Jagung", "Kedelai", "Ubi Kayu", "Ubi Jalar", "Padi Ladang"])
     with col2:
-        tahun = st.selectbox("Pilih Tahun", ["2023", "2022", "2021"])
+        tahun = st.selectbox("Pilih Tahun", ["2025", "2024", "2023", "2022", "2021"])
     with col3:
         zona = st.selectbox("Pilih Zona", ["Semua Zona", "Zona Potensial Tinggi", "Zona Potensial Rendah"])
     with col4:
@@ -58,55 +58,88 @@ def show_zonasi():
     map_col, summary_col = st.columns([7, 3], gap="large")
 
     with map_col:
-        st.markdown(f"#### Visualisasi Zonasi Potensi {komoditas} Tahun {tahun}")
+        # MENGGABUNGKAN marker dan title dalam satu st.markdown 
+        # agar terhindar dari jeda baris otomatis bawaan Streamlit
+        st.markdown(f'''
+            <div class="map-card-marker"></div>
+            <div class="map-title">Peta Zonasi Potensi {komoditas} Tahun {tahun}</div>
+        ''', unsafe_allow_html=True)
         
         m = folium.Map(location=[-7.4500, 109.1667], zoom_start=10.5, tiles="CartoDB positron")
-        
-        st_folium(m, width="100%", height=450)
-        
-        st.info("💡 **Catatan:** Warna pada area menunjukkan tingkat potensi produksi tanaman pangan. Klik pada wilayah kecamatan untuk melihat detail data luas panen dan produktivitas.")
+        st_folium(m, width="100%", height=340)
 
     with summary_col:
-        st.markdown("#### Ringkasan Zona")
-        st.caption(f"Komoditas: {komoditas} • Tahun: {tahun}")
+        st.markdown(f"""
+    <div class="summary-wrapper">
+        <div class="summary-main-card">
+            <div class="summary-title">Ringkasan Zona</div>
+            <p class="summary-subtitle">Komoditas: {komoditas} • Tahun: {tahun}</p>
+            <div class="summary-item">
+                <div class="item-left">
+                    <div class="icon-circle bg-tinggi">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                    </div>
+                    <div class="item-text">
+                        <div class="zona-name">Zona Potensi Tinggi</div>
+                        <p>9 Kecamatan (33.33%)</p>
+                    </div>
+                </div>
+                <div class="item-value">
+                    <p class="lbl">Produksi</p>
+                    <p class="val">512.300 Ton</p>
+                </div>
+            </div>
+            <div class="summary-item">
+                <div class="item-left">
+                    <div class="icon-circle bg-rendah">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </div>
+                    <div class="item-text">
+                        <div class="zona-name">Zona Potensi Rendah</div>
+                        <p>18 Kecamatan (66.67%)</p>
+                    </div>
+                </div>
+                <div class="item-value">
+                    <p class="lbl">Produksi</p>
+                    <p class="val">300.900 Ton</p>
+                </div>
+            </div>
+        </div>
+        <div class="info-card">
+            <div class="info-header">
+                <div class="info-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                </div>
+                <div class="info-title">Informasi</div>
+            </div>
+            <p>Zona potensi diperoleh dari hasil clustering menggunakan metode K-Medoids berdasarkan variabel produksi, luas panen, dan produktivitas.</p>
+            <div class="info-bg-plant">
+                <svg width="65" height="65" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 22C12 22 12 14 17 11C17 11 19 16 12 22Z" fill="#c8e6c9" stroke="#a5d6a7" stroke-width="1"/>
+                    <path d="M12 22C12 22 12 14 7 11C7 11 5 16 12 22Z" fill="#c8e6c9" stroke="#a5d6a7" stroke-width="1"/>
+                    <path d="M12 22V9" stroke="#a5d6a7" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M12 14C12 14 17 11 16 7C16 7 12 9 12 14Z" fill="#c8e6c9" stroke="#a5d6a7" stroke-width="1"/>
+                    <path d="M12 14C12 14 7 11 8 7C8 7 12 9 12 14Z" fill="#c8e6c9" stroke="#a5d6a7" stroke-width="1"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
         
-        st.markdown("""
-        <div class="summary-card tinggi">
-            <div class="card-header">
-                <span class="icon-tinggi">🟢</span>
-                <h4>Zona Potensial Tinggi</h4>
-            </div>
-            <p>9 Kecamatan (33.33%)</p>
-            <div class="produksi-text">Produksi<br><b>512.300 Ton</b></div>
+    # ==========================================
+    # 4. ALERT SECTION
+    # ==========================================
+    st.markdown("""
+    <div class="alert-card">
+        <div class="alert-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
         </div>
-        
-        <div class="summary-card sedang">
-            <div class="card-header">
-                <span class="icon-sedang">🟡</span>
-                <h4>Zona Potensial Sedang</h4>
-            </div>
-            <p>10 Kecamatan (37.04%)</p>
-            <div class="produksi-text">Produksi<br><b>436.800 Ton</b></div>
+        <div class="alert-content">
+            <p class="alert-title">Catatan Visualisasi</p>
+            <p class="alert-text">Warna pada area menunjukkan tingkat potensi produksi tanaman pangan. <br>Klik pada wilayah kecamatan untuk melihat detail data dan karakteristik pada zona tersebut.</p>
         </div>
-
-        <div class="summary-card rendah">
-            <div class="card-header">
-                <span class="icon-rendah">🟠</span>
-                <h4>Zona Potensial Rendah</h4>
-            </div>
-            <p>5 Kecamatan (18.52%)</p>
-            <div class="produksi-text">Produksi<br><b>202.100 Ton</b></div>
-        </div>
-        
-        <div class="summary-card sangat-rendah">
-            <div class="card-header">
-                <span class="icon-sangat-rendah">🔴</span>
-                <h4>Zona Potensial Sangat Rendah</h4>
-            </div>
-            <p>3 Kecamatan (11.11%)</p>
-            <div class="produksi-text">Produksi<br><b>98.800 Ton</b></div>
-        </div>
-        """, unsafe_allow_html=True)
+    </div>
+    """, unsafe_allow_html=True)
 
     show_footer()
 
