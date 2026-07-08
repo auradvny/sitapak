@@ -1,9 +1,101 @@
 /* ========================================================
-   HERO SECTION OVERRIDE
+   HERO SECTION (Diambil dari zonasi.css agar seragam)
 ======================================================== */
 .hero-wrapper {
-    margin-top: -25px !important; 
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #e0efe1 0%, #bce0bf 100%);
+    padding: 50px 60px;
+    
+    /* Margin sama persis dengan peta zonasi agar pas dengan navbar */
+    margin-top: -35px !important; 
+    margin-bottom: 30px;
+    
+    box-shadow: 0 10px 30px rgba(22, 58, 46, 0.05);
+    position: relative;
+    overflow: hidden;
+    width: 100%; /* Memanfaatkan 100% dari block-container global */
 }
+
+/* Ornamen Background */
+.hero-wrapper::before {
+    content: "";
+    position: absolute;
+    right: -100px;
+    bottom: -150px;
+    width: 650px;
+    height: 650px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 100%);
+    border-radius: 43% 57% 33% 67% / 43% 35% 65% 57%; 
+    z-index: 1;
+    transform: rotate(-15deg);
+}
+
+.hero-wrapper::after {
+    content: "";
+    position: absolute;
+    right: 150px;
+    top: -100px;
+    width: 400px;
+    height: 400px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.1) 100%);
+    border-radius: 56% 44% 63% 37% / 37% 55% 45% 63%;
+    z-index: 1;
+}
+
+.hero-left { 
+    max-width: 600px; 
+    z-index: 2; 
+    position: relative; 
+}
+
+/* Styling Badge & Text */
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #e8f5e9;
+    color: #1b5e20;
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-size: 15px;     
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-top: 15px; 
+    margin-bottom: 12px;
+}
+
+.hero-wrapper .hero-left .hero-title {
+    font-size: 58px;    
+    font-weight: 900;
+    color: #0b3d17 !important; 
+    line-height: 1.05; 
+    margin-bottom: 12px; 
+    margin-top: 0;
+    text-transform: uppercase;
+}
+
+.hero-wrapper .hero-left .hero-title .subtitle {
+    font-size: 42px;    
+    font-weight: 700;
+    color: #1e293b !important; 
+    text-transform: none;
+    display: block;
+    margin-top: 5px;
+}
+
+.hero-desc { 
+    font-size: 20px;     
+    color: #475569; 
+    line-height: 1.7;    
+    margin-top: 0;
+    margin-bottom: 20px; 
+    font-weight: 400;
+    max-width: 98%; 
+}
+
+/* Penyesuaian text hero (Override agar muat kalau kepanjangan) */
 .hero-wrapper .hero-left h1.hero-title {
     font-size: 42px; 
 }
@@ -12,25 +104,20 @@
 }
 
 /* ========================================================
-   LAYOUT PADDING (Margin Kanan Kiri untuk Konten)
+   KOLOM KIRI & KANAN: MAIN LAYOUT WRAPPER
 ======================================================== */
+/* Menambahkan padding responsif pada container utama yang membungkus Filter dan Grafik */
 div[data-testid="stHorizontalBlock"]:has(.filter-title) {
-    padding-left: 50px !important;
-    padding-right: 50px !important;
+    padding-left: clamp(20px, 4vw, 60px) !important;
+    padding-right: clamp(20px, 4vw, 60px) !important;
+    width: 100% !important;
     box-sizing: border-box !important;
+    gap: clamp(10px, 1.5vw, 20px) !important;
 }
 
-div[data-testid="stVerticalBlock"]:has(.bottom-grid) {
-    padding-left: 50px !important;
-    padding-right: 50px !important;
-    box-sizing: border-box !important;
-}
-/* ========================================================
-   KOLOM KIRI: FILTER CARD
-======================================================== */
+/* Kolom Kiri: Filter Card */
 div[data-testid="stColumn"]:has(.filter-title),
-div[data-testid="column"]:has(.filter-title),
-div[data-testid="stHorizontalBlock"]:has(.filter-title) > div:nth-child(1) {
+div[data-testid="column"]:has(.filter-title) {
     background-color: #ffffff !important;
     padding: 24px 20px !important;
     border-radius: 12px !important;
@@ -54,15 +141,13 @@ div[data-testid="stHorizontalBlock"]:has(.filter-title) > div:nth-child(1) {
 }
 .info-icon { font-size: 18px; }
 
-/* Override label radio button */
 div.row-widget.stRadio > div[role="radiogroup"] > label {
     font-size: 14px;
     color: #334155;
     margin-bottom: 8px;
 }
-/* ========================================================
-   KOLOM KANAN: GRAFIK CARD
-======================================================== */
+
+/* Kolom Kanan: Grafik Card */
 div[data-testid="stVerticalBlockBorderWrapper"]:has(.chart-title) {
     background-color: #ffffff !important;
     border-radius: 12px !important;
@@ -71,10 +156,10 @@ div[data-testid="stVerticalBlockBorderWrapper"]:has(.chart-title) {
     padding: 20px !important;
 }
 
-/* Memastikan elemen inner tidak menimpa background putih */
 div[data-testid="stVerticalBlockBorderWrapper"]:has(.chart-title) > div {
     background-color: transparent !important;
 }
+
 /* ========================================================
    KOLOM KANAN: KPI CARDS
 ======================================================== */
@@ -128,7 +213,6 @@ div[data-testid="stVerticalBlockBorderWrapper"]:has(.chart-title) > div {
     color: #94a3b8;
     font-weight: 400;
 }
-
 /* ========================================================
    BOTTOM SECTION: MODEL & INTERPRETASI
 ======================================================== */
@@ -137,79 +221,8 @@ div[data-testid="stVerticalBlockBorderWrapper"]:has(.chart-title) > div {
     grid-template-columns: 1fr 1fr;
     gap: 20px;
     margin-top: 30px;
-    padding: 0 30px; /* Sejajarkan dengan layout atas */
-}
-.model-card, .interpret-card {
-    background: #ffffff;
-    padding: 24px;
-    border-radius: 12px;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-}
-.mc-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 20px;
-}
-.mc-icon {
-    background: #1b5e20;
-    color: white;
-    padding: 8px;
-    border-radius: 8px;
-    font-size: 18px;
-}
-.mc-header h4 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-    color: #1e293b;
-}
-.mc-stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-}
-.stat-item p {
-    font-size: 12px;
-    color: #64748b;
-    margin: 0 0 5px 0;
-}
-.stat-item h3 {
-    font-size: 18px;
-    font-weight: 700;
-    color: #0f172a;
-    margin: 0;
-}
-.badge-green {
-    background: #dcfce7;
-    color: #166534 !important;
-    padding: 4px 8px;
-    border-radius: 6px;
-    display: inline-block;
-    font-size: 16px !important;
-}
-
-.interpret-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-.interpret-list li {
-    position: relative;
-    padding-left: 24px;
-    margin-bottom: 12px;
-    font-size: 14px;
-    color: #475569;
-    line-height: 1.5;
-}
-.interpret-list li::before {
-    content: "✓";
-    position: absolute;
-    left: 0;
-    top: 0;
-    color: #16a34a;
-    font-weight: bold;
+    /* PERBAIKAN: Menggunakan clamp agar responsif, bukan 50px statis */
+    padding: 0 clamp(20px, 4vw, 60px); 
 }
 
 /* ========================================================
@@ -222,9 +235,57 @@ div[data-testid="stVerticalBlockBorderWrapper"]:has(.chart-title) > div {
     border: 1px solid #bbf7d0;
     border-radius: 12px;
     padding: 20px;
-    margin: 20px 30px 40px 30px;
+    /* PERBAIKAN: Menggunakan clamp pada margin kiri dan kanan */
+    margin: 20px clamp(20px, 4vw, 60px) 40px; 
     color: #166534;
 }
 .catatan-icon { font-size: 24px; }
 .catatan-content strong { font-size: 15px; display: block; margin-bottom: 5px; }
 .catatan-content p { font-size: 14px; margin: 0; line-height: 1.5; }
+
+/* ========================================================
+   RESPONSIVE DESIGN (MOBILE & TABLET)
+======================================================== */
+@media (max-width: 768px) {
+    /* Main Layout */
+    div[data-testid="stHorizontalBlock"]:has(.filter-title) {
+        flex-direction: column !important;
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+        gap: 15px !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.filter-title) > div[data-testid="stColumn"] {
+        width: 100% !important;
+        min-width: 100% !important;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr); /* Berubah jadi 2 kolom di tablet/mobile */
+        gap: 12px;
+    }
+
+    /* Bottom Section */
+    .bottom-grid {
+        grid-template-columns: 1fr; /* Berubah jadi 1 kolom ke bawah */
+        padding: 0 20px;
+    }
+    
+    .mc-stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    .catatan-box {
+        margin: 20px 20px 30px 20px !important;
+        padding: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    /* KPI Cards untuk layar smartphone sangat kecil */
+    .kpi-grid {
+        grid-template-columns: 1fr; 
+    }
+}

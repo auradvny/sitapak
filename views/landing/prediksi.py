@@ -23,8 +23,14 @@ def show_prediksi():
     st.markdown("""
         <div class="hero-wrapper">
             <div class="hero-left">
-                <h1 class="hero-title">Prediksi Produksi<br><span><span>Tanaman Pangan</span></span></h1>
-                <p class="hero-desc">Kabupaten Banyumas, Jawa Tengah.<br>Prediksi dilakukan menggunakan metode ARIMA berdasarkan data historis produksi tahun 2010-2024.</p>                
+                <div class="hero-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                    </svg> 
+                    ANALISIS PREDIKSI
+                </div>
+                <div class="hero-title">Prediksi Produksi<br><span class="subtitle">Tren Tanaman Pangan</span></div>
+                <p class="hero-desc">Proyeksi hasil produksi tanaman pangan di masa depan berdasarkan analisis pola data historis menggunakan pendekatan ARIMA.</p>                
             </div>
         </div>
     """, unsafe_allow_html=True)
@@ -41,7 +47,7 @@ def show_prediksi():
         
         komoditas = st.selectbox(
             "Pilih Komoditas", 
-            ["Total Seluruh Tanaman Pangan", "Padi", "Jagung", "Kedelai", "Ubi Kayu"]
+            ["Total Seluruh Tanaman Pangan", "Padi Sawah", "Jagung", "Kedelai", "Ubi Kayu", "Ubi Jalar", "Padi Ladang"]
         )
         
         st.markdown("<br>", unsafe_allow_html=True)
@@ -68,14 +74,14 @@ def show_prediksi():
                 <div class="kpi-card">
                     <div class="kpi-header">
                         <span class="icon green-bg">📊</span>
-                        <span class="kpi-label">Produksi Aktual 2024</span>
+                        <span class="kpi-label">Produksi Aktual 2025</span>
                     </div>
                     <div class="kpi-value">1,220,000 <span class="unit">Ton</span></div>
                 </div>
                 <div class="kpi-card">
                     <div class="kpi-header">
                         <span class="icon green-bg">📈</span>
-                        <span class="kpi-label">Prediksi 2025</span>
+                        <span class="kpi-label">Prediksi 2026</span>
                     </div>
                     <div class="kpi-value">1,283,000 <span class="unit">Ton</span></div>
                     <div class="kpi-trend up">▲ 5.2% <span>dari 2024</span></div>
@@ -83,7 +89,7 @@ def show_prediksi():
                 <div class="kpi-card">
                     <div class="kpi-header">
                         <span class="icon green-bg">📈</span>
-                        <span class="kpi-label">Prediksi 2026</span>
+                        <span class="kpi-label">Prediksi 2027</span>
                     </div>
                     <div class="kpi-value">1,350,000 <span class="unit">Ton</span></div>
                     <div class="kpi-trend up">▲ 10.6% <span>dari 2024</span></div>
@@ -91,7 +97,7 @@ def show_prediksi():
                 <div class="kpi-card">
                     <div class="kpi-header">
                         <span class="icon green-bg">📈</span>
-                        <span class="kpi-label">Prediksi 2027</span>
+                        <span class="kpi-label">Prediksi 2028</span>
                     </div>
                     <div class="kpi-value">1,418,000 <span class="unit">Ton</span></div>
                     <div class="kpi-trend up">▲ 16.2% <span>dari 2024</span></div>
