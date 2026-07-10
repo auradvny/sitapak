@@ -56,7 +56,7 @@ def show_navbar():
 
     with col_m3:
 
-        if st.button("Peta Zonasi", key="zonasi", use_container_width=True):
+        if st.button("Zonasi Wilayah", key="zonasi", use_container_width=True):
 
             st.session_state.public_page = "zonasi"
 
@@ -118,7 +118,7 @@ def show_navbar():
 
            
 
-        if st.button("🗺️ Peta Zonasi", key="mob_zonasi", use_container_width=True):
+        if st.button("🗺️ Zonasi Wilayah", key="mob_zonasi", use_container_width=True):
 
             st.session_state.public_page = "zonasi"
 

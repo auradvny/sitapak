@@ -581,10 +581,25 @@ div[data-testid="stColumn"]:has(.summary-wrapper) div[data-testid="stMarkdownCon
     }
     
     /* ALERT SECTION */
-    .alert-icon { width: 36px !important; height: 36px !important; }
-    .alert-icon svg { width: 18px !important; height: 18px !important; }
-    .alert-title { font-size: 14px !important; }
-    .alert-text { font-size: 13px !important; line-height: 1.5 !important; }
+    .alert-icon { 
+        width: 36px !important; 
+        height: 36px !important; 
+    }
+    
+    .alert-icon svg { 
+        width: 18px !important; 
+        height: 18px !important; 
+    }
+    
+    .alert-title { 
+        font-size: 14px !important; 
+    }
+    
+    .alert-text { 
+        font-size: 13px !important; 
+        line-height: 1.5 !important; 
+    }
+    
     .alert-card {
         padding: 16px !important;
         gap: 12px !important;

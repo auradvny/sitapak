@@ -65,7 +65,7 @@ if not st.session_state.logged_in:
         ),
 
         "zonasi": st.Page(
-            "views/landing/peta_zonasi.py",
+            "views/landing/zonasi.py",
             title="Peta Zonasi"
         ),
 

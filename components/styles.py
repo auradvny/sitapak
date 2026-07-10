@@ -32,7 +32,7 @@ def load_beranda_css():
         st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
 def load_zonasi_css():
-    # Halaman Peta Zonasi
+    # Halaman Zonasi Wilayah
     with open("assets/zonasi.css", encoding="utf-8") as f:
         st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 

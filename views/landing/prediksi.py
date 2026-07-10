@@ -40,16 +40,15 @@ def show_prediksi():
     # ==========================================
     col_filter, col_main = st.columns([1, 3], gap="large")
 
+    # --- KOLOM KIRI ---
     with col_filter:
         st.markdown("<div class='filter-title'>Filter Prediksi</div>", unsafe_allow_html=True)
         
-        # --- KOLOM KIRI ---
         komoditas = st.selectbox(
             "Pilih Komoditas", 
             ["🌿 Total Seluruh Tanaman Pangan", "Padi Sawah", "Jagung", "Kedelai", "Ubi Kayu", "Ubi Jalar", "Padi Ladang"]
         )
         
-        # Ganti <br> dengan class spacer agar bisa dikontrol via CSS
         st.markdown("<div class='spacer-radio'></div>", unsafe_allow_html=True)
         
         target_tahun = st.radio(
@@ -147,14 +146,12 @@ def show_prediksi():
             </div>
             """, unsafe_allow_html=True)
         
-        # Buat kolom bersarang khusus untuk grafik agar bisa di-style persis seperti peta zonasi
         chart_col, = st.columns(1)
         
         with chart_col:
             st.markdown("<div class='chart-card-marker'></div>", unsafe_allow_html=True)
             st.markdown("<div class='chart-title'>Grafik Prediksi Produksi (2010 - 2027)</div>", unsafe_allow_html=True)
             
-            # Dummy data untuk line chart
             chart_data = pd.DataFrame(
                 np.random.randn(18, 2) * 100000 + 1000000,
                 columns=['Data Aktual', 'Hasil Prediksi'],
@@ -164,107 +161,47 @@ def show_prediksi():
             st.line_chart(chart_data, color=["#1b5e20", "#f59e0b"], height=320)
 
     # ==========================================
-    # 3. BOTTOM SECTION (RINGKASAN & INTERPRETASI)
+    # 3. BOTTOM SECTION (INTERPRETASI & CATATAN)
     # ==========================================
     st.markdown("<div class='bottom-marker'></div>", unsafe_allow_html=True)
     
     st.markdown("""
-        <div class="bottom-grid">
-            <div class="model-card">
-                <div class="mc-header">
-                    <div class="mc-icon">🧮</div>
-                    <div class="mc-title">Ringkasan Model ARIMA</div>
+        <div class="unified-bottom-card">
+            <div class="interpretasi-section">
+                <div class="section-header">
+                    <div class="icon-circle green-dark">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="20" x2="18" y2="10"></line>
+                            <line x1="12" y1="20" x2="12" y2="4"></line>
+                            <line x1="6" y1="20" x2="6" y2="14"></line>
+                            <polyline points="4 7 10 3 16 7 20 5"></polyline>
+                        </svg>
+                    </div>
+                    <div class="section-title">Interpretasi Hasil Prediksi</div>
                 </div>
-                <div class="mc-stats">
-                    <div class="stat-item">
-                        <p>Model Terbaik</p>
-                        <div class="stat-value highlight">ARIMA (1,1,1)</div>
-                    </div>
-                    <div class="stat-item">
-                        <p>AIC</p>
-                        <div class="stat-value">2,345.67</div>
-                    </div>
-                    <div class="stat-item">
-                        <p>MAPE</p>
-                        <div class="stat-value">6.41%</div>
-                    </div>
-                    <div class="stat-item">
-                        <p>Akurasi Model</p>
-                        <div class="stat-value badge-green">93.59%</div>
-                    </div>
-                </div>
-            </div>
-            <div class="interpret-card">
-                <div class="mc-header">
-                    <div class="mc-icon">📊</div>
-                    <div class="mc-title">Interpretasi Hasil Prediksi</div>
-                </div>
-                <ul class="interpret-list">
+                <ul class="custom-check-list">
                     <li>Produksi keseluruhan tanaman pangan diproyeksikan meningkat setiap tahun.</li>
-                    <li>Pada tahun 2026, produksi diprediksi mencapai 1,350,000 Ton (+10.6% dibanding 2024).</li>
+                    <li>Pada tahun 2026, produksi diprediksi mencapai 1.350.000 Ton (+10,6% dibanding 2024).</li>
+                    <li>Pada tahun 2027, produksi diprediksi mencapai 1.418.000 Ton (+16,2% dibanding 2024).</li>
                     <li>Hasil prediksi dapat digunakan sebagai acuan perencanaan dan pengambilan kebijakan pertanian.</li>
                 </ul>
             </div>
-        </div>
-        """, unsafe_allow_html=True)
-    # ==========================================
-    # 3. BOTTOM SECTION (RINGKASAN & INTERPRETASI)
-    # ==========================================
-    st.markdown("<div class='bottom-marker'></div>", unsafe_allow_html=True)
-    
-    st.markdown("""
-        <div class="bottom-grid">
-            <div class="model-card">
-                <div class="mc-header">
-                    <div class="mc-icon">🧮</div>
-                    <div class="mc-title">Ringkasan Model ARIMA</div>
+            <div class="vertical-divider"></div>            
+            <div class="catatan-section">
+                <div class="section-header">
+                    <div class="icon-circle green-light">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
+                    </div>
+                    <div class="section-title">Catatan</div>
                 </div>
-                <div class="mc-stats">
-                    <div class="stat-item">
-                        <p>Model Terbaik</p>
-                        <div class="stat-value highlight">ARIMA (1,1,1)</div>
-                    </div>
-                    <div class="stat-item">
-                        <p>AIC</p>
-                        <div class="stat-value">2,345.67</div>
-                    </div>
-                    <div class="stat-item">
-                        <p>MAPE</p>
-                        <div class="stat-value">6.41%</div>
-                    </div>
-                    <div class="stat-item">
-                        <p>Akurasi Model</p>
-                        <div class="stat-value badge-green">93.59%</div>
-                    </div>
-                </div>
-            </div>
-            <div class="interpret-card">
-                <div class="mc-header">
-                    <div class="mc-icon">📊</div>
-                    <div class="mc-title">Interpretasi Hasil Prediksi</div>
-                </div>
-                <ul class="interpret-list">
-                    <li>Produksi keseluruhan tanaman pangan diproyeksikan meningkat setiap tahun.</li>
-                    <li>Pada tahun 2026, produksi diprediksi mencapai 1,350,000 Ton (+10.6% dibanding 2024).</li>
-                    <li>Hasil prediksi dapat digunakan sebagai acuan perencanaan dan pengambilan kebijakan pertanian.</li>
-                </ul>
-            </div>
-        </div>
-        
-        <div class="catatan-card">
-            <div class="catatan-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                </svg>
-            </div>
-            <div class="catatan-content">
-                <p class="catatan-title">Catatan</p>
                 <p class="catatan-text">Prediksi ini bersifat estimasi berdasarkan pola data historis dan dapat berubah sesuai kondisi faktual di lapangan seperti cuaca, luas tanam, dan kebijakan pemerintah.</p>
             </div>
         </div>
-        """, unsafe_allow_html=True)
+    """, unsafe_allow_html=True)
 
     show_footer()
 
