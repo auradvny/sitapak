@@ -1,162 +1,277 @@
 /* ========================================================
-   RESIK-RESIK ELEMEN BAWAAN 
-======================================================== */
-#MainMenu, footer, .stDeployButton, .stAppDeployButton,
-[data-testid="stToolbar"], header[data-testid="stHeader"], 
-section[data-testid="stSidebar"] {
-    display: none !important;
-}
-
-/* Jarak antar elemen dikembalikan ke batas wajar agar tidak bertabrakan */
-div[data-testid="stVerticalBlock"] {
-    gap: 0.8rem !important; 
-}
-
-/* ========================================================
-   LATAR BELAKANG GRADASI HIJAU HALUS
+   BACKGROUND PROFESSIONAL & PREMIUM
 ======================================================== */
 .stApp {
-    background: linear-gradient(135deg, #eaf5e9 0%, #c8e6c9 100%) !important;
+    /* Background keabu-abuan bersih ala SaaS modern */
+    background-color: #f4f7f6 !important;
+    background-image: radial-gradient(circle at 10% 20%, rgba(216, 241, 230, 0.4) 0%, rgba(244, 247, 246, 1) 90%) !important;
 }
 
 /* ========================================================
-   KOTAK KARTU LOGIN UTAMA
+   CARD UTAMA (Lebih Rapat & Elegan)
 ======================================================== */
 .block-container {
-    max-width: 480px !important; 
-    background-color: #ffffff !important; 
-    padding: 40px 45px !important;
-    border-radius: 20px !important; 
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08) !important; 
-    margin-top: 5vh !important; 
-    margin-bottom: 5vh !important;
-    position: relative;
+    max-width: 440px !important;
+    min-height: auto !important;
+    background-color: #ffffff !important;
+    border-radius: 16px !important;
+    padding: 35px 35px 40px 35px !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0,0,0,0.02) !important;
+    margin: 6vh auto !important;
+    display: block !important;
 }
 
-/* Tulisan Copyright di luar kotak (Sesuai referensi) */
-.block-container::after {
-    content: "© 2026 Sistem Informasi Tanaman Pangan Kabupaten Banyumas. All rights reserved.";
-    position: absolute;
-    bottom: -40px;
-    left: 0;
-    right: 0;
+/* ========================================================
+   MENGATASI JARAK JAUH BAWAAN STREAMLIT (TIGHTEN GAPS)
+======================================================== */
+div[data-testid="stVerticalBlock"] > div {
+    gap: 0.2rem !important;
+}
+
+div[data-testid="stElementContainer"] {
+    margin-bottom: 0px !important; 
+}
+
+/* ========================================================
+   HEADER & TEKS (Lebih Rapat & Bersebelahan)
+======================================================== */
+.login-header {
     text-align: center;
-    color: #6b7280;
-    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+.logo-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.logo-icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.logo-text-block {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    justify-content: center;
+}
+
+.logo-title {
+    color: #2e8b57 !important; 
+    font-size: 24px !important; 
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    letter-spacing: 0.5px;
+}
+
+.logo-subtitle {
+    color: #2c3e50 !important; 
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    letter-spacing: 2px;
+    margin-top: 4px;
+}
+
+.welcome-title {
+    color: #14532D !important;
+    font-size: 20px !important; 
+    font-weight: 700 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0px !important; 
+    display: block !important;
+}
+
+.welcome-subtitle {
+    color: #64748B !important;
+    font-size: 13.5px !important;
+    line-height: 1.4 !important;
+    margin-top: 2px !important;
+    margin-bottom: 0 !important;
 }
 
 /* ========================================================
-   TYPOGRAPHY (Header)
+   INPUT FIELD (FIX BORDER ICON MATA)
 ======================================================== */
-.login-header { text-align: center; margin-bottom: 5px; }
-.icon-wrapper { 
-    background: #f1f8f1; 
-    width: 70px; height: 70px; 
-    border-radius: 50%; 
-    margin: 0 auto 15px auto; 
-    display: flex; align-items: center; justify-content: center; 
-    border: 1px solid #c8e6c9;
+div[data-testid="stTextInput"] {
+    margin-bottom: -5px !important; 
 }
-.main-title { font-size: 28px !important; font-weight: 800 !important; color: #1b5e20 !important; margin: 0 0 5px 0 !important; letter-spacing: 0.5px; }
-.sub-title { font-size: 13px !important; color: #6b7280 !important; margin: 0 0 25px 0 !important; }
-.login-title { font-size: 24px !important; font-weight: 700 !important; color: #1f2937 !important; margin: 0 0 8px 0 !important; }
-.login-desc { font-size: 14px !important; color: #6b7280 !important; margin: 0 !important; line-height: 1.5 !important; }
 
-/* ========================================================
-   MEMAKSA INPUTAN MENJADI PUTIH (ANTI DARK-MODE)
-======================================================== */
-/* Styling Label Bawaan Streamlit */
 div[data-testid="stTextInput"] label p {
-    font-size: 14px !important; 
-    font-weight: 700 !important; 
-    color: #1f2937 !important; 
-    margin-bottom: 5px !important;
+    font-weight: 600 !important;
+    color: #2c3e50 !important;
+    font-size: 13.5px !important;
+    margin-bottom: 2px !important; 
 }
 
-/* Styling Kotak Input */
-div[data-baseweb="input"] > div {
-    background-color: #ffffff !important;
-    border: 1px solid #d1d5db !important;
+/* 1. Warna dasar form abu-abu (Outer Container) */
+div[data-testid="stTextInput"] div[data-baseweb="input"] {
     border-radius: 8px !important;
-    padding: 4px 10px !important;
+    border: 1px solid #d1d5db !important;
+    background-color: #f8f9fa !important;
+    overflow: hidden !important; 
+    transition: all 0.3s ease !important;
 }
-/* Styling Teks Input */
-div[data-baseweb="input"] input {
-    color: #1f2937 !important;
+
+/* 2. Efek saat form diklik (Fokus) menjadi putih & border hijau */
+div[data-testid="stTextInput"] div[data-baseweb="input"]:focus-within {
+    border-color: #2a7c44 !important;
+    box-shadow: 0 0 0 2px rgba(42, 124, 68, 0.2) !important;
     background-color: #ffffff !important;
+}
+
+/* 3. MEMPERBAIKI CELAH PUTIH: Jadikan SEMUA lapisan dalam transparan */
+div[data-testid="stTextInput"] div[data-baseweb="input"] div {
+    background-color: transparent !important;
+}
+
+div[data-testid="stTextInput"] input {
+    border: none !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+    padding: 10px 14px !important;
     font-size: 14px !important;
-    -webkit-text-fill-color: #1f2937 !important; /* Paksa teks gelap */
+    color: #2c3e50 !important;
 }
-/* Saat input diklik/aktif */
-div[data-baseweb="input"] > div:focus-within {
-    border-color: #1b5e20 !important;
-    box-shadow: 0 0 0 1px #1b5e20 !important;
+
+div[data-testid="stTextInput"] div[data-baseweb="input"] button {
+    background-color: transparent !important;
 }
 
 /* ========================================================
-   MEMAKSA CHECKBOX MENJADI PUTIH/HIJAU
+   CHECKBOX & LUPA PASSWORD
 ======================================================== */
+div[data-testid="stCheckbox"] {
+    margin-top: 4px !important; /* Posisi vertikal agar sejajar dengan Lupa password */
+}
+
+/* Memodifikasi jarak (gap) bawaan Streamlit pada label checkbox */
+div[data-testid="stCheckbox"] label {
+    gap: 0.3rem !important; /* Mengecilkan jarak bawaan antara kotak dan teks */
+}
+
 div[data-testid="stCheckbox"] label p {
-    font-size: 13px !important;
-    color: #4b5563 !important;
-    margin-top: 5px !important;
+    color: #7f8c8d !important;
+    font-size: 12.5px !important;
+    margin-top: 3px !important;
+    margin-left: -10px !important; /* <--- Menarik teks ke kiri agar menempel dengan kotak */
 }
-div[data-testid="stCheckbox"] div[role="checkbox"] {
-    background-color: #ffffff !important;
-    border-color: #d1d5db !important;
-    border-radius: 4px !important;
+
+.forgot-pwd {
+    text-align: right;
+    margin-top: 8px; /* <--- Dinaikkan dari sebelumnya 8px agar sejajar dengan checkbox */
 }
-div[data-testid="stCheckbox"] div[aria-checked="true"] {
-    background-color: #1b5e20 !important;
-    border-color: #1b5e20 !important;
+
+.forgot-pwd a {
+    color: #2a7c44;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
 }
-.forgot-link { color: #1b5e20 !important; font-size: 13px !important; font-weight: 600 !important; text-decoration: none !important; }
+
+.forgot-pwd a:hover {
+    text-decoration: underline;
+}
 
 /* ========================================================
-   KUSTOMISASI TOMBOL
+   BUTTONS (LOGIN & KEMBALI)
 ======================================================== */
 button[kind="primary"] {
-    background-color: #277e38 !important; 
-    color: #ffffff !important;
+    background-color: #16a34a !important; 
+    color: white !important;
     border-radius: 8px !important;
+    padding: 10px 0 !important;
+    font-weight: 600 !important;
+    font-size: 14.5px !important;
     border: none !important;
-    padding: 20px !important; 
-    transition: all 0.3s ease !important;
-    margin-top: 5px !important;
+    margin-top: -10px !important;
 }
-button[kind="primary"] p { font-size: 16px !important; color: #ffffff !important; font-weight: 700 !important; }
-button[kind="primary"]:hover { background-color: #1b5e20 !important; }
 
-button[kind="secondary"] {
-    background-color: #ffffff !important;
-    color: #4b5563 !important;
-    border: 1px solid #d1d5db !important;
-    border-radius: 8px !important;
-    padding: 20px !important;
-    transition: all 0.3s ease !important;
-    margin-top: -5px !important;
+button[kind="primary"]:hover {
+    background-color: #15803d !important; 
 }
-button[kind="secondary"] p { font-size: 14px !important; color: #4b5563 !important; font-weight: 700 !important; }
-button[kind="secondary"]:hover { background-color: #f9fafb !important; border-color: #9ca3af !important; }
+
+/* --- TAMPILAN BARU TOMBOL KEMBALI --- */
+button[kind="secondary"] {
+    background-color: white !important;
+    color: #16a34a !important; /* Teks warna hijau tema */
+    border: 1.5px solid #16a34a !important; /* Garis tepi hijau */
+    border-radius: 8px !important;
+    padding: 10px 0 !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    transition: all 0.3s ease !important; /* Efek transisi halus */
+}
+
+button[kind="secondary"]:hover {
+    background-color: #f0fdf4 !important; /* Latar hijau sangat muda saat disorot */
+    color: #15803d !important; /* Teks sedikit lebih gelap */
+    border-color: #15803d !important;
+    box-shadow: 0 4px 6px -1px rgba(22, 163, 74, 0.1), 0 2px 4px -1px rgba(22, 163, 74, 0.06) !important; /* Bayangan tipis */
+}
+
+/* Divider "ATAU" */
+.divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin-top: 2px !important;    /* <--- Dinaikkan agar lebih dekat ke tombol MASUK */
+    margin-bottom: 15px !important; /* <--- Menjaga jarak dengan tombol di bawahnya */
+    color: #9ca3af;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.divider span {
+    padding: 0 12px;
+}
 
 /* ========================================================
-   FOOTER PERINGATAN (Akses Terbatas)
+   INFO BOX (Akses Terbatas) - DESAIN BARU MENGKILAP
 ======================================================== */
-.login-footer { 
-    display: flex; 
-    align-items: center; 
-    background: #f8fafc; 
-    padding: 16px; 
-    border-radius: 10px; 
-    margin-top: 25px; 
-    border: 1px solid #e5e7eb;
+.info-box {
+    background-color: #f0fdf4; /* Latar belakang hijau sangat muda agar segar */
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center; /* Memastikan ikon dan teks sejajar di tengah secara vertikal */
+    margin-top: 25px; /* Memberi ruang nafas ekstra dari tombol di atasnya */
+    border: 1px solid #bbf7d0; /* Garis tepi hijau tipis di semua sisi */
+    border-left: 5px solid #16a34a; /* Aksen garis tebal di kiri agar SANGAT mencolok */
+    box-shadow: 0 4px 10px -2px rgba(22, 163, 74, 0.1); /* Efek bayangan hijau menyala tipis */
 }
-.footer-icon { 
-    background: #e8f5e9; 
-    width: 38px; height: 38px; 
-    border-radius: 50%; 
-    display: flex; align-items: center; justify-content: center; 
-    margin-right: 14px; flex-shrink: 0; 
+
+.info-icon {
+    margin-right: 15px;
+    margin-top: 0px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #dcfce7; /* Lingkaran hijau di belakang ikon */
+    padding: 8px;
+    border-radius: 50%; /* Membuat background ikon menjadi bulat sempurna */
 }
-.footer-text { font-size: 13px; color: #6b7280; line-height: 1.4; text-align: left; }
-.footer-text strong { color: #1f2937; font-size: 14px;}
+
+.info-text {
+    color: #15803d; /* Warna teks diubah menjadi hijau gelap agar mudah dibaca dan senada */
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.info-title {
+    color: #14532d; /* Judul lebih gelap agar kontras */
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.2px;
+}

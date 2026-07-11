@@ -22,8 +22,8 @@ header[data-testid="stHeader"] .stActionButton {
 }
 
 .stApp {
-    /* background: linear-gradient(180deg, #f8faf8 0%, #eef8ef 100%); */
-background: red;
+    background: linear-gradient(180deg, #f8faf8 0%, #eef8ef 100%);
+/* background: red; */
 }
 
 /* ========================================================
