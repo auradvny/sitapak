@@ -18,16 +18,8 @@ def load_css():
             unsafe_allow_html=True
         )
 
-def load_login_css():
-    # Halaman Login
-    with open("assets/login.css", encoding="utf-8") as f:
-        st.markdown(
-            f"<style>{f.read()}</style>",
-            unsafe_allow_html=True
-        )
-
 def load_beranda_css():
-    # Beranda Dashboard
+    # Halaman Beranda
     with open("assets/beranda.css", encoding="utf-8") as f:
         st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
@@ -39,4 +31,17 @@ def load_zonasi_css():
 def load_prediksi_css():
     # Halaman Prediksi Produksi
     with open("assets/prediksi.css", encoding="utf-8") as f:
+        st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+
+def load_login_css():
+    # Halaman Login
+    with open("assets/login.css", encoding="utf-8") as f:
+        st.markdown(
+            f"<style>{f.read()}</style>",
+            unsafe_allow_html=True
+        )
+
+def load_footer2_css():
+    # Footer Halaman Login
+    with open("assets/footer2.css", encoding="utf-8") as f:
         st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
