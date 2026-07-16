@@ -1,24 +1,27 @@
 /* ========================================================
-   FOOTER HALAMAN LOGIN (NORMAL DOCUMENT FLOW DI LUAR CARD)
+   COLOR PALETTE
 ======================================================== */
-
-/* 1. Jadikan card putih sebagai patokan posisi dan beri jarak bawah */
-.block-container {
-    position: relative !important;
-    margin-bottom: 200px !important; /* Memberi ruang kosong di bawah card agar halaman bisa di-scroll untuk melihat footer */
+:root {
+    --footer-bg: #0b1d15;
+    --footer-text-main: #e2e8f0;
+    --footer-text-sub: #94a3b8;
 }
 
-/* 2. Keluarkan footer dari background putih dan posisikan di bawah card */
+/* ========================================================
+    FOOTER
+======================================================== */
+.block-container {
+    position: relative !important;
+}
+
 .login-footer-container {
     position: absolute;
-    top: calc(100% + 80px); /* Menjatuhkan posisi footer 80px di bawah garis akhir card putih */
+    top: calc(100% + 80px); 
     left: 50%;
-    margin-left: -50vw; /* Trik agar melebar penuh dari kiri ke kanan layar */
+    margin-left: -50vw;
     width: 100vw; 
-    
-    /* Tampilan balok footer */
-    background-color: #0b1d15; 
-    padding: 30px 15px;
+    background-color: var(--footer-bg); 
+    padding: 12px 15px; 
     text-align: center;
     z-index: 10;
 }
@@ -28,35 +31,34 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 2px; 
     font-family: sans-serif;
 }
 
 .login-footer-top {
-    color: #e2e8f0; 
+    color: var(--footer-text-main); 
     font-size: 14px;
     font-weight: 600;
     letter-spacing: 0.3px;
 }
 
 .login-footer-bottom {
-    color: #94a3b8; 
+    color: var(--footer-text-sub); 
     font-size: 13px;
     font-weight: 400;
     letter-spacing: 0.2px;
 }
 
 @media (max-width: 768px) {
-    .block-container {
-        margin-bottom: 160px !important;
-    }
     .login-footer-container {
-        top: calc(100% + 50px); /* Jarak footer lebih dekat ke card jika di HP */
-        padding: 20px 10px;
+        top: calc(100% + 50px); 
+        padding: 8px 10px;
     }
+
     .login-footer-top {
         font-size: 13px;
     }
+
     .login-footer-bottom {
         font-size: 11.5px;
     }

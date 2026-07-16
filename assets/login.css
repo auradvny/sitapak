@@ -1,6 +1,42 @@
 /* ========================================================
-   xxxx
+   COLOR PALETTE
 ======================================================== */
+:root {
+    --bg-main: #e8f5e9;
+    --color-white: #ffffff;
+    --text-dark: #2c3e50;
+    --text-gray-dark: #64748b;
+    --text-gray-med: #7f8c8d;
+    --text-gray-light: #9ca3af;
+    
+    --input-bg: #f8f9fa;
+    --input-border: #d1d5db;
+    --divider-line: #f3f4f6;
+
+    --green-grad-1: #2e7d32;
+    --green-grad-2: #81c784;
+    --green-grad-3: #a5d6a7;
+    --green-logo: #2e8b57;
+    --green-title: #14532d;
+    --green-focus: #2a7c44;
+    --green-primary: #16a34a;
+    --green-hover: #15803d;
+    
+    --info-bg: #f0fdf4;
+    --info-border: #bbf7d0;
+    --info-icon-bg: #dcfce7;
+
+    --shadow-black-1: rgba(0, 0, 0, 0.08);
+    --shadow-black-2: rgba(0, 0, 0, 0.02);
+    --shadow-green-focus: rgba(42, 124, 68, 0.2);
+    --shadow-green-btn-1: rgba(22, 163, 74, 0.1);
+    --shadow-green-btn-2: rgba(22, 163, 74, 0.06);
+}
+
+/* ========================================================
+   LOGIN
+======================================================== */
+
 header[data-testid="stHeader"] {
     display: none !important;
 }
@@ -9,27 +45,23 @@ header[data-testid="stHeader"] {
     visibility: hidden !important;
 }
 
-
-/* ========================================================
-   xxx 
-======================================================== */
 .stApp {
-    background-color: #e8f5e9 !important; 
+    background-color: var(--bg-main) !important; 
     background-image: 
-        radial-gradient(at 0% 0%, #ffffff 0%, transparent 60%),       
-        radial-gradient(at 100% 100%, #2e7d32 0%, transparent 75%),  
-        radial-gradient(at 0% 100%, #81c784 0%, transparent 60%),     
-        radial-gradient(at 90% 10%, #a5d6a7 0%, transparent 50%) !important;
+        radial-gradient(at 0% 0%, var(--color-white) 0%, transparent 60%),       
+        radial-gradient(at 100% 100%, var(--green-grad-1) 0%, transparent 75%),  
+        radial-gradient(at 0% 100%, var(--green-grad-2) 0%, transparent 60%),     
+        radial-gradient(at 90% 10%, var(--green-grad-3) 0%, transparent 50%) !important;
     background-attachment: fixed !important;
 }
 
 .block-container {
     max-width: 480px !important; 
     min-height: auto !important;
-    background-color: #ffffff !important;
+    background-color: var(--color-white) !important;
     border-radius: 16px !important;
     padding: 15px 40px 45px 40px !important; 
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0,0,0,0.02) !important;
+    box-shadow: 0 20px 40px var(--shadow-black-1), 0 1px 3px var(--shadow-black-2) !important;
     margin: 3vh auto !important; 
     display: block !important;
 }
@@ -73,7 +105,7 @@ div[data-testid="stElementContainer"] {
 }
 
 .logo-title {
-    color: #2e8b57 !important; 
+    color: var(--green-logo) !important; 
     font-size: 32px !important; 
     font-weight: 800 !important;
     line-height: 1 !important;
@@ -81,7 +113,7 @@ div[data-testid="stElementContainer"] {
 }
 
 .logo-subtitle {
-    color: #2c3e50 !important; 
+    color: var(--text-dark) !important; 
     font-size: 19px !important; 
     font-weight: 700 !important;
     line-height: 1 !important;
@@ -90,7 +122,7 @@ div[data-testid="stElementContainer"] {
 }
 
 .welcome-title {
-    color: #14532D !important;
+    color: var(--green-title) !important;
     font-size: 22px !important;
     font-weight: 700 !important;
     margin-top: 0 !important;
@@ -99,7 +131,7 @@ div[data-testid="stElementContainer"] {
 }
 
 .welcome-subtitle {
-    color: #64748B !important;
+    color: var(--text-gray-dark) !important;
     font-size: 14.5px !important; 
     line-height: 1.5 !important;
     margin-top: 4px !important;
@@ -115,23 +147,23 @@ div[data-testid="stTextInput"] {
 
 div[data-testid="stTextInput"] label p {
     font-weight: 600 !important;
-    color: #2c3e50 !important;
+    color: var(--text-dark) !important;
     font-size: 14.5px !important; 
     margin-bottom: -10px !important; 
 }
 
 div[data-testid="stTextInput"] div[data-baseweb="input"] {
     border-radius: 8px !important;
-    border: 1px solid #d1d5db !important;
-    background-color: #f8f9fa !important;
+    border: 1px solid var(--input-border) !important;
+    background-color: var(--input-bg) !important;
     overflow: hidden !important; 
     transition: all 0.3s ease !important;
 }
 
 div[data-testid="stTextInput"] div[data-baseweb="input"]:focus-within {
-    border-color: #2a7c44 !important;
-    box-shadow: 0 0 0 2px rgba(42, 124, 68, 0.2) !important;
-    background-color: #ffffff !important;
+    border-color: var(--green-focus) !important;
+    box-shadow: 0 0 0 2px var(--shadow-green-focus) !important;
+    background-color: var(--color-white) !important;
 }
 
 div[data-testid="stTextInput"] div[data-baseweb="input"] div {
@@ -144,7 +176,7 @@ div[data-testid="stTextInput"] input {
     background-color: transparent !important;
     padding: 12px 16px !important; 
     font-size: 15px !important; 
-    color: #2c3e50 !important;
+    color: var(--text-dark) !important;
 }
 
 div[data-testid="stTextInput"] div[data-baseweb="input"] button {
@@ -163,7 +195,7 @@ div[data-testid="stCheckbox"] label {
 }
 
 div[data-testid="stCheckbox"] label p {
-    color: #7f8c8d !important;
+    color: var(--text-gray-med) !important;
     font-size: 13.5px !important; 
     margin-top: 2px !important;
     margin-left: -8px !important; 
@@ -175,7 +207,7 @@ div[data-testid="stCheckbox"] label p {
 }
 
 .forgot-pwd a {
-    color: #2a7c44;
+    color: var(--green-focus);
     text-decoration: none;
     font-size: 13.5px; 
     font-weight: 600;
@@ -189,8 +221,8 @@ div[data-testid="stCheckbox"] label p {
    TOMBOL (LOGIN & KEMBALI)
 ======================================================== */
 button[kind="primary"] {
-    background-color: #16a34a !important; 
-    color: white !important;
+    background-color: var(--green-primary) !important; 
+    color: var(--color-white) !important;
     border-radius: 8px !important;
     padding: 12px 0 !important; 
     font-weight: 600 !important;
@@ -200,13 +232,13 @@ button[kind="primary"] {
 }
 
 button[kind="primary"]:hover {
-    background-color: #15803d !important; 
+    background-color: var(--green-hover) !important; 
 }
 
 button[kind="secondary"] {
-    background-color: white !important;
-    color: #16a34a !important; 
-    border: 1.5px solid #16a34a !important; 
+    background-color: var(--color-white) !important;
+    color: var(--green-primary) !important; 
+    border: 1.5px solid var(--green-primary) !important; 
     border-radius: 8px !important;
     padding: 12px 0 !important; 
     font-weight: 600 !important;
@@ -215,10 +247,10 @@ button[kind="secondary"] {
 }
 
 button[kind="secondary"]:hover {
-    background-color: #f0fdf4 !important; 
-    color: #15803d !important; 
-    border-color: #15803d !important;
-    box-shadow: 0 4px 6px -1px rgba(22, 163, 74, 0.1), 0 2px 4px -1px rgba(22, 163, 74, 0.06) !important; 
+    background-color: var(--info-bg) !important; 
+    color: var(--green-hover) !important; 
+    border-color: var(--green-hover) !important;
+    box-shadow: 0 4px 6px -1px var(--shadow-green-btn-1), 0 2px 4px -1px var(--shadow-green-btn-2) !important; 
 }
 
 /* Divider */
@@ -228,7 +260,7 @@ button[kind="secondary"]:hover {
     text-align: center;
     margin-top: 4px !important;    
     margin-bottom: 18px !important; 
-    color: #9ca3af;
+    color: var(--text-gray-light);
     font-size: 13px; 
     font-weight: 500;
 }
@@ -236,7 +268,7 @@ button[kind="secondary"]:hover {
 .divider::before, .divider::after {
     content: '';
     flex: 1;
-    border-bottom: 1px solid #f3f4f6;
+    border-bottom: 1px solid var(--divider-line);
 }
 
 .divider span {
@@ -247,15 +279,15 @@ button[kind="secondary"]:hover {
    INFO BOX 
 ======================================================== */
 .info-box {
-    background-color: #f0fdf4; 
+    background-color: var(--info-bg); 
     border-radius: 8px;
     padding: 16px 18px; 
     display: flex;
     align-items: center; 
     margin-top: 25px; 
-    border: 1px solid #bbf7d0; 
-    border-left: 5px solid #16a34a; 
-    box-shadow: 0 4px 10px -2px rgba(22, 163, 74, 0.1); 
+    border: 1px solid var(--info-border); 
+    border-left: 5px solid var(--green-primary); 
+    box-shadow: 0 4px 10px -2px var(--shadow-green-btn-1); 
 }
 
 .info-icon {
@@ -264,19 +296,19 @@ button[kind="secondary"]:hover {
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #dcfce7; 
+    background-color: var(--info-icon-bg); 
     padding: 10px; 
     border-radius: 50%; 
 }
 
 .info-text {
-    color: #15803d; 
+    color: var(--green-hover); 
     font-size: 13px;
     line-height: 1.5;
 }
 
 .info-title {
-    color: #14532d; 
+    color: var(--green-title); 
     font-weight: 800;
     font-size: 14.5px; 
     letter-spacing: 0.2px;
@@ -324,6 +356,7 @@ button[kind="secondary"]:hover {
         flex-direction: row !important;
         flex-wrap: nowrap !important; 
     }
+
     div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
         width: 50% !important;
         min-width: 50% !important;
@@ -339,6 +372,7 @@ button[kind="secondary"]:hover {
         text-align: right !important; 
         padding-right: 16px !important; 
     }
+    
     .forgot-pwd a {
         font-size: 12px !important;
     }
