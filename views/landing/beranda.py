@@ -27,7 +27,7 @@ def show_beranda():
                 </div>
                 <div class="hero-title">SITAPAK<br><span class="subtitle">Kabupaten Banyumas</span></div>
                 <p class="hero-desc">Platform digital untuk memvisualisasikan potensi pertanian dan memproyeksikan tren produksi komoditas pangan mendatang guna mendukung kebijakan strategis pemerintah daerah.</p>                
-                <a href="?page=zonasi" class="hero-btn" target="_self">
+                <a href="/zonasi" class="hero-btn" target="_self">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
                     Eksplorasi Zonasi
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 4px;"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
@@ -178,19 +178,19 @@ def show_beranda():
     # 4. ALERT SECTION
     # ==========================================
     st.markdown("""
-    <div class="alert-card">
-        <div class="alert-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        <div class="alert-card">
+            <div class="alert-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            </div>
+            <div class="alert-content">
+                <p class="alert-title">Informasi Analisis</p>
+                <p class="alert-text">Dashboard ini menyajikan ringkasan data produksi tanaman pangan Kabupaten Banyumas. 
+                <br>Gunakan menu <b><a href="/zonasi" target="_self" style="color:#166534; font-weight:800;">Zonasi Wilayah</a></b> 
+                untuk melihat hasil pengelompokan wilayah menggunakan K-Medoids dan menu 
+                <b><a href="/prediksi" target="_self" style="color:#166534; font-weight:800;">Prediksi Produksi</a></b> 
+                untuk memperkirakan produksi pada periode berikutnya menggunakan metode ARIMA.</p>
+            </div>
         </div>
-        <div class="alert-content">
-            <p class="alert-title">Informasi Analisis</p>
-            <p class="alert-text">Dashboard ini menyajikan ringkasan data produksi tanaman pangan Kabupaten Banyumas. 
-            <br>Gunakan menu <b><a href="?page=zonasi" target="_self" style="color:#166534; font-weight:800;">Zonasi Wilayah</a></b> 
-            untuk melihat hasil pengelompokan wilayah menggunakan K-Medoids dan menu 
-            <b><a href="?page=prediksi" target="_self" style="color:#166534; font-weight:800;">Prediksi Produksi</a></b> 
-            untuk memperkirakan produksi pada periode berikutnya menggunakan metode ARIMA.</p>
-        </div>
-    </div>
     """, unsafe_allow_html=True)
 
     show_footer()

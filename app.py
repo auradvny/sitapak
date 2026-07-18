@@ -56,76 +56,67 @@ if "public_page" not in st.session_state:
 # =========================
 
 if not st.session_state.logged_in:
+    
+    # Daftarkan SEMUA halaman publik dalam satu list
+    public_pages = [
+        st.Page("views/landing/beranda.py", title="Beranda", url_path="/", default=True),
+        st.Page("views/landing/komoditas.py", title="Data Komoditas", url_path="komoditas"), # Pastikan file ini ada
+        st.Page("views/landing/zonasi.py", title="Peta Zonasi", url_path="zonasi"),
+        st.Page("views/landing/prediksi.py", title="Prediksi", url_path="prediksi"),
+        st.Page("auth/login.py", title="Login", url_path="login")
+    ]
 
-    pages = {
-        "beranda": st.Page(
-            "views/landing/beranda.py",
-            title="Beranda",
-            default=True
-        ),
-
-        "zonasi": st.Page(
-            "views/landing/zonasi.py",
-            title="Peta Zonasi"
-        ),
-
-        "prediksi": st.Page(
-            "views/landing/prediksi.py",
-            title="Prediksi"
-        ),
-
-        "login": st.Page(
-            "auth/login.py",
-            title="Login"
-        ),
-    }
-
-    pg = st.navigation([
-        pages[st.session_state.public_page]
-    ])
-
+    # position="hidden" digunakan agar sidebar navigasi default Streamlit tidak muncul, 
+    # karena kita sudah pakai navbar custom buatanmu.
+    pg = st.navigation(public_pages, position="hidden")
 
 # =========================
-# ADMIN AREA
+# PRIVATE AREA (LOGIN BERHASIL)
 # =========================
 
 else:
+    # Ambil role dari session_state dan jadikan huruf kecil untuk pencocokan
+    user_role = st.session_state.get('role', '').lower().strip()
 
-    pg = st.navigation({
+    if user_role == 'admin':
+        pg = st.navigation({
+            "Dashboard": [
+                st.Page("views/admin/dashboard.py", title="Dashboard", url_path="dashboard", default=True)
+            ],
+            "Data Master": [
+                st.Page("views/admin/data_tanaman.py", title="Data Tanaman", url_path="data-tanaman")
+            ],
+            "Analisis": [
+                st.Page("views/admin/clustering.py", title="Clustering", url_path="clustering"),
+                st.Page("views/admin/forecasting.py", title="Forecasting", url_path="forecasting")
+            ],
+            "Laporan": [
+                st.Page("views/admin/laporan.py", title="Laporan", url_path="laporan")
+            ]
+        })
+        
+        # Sinyal untuk mengubah URL secara paksa setelah login
+        if st.session_state.get('login_success', False):
+            st.session_state['login_success'] = False
+            st.switch_page("views/admin/dashboard.py")
 
-        "Dashboard": [
-            st.Page(
-                "views/admin/dashboard.py",
-                title="Dashboard",
-                default=True
-            )
-        ],
+    elif user_role == 'kabid':
+        pg = st.navigation({
+            "Dashboard Kabid": [
+                st.Page("views/kabid/dashboard.py", title="Dashboard Kabid", url_path="dashboard-kabid", default=True)
+            ]
+        })
+        
+        # Sinyal untuk mengubah URL secara paksa setelah login
+        if st.session_state.get('login_success', False):
+            st.session_state['login_success'] = False
+            st.switch_page("views/kabid/dashboard.py")
+        
+    else:
+        st.error("Akses ditolak: Halaman untuk role Anda belum tersedia.")
+        st.stop()
 
-        "Data Master": [
-            st.Page(
-                "views/admin/data_tanaman.py",
-                title="Data Tanaman"
-            )
-        ],
-
-        "Analisis": [
-            st.Page(
-                "views/admin/clustering.py",
-                title="Clustering"
-            ),
-            st.Page(
-                "views/admin/forecasting.py",
-                title="Forecasting"
-            )
-        ],
-
-        "Laporan": [
-            st.Page(
-                "views/admin/laporan.py",
-                title="Laporan"
-            )
-        ]
-
-    })
-
+# =========================
+# EKSEKUSI HALAMAN
+# =========================
 pg.run()

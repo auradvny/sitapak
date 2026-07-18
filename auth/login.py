@@ -9,6 +9,39 @@ def get_image_base64(image_path):
     with open(image_path, "rb") as img_file:
         return base64.b64encode(img_file.read()).decode('utf-8')
 
+def authenticate_user(username, password):
+    """Fungsi untuk mengecek username dan password ke database MySQL"""
+    try:
+        # Menghubungkan ke database menggunakan st.connection (membaca secrets.toml)
+        conn = st.connection('mysql', type='sql')
+        
+        # Query disesuaikan: mengambil kolom 'role' dari tabel tb_user_role
+        query = """
+            SELECT u.username, u.password, r.role as role_name
+            FROM tb_user u
+            JOIN tb_user_role r ON u.role_id = r.id
+            WHERE u.username = :username
+        """
+        
+        # Mengeksekusi query dan mengubahnya menjadi dataframe
+        df_user = conn.query(query, params={"username": username})
+        
+        # Mengecek apakah username ditemukan
+        if not df_user.empty:
+            db_password = df_user.iloc[0]['password']
+            role_name = df_user.iloc[0]['role_name']
+            
+            # Cek kecocokan password
+            if password == db_password:
+                return {"status": "success", "role": role_name}
+            else:
+                return {"status": "error", "message": "Password salah!"}
+        else:
+            return {"status": "error", "message": "Username tidak ditemukan!"}
+            
+    except Exception as e:
+        return {"status": "error", "message": f"Terjadi kesalahan database: {e}"}
+
 def run_login():
     load_login_css()
     load_footer2_css()
@@ -41,19 +74,42 @@ def run_login():
     """, unsafe_allow_html=True)
     
     # --- FORM INPUT ---
-    username = st.text_input("Username", placeholder="Masukkan username")
-    password = st.text_input("Password", placeholder="Masukkan password", type="password")
-    
-    # --- CHECKBOX & LUPA PASSWORD ---
-    col1, col2 = st.columns([1, 1])
-    with col1:
-        st.checkbox("Ingat saya")
-    with col2:
-        st.markdown('<div class="forgot-pwd"><a href="#">Lupa password?</a></div>', unsafe_allow_html=True)
+    with st.form("login_form", clear_on_submit=False):
+        username = st.text_input("Username", placeholder="Masukkan username")
+        password = st.text_input("Password", placeholder="Masukkan password", type="password")
         
-    # --- TOMBOL ---
-    if st.button("MASUK", type="primary", use_container_width=True):
-        st.success("Berhasil Masuk! (Simulasi)")
+        # --- CHECKBOX & LUPA PASSWORD ---
+        col1, col2 = st.columns([1, 1])
+        with col1:
+            st.checkbox("Ingat saya")
+        with col2:
+            st.markdown('<div class="forgot-pwd"><a href="#">Lupa password?</a></div>', unsafe_allow_html=True)
+            
+        # --- TOMBOL ---
+        submitted = st.form_submit_button("MASUK", type="primary", use_container_width=True)
+
+        if submitted:
+            if username and password:
+                # Memanggil fungsi autentikasi
+                auth_result = authenticate_user(username, password)
+                
+                if auth_result["status"] == "success":
+                    # Menyimpan session state
+                    st.session_state['logged_in'] = True
+                    st.session_state['username'] = username
+                    st.session_state['role'] = auth_result['role']
+                    
+                    role_user = auth_result['role'].lower().strip()
+                    if role_user in ['admin', 'kabid']:
+                        # Berikan sinyal ke app.py untuk mengubah URL
+                        st.session_state['login_success'] = True 
+                        st.rerun()
+                    else:
+                        st.error("Role tidak dikenali atau belum memiliki halaman dashboard.")
+                else:
+                    st.error(auth_result["message"])
+            else:
+                st.warning("Silakan isi username dan password terlebih dahulu.")
         
     st.markdown('<div class="divider"><span>atau</span></div>', unsafe_allow_html=True)
     
