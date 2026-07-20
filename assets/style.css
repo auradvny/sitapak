@@ -1,5 +1,5 @@
 /* ========================================================
-   GLOBAL
+   GLOBAL LAYOUT
 ======================================================== */
 #MainMenu, 
 footer, 
@@ -22,8 +22,12 @@ header[data-testid="stHeader"] .stActionButton {
 }
 
 .stApp {
-    background: linear-gradient(180deg, #f8faf8 0%, #eef8ef 100%);
-/* background: red; */
+    /* background: linear-gradient(180deg, #f8faf8 0%, #eef8ef 100%); */
+background: red;
+}
+
+header[data-testid="stHeader"] {
+    display: none !important;
 }
 
 /* ========================================================
@@ -36,13 +40,12 @@ header[data-testid="stHeader"] .stActionButton {
     div[data-testid="stHorizontalBlock"]:has(.navbar-logo),
     div[data-testid="stColumns"]:has(.navbar-logo) {
         background-color: #163A2E !important;
-        /* PERBAIKAN: Padding diperbesar & diberi min-height agar desktop lebih tinggi */
         padding: 25px 30px !important; 
         min-height: 85px !important; 
         border-bottom: 1px solid rgba(255,255,255,.08) !important;
         box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
-        margin-top: -3.5rem !important; 
-        margin-bottom: 0 !important;
+        margin-top: -4.5rem !important;
+        margin-bottom: 2rem !important;
         align-items: center !important;
         border-radius: 0 !important;
         transition: all 0.4s ease-in-out !important;

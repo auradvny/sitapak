@@ -1,3 +1,4 @@
 pip freeze > requirements.txt
 mysql-connector-python=9.7.0
 SQLAlchemy-2.0.51 greenlet-3.5.3 pymysql-1.2.0
+extra-streamlit-components-0.1.81

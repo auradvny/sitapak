@@ -14,8 +14,9 @@ def authenticate_user(username, password):
     try:
         conn = st.connection('mysql', type='sql')
         
+        # Terdapat tambahan u.foto pada SELECT statement di bawah
         query = """
-            SELECT u.username, u.password, u.role_id, r.role as role_name
+            SELECT u.id, u.nama, u.username, u.password, u.role_id, r.role as role_name, u.foto
             FROM tb_user u
             JOIN tb_user_role r ON u.role_id = r.id
             WHERE u.username = :username 
@@ -27,15 +28,26 @@ def authenticate_user(username, password):
         
         if not df_user.empty:
             db_password = df_user.iloc[0]['password']
+            # Ambil data tambahan
+            user_id = df_user.iloc[0]['id']
+            user_nama = df_user.iloc[0]['nama']
             role_name = df_user.iloc[0]['role_name']
             role_id = df_user.iloc[0]['role_id']
+            user_foto = df_user.iloc[0]['foto'] # TARIK FOTO DARI DATABASE
             
             if password == db_password:
-                return {"status": "success", "role": role_name, "role_id": int(role_id)}
+                return {
+                    "status": "success", 
+                    "user_id": int(user_id), 
+                    "nama": user_nama, 
+                    "role": role_name, 
+                    "role_id": int(role_id),
+                    "foto": user_foto # MASUKKAN KE DICTIONARY RETURN
+                }
             else:
                 return {"status": "error", "message": "Password salah!"}
         else:
-            return {"status": "error", "message": "Username tidak ditemukan atau akun dinonaktifkan!"}
+            return {"status": "error", "message": "Username tidak ditemukan!"}
             
     except Exception as e:
         return {"status": "error", "message": f"Terjadi kesalahan database: {e}"}
@@ -87,11 +99,19 @@ def run_login():
                 if auth_result["status"] == "success":
                     st.session_state['logged_in'] = True
                     st.session_state['username'] = username
+                    
+                    # Simpan data profil ke session state untuk dibaca oleh navbar_login.py dan dashboard.py
+                    st.session_state['user_id'] = auth_result['user_id']
+                    st.session_state['user_nama'] = auth_result['nama'] 
                     st.session_state['role'] = auth_result['role']
-                    st.session_state['role_id'] = auth_result['role_id'] # SIMPAN ROLE_ID
+                    st.session_state['role_id'] = auth_result['role_id'] 
+                    
+                    # TAMBAHKAN BARIS INI UNTUK MENYIMPAN FOTO
+                    st.session_state['user_foto'] = auth_result['foto'] 
                     
                     st.session_state['login_success'] = True 
-                    st.rerun()
+                    
+                    st.rerun() # Langsung restart script
                 else:
                     st.error(auth_result["message"])
             else:
