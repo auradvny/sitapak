@@ -69,32 +69,31 @@ def render_navbar():
     # HTML navbar dengan struktur Dropdown
     # HTML navbar dengan struktur Dropdown
     html = f"""
-    <div class="top-navbar-container">
-        <div class="navbar-left">
-        </div>
-        <div class="navbar-right">
-           <div class="nav-icon-btn" style="margin-left: 15px;">
-                <i class="fa-regular fa-bell"></i>
-                <span class="nav-badge">3</span>
-            </div>  
-            <div class="nav-divider"></div>
-            <div class="profile-dropdown" tabindex="0">
-                <div class="nav-profile">
-                    <img src="{img_src}" alt="Profile" class="profile-img">
-                    <div class="profile-info">
-                        <div class="profile-name">{display_name}</div>
-                        <div class="profile-role">{role_name}</div>
+            <div class="top-navbar-container">
+                <div class="navbar-left"></div>
+                <div class="navbar-right">
+                    <div class="nav-icon-btn" style="margin-left: 15px;">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="nav-badge">3</span>
+                    </div>  
+                    <div class="nav-divider"></div>
+                    <div class="profile-dropdown" tabindex="0">
+                        <div class="nav-profile">
+                            <img src="{img_src}" alt="Profile" class="profile-img">
+                            <div class="profile-info">
+                                <div class="profile-name">{display_name}</div>
+                                <div class="profile-role">{role_name}</div>
+                            </div>
+                            <i class="fa-solid fa-chevron-down chevron-icon" style="color: #64748b; font-size: 12px; margin-left: 5px;"></i>
+                        </div>
+                        <div class="profile-dropdown-content">
+                            {profile_menu_html}
+                            <a href="/?action=logout" target="_self" class="dropdown-item text-red">
+                                <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar
+                            </a>
+                        </div>
                     </div>
-                    <i class="fa-solid fa-chevron-down chevron-icon" style="color: #64748b; font-size: 12px; margin-left: 5px;"></i>
-                </div>
-                <div class="profile-dropdown-content">
-                    {profile_menu_html}
-                    <a href="logout" target="_self" class="dropdown-item text-red">
-                        <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar
-                    </a>
                 </div>
             </div>
-        </div>
-    </div>
-    """
+        """
     st.markdown(html, unsafe_allow_html=True)

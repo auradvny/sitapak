@@ -55,9 +55,9 @@ def load_navbar_login_css():
     except FileNotFoundError:
         st.warning("File assets/navbar_login.css tidak ditemukan.")
 
-def load_sidebar_css():
+def load_user_sidebar_css():
     try:
-        with open("assets/sidebar.css", encoding="utf-8") as f:
+        with open("assets/user_sidebar.css", encoding="utf-8") as f:
             st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
     except FileNotFoundError:
         pass
