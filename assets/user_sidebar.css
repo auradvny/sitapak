@@ -2,43 +2,37 @@
    WARNA
    ========================================================= */
 :root {
-    /* Tema Sidebar Utama */
     --sb-bg-color: #0B3E25;
     --sb-active-bg: #3C7051;
     --sb-hover-bg: rgba(255, 255, 255, 0.1);
     --sb-divider-color: rgba(255, 255, 255, 0.1);
     
-    /* Warna Teks & Ikon */
-    --sb-text-main: #FFFFFF; /* Putih (Title, Icon Aktif) */
-    --sb-text-muted: #E2E8F0; /* Abu terang (Subtitle, Icon normal) */
-    --sb-text-accent: #86EFAC; /* Hijau terang (Kategori Menu) */
+    --sb-text-main: #FFFFFF;
+    --sb-text-muted: #E2E8F0; 
+    --sb-text-accent: #86EFAC; 
     
-    /* Tombol Collapse (Panah Sembunyi) */
     --col-btn-bg: #FFFFFF;
-    --col-btn-border: #E2E8F0;
-    --col-btn-icon: #ef4444;
-    --col-btn-hover-bg: #fef2f2;
-    --col-btn-hover-border: #fca5a5;
-    --col-btn-hover-icon: #dc2626;
+    --col-btn-border: rgba(49, 51, 63, 0.2);
+    --col-btn-icon: rgba(49, 51, 63, 0.6);
+    --col-btn-hover-bg: #F8F9FA;
+    --col-btn-hover-border: rgba(49, 51, 63, 0.5);
+    --col-btn-hover-icon: #0B3E25;
 }
 
 /* =========================================================
-   PENGATURAN AWAL & TEMA SIDEBAR UTAMA
+   PENGATURAN AWAL
    ========================================================= */
-/* Tema Sidebar (Hijau Gelap) */
 [data-testid="stSidebar"] {
     background-color: var(--sb-bg-color) !important;
     border-right: none !important;
 }
 
-/* Mengunci lebar sidebar saat terbuka */
 [data-testid="stSidebar"][aria-expanded="true"] {
     min-width: 300px !important;
     max-width: 300px !important;
     width: 300px !important;
 }
 
-/* Menghilangkan navigasi bawaan st.navigation */
 [data-testid="stSidebarNav"] {
     display: none !important;
     height: 0px !important;
@@ -47,7 +41,7 @@
 }
 
 /* =========================================================
-   MENGATUR POSISI HEADER AGAR MENTOK KE ATAS
+   HEADER
    ========================================================= */
 [data-testid="stSidebarUserContent"] {
     padding-top: 0rem !important; 
@@ -64,9 +58,6 @@
     display: none !important;
 }
 
-/* =========================================================
-   HEADER LOGO (URUTAN ATAS)
-   ========================================================= */
 .sidebar-header-container {
     display: flex;
     align-items: center;
@@ -106,7 +97,7 @@
 }
 
 /* =========================================================
-   GAYA KATEGORI MENU MANUAL
+   MENU
    ========================================================= */
 .sidebar-category {
     color: var(--sb-text-accent) !important; 
@@ -120,8 +111,9 @@
 }
 
 /* =========================================================
-   GAYA PAGE LINK (MENU SUB) - SIDEBAR TERBUKA
+   SUB MENU
    ========================================================= */
+/* SIDEBAR TERBUKA */
 [data-testid="stPageLink-NavLink"] {
     color: var(--sb-text-muted) !important;
     border-radius: 8px !important;
@@ -133,9 +125,14 @@
     padding: 6px 10px !important;
 }
 
-[data-testid="stPageLink-NavLink"] p { font-size: 0.95rem !important; }
+[data-testid="stPageLink-NavLink"] p { 
+    font-size: 0.95rem !important; 
+}
+
 [data-testid="stPageLink-NavLink"] span, 
-[data-testid="stPageLink-NavLink"] svg { font-size: 1rem !important; }
+[data-testid="stPageLink-NavLink"] svg { 
+    font-size: 1rem !important; 
+}
 
 [data-testid="stPageLink-NavLink"] p, 
 [data-testid="stPageLink-NavLink"] span, 
@@ -144,7 +141,10 @@
     fill: var(--sb-text-muted) !important;
 }
 
-[data-testid="stPageLink-NavLink"]:hover { background-color: var(--sb-hover-bg) !important; }
+[data-testid="stPageLink-NavLink"]:hover { 
+    background-color: var(--sb-hover-bg) !important; 
+}
+
 [data-testid="stPageLink-NavLink"]:hover p, 
 [data-testid="stPageLink-NavLink"]:hover span, 
 [data-testid="stPageLink-NavLink"]:hover svg {
@@ -152,7 +152,7 @@
     fill: var(--sb-text-main) !important;
 }
 
-/* Gaya saat AKTIF */
+/* SUB MENU AKTIF */
 [data-testid="stPageLink-NavLink"][aria-current="page"],
 [data-testid="stPageLink-NavLink"][aria-current="true"],
 [data-testid="stPageLink-NavLink"][data-active="true"],
@@ -186,8 +186,9 @@
 }
 
 /* =========================================================
-   GAYA TOMBOL KELUAR (LOGOUT) - SIDEBAR TERBUKA
+   TOMBOL KELUAR (LOGOUT)
    ========================================================= */
+/* SIDEBAR TERBUKA */
 [data-testid="stSidebarUserContent"] button {
     background-color: transparent !important;
     border: none !important;
@@ -201,7 +202,10 @@
     padding: 6px 10px !important;
 }
 
-[data-testid="stSidebarUserContent"] button p { font-size: 0.95rem !important; }
+[data-testid="stSidebarUserContent"] button p { 
+    font-size: 0.95rem !important; 
+}
+
 [data-testid="stSidebarUserContent"] button span,
 [data-testid="stSidebarUserContent"] button svg {
     font-size: 1rem !important;
@@ -210,7 +214,10 @@
     fill: var(--sb-text-muted) !important;
 }
 
-[data-testid="stSidebarUserContent"] button:hover { background-color: var(--sb-hover-bg) !important; }
+[data-testid="stSidebarUserContent"] button:hover { 
+    background-color: var(--sb-hover-bg) !important; 
+}
+
 [data-testid="stSidebarUserContent"] button:hover p,
 [data-testid="stSidebarUserContent"] button:hover span,
 [data-testid="stSidebarUserContent"] button:hover svg {
@@ -229,7 +236,7 @@ hr.sidebar-divider {
 }
 
 /* =========================================================
-   MENGATUR POSISI PANAH BAWAAN STREAMLIT
+   ICON PANAH
    ========================================================= */
 [data-testid="stSidebarCollapseButton"] button,
 [data-testid="stCollapsedControl"] button {
@@ -278,10 +285,9 @@ hr.sidebar-divider {
 }
 
 /* =========================================================
-   SIDEBAR TERTUTUP (COLLAPSED STATE) - FIX POSISI KOTAK & ICON
+   SIDEBAR TERTUTUP (COLLAPSED STATE)
    ========================================================= */
-
-/* 1. Atur lebar murni 80px */
+/* KOTAK & ICON */
 [data-testid="stSidebar"][aria-expanded="false"] {
     width: 80px !important; 
     min-width: 80px !important;
@@ -289,17 +295,15 @@ hr.sidebar-divider {
     visibility: visible !important; 
 }
 
-/* 2. Hapus sisa padding & pusatkan struktur grid/vertikal bawaan Streamlit */
 [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarUserContent"],
 [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stVerticalBlock"] {
     padding-left: 0px !important;
     padding-right: 0px !important;
     gap: 12px !important; 
     align-items: center !important; 
-    width: 100% !important; /* Pastikan kolom pengisi mengambil full 80px */
+    width: 100% !important; 
 }
 
-/* 3. Sembunyikan semua tulisan */
 [data-testid="stSidebar"][aria-expanded="false"] .sidebar-title,
 [data-testid="stSidebar"][aria-expanded="false"] .sidebar-subtitle,
 [data-testid="stSidebar"][aria-expanded="false"] .sidebar-category,
@@ -309,7 +313,6 @@ hr.sidebar-divider {
     display: none !important;
 }
 
-/* 4. Paksa semua wrapper mengambil ruang penuh dan isinya ke tengah */
 [data-testid="stSidebar"][aria-expanded="false"] div[data-testid="stPageLink"],
 [data-testid="stSidebar"][aria-expanded="false"] div[data-testid="element-container"],
 [data-testid="stSidebar"][aria-expanded="false"] div.stButton {
@@ -321,7 +324,6 @@ hr.sidebar-divider {
     padding: 0 !important;
 }
 
-/* 5. CETAK KOTAK 45x45px (Bujur Sangkar) */
 [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stPageLink-NavLink"],
 [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarUserContent"] button {
     display: block !important;
@@ -336,15 +338,10 @@ hr.sidebar-divider {
     box-sizing: border-box !important;
 }
 
-/* =========================================================
-   KUNCI PENYEJAJARAN (NUDGE) KHUSUS MENU & DIVIDER
-   ========================================================= */
-/* Tarik kotak menu sedikit ke kiri agar posisinya sama persis dengan kotak Logout */
 [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stPageLink-NavLink"] {
-    left: -6px !important; /* <-- UBAH ANGKA INI (misal -3px, -5px) JIKA MASIH KURANG PAS */
+    left: -6px !important; 
 }
 
-/* 6. PAKU ICON TEPAT DI TENGAH KOTAK */
 [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stPageLink-NavLink"] svg,
 [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stPageLink-NavLink"] span,
 [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarUserContent"] button svg,
@@ -360,7 +357,6 @@ hr.sidebar-divider {
     font-size: 1.25rem !important; 
 }
 
-/* 7. Amankan internal div agar icon tidak geser */
 [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stPageLink-NavLink"] > div,
 [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarUserContent"] button > div {
     position: static !important; 
@@ -368,7 +364,6 @@ hr.sidebar-divider {
     padding: 0 !important;
 }
 
-/* 8. Logo Header ke Tengah */
 [data-testid="stSidebar"][aria-expanded="false"] .sidebar-header-container {
     display: flex !important;
     justify-content: center !important;
@@ -376,7 +371,7 @@ hr.sidebar-divider {
     margin-bottom: 10px !important;
 }
 
-/* 9. Posisikan Garis Pembatas (Divider) ke Tengah & Tarik ke Kiri */
+/* DIVIDER */
 [data-testid="stSidebar"][aria-expanded="false"] hr.sidebar-divider {
     position: relative !important;
     width: 45px !important;
@@ -384,5 +379,23 @@ hr.sidebar-divider {
     margin-right: auto !important;
     margin-top: 5px !important;
     margin-bottom: 5px !important;
-    left: -6px !important; /* <-- Samakan angkanya dengan penarikan kotak menu di atas (-4px) */
+    left: -6px !important; 
+}
+
+/* ICON PANAH */
+[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarCollapseButton"] button span[data-testid="stIconMaterial"] {
+    color: transparent !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+}
+
+[data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarCollapseButton"] button span[data-testid="stIconMaterial"]::before {
+    content: "keyboard_double_arrow_right" !important;
+    color: var(--col-btn-icon) !important;
+    position: absolute !important;
+    font-family: inherit !important;
+    font-size: inherit !important;
+    visibility: visible !important;
 }

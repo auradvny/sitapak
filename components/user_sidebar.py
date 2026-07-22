@@ -10,7 +10,7 @@ def get_image_base64(image_path):
         return ""
 
 def render_sidebar_header():
-    """Merender Header Logo di bagian atas Sidebar"""
+    """Merender Header Logo di bagian Sidebar"""
     logo_path = "assets/images/logo.png"
     
     if os.path.exists(logo_path):
