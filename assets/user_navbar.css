@@ -1,0 +1,413 @@
+/* =========================================================
+   WARNA
+   ========================================================= */
+:root {
+    --bg-white: #ffffff;
+    --text-main: #1e293b;     
+    --text-muted: #64748b;    
+    --text-time: #94a3b8;     
+
+    --color-primary: #10b981; 
+    --text-active: #3C7051;   
+    --bg-light-green: #ecfdf5; 
+    --bg-light-green-hover: #d1fae5; 
+
+    --color-danger: #ef4444;  
+    --color-warning: #f59e0b; 
+    --color-info: #3b82f6;    
+
+    --border-main: #e2e8f0;   
+    --border-light: #f1f5f9;  
+    --bg-hover: #f8fafc;      
+}
+
+/* =========================================================
+   PENGATURAN AWAL
+   ========================================================= */
+.top-navbar-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 65px;
+    z-index: 999;
+    background-color: var(--bg-white);
+    box-sizing: border-box; 
+    padding: 0 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+    border-bottom: 1px solid var(--border-main);
+    font-family: 'Inter', sans-serif;
+    padding-left: 360px; 
+    transition: padding-left 0.3s ease;
+}
+
+/* SIDEBAR TERTUTUP */
+[data-testid="stSidebar"][aria-expanded="false"] ~ div .top-navbar-container {
+    padding-left: 150px; 
+}
+
+.navbar-left {
+    display: flex;
+    align-items: center;
+    width: 100%; 
+}
+
+.navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px; 
+    margin-left: auto; 
+    flex-shrink: 0; 
+}
+
+/* Icon Notifikasi */
+.nav-icon-btn {
+    position: relative;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 20px;
+    transition: color 0.2s ease;
+    flex-shrink: 0;
+}
+
+.nav-icon-btn:hover {
+    color: var(--color-primary);
+}
+
+.nav-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background-color: var(--color-danger);
+    color: var(--bg-white);
+    font-size: 10px;
+    font-weight: 700;
+    height: 16px;
+    width: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 2px solid var(--bg-white);
+}
+
+/* Garis Pembatas */
+.nav-divider {
+    height: 32px;
+    width: 1px;
+    background-color: var(--border-main);
+    flex-shrink: 0;
+}
+
+/* Profil */
+.nav-profile {
+    display: flex;
+    align-items: center;
+    gap: 8px; 
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+    white-space: nowrap; 
+    flex-shrink: 0; 
+}
+
+.nav-profile:hover {
+    opacity: 0.8;
+}
+
+.profile-info {
+    text-align: left;
+    white-space: nowrap; 
+}
+
+.profile-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.2;
+    white-space: nowrap;
+    max-width: 180px; 
+    overflow: hidden;
+    text-overflow: ellipsis; 
+}
+
+.profile-role {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-top: 2px;
+    white-space: nowrap;
+}
+
+.profile-img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--border-main);
+    flex-shrink: 0; 
+}
+
+.nav-profile i.fa-chevron-down {
+    flex-shrink: 0;
+    min-width: 15px; 
+}
+
+/* Dropdown */
+.profile-dropdown-content {
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background-color: var(--bg-white);
+    min-width: 190px;
+    box-shadow: 0px 10px 15px -3px rgba(0,0,0,0.1), 0px 4px 6px -2px rgba(0,0,0,0.05);
+    border: 1px solid var(--border-main);
+    border-radius: 8px;
+    z-index: 1000;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    overflow: hidden;
+    padding: 8px; 
+}
+
+.profile-dropdown:hover .profile-dropdown-content,
+.profile-dropdown:focus-within .profile-dropdown-content {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.profile-dropdown:hover .chevron-icon,
+.profile-dropdown:focus-within .chevron-icon {
+    transform: rotate(180deg);
+}
+
+.dropdown-item {
+    color: var(--text-main) !important; 
+    padding: 10px 12px;
+    margin-bottom: 4px; 
+    text-decoration: none !important; 
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px; 
+    font-weight: 500;
+    border-radius: 8px; 
+    transition: all 0.2s ease-in-out;
+}
+
+.dropdown-item:last-child {
+    margin-bottom: 0;
+}
+
+.dropdown-item i {
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+    color: inherit; 
+}
+
+.dropdown-item:hover {
+    background-color: var(--bg-light-green); 
+    color: var(--color-primary); 
+}
+
+.dropdown-item.active {
+    background-color: var(--bg-light-green) !important; 
+    color: var(--text-active) !important; 
+    font-weight: 600 !important; 
+}
+
+/* ========================================================
+   DROPDOWN NOTIFIKASI
+   ======================================================== */
+.notif-dropdown {
+    position: relative;
+    outline: none;
+}
+
+.notif-dropdown-content {
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    top: 100%;
+    right: -10px; 
+    background-color: var(--bg-white);
+    width: 320px; 
+    box-shadow: 0px 10px 15px -3px rgba(0,0,0,0.1), 0px 4px 6px -2px rgba(0,0,0,0.05);
+    border: 1px solid var(--border-main);
+    border-radius: 8px;
+    z-index: 1000;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.notif-dropdown:hover .notif-dropdown-content,
+.notif-dropdown:focus-within .notif-dropdown-content {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(15px); 
+}
+
+.notif-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-main);
+}
+
+.notif-title-header {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-main);
+}
+
+.notif-mark-read {
+    font-size: 12px;
+    color: var(--color-primary);
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.notif-mark-read:hover {
+    text-decoration: underline;
+}
+
+/* List Notif */
+.notif-list {
+    max-height: 300px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Item Notif */
+.notif-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 16px;
+    text-decoration: none;
+    border-bottom: 1px solid var(--border-light);
+    transition: background-color 0.2s ease;
+}
+
+.notif-item:last-child {
+    border-bottom: none;
+}
+
+.notif-item:hover {
+    background-color: var(--bg-hover);
+}
+
+.notif-item.unread {
+    background-color: var(--bg-light-green); 
+}
+
+.notif-item.unread:hover {
+    background-color: var(--bg-light-green-hover);
+}
+
+.notif-icon-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--bg-white);
+    font-size: 14px;
+}
+
+.notif-icon-box.success { 
+    background-color: var(--color-primary); 
+} 
+
+.notif-icon-box.warning { 
+    background-color: var(--color-warning); 
+} 
+
+.notif-icon-box.info    { 
+    background-color: var(--color-info); 
+} 
+
+/* Teks Notif */
+.notif-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.notif-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.notif-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-clamp: 2; 
+}
+
+.notif-time {
+    font-size: 11px;
+    color: var(--text-time);
+    font-weight: 500;
+}
+
+/* Footer Notif */
+.notif-footer {
+    padding: 10px;
+    text-align: center;
+    border-top: 1px solid var(--border-main);
+    background-color: var(--bg-hover);
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+.notif-footer a {
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.notif-footer a:hover {
+    text-decoration: underline;
+}
+
+/* ========================================================
+   RESPONSIVE DESIGN
+   ======================================================== */
+@media screen and (max-width: 768px) {
+    .top-navbar-container {
+        padding-left: 60px !important; 
+        padding-right: 16px;
+    }
+
+    .profile-info {
+        display: none;
+    }
+
+    .profile-img {
+        width: 32px;
+        height: 32px;
+    }
+
+    .navbar-right {
+        gap: 12px; 
+    }
+}

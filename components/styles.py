@@ -48,12 +48,12 @@ def load_footer2_css():
             st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
     except FileNotFoundError: pass
 
-def load_navbar_login_css():
+def load_user_navbar_css():
     try:
-        with open("assets/navbar_login.css", encoding="utf-8") as f:
+        with open("assets/user_navbar.css", encoding="utf-8") as f:
             st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
     except FileNotFoundError:
-        st.warning("File assets/navbar_login.css tidak ditemukan.")
+        st.warning("File assets/user_navbar.css tidak ditemukan.")
 
 def load_user_sidebar_css():
     try:

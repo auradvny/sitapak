@@ -1,23 +1,12 @@
+# admin/beranda.py
 import streamlit as st
-from components.styles import load_dashboard_admin_css, load_navbar_login_css, load_global_user_css # Import the new function
-from components.navbar_login import render_navbar
+from components.styles import load_dashboard_admin_css
 
 # ==========================================
-# 0. INJECT FONTAWESOME & CSS
+# 1. LOAD CSS KHUSUS HALAMAN INI SAJA
 # ==========================================
-st.markdown("""
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-""", unsafe_allow_html=True)
-
-# Load CSS
-load_global_user_css() # Call the global CSS first
+# FontAwesome, Navbar CSS, dan Global CSS sudah dipanggil oleh app.py
 load_dashboard_admin_css()
-load_navbar_login_css()
-
-# ==========================================
-# 1. RENDER NAVBAR TOP (Profile & Notif)
-# ==========================================
-render_navbar()
 
 # ==========================================
 # 2. WELCOME BANNER (Menggunakan data display_name juga)

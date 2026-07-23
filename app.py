@@ -3,6 +3,7 @@ import streamlit as st
 import os
 import base64
 import extra_streamlit_components as stx
+import urllib.parse
 
 # =========================
 # HELPER: FUNGSI LOGO & TITLE
@@ -41,7 +42,6 @@ def set_browser_title_and_favicon(custom_title="SITAPAK Banyumas"):
 # KONFIGURASI HALAMAN DASAR
 # =========================
 logo_file_path = "assets/images/logo.png"
-# Gunakan gambar asli untuk icon Streamlit jika file tersedia
 page_icon_config = logo_file_path if os.path.exists(logo_file_path) else None
 
 st.set_page_config(
@@ -53,27 +53,38 @@ st.set_page_config(
 
 set_browser_title_and_favicon("SITAPAK - Kabupaten Banyumas")
 
-from components.styles import load_user_sidebar_css
+# --- TAMBAHAN IMPORT UNTUK NAVBAR DI SINI ---
+from components.styles import load_user_sidebar_css, load_user_navbar_css
 from components.user_sidebar import render_sidebar_header, render_logout_button
+from components.user_navbar import render_navbar
 
 # =========================
 # 1. BACA COOKIE SECARA INSTAN
 # =========================
 cookie_manager = stx.CookieManager(key="sistem_cookie_manager")
 
-# --- TAMBAHAN: TANGKAP KLIK LOGOUT DARI NAVBAR HTML ---
+# --- TANGKAP KLIK LOGOUT DARI NAVBAR HTML ---
 if st.query_params.get("action") == "logout":
     # 1. Hapus Session State
     st.session_state['logged_in'] = False
     st.session_state['role'] = ''
     st.session_state['role_id'] = 0
+    st.session_state['user_nama'] = ''
+    st.session_state['user_foto'] = ''
     
-    # 2. Hapus Cookie (Gunakan key yang berbeda dari sidebar agar tidak bentrok)
-    cookie_manager.delete("logged_in", key="del_login_nav")
-    cookie_manager.delete("role", key="del_role_nav")
-    cookie_manager.delete("role_id", key="del_role_id_nav")
+    # 2. Hapus Cookie dengan penanganan error (try-except)
+    try: cookie_manager.delete("logged_in", key="del_login_nav")
+    except KeyError: pass
+    try: cookie_manager.delete("role", key="del_role_nav")
+    except KeyError: pass
+    try: cookie_manager.delete("role_id", key="del_role_id_nav")
+    except KeyError: pass
+    try: cookie_manager.delete("user_nama", key="del_nama_nav")
+    except KeyError: pass
+    try: cookie_manager.delete("user_foto", key="del_foto_nav")
+    except KeyError: pass
     
-    # 3. Bersihkan URL dari parameter action=logout dan muat ulang halaman
+    # 3. Bersihkan URL dan muat ulang halaman
     st.query_params.clear()
     st.rerun()
 
@@ -86,6 +97,15 @@ cookie_logged_in = instan_cookies.get("logged_in")
 cookie_role = instan_cookies.get("role")
 cookie_role_id = instan_cookies.get("role_id")
 
+# AMBIL DAN DECODE NAMA & FOTO DARI COOKIE
+cookie_user_nama = instan_cookies.get("user_nama") 
+if cookie_user_nama:
+    cookie_user_nama = urllib.parse.unquote(cookie_user_nama) # <-- Mengubah %20 kembali menjadi spasi
+
+cookie_user_foto = instan_cookies.get("user_foto")
+if cookie_user_foto:
+    cookie_user_foto = urllib.parse.unquote(cookie_user_foto)
+
 # =========================
 # 2. INISIALISASI SESI 
 # =========================
@@ -94,6 +114,9 @@ if 'logged_in' not in st.session_state:
     if st.session_state['logged_in']:
         st.session_state['role'] = cookie_role
         st.session_state['role_id'] = int(cookie_role_id) if cookie_role_id else 0
+        # TAMBAHAN: Kembalikan nama dan foto dari cookie ke session state saat refresh
+        st.session_state['user_nama'] = cookie_user_nama if cookie_user_nama else "User"
+        st.session_state['user_foto'] = cookie_user_foto if cookie_user_foto else ""
 
 # =========================
 # 3. SINKRONISASI COOKIE 
@@ -102,22 +125,22 @@ if st.session_state['logged_in'] and cookie_logged_in != "true":
     cookie_manager.set("logged_in", "true", key="set_cookie_login")
     cookie_manager.set("role", st.session_state.get('role', ''), key="set_cookie_role")
     cookie_manager.set("role_id", str(st.session_state.get('role_id', 0)), key="set_cookie_role_id")
+    # TAMBAHAN: Simpan nama dan foto ke cookie saat pertama kali login
+    cookie_manager.set("user_nama", st.session_state.get('user_nama', 'User'), key="set_cookie_nama")
+    cookie_manager.set("user_foto", st.session_state.get('user_foto', ''), key="set_cookie_foto")
     
 elif not st.session_state['logged_in'] and cookie_logged_in == "true":
-    try:
-        cookie_manager.delete("logged_in", key="del_cookie_login")
-    except KeyError:
-        pass
-        
-    try:
-        cookie_manager.delete("role", key="del_cookie_role")
-    except KeyError:
-        pass
-        
-    try:
-        cookie_manager.delete("role_id", key="del_cookie_role_id")
-    except KeyError:
-        pass
+    try: cookie_manager.delete("logged_in", key="del_cookie_login")
+    except KeyError: pass
+    try: cookie_manager.delete("role", key="del_cookie_role")
+    except KeyError: pass
+    try: cookie_manager.delete("role_id", key="del_cookie_role_id")
+    except KeyError: pass
+    # TAMBAHAN: Hapus nama dan foto dari cookie
+    try: cookie_manager.delete("user_nama", key="del_cookie_nama")
+    except KeyError: pass
+    try: cookie_manager.delete("user_foto", key="del_cookie_foto")
+    except KeyError: pass
 
 # =========================
 # 4. ROUTING HALAMAN
@@ -192,7 +215,6 @@ else:
                 default=False  
             )
             
-            # Ambil halaman pertama (biasanya Dashboard) sebagai target Redirect Utama
             if first_page_obj is None:
                 first_page_obj = page
                 st.session_state['dashboard_page'] = page
@@ -203,13 +225,11 @@ else:
             
         # 2. FUNGSI JEBAKAN (ROUTE GUARD)
         def force_redirect_to_dashboard():
-            # Jika URL jebakan diakses, langsung usir balik ke Dashboard!
             if 'dashboard_page' in st.session_state:
                 st.switch_page(st.session_state['dashboard_page'])
 
         # 3. Ganti file asli halaman publik dengan Fungsi Jebakan saat posisi Login
         admin_pages["HIDDEN_SYSTEM"] = [
-            # Tanda default=True di sini berarti SEMUA URL ngawur (termasuk '/') akan ditendang ke jebakan ini
             st.Page(force_redirect_to_dashboard, title="Redirecting...", url_path="/", default=True),
             st.Page(force_redirect_to_dashboard, title="Redirecting...", url_path="komoditas"),
             st.Page(force_redirect_to_dashboard, title="Redirecting...", url_path="zonasi"),
@@ -217,22 +237,55 @@ else:
             st.Page(force_redirect_to_dashboard, title="Redirecting...", url_path="login")
         ]
             
+        # 4. LOGIKA MENGURUTKAN KATEGORI MENU
+        sorted_admin_pages = {}
+        for cat, pages in admin_pages.items():
+            if "DASHBOARD" in cat or "BERANDA" in cat:
+                sorted_admin_pages[cat] = pages
+        for cat, pages in admin_pages.items():
+            is_dashboard = "DASHBOARD" in cat or "BERANDA" in cat
+            is_akun = "AKUN" in cat
+            if not is_dashboard and not is_akun and cat != "HIDDEN_SYSTEM":
+                sorted_admin_pages[cat] = pages
+        for cat, pages in admin_pages.items():
+            if "AKUN" in cat:
+                sorted_admin_pages[cat] = pages
+                
+        if "HIDDEN_SYSTEM" in admin_pages:
+            sorted_admin_pages["HIDDEN_SYSTEM"] = admin_pages["HIDDEN_SYSTEM"]
+            
+        admin_pages = sorted_admin_pages
+
         # Daftarkan ke router Streamlit
         pg = st.navigation(admin_pages, position="hidden")
         
-        # Render Sidebar Kustom
+        # ==========================================
+        # RENDER GLOBAL UI UNTUK AREA PRIVAT
+        # ==========================================
+        # 1. INJECT FONTAWESOME SECARA GLOBAL
+        st.markdown("""
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        """, unsafe_allow_html=True)
+
+        # 2. MUAT SEMUA CSS GLOBAL (Pastikan load_global_user_css di-import di atas)
+        from components.styles import load_global_user_css # Pastikan ini ter-import
+        load_global_user_css()
         load_user_sidebar_css()
+        load_user_navbar_css()
+        
+        # 3. RENDER SIDEBAR & NAVBAR KE LAYAR
         render_sidebar_header() 
+        render_navbar(pg.url_path)
         
         for category, pages in admin_pages.items():
             if category == "HIDDEN_SYSTEM":
-                continue # Sembunyikan kategori ini dari Sidebar
+                continue 
                 
             st.sidebar.markdown(f'<div class="sidebar-category">{category}</div>', unsafe_allow_html=True)
             for page in pages:
                 st.sidebar.page_link(page, label=page.title, icon=page.icon)
         
-        # Tombol Logout
+        # Tombol Logout Sidebar
         render_logout_button(cookie_manager)
 
     except Exception as e:
