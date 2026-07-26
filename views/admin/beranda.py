@@ -1,25 +1,45 @@
 # admin/beranda.py
 import streamlit as st
-from components.styles import load_dashboard_admin_css
+import os       # Pastikan ini di-import
+import base64   # Pastikan ini di-import
+from components.styles import load_admin_beranda_css
 
 # ==========================================
 # 1. LOAD CSS KHUSUS HALAMAN INI SAJA
 # ==========================================
-# FontAwesome, Navbar CSS, dan Global CSS sudah dipanggil oleh app.py
-load_dashboard_admin_css()
+load_admin_beranda_css()
 
 # ==========================================
-# 2. WELCOME BANNER (Menggunakan data display_name juga)
+# FUNGSI BANTUAN UNTUK GAMBAR
 # ==========================================
-# (Kita definisikan nama_lengkap lagi di sini untuk banner, atau sesuaikan)
+def get_image_base64(image_path):
+    try:
+        with open(image_path, "rb") as img_file:
+            return base64.b64encode(img_file.read()).decode('utf-8')
+    except Exception:
+        return ""
+
+# ==========================================
+# 2. WELCOME BANNER
+# ==========================================
 nama_lengkap = st.session_state.get('user_nama', "Admin Utama")
 name_parts = nama_lengkap.split()
-display_name = " ".join(name_parts[:2]) if name_parts else "Admin Utama"
+display_name = " ".join(name_parts[:2]).title() if name_parts else "Admin Utama"
+
+# Ambil Logo
+logo_path = "assets/images/logo.png"
+logo_base64 = get_image_base64(logo_path) if os.path.exists(logo_path) else ""
+
+if logo_base64:
+    logo_html = f'<img src="data:image/png;base64,{logo_base64}" class="welcome-img" alt="Logo SITAPAK">'
+else:
+    # Fallback SVG jika gambar tidak ditemukan
+    logo_html = '<svg xmlns="http://www.w3.org/2000/svg" class="welcome-img" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8"/><path d="M12 12c-2 0-3-1-3-3"/><path d="M12 16c-2.5 0-4-1.5-4-3"/></svg>'
 
 st.markdown(f"""
 <div class="welcome-banner">
-    <div class="welcome-icon">
-        <i class="fa-solid fa-seedling"></i>
+    <div class="welcome-logo-container">
+        {logo_html}
     </div>
     <div class="welcome-text">
         <div class="welcome-title">Selamat Datang, {display_name}!</div>
@@ -31,7 +51,32 @@ st.markdown(f"""
 # ==========================================
 # 3. STATUS BAR 
 # ==========================================
-st.markdown("""
+# Cek Hak Akses "Lihat Pratinjau" di Database
+conn = st.connection('mysql', type='sql')
+role_id = st.session_state.get('role_id', 0)
+
+query_cek_pratinjau = """
+    SELECT sm.url 
+    FROM tb_user_access_menu am
+    JOIN tb_user_menu m ON am.menu_id = m.id
+    JOIN tb_user_sub_menu sm ON m.id = sm.menu_id
+    WHERE am.role_id = :role_id 
+      AND am.is_banned = 0 
+      AND m.is_banned = 0 
+      AND sm.is_banned = 0 
+      AND sm.is_active = 1
+      AND (sm.url = 'publikasi/pratinjau' OR sm.url = 'publikasi-pratinjau')
+"""
+df_cek = conn.query(query_cek_pratinjau, params={"role_id": role_id})
+has_pratinjau_access = not df_cek.empty
+
+# Generate HTML Tombol jika punya akses (JADIKAN 1 BARIS AGAR TIDAK ERROR MARKDOWN)
+btn_pratinjau_html = ""
+if has_pratinjau_access:
+    btn_pratinjau_html = '<div class="status-action"><a href="/publikasi-pratinjau" target="_self" class="btn-outline">Lihat Pratinjau <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>'
+
+# Pastikan juga variabel {btn_pratinjau_html} diletakkan rata kiri atau dalam satu baris dengan div pembungkusnya
+st.markdown(f"""
 <div class="dashboard-card status-bar">
     <div class="status-item">
         <div class="status-icon"><i class="fa-regular fa-calendar-days"></i></div>
@@ -40,6 +85,7 @@ st.markdown("""
             <div class="status-text-val">2025</div>
         </div>
     </div>
+    <div class="status-divider"></div>
     <div class="status-item">
         <div class="status-icon"><i class="fa-regular fa-file-lines"></i></div>
         <div>
@@ -47,6 +93,7 @@ st.markdown("""
             <div class="status-text-val"><span class="badge-draft">DRAFT</span></div>
         </div>
     </div>
+    <div class="status-divider"></div>
     <div class="status-item">
         <div class="status-icon"><i class="fa-regular fa-clock"></i></div>
         <div>
@@ -54,9 +101,7 @@ st.markdown("""
             <div class="status-text-val">18 Juni 2025, 14:30 WIB</div>
         </div>
     </div>
-    <div class="status-action">
-        <a href="#" class="btn-outline">Lihat Preview & Publikasi <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-    </div>
+{btn_pratinjau_html}
 </div>
 """, unsafe_allow_html=True)
 

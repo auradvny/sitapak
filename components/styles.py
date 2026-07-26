@@ -62,16 +62,16 @@ def load_user_sidebar_css():
     except FileNotFoundError:
         pass
 
-def load_dashboard_admin_css():
+def load_admin_beranda_css():
     try:
-        with open("assets/dashboard_admin.css", encoding="utf-8") as f:
+        with open("assets/admin_beranda.css", encoding="utf-8") as f:
             st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
     except FileNotFoundError:
-        st.warning("File assets/dashboard_admin.css tidak ditemukan.")
+        st.warning("File assets/admin_beranda.css tidak ditemukan.")
 
-def load_global_user_css():
+def load_user_global_css():
     try:
-        with open("assets/global_user.css", encoding="utf-8") as f:
+        with open("assets/user_global.css", encoding="utf-8") as f:
             st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
     except FileNotFoundError:
         pass

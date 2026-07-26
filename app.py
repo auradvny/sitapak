@@ -267,9 +267,9 @@ else:
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
         """, unsafe_allow_html=True)
 
-        # 2. MUAT SEMUA CSS GLOBAL (Pastikan load_global_user_css di-import di atas)
-        from components.styles import load_global_user_css # Pastikan ini ter-import
-        load_global_user_css()
+        # 2. MUAT SEMUA CSS GLOBAL (Pastikan load_user_global_css di-import di atas)
+        from components.styles import load_user_global_css # Pastikan ini ter-import
+        load_user_global_css()
         load_user_sidebar_css()
         load_user_navbar_css()
         
