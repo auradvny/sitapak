@@ -1,11 +1,5 @@
 /* assets/admin_beranda.css */
 
-/* General and Typography */
-.dashboard-container {
-    font-family: 'Inter', sans-serif;
-    color: #334155;
-}
-
 /* Shadow yang lebih lembut dan elegan */
 .dashboard-card {
     background-color: #ffffff;
@@ -102,13 +96,11 @@
     font-weight: 500;
 }
 
-
-
 /* Status Bar Info */
 .status-bar {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap; /* PAKSA 1 BARIS untuk layar PC/Laptop */
     gap: 15px;
 }
 
@@ -116,6 +108,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    white-space: nowrap; /* Mencegah teks terpotong/turun baris */
 }
 
 /* Garis pemisah antar status */
@@ -123,7 +116,7 @@
     width: 1px;
     height: 38px;
     background-color: #e2e8f0;
-    margin: 0 15px; /* Memberi jarak di kiri dan kanan garis */
+    margin: 0 15px; 
 }
 
 .status-icon {
@@ -132,6 +125,7 @@
     background: #ecfdf5;
     width: 44px;
     height: 44px;
+    min-width: 44px; /* Cegah bentuk gepeng saat layar mengecil */
     border-radius: 8px;
     display: flex;
     justify-content: center;
@@ -139,14 +133,14 @@
 }
 
 .status-text-label {
-    font-size: 13.5px; /* DIBESARKAN (sebelumnya 12px) */
+    font-size: 13.5px; 
     color: #64748b;
     font-weight: 500;
     margin-bottom: 4px;
 }
 
 .status-text-val {
-    font-size: 16px; /* DIBESARKAN (sebelumnya 15px) */
+    font-size: 16px; 
     font-weight: 600;
     color: #1e293b;
 }
@@ -154,6 +148,7 @@
 /* Mendorong tombol aksi untuk selalu berada di kanan */
 .status-action {
     margin-left: auto;
+    white-space: nowrap;
 }
 
 .badge-draft {
@@ -174,13 +169,12 @@
     padding: 8px 16px;
     border-radius: 8px;
     font-weight: 600;
-    text-decoration: none !important;
+    text-decoration: none !important; /* Hapus garis bawah selamanya */
     font-size: 13px;
     display: inline-flex;
     align-items: center;
     gap: 8px;
     transition: all 0.2s;
-    
 }
 
 .btn-outline:hover {
@@ -302,34 +296,49 @@
 .tips-list li { display: flex; align-items: flex-start; gap: 12px; font-size: 13px; color: #475569; margin-bottom: 16px; line-height: 1.5; }
 
 
-/* RESPONSIVE UNTUK WELCOME BANNER & STATUS BAR (Layar di bawah 768px) */
+/* ========================================================
+   RESPONSIVE UNTUK LAPTOP KECIL / TABLET (769px - 1100px)
+   ======================================================== */
+@media screen and (max-width: 1100px) {
+    .status-bar { gap: 8px; }
+    .status-divider { margin: 0 8px; }
+    .status-item { gap: 8px; }
+    
+    .status-icon {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        font-size: 16px;
+    }
+    
+    .status-text-label { font-size: 11.5px; }
+    .status-text-val { font-size: 13.5px; }
+    .btn-outline { padding: 6px 12px; font-size: 12px; }
+}
+
+/* ========================================================
+   RESPONSIVE UNTUK HP / MOBILE (Layar di bawah 768px)
+   ======================================================== */
 @media screen and (max-width: 768px) {
     /* WELCOME BANNER */
     .welcome-banner {
-        padding: 20px 20px; /* Padding banner diperkecil */
-        gap: 12px; /* Jarak logo dan teks lebih dekat lagi */
+        padding: 20px 20px; 
+        gap: 12px; 
     }
     
     .welcome-logo-container {
-        width: 50px; /* Kontainer logo mengecil */
+        width: 50px; 
         height: 50px;
     }
     
-    .welcome-title {
-        font-size: 18px; /* Font judul mengecil */
-    }
-    
-    .welcome-subtitle {
-        font-size: 13px; /* Font deskripsi mengecil */
-    }
-    
-    .welcome-banner::after {
-        display: none; /* Sembunyikan pola titik-titik di mobile agar tidak sempit */
-    }
+    .welcome-title { font-size: 18px; }
+    .welcome-subtitle { font-size: 13px; }
+    .welcome-banner::after { display: none; }
 
     /* STATUS BAR */
     .status-bar {
-        gap: 4px; /* Memperkecil jarak antar blok status */
+        flex-wrap: wrap; /* Di ukuran HP, baru kita izinkan turun baris */
+        gap: 8px; 
     }
 
     .status-divider {
@@ -337,25 +346,19 @@
     }
     
     .status-item {
-        gap: 3px; /* Jarak antara icon dan teks dipersempit */
-        /* Supaya jika sangat sempit teks tidak menabrak */
+        gap: 6px; 
         flex: 1; 
     }
 
     .status-icon {
-        width: 32px;  /* Icon mengecil */
-        height: 32px; /* Icon mengecil */
-        font-size: 14px; /* Simbol di dalam icon mengecil */
-        min-width: 32px; /* Mencegah icon penyok */
+        width: 32px; 
+        height: 32px; 
+        min-width: 32px; 
+        font-size: 14px; 
     }
 
-    .status-text-label {
-        font-size: 10px; /* Teks label ("Tahun Aktif", dll) mengecil */
-    }
-
-    .status-text-val {
-        font-size: 12px; /* Teks value ("2025", dll) mengecil */
-    }
+    .status-text-label { font-size: 10px; }
+    .status-text-val { font-size: 12px; }
     
     /* MENGATUR TOMBOL KE BAWAH FULL WIDTH */
     .status-action {

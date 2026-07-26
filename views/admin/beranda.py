@@ -51,10 +51,55 @@ st.markdown(f"""
 # ==========================================
 # 3. STATUS BAR 
 # ==========================================
-# Cek Hak Akses "Lihat Pratinjau" di Database
+# Inisialisasi koneksi database
 conn = st.connection('mysql', type='sql')
 role_id = st.session_state.get('role_id', 0)
 
+# -----------------------------------------------------
+# A. AMBIL DATA PERIODE PUBLIKASI (Tahun Terbaru)
+# -----------------------------------------------------
+query_periode = """
+    SELECT tahun, status_data, updated_at 
+    FROM tb_periode_publikasi 
+    WHERE is_banned = 0 
+    ORDER BY tahun DESC 
+    LIMIT 1
+"""
+df_periode = conn.query(query_periode)
+
+# Proses data jika ditemukan
+if not df_periode.empty:
+    tahun_aktif = df_periode.iloc[0]['tahun']
+    status_data = str(df_periode.iloc[0]['status_data']).upper()
+    updated_at_raw = df_periode.iloc[0]['updated_at']
+    
+    # Format class CSS untuk Badge Status
+    badge_class = "badge-draft" if status_data == 'DRAFT' else "badge-table-green"
+    
+    # Format Tanggal ke format Indonesia (Contoh: 18 Juni 2025, 14:30 WIB)
+    try:
+        bulan_indo = {
+            1: 'Januari', 2: 'Februari', 3: 'Maret', 4: 'April', 5: 'Mei', 6: 'Juni',
+            7: 'Juli', 8: 'Agustus', 9: 'September', 10: 'Oktober', 11: 'November', 12: 'Desember'
+        }
+        tgl = updated_at_raw.day
+        bln = bulan_indo[updated_at_raw.month]
+        thn = updated_at_raw.year
+        jam = updated_at_raw.strftime('%H:%M')
+        updated_at_str = f"{tgl} {bln} {thn}, {jam} WIB"
+    except Exception:
+        # Fallback jika parsing tanggal gagal
+        updated_at_str = str(updated_at_raw)
+else:
+    # Fallback jika tidak ada data sama sekali di database
+    tahun_aktif = "-"
+    status_data = "KOSONG"
+    updated_at_str = "-"
+    badge_class = "badge-draft"
+
+# -----------------------------------------------------
+# B. CEK HAK AKSES PRATINJAU
+# -----------------------------------------------------
 query_cek_pratinjau = """
     SELECT sm.url 
     FROM tb_user_access_menu am
@@ -70,19 +115,21 @@ query_cek_pratinjau = """
 df_cek = conn.query(query_cek_pratinjau, params={"role_id": role_id})
 has_pratinjau_access = not df_cek.empty
 
-# Generate HTML Tombol jika punya akses (JADIKAN 1 BARIS AGAR TIDAK ERROR MARKDOWN)
+# Generate HTML Tombol jika punya akses
 btn_pratinjau_html = ""
 if has_pratinjau_access:
     btn_pratinjau_html = '<div class="status-action"><a href="/publikasi-pratinjau" target="_self" class="btn-outline">Lihat Pratinjau <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>'
 
-# Pastikan juga variabel {btn_pratinjau_html} diletakkan rata kiri atau dalam satu baris dengan div pembungkusnya
+# -----------------------------------------------------
+# C. RENDER HTML STATUS BAR
+# -----------------------------------------------------
 st.markdown(f"""
 <div class="dashboard-card status-bar">
     <div class="status-item">
         <div class="status-icon"><i class="fa-regular fa-calendar-days"></i></div>
         <div>
             <div class="status-text-label">Tahun Aktif</div>
-            <div class="status-text-val">2025</div>
+            <div class="status-text-val">{tahun_aktif}</div>
         </div>
     </div>
     <div class="status-divider"></div>
@@ -90,7 +137,7 @@ st.markdown(f"""
         <div class="status-icon"><i class="fa-regular fa-file-lines"></i></div>
         <div>
             <div class="status-text-label">Status Data</div>
-            <div class="status-text-val"><span class="badge-draft">DRAFT</span></div>
+            <div class="status-text-val"><span class="{badge_class}">{status_data}</span></div>
         </div>
     </div>
     <div class="status-divider"></div>
@@ -98,7 +145,7 @@ st.markdown(f"""
         <div class="status-icon"><i class="fa-regular fa-clock"></i></div>
         <div>
             <div class="status-text-label">Terakhir Diperbarui</div>
-            <div class="status-text-val">18 Juni 2025, 14:30 WIB</div>
+            <div class="status-text-val">{updated_at_str}</div>
         </div>
     </div>
 {btn_pratinjau_html}
