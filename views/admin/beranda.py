@@ -50,7 +50,7 @@ st.markdown(f"""
 # ==========================================
 # 3 & 4. STATUS BAR & STATS CARDS (GABUNGAN)
 # ==========================================
-import pandas as pd # Pastikan pandas di-import jika belum ada di atas
+import pandas as pd
 conn = st.connection('mysql', type='sql')
 role_id = st.session_state.get('role_id', 0)
 
@@ -73,7 +73,7 @@ else:
     tahun_aktif, status_data, updated_at_str, badge_class = 0, "KOSONG", "-", "badge-draft"
 
 # --- LOGIKA PENGAMBILAN DATA KELENGKAPAN ---
-# 1. Hitung total komoditas aktif (Khusus Kategori 1: Tanaman Pangan)
+# 1. Hitung total komoditas aktif
 query_total_komoditas = "SELECT id FROM tb_komoditas WHERE is_banned = 0 AND kategori_id = 1"
 df_komoditas = conn.query(query_total_komoditas)
 total_komoditas = len(df_komoditas) if not df_komoditas.empty else 6
@@ -82,7 +82,7 @@ total_komoditas = len(df_komoditas) if not df_komoditas.empty else 6
 df_kecamatan = conn.query("SELECT id, nama FROM tb_kecamatan WHERE is_banned = 0 ORDER BY nama ASC")
 total_kec = len(df_kecamatan)
 
-# 3. Hitung jumlah input per kecamatan pada tahun aktif (Hanya komoditas Pangan & Tidak NULL)
+# 3. Hitung jumlah input per kecamatan
 if tahun_aktif != 0:
     query_panen = """
         SELECT p.kecamatan_id, COUNT(DISTINCT p.komoditas_id) as jml_input
@@ -99,16 +99,13 @@ if tahun_aktif != 0:
 else:
     df_panen_count = pd.DataFrame(columns=['kecamatan_id', 'jml_input'])
 
-# Merge data kecamatan dengan jumlah input
 df_progress = pd.merge(df_kecamatan, df_panen_count, left_on='id', right_on='kecamatan_id', how='left')
 df_progress['jml_input'] = df_progress['jml_input'].fillna(0).astype(int)
 
-# Hitung kriteria b, c, d
 kec_lengkap = len(df_progress[df_progress['jml_input'] >= total_komoditas])
 kec_kosong = len(df_progress[df_progress['jml_input'] == 0])
-kec_proses = total_kec - kec_lengkap - kec_kosong # Sisanya berada di proses
+kec_proses = total_kec - kec_lengkap - kec_kosong
 
-# Hitung Persentase
 persen_lengkap = (kec_lengkap / total_kec * 100) if total_kec > 0 else 0
 persen_proses = (kec_proses / total_kec * 100) if total_kec > 0 else 0
 persen_kosong = (kec_kosong / total_kec * 100) if total_kec > 0 else 0
@@ -117,7 +114,7 @@ str_persen_lengkap = f"{persen_lengkap:.2f}".replace('.', ',')
 str_persen_proses = f"{persen_proses:.2f}".replace('.', ',')
 str_persen_kosong = f"{persen_kosong:.2f}".replace('.', ',')
 
-# Cek Akses Pratinjau
+# Cek Akses Pratinjau & Buat Tombol Aksi di Atas
 query_cek_pratinjau = """
     SELECT sm.url FROM tb_user_access_menu am
     JOIN tb_user_menu m ON am.menu_id = m.id
@@ -126,7 +123,16 @@ query_cek_pratinjau = """
     AND sm.url IN ('publikasi/pratinjau', 'publikasi-pratinjau')
 """
 has_pratinjau_access = not conn.query(query_cek_pratinjau, params={"role_id": role_id}).empty
-btn_pratinjau_html = '<div class="status-action"><a href="/publikasi-pratinjau" target="_self" class="btn-outline">Lihat Pratinjau <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>' if has_pratinjau_access else ""
+
+# Tombol hanya akan dibuat jika memiliki akses (syarat yang sama)
+if has_pratinjau_access:
+    btn_pratinjau_html = '<a href="/publikasi-pratinjau" target="_self" class="btn-outline">Lihat Pratinjau <i class="fa-solid fa-arrow-up-right-from-square"></i></a>'
+    btn_kelola_html = '<a href="/kelola_data-entri" target="_self" class="btn-solid"><i class="fa-solid fa-table-list"></i> Kelola Semua Data</a>'
+    action_buttons_html = f'<div class="status-action">{btn_kelola_html}{btn_pratinjau_html}</div>'
+else:
+    action_buttons_html = ""
+# Gabungkan tombol kelola data dan pratinjau
+action_buttons_html = f'<div class="status-action">{btn_kelola_html}{btn_pratinjau_html}</div>'
 
 # RENDER SATU KOTAK BESAR (Status Bar + Stats Cards)
 st.markdown(f"""
@@ -155,7 +161,7 @@ st.markdown(f"""
                 <div class="status-text-val">{updated_at_str}</div>
             </div>
         </div>
-        {btn_pratinjau_html}
+        {action_buttons_html}
     </div>
     <div class="status-stats-divider"></div>
     <div class="stats-inner-grid">
@@ -194,59 +200,56 @@ st.markdown(f"""
     </div>
 </div>
 """, unsafe_allow_html=True)
+
 # ==========================================
 # 5. DATA TABLES
 # ==========================================
-col_left, col_right = st.columns([1.1, 1])
-
-with col_left:
-    st.markdown("""
-    <div class="dashboard-card h-100">
+st.markdown("""
+<div class="data-tables-grid">
+    <div class="dashboard-card data-card">
         <div class="card-title">
             <span>Progress Kelengkapan Data Tahun 2025</span>
-            <a href="#" class="btn-small">Lihat Detail</a>
         </div>
         <div class="progress-val">85,19%</div>
-        <div class="progress-info">23 dari 27 Kecamatan</div>
-        <div class="progress-container"><div class="progress-bar"></div></div>
-        <table class="custom-table mt-3">
-            <thead>
-                <tr><th>No.</th><th>Kecamatan</th><th>Status</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>1</td><td>Kec. Baturraden</td><td><span class="badge-table-green"><i class="fa-solid fa-check"></i> Lengkap</span></td></tr>
-                <tr><td>2</td><td>Kec. Cilongok</td><td><span class="badge-table-green"><i class="fa-solid fa-check"></i> Lengkap</span></td></tr>
-                <tr><td>3</td><td>Kec. Sokaraja</td><td><span class="badge-table-green"><i class="fa-solid fa-check"></i> Lengkap</span></td></tr>
-                <tr><td>4</td><td>Kec. Gumelar</td><td><span class="badge-table-yellow"><i class="fa-solid fa-triangle-exclamation"></i> Tidak Lengkap</span></td></tr>
-                <tr><td>5</td><td>Kec. Rawalo</td><td><span class="badge-table-red"><i class="fa-solid fa-xmark"></i> Belum Input</span></td></tr>
-            </tbody>
-        </table>
-        <div class="text-center mt-3">
-            <a href="#" class="link-success">Lihat Semua (27 Kecamatan) <i class="fa-solid fa-arrow-right"></i></a>
+        <div class="progress-wrapper">
+            <div class="progress-info">23 dari 27 Kecamatan</div>
+            <div class="progress-container"><div class="progress-bar"></div></div>
+        </div>
+        <div class="table-responsive">
+            <table class="custom-table mt-3">
+                <thead>
+                    <tr><th>No.</th><th>Kecamatan</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>1</td><td>Kec. Baturraden</td><td><span class="badge-table-green"><i class="fa-solid fa-check"></i> Lengkap</span></td></tr>
+                    <tr><td>2</td><td>Kec. Cilongok</td><td><span class="badge-table-green"><i class="fa-solid fa-check"></i> Lengkap</span></td></tr>
+                    <tr><td>3</td><td>Kec. Sokaraja</td><td><span class="badge-table-green"><i class="fa-solid fa-check"></i> Lengkap</span></td></tr>
+                    <tr><td>4</td><td>Kec. Gumelar</td><td><span class="badge-table-yellow"><i class="fa-solid fa-triangle-exclamation"></i> Tidak Lengkap</span></td></tr>
+                    <tr><td>5</td><td>Kec. Rawalo</td><td><span class="badge-table-red"><i class="fa-solid fa-xmark"></i> Belum Input</span></td></tr>
+                </tbody>
+            </table>
         </div>
     </div>
-    """, unsafe_allow_html=True)
-
-with col_right:
-    st.markdown("""
-    <div class="dashboard-card h-100">
+    <div class="dashboard-card data-card">
         <div class="card-title">
             <span>Ringkasan Produksi 2025 <span class="title-badge">(DRAFT)</span></span>
-            <a href="#" class="btn-small">Statistik Lengkap</a>
         </div>
-        <table class="custom-table mt-3">
-            <thead>
-                <tr><th>No.</th><th>Komoditas</th><th>Luas (Ha)</th><th>Produksi (Ton)</th><th>Perubahan</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>1</td><td><i class="fa-solid fa-wheat-awn icon-komoditas text-orange"></i> Padi</td><td>41.250</td><td>1.248.700</td><td class="text-green fw-bold"><i class="fa-solid fa-arrow-up"></i> 5,3%</td></tr>
-                <tr><td>2</td><td><i class="fa-solid fa-corn icon-komoditas text-yellow"></i> Jagung</td><td>12.800</td><td>642.000</td><td class="text-green fw-bold"><i class="fa-solid fa-arrow-up"></i> 3,1%</td></tr>
-                <tr><td>3</td><td><i class="fa-solid fa-leaf icon-komoditas text-green"></i> Kedelai</td><td>5.600</td><td>134.000</td><td class="text-red fw-bold"><i class="fa-solid fa-arrow-down"></i> 1,2%</td></tr>
-                <tr><td>4</td><td><i class="fa-solid fa-seedling icon-komoditas text-purple"></i> Ubi Kayu</td><td>9.755</td><td>210.300</td><td class="text-green fw-bold"><i class="fa-solid fa-arrow-up"></i> 0,5%</td></tr>
-            </tbody>
-        </table>
+        <div class="table-responsive">
+            <table class="custom-table mt-3">
+                <thead>
+                    <tr><th>No.</th><th>Komoditas</th><th>Luas (Ha)</th><th>Produksi (Ton)</th><th>Perubahan</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>1</td><td>Padi</td><td>41.250</td><td>1.248.700</td><td class="text-green fw-bold"><i class="fa-solid fa-arrow-up"></i> 5,3%</td></tr>
+                    <tr><td>2</td><td>Jagung</td><td>12.800</td><td>642.000</td><td class="text-green fw-bold"><i class="fa-solid fa-arrow-up"></i> 3,1%</td></tr>
+                    <tr><td>3</td><td>Kedelai</td><td>5.600</td><td>134.000</td><td class="text-red fw-bold"><i class="fa-solid fa-arrow-down"></i> 1,2%</td></tr>
+                    <tr><td>4</td><td>Ubi Kayu</td><td>9.755</td><td>210.300</td><td class="text-green fw-bold"><i class="fa-solid fa-arrow-up"></i> 0,5%</td></tr>
+                </tbody>
+            </table>
+        </div>
     </div>
-    """, unsafe_allow_html=True)
+</div>
+""", unsafe_allow_html=True)
 
 # ==========================================
 # 6. QUICK ACCESS
@@ -310,7 +313,7 @@ with col_bottom1:
     st.markdown("""
     <div class="dashboard-card h-100">
         <div class="card-title">Hasil Analisis Terakhir <span class="title-badge">(2025 - PUBLIK)</span></div>
-        <div class="analysis-grid mt-3">
+        <div class="analysis-grid">
             <div class="analysis-card flex-1">
                 <div class="analysis-icon text-green"><i class="fa-solid fa-chart-network"></i></div>
                 <div class="flex-1">
