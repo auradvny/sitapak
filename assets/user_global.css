@@ -47,7 +47,7 @@ body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
 }
 
 [data-testid="stMain"] .block-container > div:first-child {
-    margin-top: -8.5rem !important; 
+    margin-top: -5.5rem !important; 
 }
 
 /* =========================================================
@@ -56,7 +56,7 @@ body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
 @media screen and (max-width: 768px) {
     /* Sidebar Terbuka */
     [data-testid="stSidebar"][aria-expanded="true"] + div .block-container {
-        padding-left: 24px !important; 
+        padding-left: 100px !important; 
     }
 
     /* Sidebar Tertutup */
