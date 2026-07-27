@@ -111,7 +111,7 @@
 .status-bar {
     display: flex;
     align-items: center;
-    flex-wrap: nowrap; 
+    flex-wrap: wrap; 
     gap: clamp(8px, 1vw, 15px); /* Jarak antar grup mengecil otomatis */
 }
 
@@ -143,14 +143,14 @@
 }
 
 .status-text-label {
-    font-size: clamp(10px, 1vw, 13.5px); /* Teks label mengecil otomatis */
+    font-size: clamp(11px, 1vw, 13.5px); /* Teks label mengecil otomatis */
     color: #64748b;
     font-weight: 500;
     margin-bottom: 2px;
 }
 
 .status-text-val {
-    font-size: clamp(11.5px, 1.2vw, 16px); /* Nilai teks mengecil otomatis */
+    font-size: clamp(12.5px, 1.2vw, 16px); /* Nilai teks mengecil otomatis */
     font-weight: 600;
     color: #1e293b;
 }
@@ -175,6 +175,17 @@
     letter-spacing: 0.5px;
 }
 
+.badge-publik {
+    background-color: #ecfdf5;
+    color: #059669;
+    border: 1px solid #a7f3d0;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: clamp(9px, 0.8vw, 11px);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
 /* ==========================================
    BUTTON STYLES (Dibuat Responsif)
    ========================================== */
@@ -186,7 +197,7 @@
     font-weight: 600;
     text-decoration: none !important; 
     /* Font mengecil dari 13px ke 11px */
-    font-size: clamp(11px, 1vw, 13px);
+    font-size: clamp(12px, 1vw, 13px);
     display: inline-flex;
     align-items: center;
     /* Jarak icon dan teks tombol mengecil otomatis */
@@ -268,7 +279,7 @@
 }
 
 .stat-icon {
-    width: 45px; height: 45px; min-width: 45px;
+    width: 42px; height: 42px; min-width: 42px;
     border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
     font-size: 20px; transition: all 0.3s ease;
@@ -398,18 +409,88 @@
 .badge-table-yellow { background: #fffbeb; color: #d97706; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;}
 .badge-table-red { background: #fef2f2; color: #dc2626; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;}
 
+/* ========================================================
+   TOMBOL & STATUS BAR MENYESUAIKAN SAAT SIDEBAR TERBUKA (769px - 1190px)
+   ======================================================== */
+@media screen and (min-width: 769px) and (max-width: 1190px) {
+    
+    /* 1. Memaksa status-bar untuk wrap (turun ke bawah) */
+    [data-testid="stSidebar"][aria-expanded="true"] + div .status-bar,
+    [data-testid="stSidebar"][aria-expanded="true"] ~ section .status-bar,
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-bar {
+        flex-wrap: wrap !important;
+        gap: 12px;
+    }
 
+    /* 2. Sembunyikan garis pemisah agar ruang lebih lega */
+    [data-testid="stSidebar"][aria-expanded="true"] + div .status-divider,
+    [data-testid="stSidebar"][aria-expanded="true"] ~ section .status-divider,
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-divider {
+        display: none !important;
+    }
+
+    /* 3. Bagi 3 bagian yang imbang untuk informasi status */
+    [data-testid="stSidebar"][aria-expanded="true"] + div .status-item,
+    [data-testid="stSidebar"][aria-expanded="true"] ~ section .status-item,
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-item {
+        flex: 1; /* Membuat ukurannya imbang membagi layar */
+        justify-content: flex-start;
+    }
+
+    /* 4. Mengatur posisi Container Tombol agar penuh & sejajar (row) */
+    [data-testid="stSidebar"][aria-expanded="true"] + div .status-action,
+    [data-testid="stSidebar"][aria-expanded="true"] ~ section .status-action,
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-action {
+        width: 100%;
+        margin-left: 0;
+        margin-top: 10px;
+        flex-direction: row; /* Bersebelahan ke samping */
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    /* 5. Membuat masing-masing tombol mengisi 50% ruang */
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-action .btn-outline,
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-action .btn-solid,
+    [data-testid="stSidebar"][aria-expanded="true"] + div .status-action .btn-outline,
+    [data-testid="stSidebar"][aria-expanded="true"] + div .status-action .btn-solid {
+        flex: 1; /* Membagi dua rata (50:50) */
+        justify-content: center; /* Teks di tengah */
+    }
+
+    /* 6. Memaksa ICON (<i>) tetap muncul walau di layar kecil */
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-action .btn-outline i,
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-action .btn-solid i,
+    [data-testid="stSidebar"][aria-expanded="true"] + div .status-action .btn-outline i,
+    [data-testid="stSidebar"][aria-expanded="true"] + div .status-action .btn-solid i {
+        display: inline-block !important;
+    }
+    
+    /* 7. Menyesuaikan stat-box agar menjadi 2 kolom rapi */
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * .stats-inner-grid,
+    [data-testid="stSidebar"][aria-expanded="true"] + div .stats-inner-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
 /* ========================================================
    RESPONSIVE: LAPTOP KECIL / TABLET (769px - 1100px)
    ======================================================== */
 @media screen and (max-width: 992px) {
-    .status-bar { gap: 8px; }
-    .status-divider { margin: 0 8px; }
-    .status-item { gap: 8px; }
+    .status-bar { gap: 4px; }
+    .status-divider { margin: 0 4px; }
+    .status-item { gap: 2px; }
     .status-icon { width: 36px; height: 36px; min-width: 36px; font-size: 16px; }
-    .status-text-label { font-size: 11.5px; }
-    .status-text-val { font-size: 13.5px; }
-    .btn-outline, .btn-solid { padding: 6px 12px; font-size: 12px; }
+    
+    /* Ukuran teks akan mengecil proporsional dengan layar, tapi tidak lebih kecil dari 10px / 12px */
+    .status-text-label { font-size: clamp(10px, 1.4vw, 13.5px); }
+    .status-text-val { font-size: clamp(12px, 1.6vw, 15.5px); }
+    
+    /* Ukuran teks dan padding tombol juga ikut mengecil proporsional */
+    .btn-outline, .btn-solid { 
+        padding: clamp(4px, 0.8vw, 6px) clamp(6px, 1.2vw, 8px); 
+        font-size: clamp(11px, 1.4vw, 13px); 
+    }
+    .btn-outline i, .btn-solid i { display: none; }
 
     .stat-box-inner {
         flex-direction: column;
@@ -494,41 +575,13 @@
 }
 
 @media screen and (max-width: 480px) {
+    /* 4 */
     .data-card .card-title {
         flex-direction: column;
         align-items: flex-start;
         gap: 12px;
     }
 }
-
-/* Quick Access Grid */
-.quick-access-grid {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 15px;
-}
-.qa-card {
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: white;
-    text-decoration: none;
-    transition: all 0.2s ease;
-}
-.qa-content { display: flex; flex-direction: column; gap: 10px; }
-.qa-card:hover {
-    border-color: #10b981;
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
-    transform: translateY(-2px);
-}
-.qa-icon { font-size: 20px; }
-.qa-title { font-size: 13px; font-weight: 600; color: #1e293b; margin-bottom: 4px;}
-.qa-desc { font-size: 11px; color: #94a3b8; line-height: 1.4;}
-.qa-arrow { color: #cbd5e1; font-size: 12px; }
-.qa-card:hover .qa-arrow { color: #10b981; }
 
 /* Bottom Sections */
 .analysis-card { display: flex; align-items: flex-start; gap: 15px; padding: 16px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 10px;}
