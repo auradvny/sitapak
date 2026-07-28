@@ -34,7 +34,9 @@
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
 }
 
-/* 2. Welcome Banner (Desain Terang & Profesional) */
+/* ==========================================
+   WELCOME BANNER
+   ========================================== */
 .welcome-banner {
     background-color: #e6f2ea; 
     border: 1px solid #e2e8f0;
@@ -89,7 +91,7 @@
 }
 
 .welcome-title {
-    font-size: 24px;
+    font-size: clamp(20px, 2.5vw, 24px); /* Fluid font agar merespon layar */
     font-weight: 700;
     color: #166534; 
     margin-bottom: 6px;
@@ -99,26 +101,26 @@
 }
 
 .welcome-subtitle {
-    font-size: 15px;
+    font-size: clamp(13px, 1.5vw, 15px);
     color: #475569; 
     line-height: 1.5;
     font-weight: 500;
 }
 
 /* ==========================================
-   STATUS BAR INFO (Dibuat Responsif)
+   STATUS BAR INFO
    ========================================== */
 .status-bar {
     display: flex;
     align-items: center;
     flex-wrap: wrap; 
-    gap: clamp(8px, 1vw, 15px); /* Jarak antar grup mengecil otomatis */
+    gap: clamp(8px, 1vw, 15px); 
 }
 
 .status-item {
     display: flex;
     align-items: center;
-    gap: clamp(6px, 0.8vw, 12px); /* Jarak icon & teks mengecil otomatis */
+    gap: clamp(6px, 0.8vw, 12px); 
     white-space: nowrap; 
 }
 
@@ -126,14 +128,14 @@
     width: 1px;
     height: 38px;
     background-color: #e2e8f0;
-    margin: 0 clamp(5px, 0.8vw, 15px); /* Margin garis pemisah mengecil otomatis */
+    margin: 0 clamp(5px, 0.8vw, 15px); 
 }
 
 .status-icon {
     font-size: clamp(14px, 1.5vw, 20px); 
     color: #10b981;
     background: #ecfdf5;
-    width: clamp(34px, 3.5vw, 44px); /* Kotak icon mengecil otomatis */
+    width: clamp(34px, 3.5vw, 44px); 
     height: clamp(34px, 3.5vw, 44px);
     min-width: clamp(34px, 3.5vw, 44px); 
     border-radius: 8px;
@@ -143,24 +145,23 @@
 }
 
 .status-text-label {
-    font-size: clamp(11px, 1vw, 13.5px); /* Teks label mengecil otomatis */
+    font-size: clamp(11px, 1vw, 13px); 
     color: #64748b;
     font-weight: 500;
     margin-bottom: 2px;
 }
 
 .status-text-val {
-    font-size: clamp(12.5px, 1.2vw, 16px); /* Nilai teks mengecil otomatis */
+    font-size: clamp(13px, 1.2vw, 16px); 
     font-weight: 600;
     color: #1e293b;
 }
 
-/* Container untuk tombol aksi di atas (Pratinjau & Kelola Data) */
 .status-action {
     margin-left: auto;
     white-space: nowrap;
     display: flex;
-    gap: clamp(6px, 1vw, 12px); /* Jarak antar tombol mengecil otomatis */
+    gap: clamp(6px, 1vw, 12px); 
     align-items: center;
 }
 
@@ -170,7 +171,7 @@
     border: 1px solid #fde68a;
     padding: 3px 10px;
     border-radius: 6px;
-    font-size: clamp(9px, 0.8vw, 11px);
+    font-size: clamp(10px, 0.9vw, 11px);
     font-weight: 700;
     letter-spacing: 0.5px;
 }
@@ -181,26 +182,34 @@
     border: 1px solid #a7f3d0;
     padding: 3px 10px;
     border-radius: 6px;
-    font-size: clamp(9px, 0.8vw, 11px);
+    font-size: clamp(10px, 0.9vw, 11px);
     font-weight: 700;
     letter-spacing: 0.5px;
 }
 
+/* Utility tambahan untuk tabel */
+.badge-title-margin {
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+.text-muted-italic {
+    color: #64748b; 
+    font-size: clamp(10px, 1vw, 11px);
+    font-style: italic;
+}
+
 /* ==========================================
-   BUTTON STYLES (Dibuat Responsif)
+   BUTTON STYLES
    ========================================== */
-/* Pengaturan dasar yang sama untuk kedua tombol */
 .btn-outline, .btn-solid {
-    /* Padding mengecil dari 8px 16px menjadi 6px 10px */
     padding: clamp(6px, 0.7vw, 8px) clamp(10px, 1vw, 16px);
     border-radius: 8px;
     font-weight: 600;
     text-decoration: none !important; 
-    /* Font mengecil dari 13px ke 11px */
     font-size: clamp(12px, 1vw, 13px);
     display: inline-flex;
     align-items: center;
-    /* Jarak icon dan teks tombol mengecil otomatis */
     gap: clamp(4px, 0.6vw, 8px);
     transition: all 0.2s;
 }
@@ -229,7 +238,7 @@
     box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);
     transform: translateY(-1px);
 }
-/* Tombol Kecil (dipakai di Hasil Analisis) */
+
 .btn-small {
     border: 1px solid #10b981;
     color: #10b981 !important;
@@ -238,21 +247,20 @@
     border-radius: 8px;
     font-weight: 600;
     text-decoration: none !important;
-    font-size: 12px;
+    font-size: clamp(11px, 1vw, 12px);
     display: inline-flex;
     align-items: center;
     gap: 6px;
     transition: all 0.2s;
     white-space: nowrap;
 }
-
 .btn-small:hover {
     background: #10b981;
     color: #ffffff !important;
 }
 
 /* ==========================================
-   STATS CARDS (GABUNGAN DALAM STATUS BAR)
+   STATS CARDS
    ========================================== */
 .status-stats-divider {
     height: 1px;
@@ -284,18 +292,17 @@
     display: flex; align-items: center; justify-content: center;
     font-size: 20px; transition: all 0.3s ease;
 }
-.stat-label { font-size: clamp(13px, 1.2vw, 16px); color: #64748b; font-weight: 500; }
-.stat-num { font-size: clamp(22px, 2vw, 28px); font-weight: 700; color: #0f172a; margin-right: 5px; line-height: 1.1; }
-.stat-desc { font-size: clamp(11px, 1vw, 13px); }
+.stat-label { font-size: clamp(12px, 1.1vw, 14px); color: #64748b; font-weight: 500; }
+.stat-num { font-size: clamp(20px, 2vw, 26px); font-weight: 700; color: #0f172a; margin-right: 5px; line-height: 1.1; }
+.stat-desc { font-size: clamp(10px, 0.9vw, 12px); }
 
-/* Utility Warna Background & Icon untuk Stats Card */
 .icon-dark-green { background-color: #f0fdf4; color: #166534; }
 .icon-green { background-color: #ecfdf5; color: #059669; }
 .icon-yellow { background-color: #fffbeb; color: #d97706; }
 .icon-red { background-color: #fef2f2; color: #dc2626; }
 
 /* ==========================================
-   DATA TABLES GRID (EQUAL HEIGHT & RESPONSIVE)
+   DATA TABLES GRID 
    ========================================== */
 .data-tables-grid {
     display: grid;
@@ -322,7 +329,8 @@
 .data-card .mt-auto { margin-top: auto; padding-top: 15px; }
 
 .card-title {
-    font-size: clamp(16px, 1.5vw, 20px); 
+    /* Fluid size: Memastikan tidak melebihi welcome-banner (24px) */
+    font-size: clamp(16px, 1.8vw, 19px); 
     font-weight: 700;
     color: #0f172a;
     margin-bottom: 4px;
@@ -332,9 +340,6 @@
     gap: 10px;
 }
 
-/* ==========================================
-   PROGRESS BAR ALIGNMENT
-   ========================================== */
 .progress-wrapper {
     display: flex;
     align-items: center;
@@ -342,7 +347,7 @@
 }
 
 .progress-info {
-    font-size: 13px;
+    font-size: clamp(11.5px, 1.1vw, 13px);
     color: #64748b;
     font-weight: 500;
     white-space: nowrap; 
@@ -361,20 +366,16 @@
     background: #10b981;
     height: 100%;
     border-radius: 10px;
-    width: 85.19%; 
 }
 
-/* ==========================================
-   ELEMENTS PADA DATA TABLES
-   ========================================== */
 .progress-val {
-    font-size: 24px; 
+    font-size: clamp(20px, 2vw, 24px); 
     font-weight: 700;
     color: #059669; 
 }
 
 .title-badge {
-    font-size: 12px;
+    font-size: clamp(10px, 1vw, 12px);
     font-weight: 600;
     color: #d97706;
     background-color: #fffbeb;
@@ -386,92 +387,228 @@
 
 .mt-3 { margin-top: 10px; }
 
-/* Custom Tables */
+/* ==========================================
+   CUSTOM TABLES (Fluid Typography)
+   ========================================== */
 .custom-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    /* Font size fluid agar responsive di semua layar */
+    font-size: clamp(11.5px, 1.1vw, 13.5px); 
 }
+
 .custom-table th {
-    text-align: left;
-    padding: 12px 10px;
-    color: #64748b;
-    font-weight: 600;
+    text-align: center;
+    padding: clamp(9px, 1vw, 11px) 8px;
+    color: #1e293b; 
+    font-weight: 800; 
     border-bottom: 2px solid #e2e8f0;
+    background: #f1f2f3;
 }
+
+.col-no {
+    width: 45px; /* Menjaga kolom nomor tetap kecil */
+}
+
 .custom-table td {
-    padding: 14px 10px;
+    padding: clamp(8px, 1vw, 10px) 8px;
     border-bottom: 1px solid #f1f5f9;
     color: #334155;
     font-weight: 500;
 }
-.badge-table-green { background: #ecfdf5; color: #059669; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;}
-.badge-table-yellow { background: #fffbeb; color: #d97706; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;}
-.badge-table-red { background: #fef2f2; color: #dc2626; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;}
+
+.badge-table-green { background: #ecfdf5; color: #059669; padding: 4px 8px; border-radius: 6px; font-size: clamp(9.5px, 1vw, 11px); font-weight: 600;}
+
+.badge-table-yellow { background: #fffbeb; color: #d97706; padding: 4px 8px; border-radius: 6px; font-size: clamp(9.5px, 1vw, 11px); font-weight: 600;}
+
+.badge-table-red { background: #fef2f2; color: #dc2626; padding: 4px 8px; border-radius: 6px; font-size: clamp(9.5px, 1vw, 11px); font-weight: 600;}
+
+/* ==========================================
+   BOTTOM SECTIONS (Analisis & Tips)
+   ========================================== */
+
+/* --- Layout Card Analisis --- */
+.analysis-grid {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap; /* Memastikan turun ke bawah di layar kecil */
+}
+
+.analysis-card {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(12px, 1.2vw, 16px);
+    padding: clamp(14px, 1.2vw, 18px);
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background-color: #ffffff;
+    min-width: 240px; /* Mencegah card terlalu menyempit */
+}
+
+.analysis-icon {
+    font-size: clamp(24px, 2.5vw, 32px);
+    color: #166534; /* Hijau gelap profesional */
+    margin-top: 2px;
+}
+
+.analysis-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.analysis-header {
+    margin-bottom: 6px;
+}
+
+.analysis-title {
+    font-size: clamp(13px, 1.2vw, 15px);
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.analysis-desc, .analysis-date {
+    font-size: clamp(10.5px, 1vw, 12px);
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.analysis-action {
+    margin-top: 10px;
+}
+
+.btn-small-outline {
+    padding: 4px 12px;
+    border: 1px solid #10b981;
+    color: #10b981 !important;
+    background: transparent;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: clamp(10.5px, 1vw, 12px);
+    text-decoration: none !important;
+    display: inline-flex;  /* Ubah ke inline-flex agar sejajar dengan icon */
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+}
+
+.btn-small-outline i { 
+    color: #10b981; 
+}
+
+/* Ubah efek hover menjadi hijau solid dengan font putih */
+.btn-small-outline:hover {
+    background: #10b981;
+    color: #ffffff !important;
+    border-color: #10b981;
+}
+
+.btn-small-outline:hover i {
+    color: #ffffff;
+}
+
+/* --- Card Tips & Peringatan --- */
+/* --- Card Tips & Peringatan --- */
+.tips-card {
+    background-color: #fefce8; 
+    border: 1px solid #fef08a;
+}
+
+.tips-list {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    margin-left: -4px !important; /* Geser sedikit ke kiri agar visual ikon sejajar lurus dengan judul */
+}
+
+.tips-list li {
+    display: flex;
+    align-items: center; /* KUNCI: Membuat icon dan teks sejajar rata tengah vertikal */
+    gap: 14px;
+    margin-bottom: 10px;
+}
+
+.tips-list li:last-child {
+    margin-bottom: 0;
+}
+
+.tips-icon {
+    font-size: clamp(18px, 1.8vw, 22px); /* Responsif, membesar di layar besar */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0; /* KUNCI: Mencegah icon gepeng saat teksnya panjang/turun baris */
+}
+
+.tips-text {
+    font-size: clamp(12px, 1.2vw, 14.5px); /* Font responsif seimbang */
+    color: #334155;
+    line-height: 1.5;
+    font-weight: 500;
+}
+
+/* Warna khusus icon tips mengikuti contoh gambar */
+.text-green { color: #10b981; }
+.text-orange { color: #f59e0b; }
+.text-green-dark { color: #059669; }
 
 /* ========================================================
    TOMBOL & STATUS BAR MENYESUAIKAN SAAT SIDEBAR TERBUKA (769px - 1190px)
    ======================================================== */
 @media screen and (min-width: 769px) and (max-width: 1190px) {
-    
-    /* 1. Memaksa status-bar untuk wrap (turun ke bawah) */
     [data-testid="stSidebar"][aria-expanded="true"] + div .status-bar,
     [data-testid="stSidebar"][aria-expanded="true"] ~ section .status-bar,
-    [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-bar {
-        flex-wrap: wrap !important;
-        gap: 12px;
-    }
-
-    /* 2. Sembunyikan garis pemisah agar ruang lebih lega */
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-bar { flex-wrap: wrap !important; gap: 12px; }
+    
     [data-testid="stSidebar"][aria-expanded="true"] + div .status-divider,
     [data-testid="stSidebar"][aria-expanded="true"] ~ section .status-divider,
-    [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-divider {
-        display: none !important;
-    }
-
-    /* 3. Bagi 3 bagian yang imbang untuk informasi status */
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-divider { display: none !important; }
+    
     [data-testid="stSidebar"][aria-expanded="true"] + div .status-item,
     [data-testid="stSidebar"][aria-expanded="true"] ~ section .status-item,
-    [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-item {
-        flex: 1; /* Membuat ukurannya imbang membagi layar */
-        justify-content: flex-start;
-    }
-
-    /* 4. Mengatur posisi Container Tombol agar penuh & sejajar (row) */
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-item { flex: 1; justify-content: flex-start; }
+    
     [data-testid="stSidebar"][aria-expanded="true"] + div .status-action,
     [data-testid="stSidebar"][aria-expanded="true"] ~ section .status-action,
-    [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-action {
-        width: 100%;
-        margin-left: 0;
-        margin-top: 10px;
-        flex-direction: row; /* Bersebelahan ke samping */
-        justify-content: space-between;
-        gap: 12px;
-    }
-
-    /* 5. Membuat masing-masing tombol mengisi 50% ruang */
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-action { width: 100%; margin-left: 0; margin-top: 10px; flex-direction: row; justify-content: space-between; gap: 12px; }
+    
     [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-action .btn-outline,
     [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-action .btn-solid,
     [data-testid="stSidebar"][aria-expanded="true"] + div .status-action .btn-outline,
-    [data-testid="stSidebar"][aria-expanded="true"] + div .status-action .btn-solid {
-        flex: 1; /* Membagi dua rata (50:50) */
-        justify-content: center; /* Teks di tengah */
-    }
-
-    /* 6. Memaksa ICON (<i>) tetap muncul walau di layar kecil */
+    [data-testid="stSidebar"][aria-expanded="true"] + div .status-action .btn-solid { flex: 1; justify-content: center; }
+    
     [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-action .btn-outline i,
     [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-action .btn-solid i,
     [data-testid="stSidebar"][aria-expanded="true"] + div .status-action .btn-outline i,
-    [data-testid="stSidebar"][aria-expanded="true"] + div .status-action .btn-solid i {
-        display: inline-block !important;
+    [data-testid="stSidebar"][aria-expanded="true"] + div .status-action .btn-solid i { display: inline-block !important; }
+    
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * .stats-inner-grid,
+    [data-testid="stSidebar"][aria-expanded="true"] + div .stats-inner-grid { grid-template-columns: repeat(2, 1fr); }
+
+    /* --- BOTTOM --- */
+    [data-testid="stSidebar"][aria-expanded="true"] ~ section div[data-testid="stHorizontalBlock"],
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * div[data-testid="stHorizontalBlock"] { 
+        flex-direction: column !important; 
+        gap: 20px !important; 
     }
     
-    /* 7. Menyesuaikan stat-box agar menjadi 2 kolom rapi */
-    [data-testid="stSidebar"][aria-expanded="true"] ~ * .stats-inner-grid,
-    [data-testid="stSidebar"][aria-expanded="true"] + div .stats-inner-grid {
-        grid-template-columns: repeat(2, 1fr);
+    [data-testid="stSidebar"][aria-expanded="true"] ~ section div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"],
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] { 
+        width: 100% !important; 
+        min-width: 100% !important; 
+    }
+
+    /* --- [BARU] MENGECILKAN JARAK LIST TIPS SAAT SIDEBAR TERBUKA --- */
+    [data-testid="stSidebar"][aria-expanded="true"] ~ section .tips-list li,
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * .tips-list li {
+        margin-bottom: 6px !important; /* Jarak lebih rapat saat sidebar terbuka */
+    }
+
+    [data-testid="stSidebar"][aria-expanded="true"] ~ section .tips-list li:last-child,
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * .tips-list li:last-child {
+        margin-bottom: 0 !important;
     }
 }
+
 /* ========================================================
    RESPONSIVE: LAPTOP KECIL / TABLET (769px - 1100px)
    ======================================================== */
@@ -479,17 +616,7 @@
     .status-bar { gap: 4px; }
     .status-divider { margin: 0 4px; }
     .status-item { gap: 2px; }
-    .status-icon { width: 36px; height: 36px; min-width: 36px; font-size: 16px; }
     
-    /* Ukuran teks akan mengecil proporsional dengan layar, tapi tidak lebih kecil dari 10px / 12px */
-    .status-text-label { font-size: clamp(10px, 1.4vw, 13.5px); }
-    .status-text-val { font-size: clamp(12px, 1.6vw, 15.5px); }
-    
-    /* Ukuran teks dan padding tombol juga ikut mengecil proporsional */
-    .btn-outline, .btn-solid { 
-        padding: clamp(4px, 0.8vw, 6px) clamp(6px, 1.2vw, 8px); 
-        font-size: clamp(11px, 1.4vw, 13px); 
-    }
     .btn-outline i, .btn-solid i { display: none; }
 
     .stat-box-inner {
@@ -502,13 +629,17 @@
     .stat-box-inner > div > div:last-child { display: none; } 
     .stat-icon { margin: 0 auto; width: 36px; height: 36px; min-width: 36px; font-size: 14px; }
     .stat-num { font-size: clamp(18px, 3vw, 26px); margin-right: 0; }
-    .stat-label { font-size: clamp(12px, 1.5vw, 15px); line-height: 1.3; margin-bottom: 4px; }
-
-    .data-tables-grid {
-        grid-template-columns: 1fr;
-    }
+    
+    .data-tables-grid { grid-template-columns: 1fr; }
+    
     .data-card .card-title {
-        font-size: clamp(16px, 3.5vw, 22px);
+        /* Di tablet, title card lebih kecil (max 18px), tidak mengalahkan banner */
+        font-size: clamp(15px, 2.5vw, 18px); 
+    }
+
+    /* BOTTOM */
+    .analysis-grid {
+        flex-direction: column; /* Ubah jadi vertikal jika layar tablet */
     }
 }
 
@@ -516,74 +647,48 @@
    RESPONSIVE: HP / TABLET KECIL (Di bawah 768px)
    ======================================================== */
 @media screen and (max-width: 768px) {
-    div[data-testid="stHorizontalBlock"] {
-        flex-direction: column !important;
-        gap: 16px !important;
-    }
-    div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
-        width: 100% !important;
-        min-width: 100% !important;
-    }
+    div[data-testid="stHorizontalBlock"] { flex-direction: column !important; gap: 16px !important; }
+    div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; }
 
     .welcome-banner { padding: 20px 20px; gap: 12px; }
     .welcome-logo-container { width: 50px; height: 50px; }
-    .welcome-title { font-size: 18px; }
-    .welcome-subtitle { font-size: 13px; }
+    .welcome-title { font-size: clamp(17px, 4vw, 19px); } /* Maksimal 19px di HP */
+    .welcome-subtitle { font-size: 12.5px; }
     .welcome-banner::after { display: none; }
 
     .status-bar { flex-wrap: wrap; gap: 8px; }
     .status-divider { display: none; }
     .status-item { gap: 6px; flex: 1; }
-    .status-icon { width: 32px; height: 32px; min-width: 32px; font-size: 14px; }
-    .status-text-label { font-size: clamp(10.5px, 2vw, 12px); }
-    .status-text-val { font-size: 12px; }
     
-    /* Tombol Aksi di HP (Tertumpuk) */
-    .status-action { 
-        margin-left: 0; 
-        width: 100%; 
-        margin-top: 12px; 
-        flex-direction: column; 
-        gap: 10px; 
-    }
-    .status-action .btn-outline, 
-    .status-action .btn-solid { 
-        width: 100%; 
-        justify-content: center; 
-    }
+    .status-action { margin-left: 0; width: 100%; margin-top: 12px; flex-direction: column; gap: 10px; }
+    .status-action .btn-outline, .status-action .btn-solid { width: 100%; justify-content: center; }
 
-    .stats-inner-grid {
-        grid-template-columns: repeat(2, 1fr); 
-        gap: 12px;
-    }
-    .stat-box-inner {
-        flex-direction: row !important; 
-        text-align: left; 
-        padding: 12px 10px; 
-        gap: 8px; 
-        justify-content: flex-start; 
-        height: 100%; 
-    }
-    .stat-box-inner > div > div:last-child {
-        display: block;
-        margin-top: -3px !important;
-    }
+    .stats-inner-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .stat-box-inner { flex-direction: row !important; text-align: left; padding: 12px 10px; gap: 8px; justify-content: flex-start; height: 100%; }
+    .stat-box-inner > div > div:last-child { display: block; margin-top: -3px !important; }
     .stat-icon { margin: 0; width: 32px; height: 32px; min-width: 32px; font-size: 14px; }
     .stat-num { font-size: clamp(14px, 3.5vw, 16px); margin-right: 2px; }
     .stat-label { font-size: clamp(10.5px, 2vw, 12px); margin-bottom: 2px; line-height: 1.2; }
     .stat-desc { font-size: clamp(9px, 1.8vw, 10px); }
+
+    .custom-table th, .custom-table td {
+        padding: 8px 6px; /* Padding tabel dikurangi untuk HP */
+    }
+
+    /* BOTTOM */
+    .tips-list li {
+        margin-bottom: 6px !important;
+    }
+    
+    .tips-list li:last-child {
+        margin-bottom: 0 !important;
+    }
 }
 
 @media screen and (max-width: 480px) {
-    /* 4 */
     .data-card .card-title {
         flex-direction: column;
         align-items: flex-start;
         gap: 12px;
     }
 }
-
-/* Bottom Sections */
-.analysis-card { display: flex; align-items: flex-start; gap: 15px; padding: 16px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 10px;}
-.tips-list { list-style: none; padding: 0; margin: 0; }
-.tips-list li { display: flex; align-items: flex-start; gap: 12px; font-size: 13px; color: #475569; margin-bottom: 16px; line-height: 1.5; }
