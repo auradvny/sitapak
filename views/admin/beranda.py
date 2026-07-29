@@ -185,14 +185,14 @@ query_cek_akses = """
 df_akses = conn.query(query_cek_akses, params={"role_id": role_id})
 user_urls = df_akses['url'].tolist() if not df_akses.empty else []
 
-has_kelola_access = 'kelola_data-entri' in user_urls or 'kelola_data/entri' in user_urls
+has_kelola_access = 'kelola_data-panen' in user_urls or 'kelola_data/panen' in user_urls
 has_pratinjau_access = 'publikasi-pratinjau' in user_urls or 'publikasi/pratinjau' in user_urls
 
 # --- TAMBAHKAN PENGECEKAN AKSES ANALISIS DI SINI ---
 has_zonasi_access = 'analisis-zonasi' in user_urls or 'analisis/zonasi' in user_urls
 has_prediksi_access = 'analisis-prediksi' in user_urls or 'analisis/prediksi' in user_urls
 
-btn_kelola_html = '<a href="/kelola_data-entri" target="_self" class="btn-solid"><i class="fa-solid fa-table-list"></i> Kelola Semua Data</a>' if has_kelola_access else ""
+btn_kelola_html = '<a href="/kelola_data-panen" target="_self" class="btn-solid"><i class="fa-solid fa-table-list"></i> Kelola Semua Data</a>' if has_kelola_access else ""
 btn_pratinjau_html = '<a href="/publikasi-pratinjau" target="_self" class="btn-outline">Lihat Pratinjau <i class="fa-solid fa-arrow-up-right-from-square"></i></a>' if has_pratinjau_access else ""
 
 # --- TAMBAHKAN PEMBUATAN TOMBOL ANALISIS DI SINI ---
@@ -431,15 +431,14 @@ with col_bottom1:
     # ditempel langsung di ujung div sebelumnya tanpa indentasi baru
     st.markdown(f"""
     <div class="dashboard-card h-100">
-        <div class="card-title">Hasil Analisis Terakhir <span class="badge-publik badge-title-margin">({tahun_aktif if tahun_aktif != 0 else "-"} - {status_display})</span></div>
-        <div class="analysis-grid mt-3">
+        <div class="card-title">Hasil Analisis Terakhir <span class="{badge_class} badge-title-margin">({tahun_aktif if tahun_aktif != 0 else "-"} - {status_display})</span></div>        <div class="analysis-grid mt-3">
             <div class="analysis-card flex-1">
                 <div class="analysis-icon"><i class="fa-solid fa-circle-nodes"></i></div>
                 <div class="analysis-content flex-1">
                     <div class="analysis-header flex-between">
                         <span class="analysis-title">Zonasi K-Medoids</span>
                     </div>
-                    <div class="analysis-desc">3 Klaster Zona Potensi</div>
+                    <div class="analysis-desc">2 Klaster Zona Potensi</div>
                     <div class="analysis-date">Diperbarui: 18 Juni 2025, 10:15 WIB</div>{action_zonasi_html}
                 </div>
             </div>

@@ -25,13 +25,19 @@
 .icon-komoditas { width: 22px; text-align: center; margin-right: 4px; }
 
 /* Shadow yang lebih lembut dan elegan */
+/* Shadow yang lebih lembut dan elegan */
 .dashboard-card {
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    padding: 24px;
+    padding: clamp(16px, 2.5vw, 24px); /* Ubah padding agar lebih dinamis di layar kecil */
     margin-bottom: 20px;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    
+    /* [BARU] Kunci ukuran agar tidak meluber */
+    box-sizing: border-box !important;
+    max-width: 100%;
+    overflow: hidden; 
 }
 
 /* ==========================================
@@ -273,6 +279,11 @@
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 15px;
+    
+    /* [BARU] */
+    box-sizing: border-box !important;
+    width: 100%;
+    max-width: 100%;
 }
 
 .stat-box-inner {
@@ -284,8 +295,20 @@
     align-items: center;
     gap: clamp(8px, 1vw, 12px); 
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    
+    /* [BARU] Izinkan kotak melipat ke dalam */
+    box-sizing: border-box !important;
+    min-width: 0 !important; 
+    max-width: 100%;
 }
 
+/* [BARU] Tambahkan kode ini persis di bawah .stat-box-inner */
+/* [Ubah bagian ini] */
+.stat-box-inner > div:not(.stat-icon) {
+    min-width: 0;
+    flex: 1;
+    word-wrap: break-word; /* Paksa teks turun ke bawah jika tidak muat */
+}
 .stat-icon {
     width: 42px; height: 42px; min-width: 42px;
     border-radius: 50%;
@@ -442,7 +465,12 @@
     border: 1px solid #e2e8f0;
     border-radius: 10px;
     background-color: #ffffff;
-    min-width: 240px; /* Mencegah card terlalu menyempit */
+    
+    /* [BARU] Izinkan card menyusut dan buang min-width: 240px */
+    box-sizing: border-box !important;
+    min-width: 0 !important; 
+    max-width: 100%;
+    width: 100%;
 }
 
 .analysis-icon {
@@ -454,6 +482,9 @@
 .analysis-content {
     display: flex;
     flex-direction: column;
+    /* [BARU] Cegah teks panjang mendorong lebar card */
+    min-width: 0; 
+    flex: 1;
 }
 
 .analysis-header {
@@ -690,5 +721,13 @@
         flex-direction: column;
         align-items: flex-start;
         gap: 12px;
+    }
+    
+    /* [BARU] Jadikan kolom lurus ke bawah di layar super kecil */
+    .stats-inner-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .analysis-grid {
+        flex-direction: column !important;
     }
 }
