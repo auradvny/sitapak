@@ -1,5 +1,5 @@
 /* ==========================================
-   WELCOME BANNER (Mewarisi style beranda)
+   WELCOME BANNER
    ========================================== */
 .welcome-banner {
     background-color: #e6f2ea; 
@@ -136,7 +136,6 @@
 /* ==========================================
    CARD UNIFIED (TOOLBAR + TABEL)
    ========================================== */
-/* Trik CSS :has() untuk menargetkan blok vertikal Streamlit */
 div[data-testid="stVerticalBlock"]:has(.unified-card-marker) {
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
@@ -145,26 +144,21 @@ div[data-testid="stVerticalBlock"]:has(.unified-card-marker) {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
-/* Mengurangi gap bawaan Streamlit agar tabel dan toolbar merapat */
 div[data-testid="stVerticalBlock"]:has(.unified-card-marker) > div {
     gap: 1rem;
 }
 
-/* Kustomisasi Input Streamlit (Search & Dropdown) */
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker) div[data-baseweb="input"],
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker) div[data-baseweb="select"] > div {
+div[data-testid="stVerticalBlock"]:has(.unified-card-marker) div[data-baseweb="input"] {
     border-radius: 8px !important;
     border-color: #cbd5e1 !important;
     background-color: #ffffff !important;
 }
 
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker) div[data-baseweb="input"]:focus-within,
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker) div[data-baseweb="select"] > div:focus-within {
+div[data-testid="stVerticalBlock"]:has(.unified-card-marker) div[data-baseweb="input"]:focus-within {
     border-color: #10b981 !important;
     box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2) !important;
 }
 
-/* Tambahkan Icon Kaca Pembesar di Search Bar */
 div[data-testid="stVerticalBlock"]:has(.unified-card-marker) input[type="text"] {
     padding-left: 36px !important;
     background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%2394a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>') no-repeat 12px center !important;
@@ -248,23 +242,6 @@ div[data-testid="stVerticalBlock"]:has(.unified-card-marker) input[type="text"] 
 }
 
 .table-kecamatan tr:hover { background-color: #f8fafc; }
-
-.status-badge {
-    background-color: #ecfdf5;
-    color: #059669;
-    padding: 4px 10px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.badge-red {
-    background-color: #fef2f2 !important;
-    color: #ef4444 !important;
-}
 
 .action-btns {
     display: flex;

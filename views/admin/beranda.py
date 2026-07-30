@@ -53,9 +53,9 @@ st.markdown(f"""
 conn = st.connection('mysql', type='sql')
 role_id = st.session_state.get('role_id', 0)
 
-# Cek Data Periode
+# Cek Data Periode (TAMBAH TTL=0 DISINI)
 query_periode = "SELECT tahun, status_data, updated_at FROM tb_periode_publikasi WHERE is_banned = 0 ORDER BY tahun DESC LIMIT 1"
-df_periode = conn.query(query_periode)
+df_periode = conn.query(query_periode, ttl=0)
 
 if not df_periode.empty:
     tahun_aktif = df_periode.iloc[0]['tahun']
@@ -80,13 +80,13 @@ else:
     tahun_aktif, status_display, updated_at_str, badge_class = 0, "KOSONG", "-", "badge-draft"
 
 # --- LOGIKA PENGAMBILAN DATA KELENGKAPAN ---
-# 1. Hitung total komoditas aktif (Tanaman Pangan)
+# 1. Hitung total komoditas aktif (Tanaman Pangan) - (TAMBAH TTL=0 DISINI)
 query_total_komoditas = "SELECT id FROM tb_komoditas WHERE is_banned = 0 AND kategori_id = 1"
-df_komoditas = conn.query(query_total_komoditas)
+df_komoditas = conn.query(query_total_komoditas, ttl=0)
 total_komoditas = len(df_komoditas) if not df_komoditas.empty else 6
 
-# 2. Ambil data semua kecamatan aktif
-df_kecamatan = conn.query("SELECT id, nama FROM tb_kecamatan WHERE is_banned = 0 ORDER BY nama ASC")
+# 2. Ambil data semua kecamatan aktif - (TAMBAH TTL=0 DISINI)
+df_kecamatan = conn.query("SELECT id, nama FROM tb_kecamatan WHERE is_banned = 0 ORDER BY nama ASC", ttl=0)
 total_kec = len(df_kecamatan)
 
 # 3. Hitung jumlah input per kecamatan & ambil Waktu Update Terakhir
@@ -102,7 +102,8 @@ if tahun_aktif != 0:
           AND p.luas_panen IS NOT NULL
         GROUP BY p.kecamatan_id
     """
-    df_panen_count = conn.query(query_panen, params={"tahun": int(tahun_aktif)})
+    # (TAMBAH TTL=0 DISINI)
+    df_panen_count = conn.query(query_panen, params={"tahun": int(tahun_aktif)}, ttl=0)
 else:
     df_panen_count = pd.DataFrame(columns=['kecamatan_id', 'jml_input', 'last_update'])
 
@@ -182,7 +183,8 @@ query_cek_akses = """
       AND sm.is_banned = 0 
       AND sm.is_active = 1
 """
-df_akses = conn.query(query_cek_akses, params={"role_id": role_id})
+# (TAMBAH TTL=0 DISINI JUGA BIAR MENU AKSES REALTIME JIKA ADA PERUBAHAN HAK AKSES)
+df_akses = conn.query(query_cek_akses, params={"role_id": role_id}, ttl=0)
 user_urls = df_akses['url'].tolist() if not df_akses.empty else []
 
 has_kelola_access = 'kelola_data-panen' in user_urls or 'kelola_data/panen' in user_urls
@@ -297,7 +299,7 @@ if tahun_aktif != 0:
     
     # 1. Cek apakah tahun sebelumnya ada dan tidak di-banned di periode publikasi
     query_cek_prev = "SELECT id FROM tb_periode_publikasi WHERE tahun = :prev_year AND is_banned = 0"
-    df_prev_check = conn.query(query_cek_prev, params={"prev_year": tahun_sebelumnya})
+    df_prev_check = conn.query(query_cek_prev, params={"prev_year": tahun_sebelumnya}, ttl=0) # (TAMBAH TTL=0)
     has_prev_year = not df_prev_check.empty
 
     # 2. Ambil maksimal 6 Komoditas (Kategori 1 / Tanaman Pangan), urut Abjad A-Z
@@ -306,7 +308,7 @@ if tahun_aktif != 0:
         WHERE is_banned = 0 AND kategori_id = 1 
         ORDER BY nama ASC LIMIT 6
     """
-    df_kom_ringkasan = conn.query(query_komoditas_ringkasan)
+    df_kom_ringkasan = conn.query(query_komoditas_ringkasan, ttl=0) # (TAMBAH TTL=0)
 
     # 3. Ambil Total Data Panen Tahun Aktif
     query_panen_curr = """
@@ -315,7 +317,7 @@ if tahun_aktif != 0:
         WHERE tahun = :tahun AND is_banned = 0
         GROUP BY komoditas_id
     """
-    df_curr = conn.query(query_panen_curr, params={"tahun": int(tahun_aktif)})
+    df_curr = conn.query(query_panen_curr, params={"tahun": int(tahun_aktif)}, ttl=0) # (TAMBAH TTL=0)
 
     # 4. Ambil Total Produksi Tahun Sebelumnya (Jika Valid)
     if has_prev_year:
@@ -325,7 +327,7 @@ if tahun_aktif != 0:
             WHERE tahun = :prev_year AND is_banned = 0
             GROUP BY komoditas_id
         """
-        df_prev = conn.query(query_panen_prev, params={"prev_year": tahun_sebelumnya})
+        df_prev = conn.query(query_panen_prev, params={"prev_year": tahun_sebelumnya}, ttl=0) # (TAMBAH TTL=0)
     else:
         df_prev = pd.DataFrame(columns=['komoditas_id', 'total_produksi_prev'])
 

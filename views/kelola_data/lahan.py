@@ -1,3 +1,3 @@
 import streamlit as st
 
-st.write("Ini Halaman Data Panen")
+st.write("Ini Halaman Data Lahan")

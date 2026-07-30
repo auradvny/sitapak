@@ -69,6 +69,13 @@ def load_admin_beranda_css():
     except FileNotFoundError:
         st.warning("File assets/admin_beranda.css tidak ditemukan.")
 
+def load_kecamatan_css():
+    try:
+        with open("assets/kelola_data/kecamatan.css", encoding="utf-8") as f:
+            st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+    except FileNotFoundError:
+        pass
+
 def load_user_global_css():
     try:
         with open("assets/user_global.css", encoding="utf-8") as f:

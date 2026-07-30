@@ -4,6 +4,7 @@ import os
 import base64
 import io
 from sqlalchemy import text
+from components.styles import load_kecamatan_css
 
 try:
     from st_keyup import st_keyup
@@ -18,22 +19,27 @@ def modal_tambah():
     nama_baru = st.text_input("Nama Kecamatan")
     ketinggian_baru = st.number_input("Ketinggian (mdpl)", value=None, min_value=0.0, step=1.0, placeholder="Kosongkan jika belum tahu")
     
-    if st.button("Simpan Data", use_container_width=True, type="primary"):
-        if nama_baru.strip() == "":
-            st.error("Nama kecamatan tidak boleh kosong!")
-        else:
-            try:
-                conn = st.connection("mysql", type="sql")
-                with conn.session as s:
-                    s.execute(
-                        text("INSERT INTO tb_kecamatan (nama, ketinggian_mdpl, is_banned) VALUES (:nama, :ket, 0)"),
-                        {"nama": nama_baru, "ket": ketinggian_baru}
-                    )
-                    s.commit()
-                st.success("Data berhasil ditambahkan!")
-                st.rerun()
-            except Exception as e:
-                st.error(f"Gagal menyimpan data: {e}")
+    c1, c2 = st.columns(2)
+    with c1:
+        if st.button("Simpan Data", use_container_width=True, type="primary", icon=":material/save:"):
+            if nama_baru.strip() == "":
+                st.error("Nama kecamatan tidak boleh kosong!")
+            else:
+                try:
+                    conn = st.connection("mysql", type="sql")
+                    with conn.session as s:
+                        s.execute(
+                            text("INSERT INTO tb_kecamatan (nama, ketinggian_mdpl, is_banned) VALUES (:nama, :ket, 0)"),
+                            {"nama": nama_baru, "ket": ketinggian_baru}
+                        )
+                        s.commit()
+                    st.success("Data berhasil ditambahkan!")
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Gagal menyimpan data: {e}")
+    with c2:
+        if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
+            st.rerun()
 
 @st.dialog("Edit Data Kecamatan")
 def modal_edit(id_kec, nama_lama, ket_lama):
@@ -42,51 +48,55 @@ def modal_edit(id_kec, nama_lama, ket_lama):
     
     ket_edit = st.number_input("Ketinggian (mdpl)", value=nilai_awal_ket, min_value=0.0, step=1.0, placeholder="Kosongkan jika belum tahu")
     
-    if st.button("Update Data", use_container_width=True, type="primary"):
-        if nama_edit.strip() == "":
-            st.error("Nama kecamatan tidak boleh kosong!")
-        else:
-            try:
-                conn = st.connection("mysql", type="sql")
-                with conn.session as s:
-                    s.execute(
-                        text("UPDATE tb_kecamatan SET nama=:nama, ketinggian_mdpl=:ket WHERE id=:id"),
-                        {"nama": nama_edit, "ket": ket_edit, "id": id_kec}
-                    )
-                    s.commit()
-                st.success("Data berhasil diupdate!")
-                st.rerun()
-            except Exception as e:
-                st.error(f"Gagal mengupdate data: {e}")
+    c1, c2 = st.columns(2)
+    with c1:
+        if st.button("Update Data", use_container_width=True, type="primary", icon=":material/update:"):
+            if nama_edit.strip() == "":
+                st.error("Nama kecamatan tidak boleh kosong!")
+            else:
+                try:
+                    conn = st.connection("mysql", type="sql")
+                    with conn.session as s:
+                        s.execute(
+                            text("UPDATE tb_kecamatan SET nama=:nama, ketinggian_mdpl=:ket WHERE id=:id"),
+                            {"nama": nama_edit, "ket": ket_edit, "id": int(id_kec)}
+                        )
+                        s.commit()
+                    st.success("Data berhasil diupdate!")
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Gagal mengupdate data: {e}")
+    with c2:
+        if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
+            st.rerun()
 
 @st.dialog("Hapus Data Kecamatan")
 def modal_hapus(id_kec, nama_kec):
     st.warning(f"Apakah Anda yakin ingin menghapus kecamatan **{nama_kec}**?")
     
-    if st.button("Ya, Hapus!", use_container_width=True, type="primary"):
-        try:
-            conn = st.connection("mysql", type="sql")
-            with conn.session as s:
-                s.execute(
-                    text("UPDATE tb_kecamatan SET is_banned=1 WHERE id=:id"),
-                    {"id": id_kec}
-                )
-                s.commit()
-            st.success("Data berhasil dihapus!")
+    c1, c2 = st.columns(2)
+    with c1:
+        if st.button("Ya, Hapus", use_container_width=True, type="primary", icon=":material/delete:"):
+            try:
+                conn = st.connection("mysql", type="sql")
+                with conn.session as s:
+                    s.execute(
+                        text("UPDATE tb_kecamatan SET is_banned=1 WHERE id=:id"),
+                        {"id": int(id_kec)}
+                    )
+                    s.commit()
+                st.success("Data berhasil dihapus!")
+                st.rerun()
+            except Exception as e:
+                st.error(f"Gagal menghapus data: {e}")
+    with c2:
+        if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
-        except Exception as e:
-            st.error(f"Gagal menghapus data: {e}")
-
 
 # ==========================================
 # 1. LOAD CSS KHUSUS HALAMAN INI
 # ==========================================
-def load_kecamatan_css():
-    try:
-        with open("assets/kelola_data/kecamatan.css", encoding="utf-8") as f:
-            st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
-    except FileNotFoundError:
-        pass
+
 
 load_kecamatan_css()
 
@@ -121,7 +131,7 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 # ==========================================
-# 3. AMBIL DATA DARI DATABASE
+# 3. AMBIL DATA DARI DATABASE (REALTIME)
 # ==========================================
 total_kecamatan = 0
 rata_ketinggian = None
@@ -132,76 +142,27 @@ df_kecamatan = pd.DataFrame()
 try:
     conn = st.connection("mysql", type="sql")
     
-    # Ambil Statistik
     query_stats = """
         SELECT COUNT(id) as total_kecamatan, AVG(ketinggian_mdpl) as rata_ketinggian, 
                MIN(ketinggian_mdpl) as min_ketinggian, MAX(ketinggian_mdpl) as max_ketinggian
         FROM tb_kecamatan WHERE is_banned = 0
     """
-    df_stats = conn.query(query_stats)
+    df_stats = conn.query(query_stats, ttl=0) 
+    
     if not df_stats.empty:
         total_kecamatan = int(df_stats.iloc[0]['total_kecamatan']) if pd.notna(df_stats.iloc[0]['total_kecamatan']) else 0
         rata_ketinggian = df_stats.iloc[0]['rata_ketinggian']
         min_ketinggian = df_stats.iloc[0]['min_ketinggian']
         max_ketinggian = df_stats.iloc[0]['max_ketinggian']
 
-    # Ambil Data Tabel (Default urut berdasarkan ID)
     query_table = "SELECT id, nama, ketinggian_mdpl FROM tb_kecamatan WHERE is_banned = 0"
-    df_kecamatan = conn.query(query_table)
+    df_kecamatan = conn.query(query_table, ttl=0)
 
 except Exception as e:
     st.error(f"Terjadi kesalahan koneksi/query: {e}")
 
 # ==========================================
-# 3.5. HANDLE KLIK TOMBOL (QUERY PARAMS) & SORTING
-# ==========================================
-# Inisialisasi state untuk sorting jika belum ada
-if 'sort_col' not in st.session_state:
-    st.session_state.sort_col = 'nama'
-if 'sort_asc' not in st.session_state:
-    st.session_state.sort_asc = True
-
-action = st.query_params.get("action")
-item_id = st.query_params.get("id")
-sort_param = st.query_params.get("sort")
-
-if sort_param:
-    # Update state sorting berdasarkan klik
-    if sort_param == 'nama':
-        if st.session_state.sort_col == 'nama':
-            st.session_state.sort_asc = not st.session_state.sort_asc
-        else:
-            st.session_state.sort_col = 'nama'
-            st.session_state.sort_asc = True
-    elif sort_param == 'ket':
-        if st.session_state.sort_col == 'ketinggian_mdpl':
-            st.session_state.sort_asc = not st.session_state.sort_asc
-        else:
-            st.session_state.sort_col = 'ketinggian_mdpl'
-            st.session_state.sort_asc = True
-    
-    st.query_params.clear()
-    st.rerun()
-
-elif action:
-    st.query_params.clear()
-    if action == "add":
-        modal_tambah()
-    elif action in ["edit", "delete"] and item_id:
-        try:
-            item_data = df_kecamatan[df_kecamatan['id'] == int(item_id)]
-            if not item_data.empty:
-                nama_target = item_data.iloc[0]['nama']
-                ket_target = item_data.iloc[0]['ketinggian_mdpl']
-                if action == "edit":
-                    modal_edit(item_id, nama_target, ket_target)
-                elif action == "delete":
-                    modal_hapus(item_id, nama_target)
-        except ValueError:
-            pass
-
-# ==========================================
-# 4. FUNGSI FORMAT DATA (HANDLING NULL)
+# 4. FUNGSI FORMAT DATA
 # ==========================================
 def format_angka(angka, fallback="-"):
     if pd.isna(angka) or angka is None: 
@@ -221,9 +182,8 @@ def format_ketinggian_ui(angka):
         return '<span style="color: #94a3b8; font-style: italic; font-size: 13px;">Belum diisi</span>'
     return format_angka(angka)
 
-
 # ==========================================
-# 5. RENDER TAMPILAN STATISTIK & TABEL 
+# 5. RENDER TAMPILAN STATISTIK & TABEL (NATIVE SMOOTH UI)
 # ==========================================
 st.markdown(f"""
 <div class="stats-container">
@@ -254,120 +214,97 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-
 with st.container():
     st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
     
-    col_search, col_action = st.columns([1, 1])
-    with col_search:
+    # TOOLBAR (Search, Sort, Add, Export)
+    c_search, c_sort, c_add, c_exp = st.columns([2, 1.2, 1, 1], vertical_alignment="bottom")
+    
+    with c_search:
         try:
             search_query = st_keyup("", placeholder="Cari kecamatan...", label_visibility="collapsed", key="search_kecamatan")
         except NameError:
             search_query = st.text_input("", placeholder="Cari kecamatan... (Tekan Enter)", label_visibility="collapsed", key="search_kecamatan")
             
-    # Copy Data & Apply Sorting
+    with c_sort:
+        sort_mode = st.selectbox("Urutkan", 
+                                 ["Nama (A-Z)", "Nama (Z-A)", "Ketinggian (Terendah)", "Ketinggian (Tertinggi)"], 
+                                 label_visibility="collapsed")
+            
     df_filtered = df_kecamatan.copy()
-    
-    # Pastikan data ada sebelum disort
     if not df_filtered.empty:
-        # Lakukan sorting berdasarkan state
-        df_filtered = df_filtered.sort_values(by=st.session_state.sort_col, ascending=st.session_state.sort_asc, na_position='last')
+        # Terapkan fungsi sorting dari Dropdown
+        if sort_mode == "Nama (A-Z)":
+            df_filtered = df_filtered.sort_values('nama', ascending=True)
+        elif sort_mode == "Nama (Z-A)":
+            df_filtered = df_filtered.sort_values('nama', ascending=False)
+        elif sort_mode == "Ketinggian (Terendah)":
+            df_filtered = df_filtered.sort_values('ketinggian_mdpl', ascending=True, na_position='last')
+        elif sort_mode == "Ketinggian (Tertinggi)":
+            df_filtered = df_filtered.sort_values('ketinggian_mdpl', ascending=False, na_position='last')
 
-    # Apply Pencarian
     if search_query:
         df_filtered = df_filtered[df_filtered['nama'].str.contains(search_query, case=False, na=False)]
 
-    # Generate Excel (Ubah NaN jadi '-')
-    excel_href = "#"
-    if not df_filtered.empty:
-        excel_buffer = io.BytesIO()
-        df_export = df_filtered[['nama', 'ketinggian_mdpl']].copy()
-        df_export.columns = ['Nama Kecamatan', 'Ketinggian (mdpl)']
-        df_export['Ketinggian (mdpl)'] = df_export['Ketinggian (mdpl)'].fillna('-')
-        
-        df_export.index += 1
-        df_export.to_excel(excel_buffer, index_label="No")
-        
-        b64_excel = base64.b64encode(excel_buffer.getvalue()).decode()
-        excel_href = f"data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,{b64_excel}"
-    
-    # Render Toolbar Actions
-    with col_action:
-        st.markdown(f"""
-        <div class="toolbar-right-actions">
-            <a href="?action=add" target="_self" class="btn-solid" style="text-decoration:none;"><i class="fa-solid fa-plus"></i> Tambah Kecamatan</a>
-            <a href="{excel_href}" download="Data_Kecamatan.xlsx" class="btn-outline" style="text-decoration:none;"><i class="fa-regular fa-file-excel"></i> Export Excel</a>
-        </div>
-        """, unsafe_allow_html=True)
-
-    # Menyiapkan Ikon Sorting untuk Header HTML
-    icon_nama = '<i class="fa-solid fa-sort" style="color: #cbd5e1; margin-left: 6px;"></i>'
-    icon_ket = '<i class="fa-solid fa-sort" style="color: #cbd5e1; margin-left: 6px;"></i>'
-    
-    if st.session_state.sort_col == 'nama':
-        if st.session_state.sort_asc:
-            icon_nama = '<i class="fa-solid fa-sort-up" style="color: #166534; margin-left: 6px;"></i>'
-        else:
-            icon_nama = '<i class="fa-solid fa-sort-down" style="color: #166534; margin-left: 6px;"></i>'
+    with c_add:
+        if st.button("Tambah", use_container_width=True, type="primary", icon=":material/add:"):
+            modal_tambah()
             
-    if st.session_state.sort_col == 'ketinggian_mdpl':
-        if st.session_state.sort_asc:
-            icon_ket = '<i class="fa-solid fa-sort-up" style="color: #166534; margin-left: 6px;"></i>'
+    with c_exp:
+        if not df_filtered.empty:
+            excel_buffer = io.BytesIO()
+            df_export = df_filtered[['nama', 'ketinggian_mdpl']].copy()
+            df_export.columns = ['Nama Kecamatan', 'Ketinggian (mdpl)']
+            df_export['Ketinggian (mdpl)'] = df_export['Ketinggian (mdpl)'].fillna('-')
+            df_export.index = range(1, len(df_export) + 1)
+            df_export.to_excel(excel_buffer, index_label="No")
+            
+            st.download_button("Export", data=excel_buffer, file_name="Data_Kecamatan.xlsx", use_container_width=True, icon=":material/download:")
         else:
-            icon_ket = '<i class="fa-solid fa-sort-down" style="color: #166534; margin-left: 6px;"></i>'
+            st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
 
+    st.markdown("<br>", unsafe_allow_html=True)
 
-    # Render Baris Tabel HTML
-    rows_html = ""
+    # --- HEADER TABEL BERSIH (Tanpa Tombol Kaku) ---
+    st.markdown("""
+        <div style="display: flex; color: #475569; font-weight: 600; padding-bottom: 12px; border-bottom: 2px solid #e2e8f0; margin-bottom: 8px;">
+            <div style="flex: 0.5;">No.</div>
+            <div style="flex: 3;">Nama Kecamatan</div>
+            <div style="flex: 2;">Ketinggian (mdpl)</div>
+            <div style="flex: 1; text-align: center;">Aksi</div>
+        </div>
+    """, unsafe_allow_html=True)
+
+    # --- ISI TABEL DENGAN TOMBOL ICON KECIL ---
     if not df_filtered.empty:
-        # Menambahkan nomor urut (idx) secara manual agar nomor tetap berurutan meski disort
         nomor_urut = 1
-        for _, row in df_filtered.iterrows():
-            rows_html += f"""<tr>
-<td class="text-center">{nomor_urut}</td>
-<td style="font-weight: 600; color: #0f172a;">{row['nama']}</td>
-<td>{format_ketinggian_ui(row['ketinggian_mdpl'])}</td>
-<td>
-<div class="action-btns">
-<a href="?action=edit&id={row['id']}" target="_self" class="btn-icon btn-edit" title="Edit" style="text-decoration: none; display: flex;"><i class="fa-solid fa-pen"></i></a>
-<a href="?action=delete&id={row['id']}" target="_self" class="btn-icon btn-delete" title="Hapus" style="text-decoration: none; display: flex;"><i class="fa-solid fa-trash"></i></a>
-</div>
-</td>
-</tr>"""
+        for _, row in df_filtered.reset_index(drop=True).iterrows():
+            # Proporsi kolom diatur ulang agar lega
+            c1, c2, c3, c4 = st.columns([0.5, 3, 2, 1], vertical_alignment="center")
+            
+            c1.write(f"{nomor_urut}")
+            c2.markdown(f"<span style='color: #0f172a; font-weight: 500;'>{row['nama']}</span>", unsafe_allow_html=True)
+            c3.markdown(format_ketinggian_ui(row['ketinggian_mdpl']), unsafe_allow_html=True)
+            
+            with c4:
+                b1, b2 = st.columns(2)
+                with b1:
+                    # NATIVE ICON BUTTON: Teks dihilangkan (hanya tooltip saat disorot)
+                    if st.button("", icon=":material/edit:", key=f"edit_{row['id']}", help="Edit Data Kecamatan"):
+                        modal_edit(row['id'], row['nama'], row['ketinggian_mdpl'])
+                with b2:
+                    if st.button("", icon=":material/delete:", key=f"del_{row['id']}", help="Hapus Data Kecamatan"):
+                        modal_hapus(row['id'], row['nama'])
+                        
+            st.markdown("<hr style='margin: 0.4rem 0; padding: 0; border-color: #f1f5f9;'>", unsafe_allow_html=True)
             nomor_urut += 1
+            
+        total_data_tampil = len(df_filtered)
+        total_data_sebenarnya = len(df_kecamatan)
+        st.markdown(f'<div style="font-size: 13px; color: #64748b; margin-top: 16px;">Menampilkan {total_data_tampil} dari {total_data_sebenarnya} data kecamatan</div>', unsafe_allow_html=True)
+        
     else:
         if search_query:
-            rows_html = f'<tr><td colspan="4" class="text-center" style="padding: 30px; color: #64748b;">Tidak ada data kecamatan yang mengandung kata "<b>{search_query}</b>"</td></tr>'
+            st.info(f'Tidak ada data kecamatan yang mengandung kata "{search_query}"')
         else:
-            rows_html = '<tr><td colspan="4" class="text-center" style="padding: 30px; color: #64748b;">Belum ada data kecamatan aktif.</td></tr>'
-
-    total_data_tampil = len(df_filtered)
-    total_data_sebenarnya = len(df_kecamatan)
-
-    st.markdown(f"""
-<div class="table-wrapper">
-<div style="overflow-x: auto;">
-<table class="table-kecamatan">
-<thead>
-<tr>
-<th class="text-center" width="60">No.</th>
-<th style="cursor: pointer;" title="Urutkan"><a href="?sort=nama" target="_self" style="text-decoration:none; color:inherit;">Nama Kecamatan {icon_nama}</a></th>
-<th style="cursor: pointer;" title="Urutkan"><a href="?sort=ket" target="_self" style="text-decoration:none; color:inherit;">Ketinggian (mdpl) {icon_ket}</a></th>
-<th class="text-center" width="120">Aksi</th>
-</tr>
-</thead>
-<tbody>
-{rows_html}
-</tbody>
-</table>
-</div>
-<div class="pagination-container" style="border-top: none; padding-bottom: 0;">
-<div class="pagination-info">Menampilkan {total_data_tampil} dari {total_data_sebenarnya} data kecamatan</div>
-<div class="pagination-pages">
-<a href="#" class="page-item"><i class="fa-solid fa-chevron-left"></i></a>
-<a href="#" class="page-item active">1</a>
-<a href="#" class="page-item"><i class="fa-solid fa-chevron-right"></i></a>
-</div>
-</div>
-</div>
-""", unsafe_allow_html=True)
+            st.info('Belum ada data kecamatan aktif.')

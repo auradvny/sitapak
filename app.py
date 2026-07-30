@@ -179,7 +179,7 @@ else:
             ORDER BY m.id ASC, sm.id ASC
         """
         
-        df_menus = conn.query(query_menus, params={"role_id": role_id})
+        df_menus = conn.query(query_menus, params={"role_id": role_id}, ttl=0)
         
         if df_menus.empty:
             st.error("Akses ditolak: Akun Anda tidak memiliki hak akses ke halaman mana pun.")
