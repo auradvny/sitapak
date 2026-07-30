@@ -101,31 +101,92 @@ def modal_hapus(id_kec, nama_kec):
 load_kecamatan_css()
 
 # ==========================================
-# 2. WELCOME BANNER 
+# 2. BREADCRUMB & WELCOME BANNER (DINAMIS DARI DB)
 # ==========================================
-def get_image_base64(image_path):
-    try:
-        with open(image_path, "rb") as img_file:
-            return base64.b64encode(img_file.read()).decode('utf-8')
-    except Exception:
-        return ""
+# Menangkap path lengkap dari file yang sedang dijalankan
+current_filepath = os.path.abspath(__file__)
 
-logo_path = "assets/images/logo.png"
-logo_base64 = get_image_base64(logo_path) if os.path.exists(logo_path) else ""
-
-if logo_base64:
-    logo_html = f'<img src="data:image/png;base64,{logo_base64}" class="welcome-img" alt="Logo">'
+# Mengambil bagian path setelah folder 'views' (menyesuaikan struktur app.py Anda)
+# Misalnya dari ".../views/kelola_data/kecamatan.py" menjadi "kelola_data/kecamatan"
+if "views" in current_filepath:
+    # Menangani pemisah folder baik di Windows (\) maupun Mac/Linux (/)
+    relative_path = current_filepath.split(f"views{os.sep}")[-1].replace('.py', '')
+    url_db_slash = relative_path.replace("\\", "/")      # Format DB: kelola_data/kecamatan
+    url_db_dash = relative_path.replace("\\", "-").replace("/", "-") # Format DB: kelola_data-kecamatan
 else:
+    # Fallback jika file tidak ada di dalam folder views
+    url_db_slash = os.path.basename(__file__).replace('.py', '')
+    url_db_dash = url_db_slash
+
+# Nilai default jika data benar-benar gagal diambil
+menu_category = "Menu"
+page_title = "Sub Menu"
+page_icon = ""
+
+# Query ke database untuk mengambil nama menu, sub menu (title), dan icon
+try:
+    conn = st.connection("mysql", type="sql")
+    query_bc = text("""
+        SELECT 
+            m.menu, 
+            sm.title, 
+            sm.icon 
+        FROM tb_user_sub_menu sm
+        JOIN tb_user_menu m ON sm.menu_id = m.id
+        WHERE (sm.url = :url1 OR sm.url = :url2 OR sm.url = :url3)
+          AND sm.is_active = 1 
+          AND sm.is_banned = 0
+        LIMIT 1
+    """)
+    with conn.session as s:
+        # Mencocokkan 3 kemungkinan format URL yang ada di DB Anda
+        result = s.execute(query_bc, {
+            "url1": url_db_slash, 
+            "url2": url_db_dash,
+            "url3": os.path.basename(__file__).replace('.py', '')
+        }).fetchone()
+        
+        if result:
+            menu_category = result[0] # Mengambil m.menu
+            page_title = result[1]    # Mengambil sm.title
+            page_icon = result[2]     # Mengambil sm.icon
+        else:
+            # Opsional: Jika ingin mengecek URL apa yang sebenarnya dibaca sistem, hapus tanda # di bawah ini:
+            # st.warning(f"Data tidak cocok. Sistem membaca URL: {url_db_slash}")
+            pass
+except Exception as e:
+    # st.error(f"Error DB: {e}") # Hapus tanda # di awal jika ingin melihat pesan error dari database
+    pass
+
+# Tentukan Icon (Dari DB atau Default SVG)
+if page_icon and str(page_icon).strip() != "":
+    # Bersihkan format streamlit icon (misal: ":material/map:" menjadi "map")
+    icon_clean = str(page_icon).replace(":material/", "").replace(":", "").strip()
+    logo_html = f'<span class="material-symbols-rounded banner-icon">{icon_clean}</span>'
+else:
+    # Fallback SVG bawaan jika icon di database kosong/null
     logo_html = '<svg xmlns="http://www.w3.org/2000/svg" class="welcome-img" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8"/><path d="M12 12c-2 0-3-1-3-3"/><path d="M12 16c-2.5 0-4-1.5-4-3"/></svg>'
 
+# Render HTML
 st.markdown(f"""
+<!-- Memuat Font Material Symbols dari Google untuk Icon Database -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet" />
+
+<!-- Render Breadcrumb -->
+<div class="breadcrumb-container">
+    <span class="bc-menu">{menu_category.title()}</span>
+    <span class="bc-separator"><i class="fa-solid fa-chevron-right"></i></span>
+    <span class="bc-submenu">{page_title}</span>
+</div>
+
+<!-- Render Welcome Banner -->
 <div class="welcome-banner">
     <div class="welcome-logo-container">
         {logo_html}
     </div>
     <div class="welcome-text">
-        <div class="welcome-title">Kelola Kecamatan</div>
-        <div class="welcome-subtitle">Kelola data kecamatan yang digunakan sebagai referensi wilayah dalam sistem.</div>
+        <div class="welcome-title">Kelola {page_title}</div>
+        <div class="welcome-subtitle">Kelola data {page_title.lower()} yang digunakan sebagai referensi wilayah Kabupaten Banyumas.</div>
     </div>
 </div>
 """, unsafe_allow_html=True)

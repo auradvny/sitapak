@@ -6,16 +6,23 @@
 }
 
 header[data-testid="stHeader"] {
-    background-color: transparent !important;
-    z-index: 998 !important; 
+    display: none !important; /* Ubah jadi display none agar ruang header bawaan benar-benar hilang */
 }
 
 /* =========================================================
-   MENGHILANGKAN TOMBOL STREAMLIT
+   MENGHILANGKAN TOMBOL STREAMLIT & RUANG KOSONG KOMPONEN
    ========================================================= */
 [data-testid="stAppDeployButton"],
 [data-testid="stToolbar"] {
     display: none !important;
+}
+
+/* Trik untuk mematikan ruang kosong (gap) dari cookie manager yang tersembunyi */
+div[data-testid="stVerticalBlock"] > div.element-container:has(iframe[height="0"]),
+div[data-testid="stVerticalBlock"] > div.element-container:has(style) {
+    display: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
 /* =========================================================
@@ -30,7 +37,7 @@ body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
    ========================================================= */
 [data-testid="stMain"] .block-container {
     max-width: 100% !important; 
-    padding-top: 1.5rem !important; 
+    padding-top: 50px !important; 
     padding-bottom: 2rem !important;
     padding-right: 24px !important; 
     overflow-x: hidden !important; 
@@ -47,9 +54,8 @@ body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
 }
 
 [data-testid="stMain"] .block-container > div:first-child {
-    margin-top: -5rem !important; 
+    margin-top: 0 !important; 
 }
-
 /* =========================================================
    RESPONSIVE DESIGN
    ========================================================= */
