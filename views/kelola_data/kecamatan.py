@@ -1,3 +1,5 @@
+# kecamatan.py
+
 import streamlit as st
 import pandas as pd
 import os
@@ -263,9 +265,7 @@ st.markdown(f"""
 with st.container():
     st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
     
-    # PERUBAHAN DI SINI:
-    # Mengembalikan spacer di tengah namun dengan nilai sangat kecil (0.8) agar kiri-kanan dekat.
-    # Lebar kolom tombol dikembalikan agar proporsional dan muat (1.2).
+    # TOOLBAR (Pencarian, Filter, Tombol Tambah & Export)
     c_search, c_sort, c_spacer, c_add, c_exp = st.columns([2.5, 1.5, 0.8, 1.2, 1.2], vertical_alignment="bottom")
     
     with c_search:
@@ -293,7 +293,6 @@ with st.container():
     if search_query:
         df_filtered = df_filtered[df_filtered['nama'].str.contains(search_query, case=False, na=False)]
 
-    # Isi c_spacer dengan penanda tersembunyi
     with c_spacer:
         st.markdown('<span class="spacer-marker"></span>', unsafe_allow_html=True)
     
@@ -318,44 +317,137 @@ with st.container():
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # --- HEADER TABEL ---
-    st.markdown("""
-        <div style="display: flex; color: #475569; font-weight: 600; padding-bottom: 12px; border-bottom: 2px solid #e2e8f0; margin-bottom: 8px;">
-            <div style="flex: 0.5;">No.</div>
-            <div style="flex: 3;">Nama Kecamatan</div>
-            <div style="flex: 2;">Ketinggian (mdpl)</div>
-            <div style="flex: 1; text-align: center;">Aksi</div>
-        </div>
-    """, unsafe_allow_html=True)
-
-    # --- ISI TABEL ---
-    if not df_filtered.empty:
-        nomor_urut = 1
-        for _, row in df_filtered.reset_index(drop=True).iterrows():
-            c1, c2, c3, c4 = st.columns([0.5, 3, 2, 1], vertical_alignment="center")
-            
-            c1.write(f"{nomor_urut}")
-            c2.markdown(f"<span style='color: #0f172a; font-weight: 500;'>{row['nama']}</span>", unsafe_allow_html=True)
-            c3.markdown(format_ketinggian_ui(row['ketinggian_mdpl']), unsafe_allow_html=True)
-            
-            with c4:
-                b1, b2 = st.columns(2)
-                with b1:
-                    if st.button("", icon=":material/edit:", key=f"edit_{row['id']}", help="Edit Data Kecamatan"):
-                        modal_edit(row['id'], row['nama'], row['ketinggian_mdpl'])
-                with b2:
-                    if st.button("", icon=":material/delete:", key=f"del_{row['id']}", help="Hapus Data Kecamatan"):
-                        modal_hapus(row['id'], row['nama'])
-                        
-            st.markdown("<hr style='margin: 0.4rem 0; padding: 0; border-color: #f1f5f9;'>", unsafe_allow_html=True)
-            nomor_urut += 1
-            
-        total_data_tampil = len(df_filtered)
-        total_data_sebenarnya = len(df_kecamatan)
-        st.markdown(f'<div style="font-size: 13px; color: #64748b; margin-top: 16px;">Menampilkan {total_data_tampil} dari {total_data_sebenarnya} data kecamatan</div>', unsafe_allow_html=True)
+    # --- SETUP PAGINATION ---
+    pageSize = 10  # Jumlah data per halaman
+    total_data_tampil = len(df_filtered)
+    total_data_sebenarnya = len(df_kecamatan)
+    
+    if total_data_tampil > 0:
+        import math
+        total_pages = math.ceil(total_data_tampil / pageSize)
         
+        # Inisialisasi state halaman aktif
+        if "page_kecamatan" not in st.session_state:
+            st.session_state.page_kecamatan = 1
+        
+        # Reset ke halaman 1 jika filter/pencarian berubah dan melebihi total halaman
+        if st.session_state.page_kecamatan > total_pages:
+            st.session_state.page_kecamatan = 1
+            
+        start_idx = (st.session_state.page_kecamatan - 1) * pageSize
+        end_idx = min(start_idx + pageSize, total_data_tampil)
+        
+        df_paged = df_filtered.reset_index(drop=True).iloc[start_idx:end_idx]
+        nomor_urut = start_idx + 1
     else:
-        if search_query:
-            st.info(f'Tidak ada data kecamatan yang mengandung kata "{search_query}"')
+        df_paged = pd.DataFrame()
+        total_pages = 1
+        nomor_urut = 1
+
+    # ==========================================
+    # STRUKTUR TABEL (HEADER & ISI)
+    # ==========================================
+    with st.container():
+        # Marker pembungkus tabel
+        st.markdown('<span class="table-wrapper-marker" style="display:none;"></span>', unsafe_allow_html=True)
+        
+        # --- HEADER TABEL ---
+        # HAPUS vertical_alignment="center" agar CSS bisa meregangkan tinggi kolom 100%
+        hc1, hc2, hc3, hc4 = st.columns([0.5, 3, 2, 1])
+        
+        # Marker dipisah dari teks konten agar tidak ikut tersembunyi
+        hc1.markdown("<span class='table-header-marker' style='display:none;'></span>", unsafe_allow_html=True)
+        hc1.markdown("<div class='header-text center'>No.</div>", unsafe_allow_html=True)
+        hc2.markdown("<div class='header-text'>Nama Kecamatan</div>", unsafe_allow_html=True)
+        hc3.markdown("<div class='header-text'>Ketinggian (mdpl)</div>", unsafe_allow_html=True)
+        hc4.markdown("<div class='header-text center'>Aksi</div>", unsafe_allow_html=True)
+        
+        # --- ISI TABEL ---
+        if not df_paged.empty:
+            for _, row in df_paged.iterrows():
+                c1, c2, c3, c4 = st.columns([0.5, 3, 2, 1])
+                
+                # Marker dipisah agar angka No. tetap Muncul!
+                c1.markdown("<span class='table-row-marker' style='display:none;'></span>", unsafe_allow_html=True)
+                c1.markdown(f"<div class='row-text center'>{nomor_urut}</div>", unsafe_allow_html=True)
+                c2.markdown(f"<div class='row-text bold'>{row['nama']}</div>", unsafe_allow_html=True)
+                c3.markdown(f"<div class='row-text'>{format_ketinggian_ui(row['ketinggian_mdpl'])}</div>", unsafe_allow_html=True)
+                
+                with c4:
+                    b1, b2 = st.columns(2)
+                    with b1:
+                        st.markdown('<span class="btn-edit-marker" style="display:none;"></span>', unsafe_allow_html=True)
+                        if st.button("", icon=":material/edit:", key=f"edit_{row['id']}", help="Edit Data Kecamatan"):
+                            modal_edit(row['id'], row['nama'], row['ketinggian_mdpl'])
+                    with b2:
+                        st.markdown('<span class="btn-delete-marker" style="display:none;"></span>', unsafe_allow_html=True)
+                        if st.button("", icon=":material/delete:", key=f"del_{row['id']}", help="Hapus Data Kecamatan"):
+                            modal_hapus(row['id'], row['nama'])
+                            
+                nomor_urut += 1
         else:
-            st.info('Belum ada data kecamatan aktif.')
+            # Tampilan jika data kosong
+            st.markdown("<div style='padding: 20px; text-align: center; color: #64748b;'>", unsafe_allow_html=True)
+            if search_query:
+                st.info(f'Tidak ada data kecamatan yang mengandung kata "{search_query}"')
+            else:
+                st.info('Belum ada data kecamatan aktif.')
+            st.markdown("</div>", unsafe_allow_html=True)
+            
+    # --- FOOTER & KONTROL PAGINATION ---
+    col_info, col_pag = st.columns([2, 1])
+    
+    with col_info:
+        if total_data_tampil > 0:
+            st.markdown(f'<div style="font-size: 13px; color: #64748b; margin-top: 16px;">Menampilkan {start_idx + 1} - {end_idx} dari {total_data_tampil} data</div>', unsafe_allow_html=True)
+            
+    with col_pag:
+        if total_pages > 1:
+            # Gunakan marker rahasia untuk memanipulasi flexbox via CSS
+            st.markdown('<span class="pagination-marker" style="display:none;"></span>', unsafe_allow_html=True)
+            
+            # --- LOGIKA SLIDING WINDOW (MAKSIMAL TAMPIL 3 KOTAK ANGKA) ---
+            max_visible = 3
+            
+            if total_pages <= max_visible:
+                start_page = 1
+                end_page = total_pages
+            else:
+                # Jika halaman sedang di awal
+                if st.session_state.page_kecamatan <= 2:
+                    start_page = 1
+                    end_page = 3
+                # Jika halaman sedang di akhir
+                elif st.session_state.page_kecamatan >= total_pages - 1:
+                    start_page = total_pages - 2
+                    end_page = total_pages
+                # Jika halaman sedang di tengah-tengah
+                else:
+                    start_page = st.session_state.page_kecamatan - 1
+                    end_page = st.session_state.page_kecamatan + 1
+            
+            visible_pages = list(range(start_page, end_page + 1))
+            total_columns = len(visible_pages) + 2 # +2 untuk kolom tombol prev dan next
+            
+            p_cols = st.columns(total_columns)
+            
+            # Tombol Previous (❮)
+            with p_cols[0]:
+                if st.button("❮", key="prev_page", disabled=(st.session_state.page_kecamatan == 1)):
+                    st.session_state.page_kecamatan -= 1
+                    st.rerun()
+            
+            # Tombol Nomor Halaman yang bergeser
+            for idx, i in enumerate(visible_pages):
+                with p_cols[idx + 1]:
+                    is_active = (i == st.session_state.page_kecamatan)
+                    btn_type = "primary" if is_active else "secondary"
+                    if st.button(str(i), key=f"page_{i}", type=btn_type):
+                        st.session_state.page_kecamatan = i
+                        st.rerun()
+                        
+            # Tombol Next (❯)
+            with p_cols[-1]:
+                if st.button("❯", key="next_page", disabled=(st.session_state.page_kecamatan == total_pages)):
+                    st.session_state.page_kecamatan += 1
+                    st.rerun()

@@ -136,10 +136,25 @@
     box-shadow: 0 6px 10px -2px rgba(0, 0, 0, 0.05);
 }
 
-.card-green  { background-color: #f2fcf5; border-color: #e6f6eb; }
-.card-blue   { background-color: #f0f7ff; border-color: #e0f0fe; }
-.card-orange { background-color: #fffaf0; border-color: #fef1db; }
-.card-purple { background-color: #f9f5ff; border-color: #f3eaff; }
+.card-green  { 
+    background-color: #f2fcf5; 
+    border-color: #e6f6eb; 
+}
+
+.card-blue   { 
+    background-color: #f0f7ff; 
+    border-color: #e0f0fe; 
+}
+
+.card-orange { 
+    background-color: #fffaf0; 
+    border-color: #fef1db; 
+}
+
+.card-purple { 
+    background-color: #f9f5ff; 
+    border-color: #f3eaff; 
+}
 
 .stat-icon {
     width: clamp(38px, 4vw, 55px);
@@ -152,34 +167,70 @@
     flex-shrink: 0;
 }
 
-.icon-total { background-color: #218838; color: #ffffff; } 
-.icon-rata  { background-color: #dbeafe; color: #3b82f6; } 
-.icon-min   { background-color: #fef3c7; color: #d97706; } 
-.icon-max   { background-color: #f3e8ff; color: #7e22ce; } 
+.icon-total { 
+    background-color: #218838; 
+    color: #ffffff; 
+} 
 
-.stat-info { display: flex; flex-direction: column; overflow: hidden; }
+.icon-rata  { 
+    background-color: #dbeafe; 
+    color: #3b82f6; 
+} 
+
+.icon-min   { 
+    background-color: #fef3c7; 
+    color: #d97706; 
+} 
+
+.icon-max   { 
+    background-color: #f3e8ff; 
+    color: #7e22ce; 
+} 
+
+.stat-info { 
+    display: flex; 
+    flex-direction: column; 
+    overflow: hidden; 
+}
 
 .stat-title { 
-    font-size: clamp(12px, 1vw, 15px); color: #475569; font-weight: 600; 
-    margin-bottom: 4px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
+    font-size: clamp(12px, 1vw, 15px); 
+    color: #475569; 
+    font-weight: 600; 
+    margin-bottom: 4px; 
+    white-space: nowrap; 
+    text-overflow: ellipsis; 
+    overflow: hidden;
 }
 
 .stat-value-group {
-    display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; 
+    display: flex; 
+    align-items: baseline; 
+    gap: 6px; 
+    flex-wrap: wrap; 
 }
 
-.stat-value { font-size: clamp(18px, 2.5vw, 26px); font-weight: 700; color: #0f172a; line-height: 1.1; }
-.stat-unit { font-size: clamp(10px, 1vw, 12px); color: #64748b; font-weight: 500; }
+.stat-value { 
+    font-size: clamp(18px, 2.5vw, 26px); 
+    font-weight: 700; 
+    color: #0f172a; 
+    line-height: 1.1; 
+}
+
+.stat-unit { 
+    font-size: clamp(10px, 1vw, 12px); 
+    color: #64748b; 
+    font-weight: 500; 
+}
 
 /* ==========================================
-   CARD UNIFIED (TOOLBAR + TABEL)
+   TABLE
    ========================================== */
-/* Trik CSS: Hanya menargetkan block terdalam yang menampung marker tabel, sehingga card tidak tembus ke atas halaman */
 div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) {
     background-color: #ffffff; 
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    padding: 16px 24px 24px 24px; /* REVISI: Atas 16px, Sisanya 24px */
+    padding: 16px 24px 24px 24px; 
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
@@ -204,9 +255,7 @@ div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-t
     background-size: 16px !important;
 }
 
-/* ==========================================
-   PENYELARASAN TINGGI TOOLBAR (REVISI FINAL 42px)
-   ========================================== */
+/* TOOLBAR */
 div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="input"] {
     min-height: 42px !important;
     height: 42px !important;
@@ -217,7 +266,6 @@ div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-t
     height: 42px !important;
 }
 
-/* REVISI: Hilangkan overflow: hidden agar border iframe tidak terpotong */
 div[data-testid="stElementContainer"]:has(iframe[title="st_keyup.st_keyup"]) {
     height: 42px !important;
     min-height: 42px !important;
@@ -225,7 +273,6 @@ div[data-testid="stElementContainer"]:has(iframe[title="st_keyup.st_keyup"]) {
     z-index: 10;
 }
 
-/* REVISI: Beri ruang lebih (46px) agar form utuh, lalu tarik naik sedikit (-2px) agar sejajar */
 iframe[title="st_keyup.st_keyup"] {
     height: 46px !important; 
     min-height: 46px !important;
@@ -236,7 +283,6 @@ iframe[title="st_keyup.st_keyup"] {
     padding: 0 !important;
 }
 
-/* REVISI: Tambahkan .stDownloadButton agar tinggi tombol Export dan Tambah sama persis */
 div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) .stButton > button,
 div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) .stDownloadButton > button {
     min-height: 42px !important;
@@ -248,14 +294,11 @@ div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-t
     justify-content: center;
 }
 
-/* ==========================================
-   CUSTOM BUTTON STYLES (TAMBAH & EXPORT)
-   ========================================== */
-
+/* BUTTON */
 div[data-testid="stElementContainer"]:has(.btn-tambah-marker),
 div[data-testid="stElementContainer"]:has(.btn-export-marker),
 div[data-testid="stElementContainer"]:has(.spacer-marker) {
-    display: none !important; /* Kunci rahasianya: matikan display total */
+    display: none !important; 
     height: 0 !important;
     width: 0 !important;
     min-height: 0 !important;
@@ -265,7 +308,6 @@ div[data-testid="stElementContainer"]:has(.spacer-marker) {
     opacity: 0 !important;
 }
 
-/* 1. Styling Tombol Tambah (Background: #166534) */
 div[data-testid="stColumn"]:has(.btn-tambah-marker) button {
     background-color: #166534 !important;
     border-color: #166534 !important;
@@ -273,19 +315,17 @@ div[data-testid="stColumn"]:has(.btn-tambah-marker) button {
 }
 
 div[data-testid="stColumn"]:has(.btn-tambah-marker) button:hover {
-    background-color: #14532d !important; /* Hijau yang lebih gelap saat di-hover */
+    background-color: #14532d !important; 
     border-color: #14532d !important;
     color: #ffffff !important;
 }
 
-/* 2. Styling Tombol Export (Background: Putih, Font & Icon Hijau) */
 div[data-testid="stColumn"]:has(.btn-export-marker) button {
     background-color: #ffffff !important;
     border-color: #166534 !important; 
     color: #166534 !important;
 }
 
-/* Memaksa semua elemen text dan icon di dalam tombol export menjadi hijau */
 div[data-testid="stColumn"]:has(.btn-export-marker) button p,
 div[data-testid="stColumn"]:has(.btn-export-marker) button span,
 div[data-testid="stColumn"]:has(.btn-export-marker) button div,
@@ -294,11 +334,10 @@ div[data-testid="stColumn"]:has(.btn-export-marker) button i {
 }
 
 div[data-testid="stColumn"]:has(.btn-export-marker) button:hover {
-    background-color: #f0fdf4 !important; /* Efek hover hijau super tipis */
+    background-color: #f0fdf4 !important; 
     border-color: #166534 !important;
 }
 
-/* 3. Handle state disabled saat tidak ada data (Tombol Export Abu-abu) */
 div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] {
     background-color: #f8fafc !important;
     border-color: #cbd5e1 !important;
@@ -312,14 +351,214 @@ div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] div,
 div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] i {
     color: #94a3b8 !important;
 }
-/* ==========================================
-   MENGATUR JARAK ICON DAN TEKS DALAM TOMBOL
-   ========================================== */
+
 div[data-testid="stColumn"]:has(.btn-tambah-marker) button span,
 div[data-testid="stColumn"]:has(.btn-export-marker) button span {
-    gap: 4px !important; /* Ubah angka ini (misal: 2px atau 4px) untuk mengatur seberapa dekat */
+    gap: 4px !important; 
 }
 
+div[data-testid="stColumn"]:has(.btn-tambah-marker) button p,
+div[data-testid="stColumn"]:has(.btn-tambah-marker) button span,
+div[data-testid="stColumn"]:has(.btn-export-marker) button p,
+div[data-testid="stColumn"]:has(.btn-export-marker) button span {
+    white-space: nowrap !important;
+}
+
+/* ==========================================
+   CUSTOM TABLE STYLING (SIMULASI HTML TABLE)
+   ========================================== */
+
+/* 1. Sembunyikan hanya wadah markernya saja (bukan isinya) */
+div[data-testid="stElementContainer"]:has(.table-wrapper-marker),
+div[data-testid="stElementContainer"]:has(.table-header-marker),
+div[data-testid="stElementContainer"]:has(.table-row-marker) {
+    display: none !important;
+    height: 0 !important; 
+    padding: 0 !important; 
+    margin: 0 !important;
+}
+
+/* 2. Kotak Pembungkus Keseluruhan Tabel 
+   (Warna background dikembalikan ke putih agar rapi) */
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    background-color: #ffffff !important; /* <--- PASTIKAN INI PUTIH (#ffffff) */
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03) !important;
+    margin-top: 15px !important;
+    overflow: hidden !important; 
+    gap: 0 !important; 
+}
+
+/* 3. Setup Baris (Row) dan Header */
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker),
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) {
+    gap: 0 !important; 
+    align-items: stretch !important; 
+    /* --- INI SOLUSI GARIS HORIZONTALNYA --- */
+    border-bottom: 1px solid #e2e8f0 !important; 
+}
+
+/* Khusus Header (Background Abu Lembut & Garis Bawah Lebih Tebal) */
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) {
+    background-color: #f8fafc !important;
+    border-bottom: 2px solid #cbd5e1 !important; 
+}
+
+/* Hilangkan garis di baris terdasar agar tidak menumpuk dengan kotak luar */
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker):last-child {
+    border-bottom: none !important;
+}
+
+/* 4. Setup Kolom / Cell (Garis Vertikal dan Padding) */
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"],
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
+    border-right: 1px solid #e2e8f0 !important; /* --- INI GARIS VERTIKALNYA --- */
+    padding: 12px 16px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important; /* Rata tengah vertikal kontennya */
+}
+
+/* Hilangkan garis batas vertikal pada kolom Aksi (Paling ujung kanan) */
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:last-child,
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:last-child {
+    border-right: none !important;
+}
+
+/* Penyelarasan Posisi Tombol Aksi */
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:last-child > div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"] {
+    gap: 8px !important;
+    justify-content: center !important;
+}
+
+/* 5. Teks Styling di dalam Tabel */
+.header-text { color: #1e293b; font-weight: 700; font-size: 14px; }
+.row-text { color: #334155; font-size: 14px; }
+.row-text.bold { color: #0f172a; font-weight: 500; }
+.center { text-align: center; display: flex; justify-content: center; width: 100%; }
+/* ==========================================
+   ACTION BUTTONS (TEMA BIRU & MERAH)
+   ========================================== */
+
+/* Sembunyikan marker pembantu aksi */
+div[data-testid="stElementContainer"]:has(.btn-edit-marker),
+div[data-testid="stElementContainer"]:has(.btn-delete-marker) {
+    display: none !important;
+    height: 0; padding: 0; margin: 0;
+}
+
+/* Rapikan tinggi tombol */
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) .stButton > button {
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 10px !important;
+}
+
+/* TEMA TOMBOL EDIT (Biru Cerah & Bersih) */
+div[data-testid="stElementContainer"]:has(.btn-edit-marker) + div[data-testid="stElementContainer"] button {
+    color: #3b82f6 !important;
+    border-color: #bfdbfe !important;
+    background-color: #eff6ff !important;
+}
+div[data-testid="stElementContainer"]:has(.btn-edit-marker) + div[data-testid="stElementContainer"] button:hover {
+    background-color: #dbeafe !important;
+    border-color: #3b82f6 !important;
+}
+div[data-testid="stElementContainer"]:has(.btn-edit-marker) + div[data-testid="stElementContainer"] button * {
+    color: #3b82f6 !important;
+}
+
+/* TEMA TOMBOL DELETE (Merah Peringatan Soft) */
+div[data-testid="stElementContainer"]:has(.btn-delete-marker) + div[data-testid="stElementContainer"] button {
+    color: #ef4444 !important;
+    border-color: #fecaca !important;
+    background-color: #fef2f2 !important;
+}
+div[data-testid="stElementContainer"]:has(.btn-delete-marker) + div[data-testid="stElementContainer"] button:hover {
+    background-color: #fee2e2 !important;
+    border-color: #ef4444 !important;
+}
+div[data-testid="stElementContainer"]:has(.btn-delete-marker) + div[data-testid="stElementContainer"] button * {
+    color: #ef4444 !important;
+}
+
+
+/* ==========================================
+   PAGINATION STYLING
+   ========================================== */
+
+/* 1. Atur Kontainer Baris Pagination (Rata Kanan & Dempet) */
+div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] {
+    justify-content: flex-end !important; /* Rata kanan */
+    gap: 4px !important; /* Jarak antar kotak dempetan */
+}
+
+/* 2. Matikan lebar default kolom Streamlit agar pas seukuran tombol */
+div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+}
+
+/* 3. Ukuran dan Bentuk Dasar Kotak Tombol */
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button {
+    min-height: 36px !important;
+    height: 36px !important;
+    width: 36px !important; /* Lebar dibikin sama agar bentuknya kotak rapi */
+    padding: 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px !important;
+    font-size: 13px !important;
+}
+
+/* 4. Styling tombol halaman aktif (Primary - Warna Hijau) */
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="primary"] {
+    background-color: #166534 !important;
+    border-color: #166534 !important;
+    color: #ffffff !important;
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="primary"]:hover {
+    background-color: #14532d !important;
+    border-color: #14532d !important;
+}
+
+/* 5. Styling tombol halaman tidak aktif (Secondary - Putih) */
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="secondary"] {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #334155 !important;
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="secondary"]:hover {
+    background-color: #f8fafc !important;
+    border-color: #94a3b8 !important;
+    color: #0f172a !important;
+}
+/* 6. Styling tombol halaman yang dinonaktifkan (Disabled - Abu Muda) */
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] {
+    background-color: #f1f5f9 !important; /* Background abu-abu muda */
+    border-color: #e2e8f0 !important;     /* Border abu-abu */
+    cursor: not-allowed !important;
+    box-shadow: none !important;
+}
+
+/* Mengubah warna icon/teks panah menjadi abu-abu pudar agar terlihat non-aktif */
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] p,
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] span,
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] div {
+    color: #94a3b8 !important; 
+}
+
+/* Mematikan efek hover saat tombol sedang disabled */
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]:hover {
+    background-color: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+    color: #94a3b8 !important;
+}
 /* ==========================================
    RESPONSIVE DESIGN
    ========================================== */
@@ -332,17 +571,14 @@ div[data-testid="stColumn"]:has(.btn-export-marker) button span {
 
 @media screen and (max-width: 992px) {
     .stats-container { grid-template-columns: repeat(2, 1fr); }
-}/* ==========================================
-   OPSI 2: SEMBUNYIKAN TEKS TOMBOL (AKTIF HINGGA 992px SAAT SIDEBAR TERBUKA)
-   ========================================== */
+}
+
 @media screen and (min-width: 641px) and (max-width: 992px) {
-    /* 1. Sembunyikan teks di dalam tombol */
     div[data-testid="stColumn"]:has(.btn-tambah-marker) button p,
     div[data-testid="stColumn"]:has(.btn-export-marker) button p {
         display: none !important;
     }
     
-    /* 2. Kecilkan tombol menjadi kotak presisi */
     div[data-testid="stColumn"]:has(.btn-tambah-marker) button,
     div[data-testid="stColumn"]:has(.btn-export-marker) button {
         width: 42px !important;
@@ -354,7 +590,6 @@ div[data-testid="stColumn"]:has(.btn-export-marker) button span {
         margin: 0 !important; 
     }
 
-    /* 3. Kecilkan kolom Streamlit agar pas seukuran tombol */
     div[data-testid="stColumn"]:has(.btn-tambah-marker),
     div[data-testid="stColumn"]:has(.btn-export-marker) {
         flex: 0 0 42px !important; 
@@ -362,8 +597,6 @@ div[data-testid="stColumn"]:has(.btn-export-marker) button span {
         min-width: 42px !important;
     }
 
-    /* 4. HILANGKAN KOLOM SPACER SEPENUHNYA
-       Agar tidak ada jarak kosong ganda di antara Filter dan Tombol */
     div[data-testid="stColumn"]:has(.spacer-marker) {
         display: none !important;
         position: absolute !important;
@@ -373,7 +606,6 @@ div[data-testid="stColumn"]:has(.btn-export-marker) button span {
         margin: 0 !important;
     }
 
-    /* 5. Hilangkan gap/jarak bawaan icon agar pas di tengah tombol */
     div[data-testid="stColumn"]:has(.btn-tambah-marker) button > div,
     div[data-testid="stColumn"]:has(.btn-export-marker) button > div,
     div[data-testid="stColumn"]:has(.btn-tambah-marker) button span,
@@ -383,17 +615,30 @@ div[data-testid="stColumn"]:has(.btn-export-marker) button span {
         justify-content: center !important;
     }
 }
-@media screen and (max-width: 768px) {
-    .welcome-banner { padding: 20px; gap: 12px; }
-    .welcome-logo-container { width: 50px; height: 50px; }
-    .welcome-title { font-size: 18px; }
-    .welcome-banner::after { display: none; }
 
-    /* REVISI: Tarik spacer keluar dari flow layout agar jarak (gap) ganda hilang sepenuhnya */
+@media screen and (max-width: 768px) {
+    .welcome-banner { 
+        padding: 20px; 
+        gap: 12px; 
+    }
+    
+    .welcome-logo-container { 
+        width: 50px; 
+        height: 50px; 
+    }
+    
+    .welcome-title { 
+        font-size: 18px; 
+    }
+    
+    .welcome-banner::after { 
+        display: none; 
+    }
+
     div[data-testid="column"]:has(.spacer-marker),
     div[data-testid="stColumn"]:has(.spacer-marker) {
         display: none !important;
-        position: absolute !important; /* Kunci rahasianya ada di sini */
+        position: absolute !important;
         height: 0 !important;
         width: 0 !important;
         margin: 0 !important;
@@ -405,13 +650,3 @@ div[data-testid="stColumn"]:has(.btn-export-marker) button span {
     .stats-container { grid-template-columns: 1fr; }
 }
 
-
-/* ==========================================
-   MENCEGAH TEKS TOMBOL MEMENDEK / TERPOTONG
-   ========================================== */
-div[data-testid="stColumn"]:has(.btn-tambah-marker) button p,
-div[data-testid="stColumn"]:has(.btn-tambah-marker) button span,
-div[data-testid="stColumn"]:has(.btn-export-marker) button p,
-div[data-testid="stColumn"]:has(.btn-export-marker) button span {
-    white-space: nowrap !important;
-}
