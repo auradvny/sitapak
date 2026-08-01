@@ -3,6 +3,7 @@ import streamlit as st
 import os
 import base64
 import time
+import re # Ditambahkan untuk validasi email
 from datetime import datetime
 from sqlalchemy import text
 from components.styles import load_profil_css
@@ -11,6 +12,15 @@ from components.styles import load_profil_css
 # LOAD CSS
 # ==========================================
 load_profil_css()
+
+# ==========================================
+# CEK NOTIFIKASI SETELAH RERUN (Tanpa Freeze)
+# ==========================================
+if 'toast_pesan' in st.session_state:
+    st.toast(st.session_state['toast_pesan'], icon=st.session_state.get('toast_icon', ":material/check_circle:"))
+    del st.session_state['toast_pesan']
+    if 'toast_icon' in st.session_state:
+        del st.session_state['toast_icon']
 
 # ==========================================
 # 1. FETCH DATA USER DARI DATABASE
@@ -90,17 +100,14 @@ if not img_src:
 # C. Fallback Inisial
 if not img_src:
     safe_name = nama.replace(' ', '+')
-    img_src = f"https://ui-avatars.com/api/?name={safe_name}&background=10b981&color=fff&bold=true"
-
-# ==========================================
-# FUNGSI MODAL (DIALOG) UNTUK FOTO
-# ==========================================
+    # Menambahkan &size=200 agar gambar HD, dan &rounded=true agar langsung berbentuk bulat
+    img_src = f"https://ui-avatars.com/api/?name={safe_name}&background=10b981&color=fff&bold=true&size=200&rounded=true"
+    
 # ==========================================
 # FUNGSI MODAL (DIALOG) UNTUK FOTO
 # ==========================================
 @st.dialog("Tampilan Foto Profil")
 def modal_lihat_foto(img_b64):
-    # Menambahkan margin-bottom: 20px; pada style gambar
     st.markdown(f'<img src="{img_b64}" style="width:100%; border-radius:12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px;">', unsafe_allow_html=True)
     if st.button("Tutup", use_container_width=True):
         st.rerun()
@@ -111,7 +118,7 @@ def modal_ganti_foto(user_id, current_root):
     uploaded_file = st.file_uploader("Unggah Gambar", type=['jpg', 'jpeg', 'png'], label_visibility="collapsed")
     
     if uploaded_file is not None:
-        st.image(uploaded_file, caption="Pratinjau Foto Baru", use_column_width=True)
+        st.image(uploaded_file, caption="Pratinjau Foto Baru", use_container_width=True)
         if st.button("Simpan Foto", type="primary", use_container_width=True):
             ext = uploaded_file.name.split('.')[-1].lower()
             new_filename = f"user_{user_id}_{int(time.time())}.{ext}"
@@ -130,18 +137,19 @@ def modal_ganti_foto(user_id, current_root):
                     s.commit()
                 
                 st.session_state['user_foto'] = new_filename
-                st.success("Foto profil berhasil diperbarui!")
-                time.sleep(1)
+                
+                # Menggunakan trik session state untuk notifikasi
+                st.session_state['toast_pesan'] = "Foto profil berhasil diperbarui!"
+                st.session_state['toast_icon'] = ":material/check_circle:"
                 st.rerun()
             except Exception as e:
                 st.error(f"Gagal menyimpan ke database: {e}")
 
 @st.dialog("Konfirmasi Hapus Foto")
 def modal_hapus_foto(user_id, current_filename, current_root):
-    st.warning("Apakah Anda yakin ingin menghapus foto profil ini? Foto akan dikembalikan ke default.")
+    st.warning("Apakah Anda yakin ingin menghapus foto profil ini?")
     if st.button("Ya, Hapus Foto", type="primary", use_container_width=True):
         try:
-            # 1. Hapus file fisik jika bukan default.png dan tidak kosong
             if current_filename and str(current_filename).strip() != "" and str(current_filename).lower() != "default.png" and str(current_filename).lower() != "none":
                 file_path_1 = os.path.join(os.getcwd(), "assets", "images", "profile", current_filename)
                 file_path_2 = os.path.join(current_root, "assets", "images", "profile", current_filename)
@@ -151,15 +159,16 @@ def modal_hapus_foto(user_id, current_filename, current_root):
                 elif os.path.exists(file_path_2):
                     os.remove(file_path_2)
 
-            # 2. Update Database menjadi NULL
             conn_db = st.connection("mysql", type="sql")
             with conn_db.session as s:
                 s.execute(text("UPDATE tb_user SET foto = NULL WHERE id = :id"), {"id": user_id})
                 s.commit()
                 
             st.session_state['user_foto'] = ""
-            st.success("Foto berhasil dihapus!")
-            time.sleep(1)
+            
+            # Menggunakan trik session state untuk notifikasi
+            st.session_state['toast_pesan'] = "Foto berhasil dihapus!"
+            st.session_state['toast_icon'] = ":material/check_circle:"
             st.rerun()
         except Exception as e:
             st.error(f"Gagal menghapus foto: {e}")
@@ -197,7 +206,7 @@ try:
         if result:
             menu_category = result[0] 
             page_title = result[1]    
-            page_icon = result[2]     
+            page_icon = result[2]    
 except Exception:
     pass
 
@@ -222,7 +231,7 @@ st.markdown(f"""
     </div>
     <div class="welcome-text">
         <div class="welcome-title">{page_title}</div>
-        <div class="welcome-subtitle">Halaman {page_title.lower()} untuk memperbarui data diri dan kredensial akses Anda.</div>    
+        <div class="welcome-subtitle">Halaman {page_title.lower()} untuk memperbarui data diri Anda.</div>    
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -230,7 +239,6 @@ st.markdown(f"""
 # ==========================================
 # LAYOUT UTAMA (Kiri: Profil Singkat | Kanan: Form)
 # ==========================================
-# Penanda untuk CSS Responsive Layout
 st.markdown('<div class="main-profil-layout"></div>', unsafe_allow_html=True)
 col_kiri, col_kanan = st.columns([1, 2.5], gap="small")
 
@@ -251,7 +259,6 @@ with col_kiri:
         </div>
         """, unsafe_allow_html=True)
 
-        # Gunakan nama class yang lebih spesifik untuk tiap tombol
         st.markdown('<span class="btn-lihat-marker"></span>', unsafe_allow_html=True)
         if st.button("Lihat Foto", icon=":material/visibility:", use_container_width=True):
             modal_lihat_foto(img_src)
@@ -285,79 +292,154 @@ with col_kanan:
     with st.container():
         st.markdown('<span class="card-right-marker"></span>', unsafe_allow_html=True)
         
-        c_head1, c_btn1 = st.columns([3, 1], vertical_alignment="center")
-        with c_head1:
-            st.markdown("""
-            <div class="section-header-custom">
-                <div class="sh-icon-box"><i class="fa-solid fa-user"></i></div>
-                <div>
-                    <div class="sh-title">Informasi Akun</div>
-                    <div class="sh-desc">Perbarui informasi dasar akun yang Anda gunakan untuk login ke sistem.</div>
-                </div>
+        # Header langsung menggunakan markdown (tanpa st.columns)
+        st.markdown("""
+        <div class="section-header-custom">
+            <div class="sh-icon-box"><i class="fa-solid fa-user"></i></div>
+            <div>
+                <div class="sh-title">Informasi Akun</div>
+                <div class="sh-desc">Perbarui informasi akun yang Anda gunakan untuk login ke sistem.</div>
             </div>
-            """, unsafe_allow_html=True)
-        with c_btn1:
-            st.markdown('<span class="btn-simpan-marker"></span>', unsafe_allow_html=True)
-            if st.button("Simpan Perubahan", key="btn_simpan_akun", icon=":material/save:", use_container_width=True):
-                st.toast("Perubahan informasi akun berhasil disimpan!", icon="✅")
+        </div>
+        <br>
+        """, unsafe_allow_html=True)
         
-        st.markdown("<br>", unsafe_allow_html=True)
-        
+        # Form input (otomatis menyesuaikan menjadi vertikal di layar sempit)
         ca1, ca2 = st.columns(2)
         with ca1:
-            st.text_input("Nama Lengkap *", value=nama)
-            st.text_input("Email *", value=email)
+            st.text_input("Nama Lengkap *", value=nama, key="val_nama")
+            st.text_input("Email *", value=email, key="val_email")
         with ca2:
-            st.text_input("Username *", value=username)
-            st.text_input("Nomor Telepon", value=telp)
+            st.text_input("Username *", value=username, key="val_username")
+            st.text_input("Nomor Telepon", value=telp, key="val_telp")
+
+        
+        # Posisi tombol dipindah ke paling bawah form dengan use_container_width=True
+        st.markdown('<span class="btn-simpan-marker"></span>', unsafe_allow_html=True)
+        if st.button("Simpan Perubahan", key="btn_simpan_akun", icon=":material/save:", use_container_width=True):
+            
+            v_nama = st.session_state.val_nama
+            v_email = st.session_state.val_email
+            v_username = st.session_state.val_username
+            v_telp = st.session_state.val_telp
+            
+            email_regex = r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$'
+            
+            if v_email and not re.match(email_regex, v_email):
+                st.toast("Gagal disimpan: Format Email tidak valid!", icon=":material/error:")
+            elif v_telp and not v_telp.isdigit():
+                st.toast("Gagal disimpan: Nomor telepon harus berupa angka!", icon=":material/error:")
+            elif (v_nama == nama and v_email == email and v_username == username and v_telp == telp):
+                st.toast("Tidak ada perubahan data pada akun.", icon=":material/info:")
+            else:
+                try:
+                    conn_db = st.connection("mysql", type="sql")
+                    with conn_db.session as s:
+                        s.execute(text("""
+                            UPDATE tb_user 
+                            SET nama = :nama, email = :email, username = :username, telp = :telp, updated_at = NOW() 
+                            WHERE id = :id
+                        """), {
+                            "nama": v_nama,
+                            "email": v_email,
+                            "username": v_username,
+                            "telp": v_telp,
+                            "id": user_id
+                        })
+                        s.commit()
+                    
+                    st.session_state['toast_pesan'] = "Informasi akun berhasil diperbarui!"
+                    st.session_state['toast_icon'] = ":material/check_circle:"
+                    st.rerun()
+                except Exception as e:
+                    st.toast(f"Gagal memperbarui akun: {e}", icon=":material/error:")
+
 
     # --- CARD 2: INFORMASI PEGAWAI ---
     with st.container():
         st.markdown('<span class="card-right-marker"></span>', unsafe_allow_html=True)
         
-        c_head2, c_btn2 = st.columns([3, 1], vertical_alignment="center")
-        with c_head2:
-            st.markdown("""
-            <div class="section-header-custom">
-                <div class="sh-icon-box"><i class="fa-regular fa-id-badge"></i></div>
-                <div>
-                    <div class="sh-title">Informasi Pegawai</div>
-                    <div class="sh-desc">Informasi identitas pegawai sesuai data kepegawaian.</div>
-                </div>
+        st.markdown("""
+        <div class="section-header-custom">
+            <div class="sh-icon-box"><i class="fa-regular fa-id-badge"></i></div>
+            <div>
+                <div class="sh-title">Informasi Pegawai</div>
+                <div class="sh-desc">Informasi identitas pegawai sesuai data kepegawaian.</div>
             </div>
-            """, unsafe_allow_html=True)
-        with c_btn2:
-            st.markdown('<span class="btn-simpan-marker"></span>', unsafe_allow_html=True)
-            if st.button("Simpan Perubahan", key="btn_simpan_pegawai", icon=":material/save:", use_container_width=True):
-                st.toast("Perubahan data pegawai berhasil disimpan!", icon="✅")
-                
-        st.markdown("<br>", unsafe_allow_html=True)
+        </div>
+        <br>
+        """, unsafe_allow_html=True)
         
         cp1, cp2 = st.columns(2)
         with cp1:
-            st.text_input("NIK", value=nik)
-            st.text_input("Jabatan", value=jabatan)
-        with cp2:
-            st.text_input("NIP", value=nip)
+            st.text_input("NIK", value=nik, key="val_nik")
             
+            jabatan_tampil = jabatan if jabatan else '-'
             st.markdown(f"""
             <div class="custom-readonly-field">
-                <label>Role</label>
+                <label>Jabatan</label>
                 <div class="readonly-box">
-                    <span class="material-symbols-rounded text-green-focus" style="font-size: 18px;">admin_panel_settings</span>
-                    <span class="text-green-focus">{role_name}</span>
-                    <span class="text-muted-small">(tidak dapat diubah)</span>
-                </div>
-            </div>
-            <div class="custom-readonly-field">
-                <label>Status Akun</label>
-                <div class="readonly-box">
-                    <span class="material-symbols-rounded text-green-focus" style="font-size: 18px;">check_circle</span>
-                    <span class="text-green-focus">{status_akun}</span>
-                    <span class="text-muted-small">(tidak dapat diubah)</span>
+                    <span class="text-focus">{jabatan_tampil}</span>
                 </div>
             </div>
             """, unsafe_allow_html=True)
+            
+        with cp2:
+            st.text_input("NIP", value=nip, key="val_nip")
+            
+            st.markdown(f"""
+            <div style="display: flex; gap: 12px; margin-bottom: 1rem;">
+                <div class="custom-readonly-field" style="flex: 1; margin-bottom: 0;">
+                    <label>Role</label>
+                    <div class="readonly-box" style="padding: 10px;">
+                        <span class="material-symbols-rounded text-focus" style="font-size: 16px;">admin_panel_settings</span>
+                        <span class="text-focus">{role_name}</span>
+                    </div>
+                </div>
+                <div class="custom-readonly-field" style="flex: 1; margin-bottom: 0;">
+                    <label>Status Akun</label>
+                    <div class="readonly-box" style="padding: 10px;">
+                        <span class="material-symbols-rounded text-focus" style="font-size: 16px;">check_circle</span>
+                        <span class="text-focus">{status_akun}</span>
+                    </div>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+        
+        # Posisi tombol dipindah ke paling bawah form
+        st.markdown('<span class="btn-simpan-marker"></span>', unsafe_allow_html=True)
+        if st.button("Simpan Perubahan", key="btn_simpan_pegawai", icon=":material/save:", use_container_width=True):
+            
+            v_nik = st.session_state.val_nik
+            v_nip = st.session_state.val_nip
+            
+            if v_nik and not v_nik.isdigit():
+                st.toast("Gagal disimpan: NIK harus berupa angka!", icon=":material/error:")
+            elif v_nip and not v_nip.isdigit():
+                st.toast("Gagal disimpan: NIP harus berupa angka!", icon=":material/error:")
+            elif (v_nik == nik and v_nip == nip):
+                st.toast("Tidak ada perubahan data pegawai.", icon=":material/info:")
+            else:
+                try:
+                    conn_db = st.connection("mysql", type="sql")
+                    with conn_db.session as s:
+                        s.execute(text("""
+                            UPDATE tb_user 
+                            SET nik = :nik, nip = :nip, updated_at = NOW() 
+                            WHERE id = :id
+                        """), {
+                            "nik": v_nik,
+                            "nip": v_nip,
+                            "id": user_id
+                        })
+                        s.commit()
+                        
+                    st.session_state['toast_pesan'] = "Data pegawai berhasil diperbarui!"
+                    st.session_state['toast_icon'] = ":material/check_circle:"
+                    st.rerun()
+                except Exception as e:
+                    st.toast(f"Gagal memperbarui pegawai: {e}", icon=":material/error:")
+
 
     # --- CARD 3: KEAMANAN AKUN ---
     with st.container():
@@ -374,19 +456,18 @@ with col_kanan:
         <br>
         """, unsafe_allow_html=True)
         
-        show_pass = st.checkbox("Tampilkan password", key="show_password_toggle")
-        pwd_type = "default" if show_pass else "password"
-        
         ck1, ck2 = st.columns(2)
+        
+        # Kolom Kiri: Semua input password disusun vertikal (Tambahkan parameter key)
         with ck1:
-            st.text_input("Password Lama *", placeholder="Masukkan password lama", type=pwd_type)
-            st.text_input("Konfirmasi Password Baru *", placeholder="Masukkan ulang password baru", type=pwd_type)
+            st.text_input("Password Lama *", placeholder="Masukkan password lama", type="password", key="val_pass_lama")
+            st.text_input("Password Baru *", placeholder="Masukkan password baru", type="password", key="val_pass_baru")
+            st.text_input("Konfirmasi Password Baru *", placeholder="Masukkan ulang password baru", type="password", key="val_pass_konfirm")
             
+        # Kolom Kanan: Hanya berisi kotak ketentuan password
         with ck2:
-            st.text_input("Password Baru *", placeholder="Masukkan password baru", type=pwd_type)
-            
             st.markdown("""
-            <div class="password-rules-box">
+            <div class="password-rules-box" style="margin-top: 28px; height: calc(100% - 28px);">
                 <div class="pr-title">Ketentuan Password:</div>
                 <ul class="pr-list">
                     <li><i class="fa-solid fa-check"></i> Minimal 8 karakter</li>
@@ -395,11 +476,67 @@ with col_kanan:
                 </ul>
             </div>
             """, unsafe_allow_html=True)
+                    
+        # Menghilangkan pembatasan lebar dari btn_col agar full width
+        st.markdown('<span class="btn-simpan-marker"></span>', unsafe_allow_html=True)
+        if st.button("Ubah Password", key="btn_ubah_password", icon=":material/lock:", use_container_width=True):
             
-            st.markdown('<br>', unsafe_allow_html=True)
+            p_lama = st.session_state.get("val_pass_lama", "")
+            p_baru = st.session_state.get("val_pass_baru", "")
+            p_konfirm = st.session_state.get("val_pass_konfirm", "")
             
-            _, btn_col = st.columns([1, 1.2])
-            with btn_col:
-                st.markdown('<span class="btn-simpan-marker"></span>', unsafe_allow_html=True)
-                if st.button("Ubah Password", key="btn_ubah_password", icon=":material/lock:", use_container_width=True):
-                    st.toast("Password berhasil diperbarui!", icon="✅")
+            # Ambil password saat ini dari data user yang sudah di-fetch di atas
+            db_password = user_data.get('password', '')
+
+            # 1. Validasi Input Kosong
+            if not p_lama or not p_baru or not p_konfirm:
+                st.toast("Gagal: Semua kolom password wajib diisi!", icon=":material/warning:")
+                
+            # 2. Validasi Password Lama (PENTING: Sesuaikan dengan enkripsi/hash yang Anda gunakan)
+            # Jika database menggunakan plain-text, gunakan p_lama != db_password
+            # Jika menggunakan Werkzeug, gunakan: not check_password_hash(db_password, p_lama)
+            # Jika menggunakan Bcrypt, gunakan: not bcrypt.checkpw(p_lama.encode(), db_password.encode())
+            elif p_lama != db_password: # <-- UBAH BAGIAN INI JIKA PASSWORD DI DATABASE DI-HASH
+                st.toast("Gagal: Password lama yang Anda masukkan salah!", icon=":material/error:")
+                
+            # 3. Validasi Konfirmasi Password
+            elif p_baru != p_konfirm:
+                st.toast("Gagal: Konfirmasi password baru tidak cocok!", icon=":material/error:")
+                
+            # 4. Validasi Ketentuan (Min 8 char, huruf besar, huruf kecil, angka/simbol)
+            else:
+                is_length_valid = len(p_baru) >= 8
+                has_upper = re.search(r'[A-Z]', p_baru) is not None
+                has_lower = re.search(r'[a-z]', p_baru) is not None
+                # Memeriksa apakah ada angka ATAU simbol (non-word characters atau underscore)
+                has_number_or_symbol = re.search(r'[0-9\W_]', p_baru) is not None
+                
+                if not (is_length_valid and has_upper and has_lower and has_number_or_symbol):
+                    st.toast("Gagal: Password baru belum memenuhi ketentuan keamanan!", icon=":material/error:")
+                
+                # 5. Eksekusi Update ke Database jika semua validasi lolos
+                else:
+                    try:
+                        # CATATAN EKRIPSI: Jika sistem Anda menggunakan hash, 
+                        # pastikan untuk melakukan hashing pada p_baru sebelum disimpan.
+                        # Contoh: new_password_to_save = generate_password_hash(p_baru)
+                        new_password_to_save = p_baru # <-- UBAH INI JIKA PERLU HASH
+                        
+                        conn_db = st.connection("mysql", type="sql")
+                        with conn_db.session as s:
+                            s.execute(text("""
+                                UPDATE tb_user 
+                                SET password = :password, updated_at = NOW() 
+                                WHERE id = :id
+                            """), {
+                                "password": new_password_to_save,
+                                "id": user_id
+                            })
+                            s.commit()
+                        
+                        # Set notifikasi sukses dan reload halaman
+                        st.session_state['toast_pesan'] = "Password berhasil diperbarui!"
+                        st.session_state['toast_icon'] = ":material/check_circle:"
+                        st.rerun()
+                    except Exception as e:
+                        st.toast(f"Gagal memperbarui password: {e}", icon=":material/error:")
