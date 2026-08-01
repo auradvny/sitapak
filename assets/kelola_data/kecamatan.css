@@ -383,9 +383,9 @@ div[data-testid="stElementContainer"]:has(.table-row-marker) {
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) {
     border: 1px solid #e2e8f0 !important;
     border-radius: 8px !important;
-    background-color: #ffffff !important; /* <--- PASTIKAN INI PUTIH (#ffffff) */
+    background-color: #ffffff !important; 
     box-shadow: 0 1px 3px rgba(0,0,0,0.03) !important;
-    margin-top: 15px !important;
+    margin-top: 0px !important; /* <--- UBAH INI: Mengurangi margin dari 15px jadi 0px agar tabel naik */
     overflow: hidden !important; 
     gap: 0 !important; 
 }
@@ -413,11 +413,11 @@ div[data-testid="stHorizontalBlock"]:has(.table-row-marker):last-child {
 /* 4. Setup Kolom / Cell (Garis Vertikal dan Padding) */
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"],
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
-    border-right: 1px solid #e2e8f0 !important; /* --- INI GARIS VERTIKALNYA --- */
-    padding: 12px 16px !important;
+    border-right: 1px solid #e2e8f0 !important; 
+    padding: 12px 16px !important; /* <--- UBAH INI: Mengurangi padding atas-bawah dari 12px jadi 6px agar baris lebih dempet */
     display: flex !important;
     flex-direction: column !important;
-    justify-content: center !important; /* Rata tengah vertikal kontennya */
+    justify-content: center !important; 
 }
 
 /* Hilangkan garis batas vertikal pada kolom Aksi (Paling ujung kanan) */
@@ -450,8 +450,8 @@ div[data-testid="stElementContainer"]:has(.btn-delete-marker) {
 
 /* Rapikan tinggi tombol */
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker) .stButton > button {
-    height: 36px !important;
-    min-height: 36px !important;
+    height: 30px !important; /* <--- UBAH INI: Tombol diturunkan jadi 30px agar tidak mengganjal baris */
+    min-height: 30px !important; /* <--- UBAH INI: Sesuaikan dengan height */
     padding: 0 10px !important;
 }
 

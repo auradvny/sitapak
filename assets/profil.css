@@ -1,0 +1,299 @@
+/* assets/profil.css */
+
+/* ==========================================
+   BREADCRUMB & WELCOME BANNER
+   ========================================== */
+/* BREADCRUMB */
+.breadcrumb-container {
+    margin-top: -10px;
+    margin-bottom: 15px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.bc-menu {
+    color: #94a3b8;
+}
+
+.bc-separator {
+    font-size: 10px;
+    color: #cbd5e1;
+}
+
+.bc-submenu {
+    color: #10b981; 
+    font-weight: 600;
+}
+
+.banner-icon {
+    font-size: 34px !important;
+    color: #10b981;
+}
+
+/* WELCOME BANNER */
+.welcome-banner {
+    background: linear-gradient(135deg, #f0fdf4 0%, #d1fae5 100%); 
+    border: 1px solid #e6f2ea;
+    border-radius: 12px;
+    padding: 30px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px; 
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.1), 0 2px 4px -1px rgba(16, 185, 129, 0.06); 
+}
+
+.welcome-banner::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320' preserveAspectRatio='none'%3E%3Cpath fill='%236ee7b7' fill-opacity='0.4' d='M0,160L48,170.7C96,181,192,203,288,197.3C384,192,480,160,576,165.3C672,171,768,213,864,224C960,235,1056,213,1152,181.3C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3Cpath fill='%2310b981' fill-opacity='0.2' d='M0,256L60,245.3C120,235,240,213,360,213.3C480,213,600,235,720,224C840,213,960,171,1080,165.3C1200,160,1320,192,1380,208L1440,224L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: cover;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 20%, black 70%);
+    mask-image: linear-gradient(to right, transparent 0%, transparent 20%, black 70%);
+    pointer-events: none; 
+    z-index: 1; 
+}
+
+.welcome-logo-container {
+    width: 68px;
+    height: 68px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15); 
+    border: 1px solid #d1fae5;
+    z-index: 2; 
+}
+
+.welcome-img {
+    width: 75%; 
+    height: 75%; 
+    object-fit: contain;
+}
+
+.welcome-text {
+    position: relative;
+    z-index: 2; 
+    max-width: 750px;
+    padding-left: 20px;
+    border-left: 3px solid #34d399; 
+}
+
+.welcome-title {
+    font-size: clamp(22px, 2.5vw, 26px); 
+    font-weight: 700;
+    color: #064e3b; 
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.welcome-subtitle {
+    font-size: clamp(14px, 1.5vw, 16px);
+    color: #0f766e; 
+    font-weight: 500;
+}
+
+
+/* ==========================================
+   CARDS CONTAINER & RESPONSIVE LAYOUT
+   ========================================== */
+/* Menyembunyikan marker pembantu */
+div[data-testid="stElementContainer"]:has(.main-profil-layout),
+div[data-testid="stElementContainer"]:has(.card-left-marker),
+div[data-testid="stElementContainer"]:has(.card-right-marker),
+div[data-testid="stElementContainer"]:has(.btn-simpan-marker),
+div[data-testid="stElementContainer"]:has(.btn-lihat-marker),
+div[data-testid="stElementContainer"]:has(.btn-ganti-marker),
+div[data-testid="stElementContainer"]:has(.btn-hapus-marker) {
+    display: none !important; margin: 0; padding: 0; height: 0;
+}
+
+/* Card Kiri (Profile Info) */
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .card-left-marker) {
+    background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02); display: flex; flex-direction: column; align-items: center;
+}
+
+/* Card Kanan (Form Sections) */
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .card-right-marker) {
+    background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02); margin-bottom: 8px;
+}
+
+/* --- MEDIA QUERY: Layar <= 992px Kolom Atas Bawah --- */
+@media (max-width: 992px) {
+    /* Menargetkan blok baris Streamlit secara spesifik yang membungkus card kiri */
+    div[data-testid="stHorizontalBlock"]:has(.card-left-marker) {
+        flex-direction: column !important;
+        gap: 16px !important;
+    }
+    
+    /* Mengubah lebar kolom kiri dan kanan menjadi 100% penuh */
+    div[data-testid="stHorizontalBlock"]:has(.card-left-marker) > div[data-testid="stColumn"],
+    div[data-testid="stHorizontalBlock"]:has(.card-left-marker) > div[data-testid="column"] {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+        min-width: 100% !important;
+    }
+}
+
+
+/* ==========================================
+   PROFILE LEFT SIDE STYLING (Diperbaiki Teks Terpotong)
+   ========================================== */
+.profile-avatar-wrapper { 
+    position: relative; 
+    width: 140px; height: 140px; 
+    margin: 0 auto 16px auto; 
+}
+
+.profile-avatar { 
+    width: 100%; 
+    height: 100%; 
+    border-radius: 50%; 
+    object-fit: cover; 
+    border: 4px solid #f8fafc; 
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
+}
+
+/* Nama ter-center dan memecah kata panjang - UPDATE DISINI */
+.profile-name { 
+    display: block; /* Mengubah flex menjadi block */
+    text-align: center; 
+    font-size: 20px; 
+    font-weight: 700; 
+    color: #0f172a; 
+    margin: 0 auto 10px auto; /* Memberikan margin auto untuk center dan jarak bawah */
+    width: 100%; 
+    word-break: break-word; 
+    line-height: 1.3;
+}
+
+.profile-role-badge { 
+    background-color: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 4px 12px; border-radius: 50px; 
+    font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; width: fit-content; margin: 0 auto 24px auto;
+}
+
+/* Profile Summary */
+.profile-summary-box {
+    width: 100%; 
+    background: #f8fafc; 
+    border: 1px solid #e2e8f0; 
+    border-radius: 10px; 
+    padding: 14px;
+    display: flex; 
+    flex-direction: column; 
+    margin-top: 16px;
+}
+
+.summary-item { 
+    display: flex; 
+    align-items: flex-start; 
+    gap: 12px; 
+}
+
+.summary-icon { 
+    color: #64748b; 
+    font-size: 18px; 
+    margin-top: 2px; 
+}
+
+.summary-text { 
+    display: flex; 
+    flex-direction: column; 
+    max-width: 100%; 
+    word-wrap: break-word; }
+
+.summary-label { 
+    font-size: 13px; 
+    color: #64748b; 
+    font-weight: 500; 
+}
+
+.summary-value { 
+    font-size: 14px; 
+    color: #0f172a; 
+    font-weight: 600; 
+    word-break: break-word; 
+    white-space: normal; 
+}
+
+
+/* ==========================================
+   SECTION HEADER (RIGHT SIDE)
+   ========================================== */
+.section-header-custom { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+.sh-icon-box { width: 44px; height: 44px; background-color: #f0fdf4; color: #0f766e; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 22px; }
+.sh-title { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 2px; }
+.sh-desc { font-size: 13px; color: #64748b; }
+
+/* ==========================================
+   BUTTON STYLES (Diperbaiki Agas Spesifik/Tidak Bentrok)
+   ========================================== */
+/* 1. Tombol Simpan Perubahan (Hijau Solid) */
+div[data-testid="stElementContainer"]:has(.btn-simpan-marker) + div[data-testid="stElementContainer"] button {
+    background-color: #166534 !important; border-color: #166534 !important; color: #ffffff !important;
+}
+div[data-testid="stElementContainer"]:has(.btn-simpan-marker) + div[data-testid="stElementContainer"] button:hover {
+    background-color: #14532d !important; border-color: #14532d !important;
+}
+
+/* 2. Tombol Lihat Foto (Biru Outline) */
+div[data-testid="stElementContainer"]:has(.btn-lihat-marker) + div[data-testid="stElementContainer"] button {
+    background-color: #ffffff !important; border-color: #0284c7 !important; color: #0284c7 !important; width: 100%;
+}
+div[data-testid="stElementContainer"]:has(.btn-lihat-marker) + div[data-testid="stElementContainer"] button:hover { background-color: #f0f9ff !important; border-color: #0284c7 !important;}
+div[data-testid="stElementContainer"]:has(.btn-lihat-marker) + div[data-testid="stElementContainer"] button * { color: #0284c7 !important; }
+
+/* 3. Tombol Ganti Foto (Hijau Outline) */
+div[data-testid="stElementContainer"]:has(.btn-ganti-marker) + div[data-testid="stElementContainer"] button {
+    background-color: #ffffff !important; border-color: #166534 !important; color: #166534 !important; width: 100%;
+}
+div[data-testid="stElementContainer"]:has(.btn-ganti-marker) + div[data-testid="stElementContainer"] button:hover { background-color: #f0fdf4 !important; border-color: #166534 !important;}
+div[data-testid="stElementContainer"]:has(.btn-ganti-marker) + div[data-testid="stElementContainer"] button * { color: #166534 !important; }
+
+/* 4. Tombol Hapus Foto (Merah Outline) */
+div[data-testid="stElementContainer"]:has(.btn-hapus-marker) + div[data-testid="stElementContainer"] button {
+    background-color: #fef2f2 !important; border-color: #fca5a5 !important; color: #ef4444 !important; width: 100%;
+}
+div[data-testid="stElementContainer"]:has(.btn-hapus-marker) + div[data-testid="stElementContainer"] button:hover { background-color: #fee2e2 !important; border-color: #ef4444 !important; }
+div[data-testid="stElementContainer"]:has(.btn-hapus-marker) + div[data-testid="stElementContainer"] button * { color: #ef4444 !important; }
+
+
+/* ==========================================
+   FORM INPUTS & CUSTOM FIELDS
+   ========================================== */
+div[data-testid="stVerticalBlock"]:has(.card-right-marker) div[data-baseweb="input"] { border-radius: 8px !important; border-color: #cbd5e1 !important; }
+div[data-testid="stVerticalBlock"]:has(.card-right-marker) div[data-baseweb="input"]:focus-within { border-color: #10b981 !important; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2) !important; }
+div[data-testid="stVerticalBlock"]:has(.card-right-marker) label p { font-size: 14px !important; font-weight: 600 !important; color: #0f172a !important; }
+
+/* Read Only / Disabled Look a-like */
+.custom-readonly-field { margin-bottom: 1rem; }
+.custom-readonly-field label { font-size: 14px; font-weight: 600; color: #0f172a; display: block; margin-bottom: 6px; }
+.readonly-box { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; height: 42px; }
+.text-green-focus { color: #10b981; font-weight: 600; font-size: 14px;}
+.text-muted-small { color: #94a3b8; font-size: 13px; font-style: italic;}
+
+/* Password Rules Box */
+.password-rules-box { background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; margin-top: 8px; }
+.pr-title { font-size: 13px; font-weight: 700; color: #064e3b; margin-bottom: 8px; }
+.pr-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.pr-list li { font-size: 13px; color: #0f766e; display: flex; align-items: center; gap: 8px; }
+.pr-list li i { color: #10b981; font-size: 16px; }
