@@ -4,6 +4,7 @@ import os
 import base64
 import time
 import re # Ditambahkan untuk validasi email
+import bcrypt # Ditambahkan untuk enkripsi password
 from datetime import datetime
 from sqlalchemy import text
 from components.styles import load_profil_css
@@ -325,10 +326,26 @@ with col_kanan:
             
             email_regex = r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$'
             
+            is_error = False
+            error_msg = ""
+            
             if v_email and not re.match(email_regex, v_email):
-                st.toast("Gagal disimpan: Format Email tidak valid!", icon=":material/error:")
+                is_error = True
+                error_msg = "Gagal disimpan: Format Email tidak valid!"
             elif v_telp and not v_telp.isdigit():
-                st.toast("Gagal disimpan: Nomor telepon harus berupa angka!", icon=":material/error:")
+                is_error = True
+                error_msg = "Gagal disimpan: Nomor telepon harus berupa angka!"
+                
+            # Jika ada error validasi format: set notif gagal, reset isian, dan rerun
+            if is_error:
+                st.session_state['toast_pesan'] = error_msg
+                st.session_state['toast_icon'] = ":material/error:"
+                # Hapus state agar kembali ke value database
+                for key in ['val_nama', 'val_email', 'val_username', 'val_telp']:
+                    if key in st.session_state:
+                        del st.session_state[key]
+                st.rerun()
+                
             elif (v_nama == nama and v_email == email and v_username == username and v_telp == telp):
                 st.toast("Tidak ada perubahan data pada akun.", icon=":material/info:")
             else:
@@ -413,10 +430,23 @@ with col_kanan:
             v_nik = st.session_state.val_nik
             v_nip = st.session_state.val_nip
             
+            is_error = False
+            error_msg = ""
+            
             if v_nik and not v_nik.isdigit():
-                st.toast("Gagal disimpan: NIK harus berupa angka!", icon=":material/error:")
+                is_error = True; error_msg = "Gagal disimpan: NIK harus berupa angka!"
             elif v_nip and not v_nip.isdigit():
-                st.toast("Gagal disimpan: NIP harus berupa angka!", icon=":material/error:")
+                is_error = True; error_msg = "Gagal disimpan: NIP harus berupa angka!"
+                
+            # Jika ada error validasi format: set notif gagal, reset isian, dan rerun
+            if is_error:
+                st.session_state['toast_pesan'] = error_msg
+                st.session_state['toast_icon'] = ":material/error:"
+                for key in ['val_nik', 'val_nip']:
+                    if key in st.session_state:
+                        del st.session_state[key]
+                st.rerun()
+                
             elif (v_nik == nik and v_nip == nip):
                 st.toast("Tidak ada perubahan data pegawai.", icon=":material/info:")
             else:
@@ -458,11 +488,11 @@ with col_kanan:
         
         ck1, ck2 = st.columns(2)
         
-        # Kolom Kiri: Semua input password disusun vertikal (Tambahkan parameter key)
+        # Kolom Kiri: Input password ditambahkan parameter value="" agar ter-reset jadi kosong
         with ck1:
-            st.text_input("Password Lama *", placeholder="Masukkan password lama", type="password", key="val_pass_lama")
-            st.text_input("Password Baru *", placeholder="Masukkan password baru", type="password", key="val_pass_baru")
-            st.text_input("Konfirmasi Password Baru *", placeholder="Masukkan ulang password baru", type="password", key="val_pass_konfirm")
+            st.text_input("Password Lama *", value="", placeholder="Masukkan password lama", type="password", key="val_pass_lama")
+            st.text_input("Password Baru *", value="", placeholder="Masukkan password baru", type="password", key="val_pass_baru")
+            st.text_input("Konfirmasi Password Baru *", value="", placeholder="Masukkan ulang password baru", type="password", key="val_pass_konfirm")
             
         # Kolom Kanan: Hanya berisi kotak ketentuan password
         with ck2:
@@ -487,56 +517,88 @@ with col_kanan:
             
             # Ambil password saat ini dari data user yang sudah di-fetch di atas
             db_password = user_data.get('password', '')
+            
+            is_error = False
+            error_msg = ""
+
+            # --- CEK KECOCOKAN PASSWORD LAMA ---
+            password_match = False
+            if p_lama and db_password:
+                # Cek jika di DB masih plaintext (Transisi dari sistem lama)
+                if p_lama == db_password:
+                    password_match = True
+                else:
+                    # Cek dengan algoritma Bcrypt
+                    try:
+                        if bcrypt.checkpw(p_lama.encode('utf-8'), db_password.encode('utf-8')):
+                            password_match = True
+                    except ValueError:
+                        # Value error terjadi jika db_password bukan hash bcrypt yang valid
+                        pass
 
             # 1. Validasi Input Kosong
             if not p_lama or not p_baru or not p_konfirm:
-                st.toast("Gagal: Semua kolom password wajib diisi!", icon=":material/warning:")
+                is_error = True
+                error_msg = "Gagal: Semua kolom password wajib diisi!"
                 
-            # 2. Validasi Password Lama (PENTING: Sesuaikan dengan enkripsi/hash yang Anda gunakan)
-            # Jika database menggunakan plain-text, gunakan p_lama != db_password
-            # Jika menggunakan Werkzeug, gunakan: not check_password_hash(db_password, p_lama)
-            # Jika menggunakan Bcrypt, gunakan: not bcrypt.checkpw(p_lama.encode(), db_password.encode())
-            elif p_lama != db_password: # <-- UBAH BAGIAN INI JIKA PASSWORD DI DATABASE DI-HASH
-                st.toast("Gagal: Password lama yang Anda masukkan salah!", icon=":material/error:")
+            # 2. Validasi Password Lama 
+            elif not password_match:
+                is_error = True
+                error_msg = "Gagal: Password lama yang Anda masukkan salah!"
                 
             # 3. Validasi Konfirmasi Password
             elif p_baru != p_konfirm:
-                st.toast("Gagal: Konfirmasi password baru tidak cocok!", icon=":material/error:")
+                is_error = True
+                error_msg = "Gagal: Konfirmasi password baru tidak cocok!"
                 
-            # 4. Validasi Ketentuan (Min 8 char, huruf besar, huruf kecil, angka/simbol)
+            # 4. Validasi Ketentuan 
             else:
                 is_length_valid = len(p_baru) >= 8
                 has_upper = re.search(r'[A-Z]', p_baru) is not None
                 has_lower = re.search(r'[a-z]', p_baru) is not None
-                # Memeriksa apakah ada angka ATAU simbol (non-word characters atau underscore)
                 has_number_or_symbol = re.search(r'[0-9\W_]', p_baru) is not None
                 
                 if not (is_length_valid and has_upper and has_lower and has_number_or_symbol):
-                    st.toast("Gagal: Password baru belum memenuhi ketentuan keamanan!", icon=":material/error:")
+                    is_error = True
+                    error_msg = "Gagal: Password baru belum memenuhi ketentuan keamanan!"
+                    
+            # Jika ada error validasi format: set notif gagal, reset isian, dan rerun
+            if is_error:
+                st.session_state['toast_pesan'] = error_msg
+                st.session_state['toast_icon'] = ":material/error:"
+                for key in ['val_pass_lama', 'val_pass_baru', 'val_pass_konfirm']:
+                    if key in st.session_state:
+                        del st.session_state[key]
+                st.rerun()
                 
-                # 5. Eksekusi Update ke Database jika semua validasi lolos
-                else:
-                    try:
-                        # CATATAN EKRIPSI: Jika sistem Anda menggunakan hash, 
-                        # pastikan untuk melakukan hashing pada p_baru sebelum disimpan.
-                        # Contoh: new_password_to_save = generate_password_hash(p_baru)
-                        new_password_to_save = p_baru # <-- UBAH INI JIKA PERLU HASH
-                        
-                        conn_db = st.connection("mysql", type="sql")
-                        with conn_db.session as s:
-                            s.execute(text("""
-                                UPDATE tb_user 
-                                SET password = :password, updated_at = NOW() 
-                                WHERE id = :id
-                            """), {
-                                "password": new_password_to_save,
-                                "id": user_id
-                            })
-                            s.commit()
-                        
-                        # Set notifikasi sukses dan reload halaman
-                        st.session_state['toast_pesan'] = "Password berhasil diperbarui!"
-                        st.session_state['toast_icon'] = ":material/check_circle:"
-                        st.rerun()
-                    except Exception as e:
-                        st.toast(f"Gagal memperbarui password: {e}", icon=":material/error:")
+            # 5. Eksekusi Update ke Database dengan Bcrypt
+            else:
+                try:
+                    # Proses enkripsi password baru
+                    salt = bcrypt.gensalt()
+                    hashed_password = bcrypt.hashpw(p_baru.encode('utf-8'), salt)
+                    new_password_to_save = hashed_password.decode('utf-8') # Diubah ke string agar aman disimpan ke VARCHAR
+                    
+                    conn_db = st.connection("mysql", type="sql")
+                    with conn_db.session as s:
+                        s.execute(text("""
+                            UPDATE tb_user 
+                            SET password = :password, updated_at = NOW() 
+                            WHERE id = :id
+                        """), {
+                            "password": new_password_to_save,
+                            "id": user_id
+                        })
+                        s.commit()
+                    
+                    # Hapus nilai input dari session_state sebelum rerun agar kolom kosong kembali
+                    for key in ['val_pass_lama', 'val_pass_baru', 'val_pass_konfirm']:
+                        if key in st.session_state:
+                            del st.session_state[key]
+                    
+                    # Set notifikasi sukses dan reload halaman
+                    st.session_state['toast_pesan'] = "Password berhasil diperbarui dan dienkripsi!"
+                    st.session_state['toast_icon'] = ":material/check_circle:"
+                    st.rerun()
+                except Exception as e:
+                    st.toast(f"Gagal memperbarui password: {e}", icon=":material/error:")
