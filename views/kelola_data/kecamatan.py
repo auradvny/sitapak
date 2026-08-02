@@ -352,27 +352,30 @@ with st.container():
         st.markdown('<span class="table-wrapper-marker" style="display:none;"></span>', unsafe_allow_html=True)
         
         # --- HEADER TABEL ---
-        # HAPUS vertical_alignment="center" agar CSS bisa meregangkan tinggi kolom 100%
-        hc1, hc2, hc3, hc4 = st.columns([0.5, 3, 2, 1])
+        hc1, hc2, hc3, hc4 = st.columns([0.35, 3, 2, 0.85])
         
-        # Marker dipisah dari teks konten agar tidak ikut tersembunyi
-        hc1.markdown("<span class='table-header-marker' style='display:none;'></span>", unsafe_allow_html=True)
-        hc1.markdown("<div class='header-text center'>No.</div>", unsafe_allow_html=True)
+        # Cukup gunakan SATU baris ini untuk kolom No. (Gabungkan class markernya)
+        hc1.markdown("<div class='header-text center table-header-marker'>No.</div>", unsafe_allow_html=True)        
         hc2.markdown("<div class='header-text'>Nama Kecamatan</div>", unsafe_allow_html=True)
         hc3.markdown("<div class='header-text'>Ketinggian (mdpl)</div>", unsafe_allow_html=True)
         hc4.markdown("<div class='header-text center'>Aksi</div>", unsafe_allow_html=True)
-        
+
         # --- ISI TABEL ---
         if not df_paged.empty:
+            jumlah_baris = len(df_paged)  # <--- Hitung total data di halaman ini
+            iterasi = 0                   # <--- Mulai hitungan iterasi
+            
             for _, row in df_paged.iterrows():
-                c1, c2, c3, c4 = st.columns([0.5, 3, 2, 1])
+                c1, c2, c3, c4 = st.columns([0.35, 3, 2, 0.85])
                 
-                # Marker dipisah agar angka No. tetap Muncul!
-                c1.markdown("<span class='table-row-marker' style='display:none;'></span>", unsafe_allow_html=True)
-                c1.markdown(f"<div class='row-text center'>{nomor_urut}</div>", unsafe_allow_html=True)
+                # Cek apakah ini baris paling bawah, jika ya tambahkan class 'baris-terakhir'
+                kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) else ""
+                
+                # Sisipkan variabel {kelas_akhir} ke dalam div
+                c1.markdown(f"<div class='row-text center table-row-marker {kelas_akhir}'>{nomor_urut}</div>", unsafe_allow_html=True)                
                 c2.markdown(f"<div class='row-text bold'>{row['nama']}</div>", unsafe_allow_html=True)
                 c3.markdown(f"<div class='row-text'>{format_ketinggian_ui(row['ketinggian_mdpl'])}</div>", unsafe_allow_html=True)
-                
+
                 with c4:
                     b1, b2 = st.columns(2)
                     with b1:
@@ -384,6 +387,7 @@ with st.container():
                         if st.button("", icon=":material/delete:", key=f"del_{row['id']}", help="Hapus Data Kecamatan"):
                             modal_hapus(row['id'], row['nama'])
                             
+                iterasi += 1      # <--- Tambah iterasi
                 nomor_urut += 1
         else:
             # Tampilan jika data kosong

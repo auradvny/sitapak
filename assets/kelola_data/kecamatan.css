@@ -224,7 +224,7 @@
 }
 
 /* ==========================================
-   TABLE
+   SECTION TABLE
    ========================================== */
 div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) {
     background-color: #ffffff; 
@@ -364,28 +364,23 @@ div[data-testid="stColumn"]:has(.btn-export-marker) button span {
     white-space: nowrap !important;
 }
 
-/* ==========================================
-   CUSTOM TABLE STYLING (SIMULASI HTML TABLE)
-   ========================================== */
-
-/* 1. Sembunyikan hanya wadah markernya saja (bukan isinya) */
-div[data-testid="stElementContainer"]:has(.table-wrapper-marker),
-div[data-testid="stElementContainer"]:has(.table-header-marker),
-div[data-testid="stElementContainer"]:has(.table-row-marker) {
+/* 1. Sembunyikan SEMPURNA wadah marker pembungkus luar saja */
+div[data-testid="stElementContainer"]:has(.table-wrapper-marker) {
     display: none !important;
-    height: 0 !important; 
-    padding: 0 !important; 
+    position: absolute !important;
+    width: 0 !important;
+    height: 0 !important;
     margin: 0 !important;
+    padding: 0 !important;
 }
 
-/* 2. Kotak Pembungkus Keseluruhan Tabel 
-   (Warna background dikembalikan ke putih agar rapi) */
+/* 2. Kotak Pembungkus Keseluruhan Tabel */
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) {
     border: 1px solid #e2e8f0 !important;
     border-radius: 8px !important;
     background-color: #ffffff !important; 
     box-shadow: 0 1px 3px rgba(0,0,0,0.03) !important;
-    margin-top: 0px !important; /* <--- UBAH INI: Mengurangi margin dari 15px jadi 0px agar tabel naik */
+    margin-top: 0px !important; 
     overflow: hidden !important; 
     gap: 0 !important; 
 }
@@ -395,48 +390,112 @@ div[data-testid="stHorizontalBlock"]:has(.table-row-marker),
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) {
     gap: 0 !important; 
     align-items: stretch !important; 
-    /* --- INI SOLUSI GARIS HORIZONTALNYA --- */
-    border-bottom: 1px solid #e2e8f0 !important; 
 }
 
-/* Khusus Header (Background Abu Lembut & Garis Bawah Lebih Tebal) */
-div[data-testid="stHorizontalBlock"]:has(.table-header-marker) {
-    background-color: #f8fafc !important;
+/* TEMA HEADER: Background abu-abu muda & garis bawah tegas (seperti contoh gambar) */
+div[data-testid="stLayoutWrapper"]:has(.table-header-marker) {
+    background-color: #f4f5f7 !important; /* Warna abu-abu soft */
     border-bottom: 2px solid #cbd5e1 !important; 
 }
 
-/* Hilangkan garis di baris terdasar agar tidak menumpuk dengan kotak luar */
-div[data-testid="stHorizontalBlock"]:has(.table-row-marker):last-child {
+/* GARIS PEMISAH BARIS DATA: Garis bawah pada seluruh baris agar mudah dibedakan */
+div[data-testid="stLayoutWrapper"]:has(.table-row-marker) {
+    border-bottom: 1px solid #cbd5e1 !important; 
+}
+
+/* HILANGKAN BACKGROUND KOLOM: Agar warna abu-abu dari baris Header bisa menembus/terlihat */
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
+    background-color: transparent !important;
+}
+
+/* HILANGKAN GARIS BARIS TERAKHIR DENGAN PASTI (Via penanda dari Python) */
+div[data-testid="stLayoutWrapper"]:has(.baris-terakhir) {
     border-bottom: none !important;
 }
 
-/* 4. Setup Kolom / Cell (Garis Vertikal dan Padding) */
+/* 4. Setup Kolom / Cell & PAKSA RATA TENGAH VERTIKAL */
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"],
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
-    border-right: 1px solid #e2e8f0 !important; 
-    padding: 12px 16px !important; /* <--- UBAH INI: Mengurangi padding atas-bawah dari 12px jadi 6px agar baris lebih dempet */
+    border-right: 1px solid #e2e8f0 !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: center !important; 
 }
 
-/* Hilangkan garis batas vertikal pada kolom Aksi (Paling ujung kanan) */
+/* PADDING KHUSUS HEADER: Kotak lebih besar, jarak bawah lebih besar agar teks naik ke tengah */
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
+    /* Urutan: atas 14px, kanan 16px, BAWAH 22px (dorong teks ke atas), kiri 16px */
+    padding: 14px 16px 22px 16px !important; 
+}
+
+/* PADDING KHUSUS BARIS DATA: Kembalikan ke simetris agar seimbang */
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] {
+    /* Atas dan bawah sama-sama 8px */
+    padding: 8px 16px !important; 
+}
+
+/* Menghilangkan garis pembatas di ujung kanan (kolom Aksi) */
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:last-child,
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:last-child {
     border-right: none !important;
 }
 
-/* Penyelarasan Posisi Tombol Aksi */
-div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:last-child > div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"] {
-    gap: 8px !important;
-    justify-content: center !important;
+/* KUNCI ALIGN-ITEMS VERTIKAL: Matikan gap/celah tersembunyi bawaan Streamlit */
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important; 
+    gap: 0 !important; /* <--- PENTING: Hilangkan gap agar teks tidak turun */
+    height: 100% !important;
+}
+
+/* Hapus margin bawaan tag <p> dan wadah Markdown Streamlit */
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) p,
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) p,
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) .stMarkdown,
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) .stMarkdown {
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important; 
+    height: 100% !important;
 }
 
 /* 5. Teks Styling di dalam Tabel */
-.header-text { color: #1e293b; font-weight: 700; font-size: 14px; }
-.row-text { color: #334155; font-size: 14px; }
-.row-text.bold { color: #0f172a; font-weight: 500; }
-.center { text-align: center; display: flex; justify-content: center; width: 100%; }
+.header-text { 
+    color: #1e293b; 
+    font-weight: 700; 
+    font-size: 15px; 
+    margin: 0 !important; 
+    padding-bottom: 3px !important; 
+    display: flex; 
+    align-items: center; 
+    width: 100%;
+    height: 100%;
+}
+.row-text { 
+    color: #334155; 
+    font-size: 14px; 
+    margin: 0 !important; 
+    padding: 0 !important;
+    display: flex; 
+    align-items: center; 
+    width: 100%;
+    height: 28px !important; 
+    
+    /* 2 Baris ini adalah trik untuk MENGANGKAT TEKS SAJA tanpa menggeser tombol */
+    line-height: 1 !important; /* Membuang spasi kosong bawaan font di bagian bawah */
+    transform: translateY(-7px) !important; /* Menarik teks ke atas sebanyak 2 pixel */
+}
+.row-text.bold { 
+    color: #0f172a; 
+    font-weight: 500; 
+}
+.center { 
+    justify-content: center; 
+    text-align: center; 
+}
+
 /* ==========================================
    ACTION BUTTONS (TEMA BIRU & MERAH)
    ========================================== */
@@ -445,14 +504,52 @@ div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="s
 div[data-testid="stElementContainer"]:has(.btn-edit-marker),
 div[data-testid="stElementContainer"]:has(.btn-delete-marker) {
     display: none !important;
-    height: 0; padding: 0; margin: 0;
+    position: absolute !important;
 }
 
-/* Rapikan tinggi tombol */
-div[data-testid="stHorizontalBlock"]:has(.table-row-marker) .stButton > button {
-    height: 30px !important; /* <--- UBAH INI: Tombol diturunkan jadi 30px agar tidak mengganjal baris */
-    min-height: 30px !important; /* <--- UBAH INI: Sesuaikan dengan height */
-    padding: 0 10px !important;
+/* KECILKAN UKURAN KOTAK TOMBOL (Edit & Delete) */
+div[data-testid="stElementContainer"]:has(.btn-edit-marker) + div[data-testid="stElementContainer"] button,
+div[data-testid="stElementContainer"]:has(.btn-delete-marker) + div[data-testid="stElementContainer"] button {
+    height: 28px !important; 
+    min-height: 28px !important;
+    width: 28px !important; 
+    min-width: 28px !important;
+    padding: 0 !important;
+    border-radius: 6px !important;
+}
+
+/* KUNCI STRUKTUR DALAM TOMBOL (Pencegah Melar) */
+div[data-testid="stElementContainer"]:has(.btn-edit-marker) + div[data-testid="stElementContainer"] button > div,
+div[data-testid="stElementContainer"]:has(.btn-delete-marker) + div[data-testid="stElementContainer"] button > div {
+    height: 100% !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* KECILKAN ICON MATERIAL DI DALAM TOMBOL */
+div[data-testid="stElementContainer"]:has(.btn-edit-marker) + div[data-testid="stElementContainer"] button span[data-testid="stIconMaterial"],
+div[data-testid="stElementContainer"]:has(.btn-delete-marker) + div[data-testid="stElementContainer"] button span[data-testid="stIconMaterial"] {
+    font-size: 16px !important;
+    margin: 0 !important;
+}
+
+/* RAPATKAN & TENGAHKAN POSISI KEDUA TOMBOL */
+/* Target kolom b1 dan b2 secara spesifik agar lebarnya tidak 50% */
+div[data-testid="stColumn"]:has(> div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-edit-marker),
+div[data-testid="stColumn"]:has(> div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-delete-marker) {
+    flex: 0 0 30px !important;
+    width: 30px !important;
+    min-width: 30px !important;
+}
+
+/* Target baris horizontal khusus pembungkus b1 & b2 agar merapat ke tengah */
+div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-edit-marker) {
+    gap: 6px !important; /* Jarak manis antar tombol */
+    justify-content: center !important; 
 }
 
 /* TEMA TOMBOL EDIT (Biru Cerah & Bersih) */
@@ -482,7 +579,6 @@ div[data-testid="stElementContainer"]:has(.btn-delete-marker) + div[data-testid=
 div[data-testid="stElementContainer"]:has(.btn-delete-marker) + div[data-testid="stElementContainer"] button * {
     color: #ef4444 !important;
 }
-
 
 /* ==========================================
    PAGINATION STYLING
