@@ -15,6 +15,13 @@ from components.styles import load_profil_css
 load_profil_css()
 
 # ==========================================
+# INISIALISASI DYNAMIC KEYS (Untuk Mereset Form)
+# ==========================================
+if 'reset_akun' not in st.session_state: st.session_state.reset_akun = 0
+if 'reset_pegawai' not in st.session_state: st.session_state.reset_pegawai = 0
+if 'reset_pass' not in st.session_state: st.session_state.reset_pass = 0
+
+# ==========================================
 # CEK NOTIFIKASI SETELAH RERUN (Tanpa Freeze)
 # ==========================================
 if 'toast_pesan' in st.session_state:
@@ -101,7 +108,6 @@ if not img_src:
 # C. Fallback Inisial
 if not img_src:
     safe_name = nama.replace(' ', '+')
-    # Menambahkan &size=200 agar gambar HD, dan &rounded=true agar langsung berbentuk bulat
     img_src = f"https://ui-avatars.com/api/?name={safe_name}&background=10b981&color=fff&bold=true&size=200&rounded=true"
     
 # ==========================================
@@ -139,7 +145,6 @@ def modal_ganti_foto(user_id, current_root):
                 
                 st.session_state['user_foto'] = new_filename
                 
-                # Menggunakan trik session state untuk notifikasi
                 st.session_state['toast_pesan'] = "Foto profil berhasil diperbarui!"
                 st.session_state['toast_icon'] = ":material/check_circle:"
                 st.rerun()
@@ -167,7 +172,6 @@ def modal_hapus_foto(user_id, current_filename, current_root):
                 
             st.session_state['user_foto'] = ""
             
-            # Menggunakan trik session state untuk notifikasi
             st.session_state['toast_pesan'] = "Foto berhasil dihapus!"
             st.session_state['toast_icon'] = ":material/check_circle:"
             st.rerun()
@@ -293,7 +297,6 @@ with col_kanan:
     with st.container():
         st.markdown('<span class="card-right-marker"></span>', unsafe_allow_html=True)
         
-        # Header langsung menggunakan markdown (tanpa st.columns)
         st.markdown("""
         <div class="section-header-custom">
             <div class="sh-icon-box"><i class="fa-solid fa-user"></i></div>
@@ -305,27 +308,27 @@ with col_kanan:
         <br>
         """, unsafe_allow_html=True)
         
-        # Form input (otomatis menyesuaikan menjadi vertikal di layar sempit)
+        # Mengambil Reset Key untuk Card 1
+        rk_a = st.session_state.reset_akun
+        
         ca1, ca2 = st.columns(2)
         with ca1:
-            st.text_input("Nama Lengkap *", value=nama, key="val_nama")
-            st.text_input("Email *", value=email, key="val_email")
+            st.text_input("Nama Lengkap *", value=nama, key=f"val_nama_{rk_a}")
+            st.text_input("Email *", value=email, key=f"val_email_{rk_a}")
         with ca2:
-            st.text_input("Username *", value=username, key="val_username")
-            st.text_input("Nomor Telepon", value=telp, key="val_telp")
+            st.text_input("Username *", value=username, key=f"val_username_{rk_a}")
+            st.text_input("Nomor Telepon", value=telp, key=f"val_telp_{rk_a}")
 
-        
-        # Posisi tombol dipindah ke paling bawah form dengan use_container_width=True
         st.markdown('<span class="btn-simpan-marker"></span>', unsafe_allow_html=True)
         if st.button("Simpan Perubahan", key="btn_simpan_akun", icon=":material/save:", use_container_width=True):
             
-            v_nama = st.session_state.val_nama
-            v_email = st.session_state.val_email
-            v_username = st.session_state.val_username
-            v_telp = st.session_state.val_telp
+            # Ambil nilai berdasarkan key dinamis
+            v_nama = st.session_state.get(f"val_nama_{rk_a}", "")
+            v_email = st.session_state.get(f"val_email_{rk_a}", "")
+            v_username = st.session_state.get(f"val_username_{rk_a}", "")
+            v_telp = st.session_state.get(f"val_telp_{rk_a}", "")
             
             email_regex = r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$'
-            
             is_error = False
             error_msg = ""
             
@@ -336,14 +339,11 @@ with col_kanan:
                 is_error = True
                 error_msg = "Gagal disimpan: Nomor telepon harus berupa angka!"
                 
-            # Jika ada error validasi format: set notif gagal, reset isian, dan rerun
             if is_error:
                 st.session_state['toast_pesan'] = error_msg
                 st.session_state['toast_icon'] = ":material/error:"
-                # Hapus state agar kembali ke value database
-                for key in ['val_nama', 'val_email', 'val_username', 'val_telp']:
-                    if key in st.session_state:
-                        del st.session_state[key]
+                # Trik Ampuh: Tambah nilai reset key agar Streamlit mereset form ke nilai asli DB!
+                st.session_state.reset_akun += 1
                 st.rerun()
                 
             elif (v_nama == nama and v_email == email and v_username == username and v_telp == telp):
@@ -367,6 +367,7 @@ with col_kanan:
                     
                     st.session_state['toast_pesan'] = "Informasi akun berhasil diperbarui!"
                     st.session_state['toast_icon'] = ":material/check_circle:"
+                    st.session_state.reset_akun += 1 # Reset form setelah sukses
                     st.rerun()
                 except Exception as e:
                     st.toast(f"Gagal memperbarui akun: {e}", icon=":material/error:")
@@ -387,9 +388,12 @@ with col_kanan:
         <br>
         """, unsafe_allow_html=True)
         
+        # Mengambil Reset Key untuk Card 2
+        rk_p = st.session_state.reset_pegawai
+        
         cp1, cp2 = st.columns(2)
         with cp1:
-            st.text_input("NIK", value=nik, key="val_nik")
+            st.text_input("NIK", value=nik, key=f"val_nik_{rk_p}")
             
             jabatan_tampil = jabatan if jabatan else '-'
             st.markdown(f"""
@@ -402,7 +406,7 @@ with col_kanan:
             """, unsafe_allow_html=True)
             
         with cp2:
-            st.text_input("NIP", value=nip, key="val_nip")
+            st.text_input("NIP", value=nip, key=f"val_nip_{rk_p}")
             
             st.markdown(f"""
             <div style="display: flex; gap: 12px; margin-bottom: 1rem;">
@@ -423,12 +427,12 @@ with col_kanan:
             </div>
             """, unsafe_allow_html=True)
         
-        # Posisi tombol dipindah ke paling bawah form
         st.markdown('<span class="btn-simpan-marker"></span>', unsafe_allow_html=True)
         if st.button("Simpan Perubahan", key="btn_simpan_pegawai", icon=":material/save:", use_container_width=True):
             
-            v_nik = st.session_state.val_nik
-            v_nip = st.session_state.val_nip
+            # Ambil nilai berdasarkan key dinamis
+            v_nik = st.session_state.get(f"val_nik_{rk_p}", "")
+            v_nip = st.session_state.get(f"val_nip_{rk_p}", "")
             
             is_error = False
             error_msg = ""
@@ -438,13 +442,11 @@ with col_kanan:
             elif v_nip and not v_nip.isdigit():
                 is_error = True; error_msg = "Gagal disimpan: NIP harus berupa angka!"
                 
-            # Jika ada error validasi format: set notif gagal, reset isian, dan rerun
             if is_error:
                 st.session_state['toast_pesan'] = error_msg
                 st.session_state['toast_icon'] = ":material/error:"
-                for key in ['val_nik', 'val_nip']:
-                    if key in st.session_state:
-                        del st.session_state[key]
+                # Paksa form mereset ke nilai DB
+                st.session_state.reset_pegawai += 1
                 st.rerun()
                 
             elif (v_nik == nik and v_nip == nip):
@@ -466,6 +468,7 @@ with col_kanan:
                         
                     st.session_state['toast_pesan'] = "Data pegawai berhasil diperbarui!"
                     st.session_state['toast_icon'] = ":material/check_circle:"
+                    st.session_state.reset_pegawai += 1 # Reset form setelah sukses
                     st.rerun()
                 except Exception as e:
                     st.toast(f"Gagal memperbarui pegawai: {e}", icon=":material/error:")
@@ -486,18 +489,99 @@ with col_kanan:
         <br>
         """, unsafe_allow_html=True)
         
+        # Mengambil Reset Key untuk Card 3
+        rk_pw = st.session_state.reset_pass
+        
         ck1, ck2 = st.columns(2)
         
-        # Kolom Kiri: Input password ditambahkan parameter value="" agar ter-reset jadi kosong
         with ck1:
-            st.text_input("Password Lama *", value="", placeholder="Masukkan password lama", type="password", key="val_pass_lama")
-            st.text_input("Password Baru *", value="", placeholder="Masukkan password baru", type="password", key="val_pass_baru")
-            st.text_input("Konfirmasi Password Baru *", value="", placeholder="Masukkan ulang password baru", type="password", key="val_pass_konfirm")
+            st.text_input("Password Lama *", value="", placeholder="Masukkan password lama", type="password", key=f"val_pass_lama_{rk_pw}")
+            st.text_input("Password Baru *", value="", placeholder="Masukkan password baru", type="password", key=f"val_pass_baru_{rk_pw}")
+            st.text_input("Konfirmasi Password Baru *", value="", placeholder="Masukkan ulang password baru", type="password", key=f"val_pass_konfirm_{rk_pw}")
             
-        # Kolom Kanan: Hanya berisi kotak ketentuan password
+            # --- TOMBOL DIPINDAHKAN KE DALAM ck1 ---
+            st.markdown('<span class="btn-simpan-marker"></span>', unsafe_allow_html=True)
+            if st.button("Ubah Password", key="btn_ubah_password", icon=":material/lock:", use_container_width=True):
+                
+                # Ambil nilai berdasarkan key dinamis
+                p_lama = st.session_state.get(f"val_pass_lama_{rk_pw}", "")
+                p_baru = st.session_state.get(f"val_pass_baru_{rk_pw}", "")
+                p_konfirm = st.session_state.get(f"val_pass_konfirm_{rk_pw}", "")
+                
+                db_password = user_data.get('password', '')
+                
+                is_error = False
+                error_msg = ""
+
+                password_match = False
+                if p_lama and db_password:
+                    if p_lama == db_password:
+                        password_match = True
+                    else:
+                        try:
+                            if bcrypt.checkpw(p_lama.encode('utf-8'), db_password.encode('utf-8')):
+                                password_match = True
+                        except ValueError:
+                            pass
+
+                if not p_lama or not p_baru or not p_konfirm:
+                    is_error = True
+                    error_msg = "Gagal: Semua kolom password wajib diisi!"
+                    
+                elif not password_match:
+                    is_error = True
+                    error_msg = "Gagal: Password lama yang Anda masukkan salah!"
+                    
+                elif p_baru != p_konfirm:
+                    is_error = True
+                    error_msg = "Gagal: Konfirmasi password baru tidak cocok!"
+                    
+                else:
+                    is_length_valid = len(p_baru) >= 8
+                    has_upper = re.search(r'[A-Z]', p_baru) is not None
+                    has_lower = re.search(r'[a-z]', p_baru) is not None
+                    has_number_or_symbol = re.search(r'[0-9\W_]', p_baru) is not None
+                    
+                    if not (is_length_valid and has_upper and has_lower and has_number_or_symbol):
+                        is_error = True
+                        error_msg = "Gagal: Password baru belum memenuhi ketentuan keamanan!"
+                        
+                if is_error:
+                    st.session_state['toast_pesan'] = error_msg
+                    st.session_state['toast_icon'] = ":material/error:"
+                    st.session_state.reset_pass += 1
+                    st.rerun()
+                    
+                else:
+                    try:
+                        salt = bcrypt.gensalt()
+                        hashed_password = bcrypt.hashpw(p_baru.encode('utf-8'), salt)
+                        new_password_to_save = hashed_password.decode('utf-8')
+                        
+                        conn_db = st.connection("mysql", type="sql")
+                        with conn_db.session as s:
+                            s.execute(text("""
+                                UPDATE tb_user 
+                                SET password = :password, updated_at = NOW() 
+                                WHERE id = :id
+                            """), {
+                                "password": new_password_to_save,
+                                "id": user_id
+                            })
+                            s.commit()
+                                
+                        st.session_state['toast_pesan'] = "Password berhasil diperbarui!"
+                        st.session_state['toast_icon'] = ":material/check_circle:"
+                        st.session_state.reset_pass += 1 
+                        st.rerun()
+                    except Exception as e:
+                        st.toast(f"Gagal memperbarui password: {e}", icon=":material/error:")
+            # --- AKHIR BLOK TOMBOL ---
+            
         with ck2:
+            # Mengurangi sedikit margin-top karena tinggi ck1 bertambah akibat adanya tombol
             st.markdown("""
-            <div class="password-rules-box" style="margin-top: 28px; height: calc(100% - 28px);">
+            <div class="password-rules-box" style="margin-top: 10px; height: calc(100% - 10px);">
                 <div class="pr-title">Ketentuan Password:</div>
                 <ul class="pr-list">
                     <li><i class="fa-solid fa-check"></i> Minimal 8 karakter</li>
@@ -506,99 +590,3 @@ with col_kanan:
                 </ul>
             </div>
             """, unsafe_allow_html=True)
-                    
-        # Menghilangkan pembatasan lebar dari btn_col agar full width
-        st.markdown('<span class="btn-simpan-marker"></span>', unsafe_allow_html=True)
-        if st.button("Ubah Password", key="btn_ubah_password", icon=":material/lock:", use_container_width=True):
-            
-            p_lama = st.session_state.get("val_pass_lama", "")
-            p_baru = st.session_state.get("val_pass_baru", "")
-            p_konfirm = st.session_state.get("val_pass_konfirm", "")
-            
-            # Ambil password saat ini dari data user yang sudah di-fetch di atas
-            db_password = user_data.get('password', '')
-            
-            is_error = False
-            error_msg = ""
-
-            # --- CEK KECOCOKAN PASSWORD LAMA ---
-            password_match = False
-            if p_lama and db_password:
-                # Cek jika di DB masih plaintext (Transisi dari sistem lama)
-                if p_lama == db_password:
-                    password_match = True
-                else:
-                    # Cek dengan algoritma Bcrypt
-                    try:
-                        if bcrypt.checkpw(p_lama.encode('utf-8'), db_password.encode('utf-8')):
-                            password_match = True
-                    except ValueError:
-                        # Value error terjadi jika db_password bukan hash bcrypt yang valid
-                        pass
-
-            # 1. Validasi Input Kosong
-            if not p_lama or not p_baru or not p_konfirm:
-                is_error = True
-                error_msg = "Gagal: Semua kolom password wajib diisi!"
-                
-            # 2. Validasi Password Lama 
-            elif not password_match:
-                is_error = True
-                error_msg = "Gagal: Password lama yang Anda masukkan salah!"
-                
-            # 3. Validasi Konfirmasi Password
-            elif p_baru != p_konfirm:
-                is_error = True
-                error_msg = "Gagal: Konfirmasi password baru tidak cocok!"
-                
-            # 4. Validasi Ketentuan 
-            else:
-                is_length_valid = len(p_baru) >= 8
-                has_upper = re.search(r'[A-Z]', p_baru) is not None
-                has_lower = re.search(r'[a-z]', p_baru) is not None
-                has_number_or_symbol = re.search(r'[0-9\W_]', p_baru) is not None
-                
-                if not (is_length_valid and has_upper and has_lower and has_number_or_symbol):
-                    is_error = True
-                    error_msg = "Gagal: Password baru belum memenuhi ketentuan keamanan!"
-                    
-            # Jika ada error validasi format: set notif gagal, reset isian, dan rerun
-            if is_error:
-                st.session_state['toast_pesan'] = error_msg
-                st.session_state['toast_icon'] = ":material/error:"
-                for key in ['val_pass_lama', 'val_pass_baru', 'val_pass_konfirm']:
-                    if key in st.session_state:
-                        del st.session_state[key]
-                st.rerun()
-                
-            # 5. Eksekusi Update ke Database dengan Bcrypt
-            else:
-                try:
-                    # Proses enkripsi password baru
-                    salt = bcrypt.gensalt()
-                    hashed_password = bcrypt.hashpw(p_baru.encode('utf-8'), salt)
-                    new_password_to_save = hashed_password.decode('utf-8') # Diubah ke string agar aman disimpan ke VARCHAR
-                    
-                    conn_db = st.connection("mysql", type="sql")
-                    with conn_db.session as s:
-                        s.execute(text("""
-                            UPDATE tb_user 
-                            SET password = :password, updated_at = NOW() 
-                            WHERE id = :id
-                        """), {
-                            "password": new_password_to_save,
-                            "id": user_id
-                        })
-                        s.commit()
-                    
-                    # Hapus nilai input dari session_state sebelum rerun agar kolom kosong kembali
-                    for key in ['val_pass_lama', 'val_pass_baru', 'val_pass_konfirm']:
-                        if key in st.session_state:
-                            del st.session_state[key]
-                    
-                    # Set notifikasi sukses dan reload halaman
-                    st.session_state['toast_pesan'] = "Password berhasil diperbarui dan dienkripsi!"
-                    st.session_state['toast_icon'] = ":material/check_circle:"
-                    st.rerun()
-                except Exception as e:
-                    st.toast(f"Gagal memperbarui password: {e}", icon=":material/error:")

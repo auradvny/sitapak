@@ -1,6 +1,7 @@
 import streamlit as st
 import os
 import base64
+import bcrypt
 
 from components.styles import load_login_css, load_footer2_css
 from components.footer2 import render_login_footer
@@ -14,7 +15,6 @@ def authenticate_user(username, password):
     try:
         conn = st.connection('mysql', type='sql')
         
-        # Terdapat tambahan u.foto pada SELECT statement di bawah
         query = """
             SELECT u.id, u.nama, u.username, u.password, u.role_id, r.role as role_name, u.foto
             FROM tb_user u
@@ -24,25 +24,35 @@ def authenticate_user(username, password):
               AND r.is_banned = 0
         """
         
-        df_user = conn.query(query, params={"username": username})
+        df_user = conn.query(query, params={"username": username}, ttl=0)
         
         if not df_user.empty:
             db_password = df_user.iloc[0]['password']
-            # Ambil data tambahan
             user_id = df_user.iloc[0]['id']
             user_nama = df_user.iloc[0]['nama']
             role_name = df_user.iloc[0]['role_name']
             role_id = df_user.iloc[0]['role_id']
-            user_foto = df_user.iloc[0]['foto'] # TARIK FOTO DARI DATABASE
+            user_foto = df_user.iloc[0]['foto'] 
+            
+            password_match = False
             
             if password == db_password:
+                password_match = True
+            else:
+                try:
+                    if bcrypt.checkpw(password.encode('utf-8'), db_password.encode('utf-8')):
+                        password_match = True
+                except ValueError:
+                    pass
+            
+            if password_match:
                 return {
                     "status": "success", 
                     "user_id": int(user_id), 
                     "nama": user_nama, 
                     "role": role_name, 
                     "role_id": int(role_id),
-                    "foto": user_foto # MASUKKAN KE DICTIONARY RETURN
+                    "foto": user_foto
                 }
             else:
                 return {"status": "error", "message": "Password salah!"}
@@ -55,6 +65,18 @@ def authenticate_user(username, password):
 def run_login():
     load_login_css()
     load_footer2_css()
+
+    # =========================================================
+    # TANGKAP DAN TAMPILKAN PESAN ERROR DARI APP.PY
+    # =========================================================
+    if 'login_error_msg' in st.session_state:
+        # 1. Tanamkan marker rahasia agar bisa dideteksi oleh CSS
+        st.markdown('<span class="top-alert-marker"></span>', unsafe_allow_html=True)
+        # 2. Tampilkan notifikasi dengan icon
+        st.error(st.session_state['login_error_msg'], icon=":material/error:")
+        # 3. Segera hapus pesan
+        del st.session_state['login_error_msg'] 
+    # =========================================================
     
     logo_path = "assets/images/logo.png"
 
@@ -80,7 +102,7 @@ def run_login():
         </div>
     """, unsafe_allow_html=True)
     
-    with st.form("login_form", clear_on_submit=False):
+    with st.form("login_form", clear_on_submit=True):
         username = st.text_input("Username", placeholder="Masukkan username")
         password = st.text_input("Password", placeholder="Masukkan password", type="password")
         
@@ -99,19 +121,14 @@ def run_login():
                 if auth_result["status"] == "success":
                     st.session_state['logged_in'] = True
                     st.session_state['username'] = username
-                    
-                    # Simpan data profil ke session state untuk dibaca oleh navbar_login.py dan dashboard.py
                     st.session_state['user_id'] = auth_result['user_id']
                     st.session_state['user_nama'] = auth_result['nama'] 
                     st.session_state['role'] = auth_result['role']
                     st.session_state['role_id'] = auth_result['role_id'] 
-                    
-                    # TAMBAHKAN BARIS INI UNTUK MENYIMPAN FOTO
                     st.session_state['user_foto'] = auth_result['foto'] 
-                    
                     st.session_state['login_success'] = True 
                     
-                    st.rerun() # Langsung restart script
+                    st.rerun() 
                 else:
                     st.error(auth_result["message"])
             else:

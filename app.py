@@ -182,8 +182,22 @@ else:
         df_menus = conn.query(query_menus, params={"role_id": role_id}, ttl=0)
         
         if df_menus.empty:
-            st.error("Akses ditolak: Akun Anda tidak memiliki hak akses ke halaman mana pun.")
-            st.stop()
+            # 1. Simpan pesan error ke session state untuk dibaca oleh login.py
+            st.session_state['login_error_msg'] = "Akses ditolak: Akun Anda belum memiliki hak akses ke sistem."
+            
+            # 2. Batalkan status login secara paksa
+            st.session_state['logged_in'] = False
+            
+            # 3. Hapus cookie agar tidak nyangkut saat di-refresh
+            try: cookie_manager.delete("logged_in", key="del_login_empty")
+            except KeyError: pass
+            try: cookie_manager.delete("role", key="del_role_empty")
+            except KeyError: pass
+            try: cookie_manager.delete("role_id", key="del_role_id_empty")
+            except KeyError: pass
+            
+            # 4. Refresh paksa. Karena logged_in sekarang False, user akan dilempar ke halaman Login
+            st.rerun()
             
         admin_pages = {}
         first_page_obj = None

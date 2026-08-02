@@ -1,3 +1,4 @@
+/* style.css */
 /* ========================================================
    GLOBAL LAYOUT
 ======================================================== */
@@ -210,4 +211,28 @@ header[data-testid="stHeader"] {
         pointer-events: none; 
         z-index: 999999 !important;
     }
+}
+
+/* ========================================================
+   HIDING COOKIE MANAGER GAPS
+======================================================== */
+/* Menyembunyikan element-container yang berisi iframe cookie manager */
+div[data-testid="stElementContainer"]:has(iframe[title*="cookie_manager"]) {
+    display: none !important;
+    height: 0px !important;
+    margin: 0px !important;
+    padding: 0px !important;
+    position: absolute !important;
+}
+
+/* Fallback jika browser tidak mendukung :has() - berdasarkan st-key yang Anda buat */
+div[class*="st-key-sistem_cookie_manager"],
+div[class*="st-key-del_cookie"],
+div[class*="st-key-set_cookie"],
+div[class*="st-key-del_login"],
+div[class*="st-key-del_role"] {
+    display: none !important;
+    height: 0px !important;
+    margin: 0px !important;
+    padding: 0px !important;
 }
