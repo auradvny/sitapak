@@ -6,12 +6,18 @@ import os
 import base64
 import io
 from sqlalchemy import text
+from datetime import datetime
 from components.styles import load_kecamatan_css
 
 try:
     from st_keyup import st_keyup
 except ImportError:
     st.error("Silakan install library st_keyup terlebih dahulu: pip install streamlit-keyup")
+
+try:
+    from fpdf import FPDF
+except ImportError:
+    st.error("Silakan install library fpdf terlebih dahulu: pip install fpdf")
 
 # ==========================================
 # MODAL
@@ -94,6 +100,84 @@ def modal_hapus(id_kec, nama_kec):
     with c2:
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
+
+@st.dialog("Pilih Format Export")
+def modal_export(df_export_data, page_title_val):
+    waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
+    st.write("Pilih format file untuk mengunduh data:")
+    
+    c1, c2 = st.columns(2)
+    
+    # ==========================
+    # 1. PREPARE EXCEL BUFFER
+    # ==========================
+    excel_buffer = io.BytesIO()
+    with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
+        df_export_data.to_excel(writer, index_label="No", startrow=3, sheet_name='Data')
+        workbook = writer.book
+        worksheet = writer.sheets['Data']
+        
+        title_format = workbook.add_format({'bold': True, 'font_size': 14})
+        date_format = workbook.add_format({'italic': True, 'font_size': 11, 'color': '#64748b'})
+        header_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#f8fafc', 'align': 'center'})
+        cell_format = workbook.add_format({'border': 1})
+        
+        worksheet.write('A1', f'DATA {page_title_val.upper()}', title_format)
+        worksheet.write('A2', f'Tanggal Tarikan: {waktu_sekarang}', date_format)
+        
+        for col_num, value in enumerate(df_export_data.columns.insert(0, 'No')):
+            worksheet.write(3, col_num, value, header_format)
+            
+        for row_num in range(len(df_export_data)):
+            worksheet.write(row_num + 4, 0, df_export_data.index[row_num], cell_format)
+            worksheet.write(row_num + 4, 1, str(df_export_data.iloc[row_num, 0]), cell_format)
+            worksheet.write(row_num + 4, 2, str(df_export_data.iloc[row_num, 1]), cell_format)
+            
+        worksheet.set_column('A:A', 6)
+        worksheet.set_column('B:B', 35)
+        worksheet.set_column('C:C', 25)
+        
+    with c1:
+        st.download_button("Unduh Excel", data=excel_buffer, file_name="Data_Kecamatan.xlsx", use_container_width=True, icon=":material/table_view:")
+        
+    # ==========================
+    # 2. PREPARE PDF BUFFER
+    # ==========================
+    class PDF(FPDF):
+        def header(self):
+            self.set_font('Arial', 'B', 14)
+            self.cell(0, 8, f'DATA {page_title_val.upper()}', ln=1, align='L')
+            self.set_font('Arial', 'I', 11)
+            self.set_text_color(100, 116, 139) # Abu-abu
+            self.cell(0, 8, f'Tanggal Tarikan: {waktu_sekarang}', ln=1, align='L')
+            self.ln(4)
+            
+    pdf = PDF()
+    pdf.add_page()
+    
+    # Tema Tabel PDF
+    pdf.set_fill_color(248, 250, 252) # Warna bg abu-abu muda ala tabelmu
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Arial", 'B', 10)
+    
+    # Header Tabel
+    pdf.cell(15, 8, 'No', border=1, fill=True, align='C')
+    pdf.cell(90, 8, 'Nama Kecamatan', border=1, fill=True, align='C')
+    pdf.cell(60, 8, 'Ketinggian (mdpl)', border=1, fill=True, align='C', ln=1)
+    
+    # Isi Data Tabel
+    pdf.set_font("Arial", size=10)
+    for i in range(len(df_export_data)):
+        pdf.cell(15, 8, str(df_export_data.index[i]), border=1, align='C')
+        pdf.cell(90, 8, str(df_export_data.iloc[i, 0]), border=1)
+        pdf.cell(60, 8, str(df_export_data.iloc[i, 1]), border=1, align='C', ln=1)
+        
+    # Generate Output Bytes (Kompatibel dengan fpdf lama maupun baru)
+    pdf_out = pdf.output(dest='S')
+    pdf_bytes = pdf_out.encode('latin-1') if isinstance(pdf_out, str) else bytes(pdf_out)
+    
+    with c2:
+        st.download_button("Unduh PDF", data=pdf_bytes, file_name="Data_Kecamatan.pdf", mime="application/pdf", use_container_width=True, icon=":material/picture_as_pdf:")
 
 # ==========================================
 # CSS
@@ -304,14 +388,16 @@ with st.container():
     with c_exp:
         st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
         if not df_filtered.empty:
-            excel_buffer = io.BytesIO()
-            df_export = df_filtered[['nama', 'ketinggian_mdpl']].copy()
-            df_export.columns = ['Nama Kecamatan', 'Ketinggian (mdpl)']
-            df_export['Ketinggian (mdpl)'] = df_export['Ketinggian (mdpl)'].fillna('-')
-            df_export.index = range(1, len(df_export) + 1)
-            df_export.to_excel(excel_buffer, index_label="No")
-            
-            st.download_button("Export", data=excel_buffer, file_name="Data_Kecamatan.xlsx", use_container_width=True, icon=":material/download:")
+            # Mengubah Download Button menjadi Button biasa yang memanggil Dialog Export
+            if st.button("Export", use_container_width=True, icon=":material/download:"):
+                # Siapkan dataframe final di sini agar tidak perlu diproses ulang
+                df_export = df_filtered[['nama', 'ketinggian_mdpl']].copy()
+                df_export.columns = ['Nama Kecamatan', 'Ketinggian (mdpl)']
+                df_export['Ketinggian (mdpl)'] = df_export['Ketinggian (mdpl)'].fillna('-')
+                df_export.index = range(1, len(df_export) + 1)
+                
+                # Memanggil pop-up export
+                modal_export(df_export, page_title)
         else:
             st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
 
