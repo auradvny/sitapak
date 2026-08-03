@@ -108,9 +108,9 @@ def modal_export(df_export_data, page_title_val):
     
     c1, c2 = st.columns(2)
     
-    # ==========================
-    # 1. PREPARE EXCEL BUFFER
-    # ==========================
+    # --------------------------
+    # EXCEL
+    # --------------------------
     excel_buffer = io.BytesIO()
     with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
         df_export_data.to_excel(writer, index_label="No", startrow=3, sheet_name='Data')
@@ -140,23 +140,22 @@ def modal_export(df_export_data, page_title_val):
     with c1:
         st.download_button("Unduh Excel", data=excel_buffer, file_name="Data_Kecamatan.xlsx", use_container_width=True, icon=":material/table_view:")
         
-    # ==========================
-    # 2. PREPARE PDF BUFFER
-    # ==========================
+    # --------------------------
+    # PDF
+    # --------------------------
     class PDF(FPDF):
         def header(self):
             self.set_font('Arial', 'B', 14)
             self.cell(0, 8, f'DATA {page_title_val.upper()}', ln=1, align='L')
             self.set_font('Arial', 'I', 11)
-            self.set_text_color(100, 116, 139) # Abu-abu
+            self.set_text_color(100, 116, 139) 
             self.cell(0, 8, f'Tanggal Tarikan: {waktu_sekarang}', ln=1, align='L')
             self.ln(4)
             
     pdf = PDF()
     pdf.add_page()
     
-    # Tema Tabel PDF
-    pdf.set_fill_color(248, 250, 252) # Warna bg abu-abu muda ala tabelmu
+    pdf.set_fill_color(248, 250, 252) 
     pdf.set_text_color(0, 0, 0)
     pdf.set_font("Arial", 'B', 10)
     
@@ -172,7 +171,6 @@ def modal_export(df_export_data, page_title_val):
         pdf.cell(90, 8, str(df_export_data.iloc[i, 0]), border=1)
         pdf.cell(60, 8, str(df_export_data.iloc[i, 1]), border=1, align='C', ln=1)
         
-    # Generate Output Bytes (Kompatibel dengan fpdf lama maupun baru)
     pdf_out = pdf.output(dest='S')
     pdf_bytes = pdf_out.encode('latin-1') if isinstance(pdf_out, str) else bytes(pdf_out)
     
@@ -185,7 +183,7 @@ def modal_export(df_export_data, page_title_val):
 load_kecamatan_css()
 
 # ==========================================
-# 2. BREADCRUMB & WELCOME BANNER
+# BREADCRUMB & WELCOME BANNER SECTION
 # ==========================================
 current_filepath = os.path.abspath(__file__)
 
@@ -240,7 +238,6 @@ else:
 
 # HTML
 st.markdown(f"""
-<!-- Memuat Font Material Symbols dari Google untuk Icon Database -->
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet" />
 
 <!-- Render Breadcrumb -->
@@ -263,7 +260,7 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 # ==========================================
-# DATABASE (REALTIME)
+# DATABASE
 # ==========================================
 total_kecamatan = 0
 rata_ketinggian = None
@@ -388,21 +385,18 @@ with st.container():
     with c_exp:
         st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
         if not df_filtered.empty:
-            # Mengubah Download Button menjadi Button biasa yang memanggil Dialog Export
             if st.button("Export", use_container_width=True, icon=":material/download:"):
-                # Siapkan dataframe final di sini agar tidak perlu diproses ulang
                 df_export = df_filtered[['nama', 'ketinggian_mdpl']].copy()
                 df_export.columns = ['Nama Kecamatan', 'Ketinggian (mdpl)']
                 df_export['Ketinggian (mdpl)'] = df_export['Ketinggian (mdpl)'].fillna('-')
                 df_export.index = range(1, len(df_export) + 1)
                 
-                # Memanggil pop-up export
                 modal_export(df_export, page_title)
         else:
             st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
 
     # --- SETUP PAGINATION ---
-    pageSize = 3  # Jumlah data per halaman
+    pageSize = 10  
     total_data_tampil = len(df_filtered)
     total_data_sebenarnya = len(df_kecamatan)
     
@@ -410,11 +404,9 @@ with st.container():
         import math
         total_pages = math.ceil(total_data_tampil / pageSize)
         
-        # Inisialisasi state halaman aktif
         if "page_kecamatan" not in st.session_state:
             st.session_state.page_kecamatan = 1
         
-        # Reset ke halaman 1 jika filter/pencarian berubah dan melebihi total halaman
         if st.session_state.page_kecamatan > total_pages:
             st.session_state.page_kecamatan = 1
             
@@ -431,12 +423,10 @@ with st.container():
     # ==========================================
     # STRUKTUR TABEL (HEADER & ISI)
     # ==========================================
-    # Inisialisasi state untuk melacak baris mana yang di-expand di mobile
     if "expanded_row" not in st.session_state:
         st.session_state.expanded_row = None
 
     with st.container():
-        # Marker pembungkus tabel
         st.markdown('<span class="table-wrapper-marker" style="display:none;"></span>', unsafe_allow_html=True)
         
         # --- HEADER TABEL ---
@@ -453,12 +443,10 @@ with st.container():
             iterasi = 0 
             
             for _, row in df_paged.iterrows():
-                # Cek apakah baris ini sedang di klik panahnya
                 is_expanded = (st.session_state.expanded_row == row['id'])
                 
                 c1, c2, c3, c4 = st.columns([0.35, 2.7, 1.7, 1.45])
                 
-                # Pengaturan CSS class dinamis
                 kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) and not is_expanded else ""
                 kelas_expanded = "row-expanded" if is_expanded else ""
                 
@@ -467,7 +455,6 @@ with st.container():
                 c3.markdown(f"<div class='row-text'>{format_ketinggian_ui(row['ketinggian_mdpl'])}</div>", unsafe_allow_html=True)
 
                 with c4:
-                    # Dibagi 3 untuk menampung Edit (Desktop), Hapus (Desktop), dan Panah (Mobile)
                     b1, b2, b3 = st.columns([1, 1, 1])
                     with b1:
                         st.markdown('<span class="btn-edit-marker-desktop" style="display:none;"></span>', unsafe_allow_html=True)
@@ -479,7 +466,6 @@ with st.container():
                             modal_hapus(row['id'], row['nama'])
                     with b3:
                         st.markdown('<span class="btn-expand-marker" style="display:none;"></span>', unsafe_allow_html=True)
-                        # Ganti arah panah jika sedang di-expand
                         icon_arah = ":material/keyboard_arrow_up:" if is_expanded else ":material/keyboard_arrow_down:"
                         if st.button("", icon=icon_arah, key=f"exp_{row['id']}"):
                             st.session_state.expanded_row = None if is_expanded else row['id']
@@ -502,7 +488,6 @@ with st.container():
                 iterasi += 1
                 nomor_urut += 1
         else:
-            # Tampilan jika data kosong
             st.markdown("<div style='padding: 20px; text-align: center; color: #64748b;'>", unsafe_allow_html=True)
             if search_query:
                 st.info(f'Tidak ada data kecamatan yang mengandung kata "{search_query}"')
@@ -511,20 +496,16 @@ with st.container():
             st.markdown("</div>", unsafe_allow_html=True)
             
     # --- FOOTER & KONTROL PAGINATION ---
-    # Tambahkan vertical_alignment="center" agar posisi atasnya rata/sejajar
     col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
     
     with col_info:
         if total_data_tampil > 0:
-            # Gunakan class class="footer-info-text" agar responsif diatur dari CSS
             st.markdown(f'<div class="footer-info-text">Menampilkan {start_idx + 1} - {end_idx} dari {total_data_tampil} data</div>', unsafe_allow_html=True)
             
     with col_pag:
         if total_pages > 1:
-            # Gunakan marker rahasia untuk memanipulasi flexbox via CSS
             st.markdown('<span class="pagination-marker" style="display:none;"></span>', unsafe_allow_html=True)
             
-            # --- LOGIKA SLIDING WINDOW (MAKSIMAL TAMPIL 3 KOTAK ANGKA) ---
             max_visible = 3
             
             if total_pages <= max_visible:
@@ -545,7 +526,7 @@ with st.container():
                     end_page = st.session_state.page_kecamatan + 1
             
             visible_pages = list(range(start_page, end_page + 1))
-            total_columns = len(visible_pages) + 2 # +2 untuk kolom tombol prev dan next
+            total_columns = len(visible_pages) + 2
             
             p_cols = st.columns(total_columns)
             
@@ -555,7 +536,6 @@ with st.container():
                     st.session_state.page_kecamatan -= 1
                     st.rerun()
             
-            # Tombol Nomor Halaman yang bergeser
             for idx, i in enumerate(visible_pages):
                 with p_cols[idx + 1]:
                     is_active = (i == st.session_state.page_kecamatan)
