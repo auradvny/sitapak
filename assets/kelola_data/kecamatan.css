@@ -230,12 +230,12 @@ div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-t
     background-color: #ffffff; 
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    padding: 16px 24px 24px 24px; 
+    padding: 16px 24px 16px 24px; 
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
 div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) > div {
-    gap: 1rem;
+    gap: 0.4rem;
 }
 
 div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="input"] {
@@ -256,15 +256,12 @@ div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-t
 }
 
 /* TOOLBAR */
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="input"] {
-    min-height: 42px !important;
-    height: 42px !important;
-}
-
+div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="input"],
 div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="select"] {
     min-height: 42px !important;
     height: 42px !important;
 }
+
 
 div[data-testid="stElementContainer"]:has(iframe[title="st_keyup.st_keyup"]) {
     height: 42px !important;
@@ -308,61 +305,29 @@ div[data-testid="stElementContainer"]:has(.spacer-marker) {
     opacity: 0 !important;
 }
 
-div[data-testid="stColumn"]:has(.btn-tambah-marker) button {
-    background-color: #166534 !important;
-    border-color: #166534 !important;
-    color: #ffffff !important;
-}
+div[data-testid="stColumn"]:has(.btn-tambah-marker) button { background-color: #166534 !important; border-color: #166534 !important; color: #ffffff !important; }
+div[data-testid="stColumn"]:has(.btn-tambah-marker) button:hover { background-color: #14532d !important; border-color: #14532d !important; color: #ffffff !important; }
 
-div[data-testid="stColumn"]:has(.btn-tambah-marker) button:hover {
-    background-color: #14532d !important; 
-    border-color: #14532d !important;
-    color: #ffffff !important;
-}
-
-div[data-testid="stColumn"]:has(.btn-export-marker) button {
-    background-color: #ffffff !important;
-    border-color: #166534 !important; 
-    color: #166534 !important;
-}
-
+div[data-testid="stColumn"]:has(.btn-export-marker) button { background-color: #ffffff !important; border-color: #166534 !important; color: #166534 !important; }
 div[data-testid="stColumn"]:has(.btn-export-marker) button p,
 div[data-testid="stColumn"]:has(.btn-export-marker) button span,
 div[data-testid="stColumn"]:has(.btn-export-marker) button div,
-div[data-testid="stColumn"]:has(.btn-export-marker) button i {
-    color: #166534 !important;
-}
+div[data-testid="stColumn"]:has(.btn-export-marker) button i { color: #166534 !important; }
+div[data-testid="stColumn"]:has(.btn-export-marker) button:hover { background-color: #f0fdf4 !important; border-color: #166534 !important; }
 
-div[data-testid="stColumn"]:has(.btn-export-marker) button:hover {
-    background-color: #f0fdf4 !important; 
-    border-color: #166534 !important;
-}
-
-div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] {
-    background-color: #f8fafc !important;
-    border-color: #cbd5e1 !important;
-    color: #94a3b8 !important;
-    cursor: not-allowed !important;
-}
-
+div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] { background-color: #f8fafc !important; border-color: #cbd5e1 !important; color: #94a3b8 !important; cursor: not-allowed !important; }
 div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] p,
 div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] span,
 div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] div,
-div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] i {
-    color: #94a3b8 !important;
-}
+div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] i { color: #94a3b8 !important; }
 
 div[data-testid="stColumn"]:has(.btn-tambah-marker) button span,
-div[data-testid="stColumn"]:has(.btn-export-marker) button span {
-    gap: 4px !important; 
-}
+div[data-testid="stColumn"]:has(.btn-export-marker) button span { gap: 4px !important; }
 
 div[data-testid="stColumn"]:has(.btn-tambah-marker) button p,
 div[data-testid="stColumn"]:has(.btn-tambah-marker) button span,
 div[data-testid="stColumn"]:has(.btn-export-marker) button p,
-div[data-testid="stColumn"]:has(.btn-export-marker) button span {
-    white-space: nowrap !important;
-}
+div[data-testid="stColumn"]:has(.btn-export-marker) button span { white-space: nowrap !important; }
 
 /* 1. Sembunyikan SEMPURNA wadah marker pembungkus luar saja */
 div[data-testid="stElementContainer"]:has(.table-wrapper-marker) {
@@ -379,8 +344,8 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
     border: 1px solid #e2e8f0 !important;
     border-radius: 8px !important;
     background-color: #ffffff !important; 
-    box-shadow: 0 1px 3px rgba(0,0,0,0.03) !important;
     margin-top: 0px !important; 
+    margin-bottom: 0px !important;
     overflow: hidden !important; 
     gap: 0 !important; 
 }
@@ -392,9 +357,9 @@ div[data-testid="stHorizontalBlock"]:has(.table-header-marker) {
     align-items: stretch !important; 
 }
 
-/* TEMA HEADER: Background abu-abu muda & garis bawah tegas (seperti contoh gambar) */
+/* TEMA HEADER: Background abu-abu muda & garis bawah tegas */
 div[data-testid="stLayoutWrapper"]:has(.table-header-marker) {
-    background-color: #f4f5f7 !important; /* Warna abu-abu soft */
+    background-color: #f4f5f7 !important; 
     border-bottom: 2px solid #cbd5e1 !important; 
 }
 
@@ -421,15 +386,13 @@ div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid
     flex-direction: column !important;
 }
 
-/* PADDING KHUSUS HEADER: Kotak lebih besar, jarak bawah lebih besar agar teks naik ke tengah */
+/* PADDING KHUSUS HEADER */
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
-    /* Urutan: atas 14px, kanan 16px, BAWAH 22px (dorong teks ke atas), kiri 16px */
     padding: 14px 16px 22px 16px !important; 
 }
 
-/* PADDING KHUSUS BARIS DATA: Kembalikan ke simetris agar seimbang */
+/* PADDING KHUSUS BARIS DATA */
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] {
-    /* Atas dan bawah sama-sama 8px */
     padding: 8px 16px !important; 
 }
 
@@ -439,17 +402,16 @@ div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid
     border-right: none !important;
 }
 
-/* KUNCI ALIGN-ITEMS VERTIKAL: Matikan gap/celah tersembunyi bawaan Streamlit */
+/* KUNCI ALIGN-ITEMS VERTIKAL */
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"],
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] {
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important; 
-    gap: 0 !important; /* <--- PENTING: Hilangkan gap agar teks tidak turun */
+    gap: 0 !important; 
     height: 100% !important;
 }
 
-/* Hapus margin bawaan tag <p> dan wadah Markdown Streamlit */
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker) p,
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) p,
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker) .stMarkdown,
@@ -463,286 +425,576 @@ div[data-testid="stHorizontalBlock"]:has(.table-header-marker) .stMarkdown {
 
 /* 5. Teks Styling di dalam Tabel */
 .header-text { 
-    color: #1e293b; 
-    font-weight: 700; 
-    font-size: 15px; 
-    margin: 0 !important; 
-    padding-bottom: 3px !important; 
-    display: flex; 
-    align-items: center; 
-    width: 100%;
-    height: 100%;
+    color: #1e293b; font-weight: 700; font-size: 15px; margin: 0 !important; padding-bottom: 3px !important; display: flex; align-items: center; width: 100%; height: 100%;
 }
 .row-text { 
-    color: #334155; 
-    font-size: 14px; 
-    margin: 0 !important; 
-    padding: 0 !important;
-    display: flex; 
-    align-items: center; 
-    width: 100%;
-    height: 28px !important; 
-    
-    /* 2 Baris ini adalah trik untuk MENGANGKAT TEKS SAJA tanpa menggeser tombol */
-    line-height: 1 !important; /* Membuang spasi kosong bawaan font di bagian bawah */
-    transform: translateY(-7px) !important; /* Menarik teks ke atas sebanyak 2 pixel */
+    color: #334155; font-size: 14px; margin: 0 !important; padding: 0 !important; display: flex; align-items: center; width: 100%; height: 28px !important; 
+    line-height: 1 !important; transform: translateY(-7px) !important; 
 }
-.row-text.bold { 
-    color: #0f172a; 
-    font-weight: 500; 
-}
-.center { 
-    justify-content: center; 
-    text-align: center; 
-}
+.row-text.bold { color: #0f172a; font-weight: 500; }
+.center { justify-content: center; text-align: center; }
 
 /* ==========================================
-   ACTION BUTTONS (TEMA BIRU & MERAH)
+   ACTION BUTTONS & RESPONSIVE BEHAVIOR
    ========================================== */
-
 /* Sembunyikan marker pembantu aksi */
-div[data-testid="stElementContainer"]:has(.btn-edit-marker),
-div[data-testid="stElementContainer"]:has(.btn-delete-marker) {
+div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop),
+div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop),
+div[data-testid="stElementContainer"]:has(.btn-expand-marker),
+div[data-testid="stElementContainer"]:has(.mobile-action-marker) {
     display: none !important;
     position: absolute !important;
 }
 
-/* KECILKAN UKURAN KOTAK TOMBOL (Edit & Delete) */
-div[data-testid="stElementContainer"]:has(.btn-edit-marker) + div[data-testid="stElementContainer"] button,
-div[data-testid="stElementContainer"]:has(.btn-delete-marker) + div[data-testid="stElementContainer"] button {
-    height: 28px !important; 
-    min-height: 28px !important;
-    width: 28px !important; 
-    min-width: 28px !important;
-    padding: 0 !important;
-    border-radius: 6px !important;
-}
+/* ==========================================
+   TAMPILAN DESKTOP (>= 769px) - Teks Selalu Muncul & Posisi Tengah
+   ========================================== */
+@media screen and (min-width: 769px) {
+    /* Sembunyikan Panah dan Panel Mobile di Desktop */
+    div[data-testid="stColumn"]:has(.btn-expand-marker),
+    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) {
+        display: none !important;
+    }
 
-/* KUNCI STRUKTUR DALAM TOMBOL (Pencegah Melar) */
-div[data-testid="stElementContainer"]:has(.btn-edit-marker) + div[data-testid="stElementContainer"] button > div,
-div[data-testid="stElementContainer"]:has(.btn-delete-marker) + div[data-testid="stElementContainer"] button > div {
-    height: 100% !important;
-    width: 100% !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 0 !important;
-    margin: 0 !important;
-}
+    /* Ukuran Tombol Aksi Desktop: auto (Agar Teks "Edit/Hapus" Muat) */
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button,
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button {
+        height: 32px !important; 
+        min-height: 32px !important;
+        width: auto !important; 
+        min-width: 32px !important;
+        padding: 0 10px !important; 
+        border-radius: 6px !important;
+    }
+    
+   /* Styling Text di Dalam Tombol (Anti-Terpotong) */
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button p,
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button p {
+        display: block !important;
+        font-size: 13px !important;
+        margin: 0 !important;
+        white-space: nowrap !important; /* MENCEGAH TEKS TURUN/KEPOTONG */
+    }
 
-/* KECILKAN ICON MATERIAL DI DALAM TOMBOL */
-div[data-testid="stElementContainer"]:has(.btn-edit-marker) + div[data-testid="stElementContainer"] button span[data-testid="stIconMaterial"],
-div[data-testid="stElementContainer"]:has(.btn-delete-marker) + div[data-testid="stElementContainer"] button span[data-testid="stIconMaterial"] {
-    font-size: 16px !important;
-    margin: 0 !important;
-}
+    /* KUNCI PERBAIKAN: Target span pembungkus asli dari Streamlit agar icon & text sejajar presisi */
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        gap: 4px !important; /* Jarak pas antara icon dan teks */
+        margin: 0 !important;
+    }
 
-/* RAPATKAN & TENGAHKAN POSISI KEDUA TOMBOL */
-/* Target kolom b1 dan b2 secara spesifik agar lebarnya tidak 50% */
-div[data-testid="stColumn"]:has(> div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-edit-marker),
-div[data-testid="stColumn"]:has(> div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-delete-marker) {
-    flex: 0 0 30px !important;
-    width: 30px !important;
-    min-width: 30px !important;
-}
+    /* Hilangkan sisa margin bawaan ikon Streamlit */
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] > span:first-child,
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] > span:first-child {
+        margin: 0 !important;
+    }
 
-/* Target baris horizontal khusus pembungkus b1 & b2 agar merapat ke tengah */
-div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-edit-marker) {
-    gap: 6px !important; /* Jarak manis antar tombol */
-    justify-content: center !important; 
-}
+    /* Rapatkan Posisi Kolom Tombol di Desktop */
+    div[data-testid="stColumn"]:has(> div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-edit-marker-desktop),
+    div[data-testid="stColumn"]:has(> div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-delete-marker-desktop) {
+        flex: 0 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+    }
 
-/* TEMA TOMBOL EDIT (Biru Cerah & Bersih) */
-div[data-testid="stElementContainer"]:has(.btn-edit-marker) + div[data-testid="stElementContainer"] button {
-    color: #3b82f6 !important;
-    border-color: #bfdbfe !important;
-    background-color: #eff6ff !important;
-}
-div[data-testid="stElementContainer"]:has(.btn-edit-marker) + div[data-testid="stElementContainer"] button:hover {
-    background-color: #dbeafe !important;
-    border-color: #3b82f6 !important;
-}
-div[data-testid="stElementContainer"]:has(.btn-edit-marker) + div[data-testid="stElementContainer"] button * {
-    color: #3b82f6 !important;
-}
+    /* PUSATKAN KEDUA TOMBOL DI TENGAH KOLOM AKSI */
+    div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-edit-marker-desktop) {
+        gap: 8px !important; /* Jarak antar tombol dirapatkan */
+        justify-content: center !important; 
+        flex-wrap: nowrap !important; /* Mencegah tombol lompat baris */
+    }
 
-/* TEMA TOMBOL DELETE (Merah Peringatan Soft) */
-div[data-testid="stElementContainer"]:has(.btn-delete-marker) + div[data-testid="stElementContainer"] button {
-    color: #ef4444 !important;
-    border-color: #fecaca !important;
-    background-color: #fef2f2 !important;
-}
-div[data-testid="stElementContainer"]:has(.btn-delete-marker) + div[data-testid="stElementContainer"] button:hover {
-    background-color: #fee2e2 !important;
-    border-color: #ef4444 !important;
-}
-div[data-testid="stElementContainer"]:has(.btn-delete-marker) + div[data-testid="stElementContainer"] button * {
-    color: #ef4444 !important;
+    /* Tema Warna Edit (Hijau) */
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button {
+        color: #10b981 !important; 
+        border: 1px solid #a7f3d0 !important; 
+        background-color: #ecfdf5 !important;
+    }
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button:hover { background-color: #d1fae5 !important; }
+    
+    /* Tema Warna Hapus (Merah) */
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button {
+        color: #ef4444 !important; 
+        border: 1px solid #fecaca !important; 
+        background-color: #fef2f2 !important;
+    }
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button:hover { background-color: #fee2e2 !important; }
 }
 
 /* ==========================================
-   PAGINATION STYLING
+   TAMPILAN LAYAR TANGGUNG / TABLET (769px - 992px)
    ========================================== */
+@media screen and (min-width: 769px) and (max-width: 992px) {
+    /* KUNCI PERBAIKAN: Sembunyikan BUKAN CUMA teksnya, tapi SELURUH WADAH teksnya (stMarkdownContainer) */
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button div[data-testid="stMarkdownContainer"],
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button div[data-testid="stMarkdownContainer"] {
+        display: none !important;
+    }
 
-/* 1. Atur Kontainer Baris Pagination (Rata Kanan & Dempet) */
-div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] {
-    justify-content: flex-end !important; /* Rata kanan */
-    gap: 4px !important; /* Jarak antar kotak dempetan */
+    /* Ubah tombol jadi bentuk kotak kecil presisi */
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button,
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button {
+        width: 32px !important;
+        min-width: 32px !important;
+        padding: 0 !important;
+    }
+
+    /* Hilangkan gap karena sekarang hanya ada ikon sendirian di dalam tombol */
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] {
+        gap: 0 !important;
+    }
+
+    /* Perkecil jarak antar tombol Edit dan Hapus agar rapi */
+    div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-edit-marker-desktop) {
+        gap: 6px !important;
+    }
+}
+/* ==========================================
+   TAMPILAN MOBILE (<= 768px)
+   ========================================== */
+@media screen and (max-width: 768px) {
+    /* --- Banners & Stats Adjustments --- */
+    .welcome-banner { padding: 20px; gap: 12px; }
+    .welcome-logo-container { width: 50px; height: 50px; }
+    .welcome-title { font-size: 18px; }
+    .welcome-banner::after { display: none; }
+    div[data-testid="column"]:has(.spacer-marker), div[data-testid="stColumn"]:has(.spacer-marker) { display: none !important; }
+
+    /* --- Struktur Tabel Mobile --- */
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) { 
+        flex-wrap: nowrap !important; 
+        flex-direction: row !important; 
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"],
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] {
+        min-width: 0 !important; 
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] { padding: 12px 6px 16px 6px !important; }
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] { padding: 12px 6px 8px 6px !important; }
+
+    /* Pengaturan Lebar Header & Row Mobile */
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(1),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(1) { width: 12% !important; flex: 0 0 12% !important; }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) { width: 50% !important; flex: 0 0 50% !important; }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3) { width: 38% !important; flex: 0 0 38% !important; }
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4) { display: none !important; } 
+
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3) { 
+        width: 28% !important; flex: 0 0 28% !important; border-right: none !important; 
+    }
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4) { 
+        width: 10% !important; flex: 0 0 10% !important; padding: 0 !important;
+    }
+
+    /* Sembunyikan Tombol Desktop, Tampilkan Panah */
+    div[data-testid="stColumn"]:has(.btn-edit-marker-desktop), div[data-testid="stColumn"]:has(.btn-delete-marker-desktop) { display: none !important; }
+    div[data-testid="stColumn"]:has(.btn-expand-marker) button { background-color: transparent !important; border: none !important; box-shadow: none !important; height: 40px !important; width: 100% !important; padding: 0 !important; }
+    div[data-testid="stColumn"]:has(.btn-expand-marker) button span { color: #1e293b !important; font-size: 22px !important; }
+
+    /* Efek Highlight Baris (Expanded) */
+    div[data-testid="stLayoutWrapper"]:has(.row-expanded) { background-color: #f4fdf8 !important; border-bottom: none !important; }
+
+    /* --- PANEL AKSI BAWAH MOBILE --- */
+    
+    /* 1. Wadah Panel Utama */
+    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) {
+        display: block !important;
+        background-color: #f4fdf8 !important; 
+        border-bottom: 4px solid #f1f5f9 !important; 
+        padding: 0px 16px 12px 16px !important;
+    }
+    
+    /* 2. Baris yang membungkus tombol dan GARIS ATAS */
+    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] {
+        display: flex !important; 
+        flex-direction: row !important; 
+        flex-wrap: nowrap !important; 
+        justify-content: center !important; 
+        align-items: center !important;
+        gap: 8px !important; 
+        background-color: transparent !important; 
+        
+        border-top: 1px solid #cbd5e1 !important; 
+        margin-top: 10px !important; /* Jarak garis ke teks di atasnya (tetap) */
+        
+        box-shadow: none !important;
+    }
+    
+    /* 3. Kolom Pembungkus Tombol */
+    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] div[data-testid="stColumn"] {
+        width: auto !important; 
+        flex: 0 1 auto !important; 
+        min-width: 0 !important; 
+        padding: 0 !important; 
+        border: none !important;
+    }
+
+    /* 4. Ukuran Tombol Mobile DIPERPIPIH (Prioritas Dinaikkan) */
+    div[data-testid="stVerticalBlock"]:has(.unified-card-marker) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) .stButton > button {
+        height: 28px !important; 
+        min-height: 28px !important; 
+        max-height: 28px !important; /* Paksa maksimal 28px */
+        padding: 0 12px !important; 
+        border-radius: 6px !important;
+        box-shadow: none !important;
+        width: auto !important;
+        line-height: 1 !important; 
+    }
+
+    /* 5. Teks di dalam tombol Mobile */
+    div[data-testid="stVerticalBlock"]:has(.unified-card-marker) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) .stButton > button p {
+        display: block !important; 
+        font-size: 13px !important; 
+        margin: 0 !important; 
+        padding: 0 !important; 
+        line-height: 1 !important; 
+        white-space: nowrap !important;
+    }
+
+    /* 6. Susunan Teks & Ikon agar presisi */
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        height: 100% !important;
+        gap: 4px !important;
+        margin: 0 !important;
+    }
+
+    /* Hilangkan sisa margin bawaan ikon Streamlit */
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] > span:first-child,
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] > span:first-child {
+        margin: 0 !important;
+    }
+
+    /* Warna Tombol Edit Mobile */
+    div[data-testid="stColumn"]:has(.btn-edit-marker-mobile) button { color: #10b981 !important; background-color: #ecfdf5 !important; border: 1px solid #a7f3d0 !important; }
+    div[data-testid="stColumn"]:has(.btn-edit-marker-mobile) button:active { background-color: #d1fae5 !important; }
+
+    /* Warna Tombol Hapus Mobile */
+    div[data-testid="stColumn"]:has(.btn-delete-marker-mobile) button { color: #ef4444 !important; background-color: #fef2f2 !important; border: 1px solid #fecaca !important; }
+    div[data-testid="stColumn"]:has(.btn-delete-marker-mobile) button:active { background-color: #fee2e2 !important; }
+}
+/* ==========================================
+   PAGINATION (Berlaku Global)
+   ========================================== */
+div[data-testid="stHorizontalBlock"]:has(.footer-info-text),
+div[data-testid="stHorizontalBlock"]:has(.pagination-marker) {
+    margin-top: -12px !important; 
+    padding-top: 0 !important;
 }
 
-/* 2. Matikan lebar default kolom Streamlit agar pas seukuran tombol */
-div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
-    width: auto !important;
-    flex: 0 0 auto !important;
-    min-width: 0 !important;
-}
+.footer-info-text { font-size: 14px; color: #64748b; margin: 0; display: flex; align-items: center; }
 
-/* 3. Ukuran dan Bentuk Dasar Kotak Tombol */
-div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button {
-    min-height: 36px !important;
-    height: 36px !important;
-    width: 36px !important; /* Lebar dibikin sama agar bentuknya kotak rapi */
-    padding: 0 !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 6px !important;
-    font-size: 13px !important;
-}
+div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] { justify-content: flex-end !important; gap: 6px !important; flex-wrap: nowrap !important; }
+div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] { width: auto !important; flex: 0 0 auto !important; min-width: 0 !important; }
 
-/* 4. Styling tombol halaman aktif (Primary - Warna Hijau) */
-div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="primary"] {
-    background-color: #166534 !important;
-    border-color: #166534 !important;
-    color: #ffffff !important;
-}
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button { min-height: 40px !important; height: 40px !important; width: 40px !important; padding: 0 !important; display: flex; align-items: center; justify-content: center; border-radius: 8px !important; font-size: 15px !important; font-weight: 600 !important;}
 
-div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="primary"]:hover {
-    background-color: #14532d !important;
-    border-color: #14532d !important;
-}
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="primary"] { background-color: #166534 !important; border-color: #166534 !important; color: #ffffff !important; }
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="primary"]:hover { background-color: #14532d !important; border-color: #14532d !important; }
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="secondary"] { background-color: #ffffff !important; border-color: #cbd5e1 !important; color: #334155 !important; }
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="secondary"]:hover { background-color: #f8fafc !important; border-color: #94a3b8 !important; color: #0f172a !important; }
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] { background-color: #f1f5f9 !important; border-color: #e2e8f0 !important; cursor: not-allowed !important; box-shadow: none !important; }
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] * { color: #94a3b8 !important; }
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]:hover { background-color: #f1f5f9 !important; border-color: #e2e8f0 !important; color: #94a3b8 !important; }
 
-/* 5. Styling tombol halaman tidak aktif (Secondary - Putih) */
-div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="secondary"] {
-    background-color: #ffffff !important;
-    border-color: #cbd5e1 !important;
-    color: #334155 !important;
-}
-
-div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="secondary"]:hover {
-    background-color: #f8fafc !important;
-    border-color: #94a3b8 !important;
-    color: #0f172a !important;
-}
-/* 6. Styling tombol halaman yang dinonaktifkan (Disabled - Abu Muda) */
-div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] {
-    background-color: #f1f5f9 !important; /* Background abu-abu muda */
-    border-color: #e2e8f0 !important;     /* Border abu-abu */
-    cursor: not-allowed !important;
-    box-shadow: none !important;
-}
-
-/* Mengubah warna icon/teks panah menjadi abu-abu pudar agar terlihat non-aktif */
-div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] p,
-div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] span,
-div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] div {
-    color: #94a3b8 !important; 
-}
-
-/* Mematikan efek hover saat tombol sedang disabled */
-div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]:hover {
-    background-color: #f1f5f9 !important;
-    border-color: #e2e8f0 !important;
-    color: #94a3b8 !important;
-}
 /* ==========================================
    RESPONSIVE DESIGN
    ========================================== */
+
+@media screen and (max-width: 640px) {
+/* ------------------------------------------
+   TABLE SECTION
+   ------------------------------------------ */
+   /* FOOTER & PAGINATION */
+    .footer-info-text { 
+        justify-content: center !important; 
+        text-align: center !important;
+        margin-bottom: 3px !important; 
+    }
+    
+    div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] { 
+        justify-content: center !important; 
+    }
+}
+
 @media screen and (max-width: 1360px) {
+/* ------------------------------------------
+   STATISTIC SECTION
+   ------------------------------------------ */
+    /* Layout stats-container saat sidebar terbuka */
     [data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"] .stats-container,
     [data-testid="stSidebar"][aria-expanded="true"] + div .stats-container {
         grid-template-columns: repeat(2, 1fr) !important;
     }
+
+/* ------------------------------------------
+   TABLE SECTION
+   ------------------------------------------ */
+    /* Icon saat sidebar terbuka */
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button div[data-testid="stMarkdownContainer"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button div[data-testid="stMarkdownContainer"] {
+        display: none !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button {
+        width: 32px !important;
+        min-width: 32px !important;
+        padding: 0 !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] {
+        gap: 0 !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-edit-marker-desktop) {
+        gap: 6px !important;
+    }
 }
 
 @media screen and (max-width: 992px) {
-    .stats-container { grid-template-columns: repeat(2, 1fr); }
+/* ------------------------------------------
+   STATISTIC SECTION
+   ------------------------------------------ */
+    .stats-container { 
+        grid-template-columns: repeat(2, 1fr); 
+    }
+
+/* ------------------------------------------
+   TABLE SECTION
+   ------------------------------------------ */    
+   /* --- Mode mobile saat sidebar terbuka --- */
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-edit-marker-desktop),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-delete-marker-desktop) { 
+        display: none !important; 
+    }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-expand-marker),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) { 
+        display: block !important; 
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) { 
+        flex-wrap: nowrap !important; 
+        flex-direction: row !important; 
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] {
+        min-width: 0 !important; 
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] { 
+        padding: 12px 6px 16px 6px !important; 
+    }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] { 
+        padding: 12px 6px 8px 6px !important; 
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(1),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(1) { 
+        width: 12% !important; 
+        flex: 0 0 12% !important; 
+    }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) { 
+        width: 50% !important; 
+        flex: 0 0 50% !important; 
+    }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3) { 
+        width: 38% !important; 
+        flex: 0 0 38% !important; 
+    }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4) { 
+        display: none !important; 
+    } 
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3) { 
+        width: 28% !important; 
+        flex: 0 0 28% !important; 
+        border-right: none !important; 
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4) { 
+        width: 10% !important; 
+        flex: 0 0 10% !important; 
+        padding: 0 !important;
+    }
+
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-expand-marker) button { 
+        background-color: transparent !important; 
+        border: none !important; 
+        box-shadow: none !important; 
+        height: 40px !important; 
+        width: 100% !important; 
+        padding: 0 !important; 
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-expand-marker) button span { 
+        color: #1e293b !important; 
+        font-size: 22px !important; 
+    }
+
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stLayoutWrapper"]:has(.row-expanded) { 
+        background-color: #f4fdf8 !important; 
+        border-bottom: none !important; 
+    }
+
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) {
+        background-color: #f4fdf8 !important; 
+        border-bottom: 4px solid #f1f5f9 !important; 
+        padding: 0px 16px 12px 16px !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] {
+        display: flex !important; 
+        flex-direction: row !important; 
+        flex-wrap: nowrap !important; 
+        justify-content: center !important; 
+        align-items: center !important;
+        gap: 8px !important; 
+        background-color: transparent !important; 
+        border-top: 1px solid #cbd5e1 !important; 
+        margin-top: 10px !important; 
+        box-shadow: none !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] div[data-testid="stColumn"] {
+        width: auto !important; 
+        flex: 0 1 auto !important; 
+        min-width: 0 !important; 
+        padding: 0 !important; 
+        border: none !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) button {
+        height: 26px !important; 
+        min-height: 26px !important; 
+        padding: 0 10px !important; 
+        border-radius: 6px !important; 
+        box-shadow: none !important; 
+        width: auto !important; 
+        line-height: 1 !important; 
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) button p {
+        display: block !important; 
+        font-size: 13px !important; 
+        margin: 0 !important; 
+        padding: 0 !important; 
+        line-height: 1 !important; 
+        white-space: nowrap !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-edit-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-delete-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] {
+        display: flex !important; 
+        flex-direction: row !important; 
+        align-items: center !important; 
+        justify-content: center !important; 
+        width: 100% !important; 
+        height: 100% !important; 
+        gap: 4px !important; 
+        margin: 0 !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-edit-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] > span:first-child,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-delete-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] > span:first-child {
+        margin: 0 !important;
+    }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-edit-marker-mobile) button { 
+        color: #10b981 !important; 
+        background-color: #ecfdf5 !important; 
+        border: 1px solid #a7f3d0 !important; 
+    }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-edit-marker-mobile) button:active { 
+        background-color: #d1fae5 !important; 
+    }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-delete-marker-mobile) button { 
+        color: #ef4444 !important; 
+        background-color: #fef2f2 !important; 
+        border: 1px solid #fecaca !important; 
+    }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-delete-marker-mobile) button:active { 
+        background-color: #fee2e2 !important; 
+    }
 }
 
 @media screen and (min-width: 641px) and (max-width: 992px) {
-    div[data-testid="stColumn"]:has(.btn-tambah-marker) button p,
-    div[data-testid="stColumn"]:has(.btn-export-marker) button p {
-        display: none !important;
+/* ------------------------------------------
+   TABLE SECTION
+   ------------------------------------------ */    
+   div[data-testid="stColumn"]:has(.btn-tambah-marker) button p, div[data-testid="stColumn"]:has(.btn-export-marker) button p { 
+        display: none !important; 
     }
-    
-    div[data-testid="stColumn"]:has(.btn-tambah-marker) button,
-    div[data-testid="stColumn"]:has(.btn-export-marker) button {
-        width: 42px !important;
-        min-width: 42px !important;
-        padding: 0 !important;
-        display: flex !important;
-        justify-content: center !important;
-        align-items: center !important;
+
+    div[data-testid="stColumn"]:has(.btn-tambah-marker) button, div[data-testid="stColumn"]:has(.btn-export-marker) button { 
+        width: 42px !important; 
+        min-width: 42px !important; 
+        padding: 0 !important; 
+        display: flex !important; 
+        justify-content: center !important; 
+        align-items: center !important; 
         margin: 0 !important; 
     }
-
-    div[data-testid="stColumn"]:has(.btn-tambah-marker),
-    div[data-testid="stColumn"]:has(.btn-export-marker) {
+    
+    div[data-testid="stColumn"]:has(.btn-tambah-marker), div[data-testid="stColumn"]:has(.btn-export-marker) { 
         flex: 0 0 42px !important; 
-        width: 42px !important;
-        min-width: 42px !important;
+        width: 42px !important; 
+        min-width: 42px !important; 
     }
-
-    div[data-testid="stColumn"]:has(.spacer-marker) {
-        display: none !important;
-        position: absolute !important;
-        width: 0 !important;
-        height: 0 !important;
-        padding: 0 !important;
-        margin: 0 !important;
-    }
-
-    div[data-testid="stColumn"]:has(.btn-tambah-marker) button > div,
-    div[data-testid="stColumn"]:has(.btn-export-marker) button > div,
-    div[data-testid="stColumn"]:has(.btn-tambah-marker) button span,
-    div[data-testid="stColumn"]:has(.btn-export-marker) button span {
-        gap: 0 !important;
-        margin: 0 !important;
-        justify-content: center !important;
-    }
-}
-
-@media screen and (max-width: 768px) {
-    .welcome-banner { 
-        padding: 20px; 
-        gap: 12px; 
+   
+    div[data-testid="stColumn"]:has(.spacer-marker) { 
+        display: none !important; 
+        position: absolute !important; 
+        width: 0 !important; 
+        height: 0 !important; 
+        padding: 0 !important; 
+        margin: 0 !important; 
     }
     
-    .welcome-logo-container { 
-        width: 50px; 
-        height: 50px; 
-    }
-    
-    .welcome-title { 
-        font-size: 18px; 
-    }
-    
-    .welcome-banner::after { 
-        display: none; 
-    }
-
-    div[data-testid="column"]:has(.spacer-marker),
-    div[data-testid="stColumn"]:has(.spacer-marker) {
-        display: none !important;
-        position: absolute !important;
-        height: 0 !important;
-        width: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
+    div[data-testid="stColumn"]:has(.btn-tambah-marker) button > div, div[data-testid="stColumn"]:has(.btn-export-marker) button > div, div[data-testid="stColumn"]:has(.btn-tambah-marker) button span, div[data-testid="stColumn"]:has(.btn-export-marker) button span { 
+        gap: 0 !important; 
+        margin: 0 !important; 
+        justify-content: center !important; 
     }
 }
 
 @media screen and (max-width: 520px) {
-    .stats-container { grid-template-columns: 1fr; }
+/* ------------------------------------------
+   STATISTIC SECTION
+   ------------------------------------------ */   
+   .stats-container { 
+        grid-template-columns: 1fr; 
+    }
 }
-

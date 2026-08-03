@@ -315,10 +315,8 @@ with st.container():
         else:
             st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
 
-    st.markdown("<br>", unsafe_allow_html=True)
-
     # --- SETUP PAGINATION ---
-    pageSize = 10  # Jumlah data per halaman
+    pageSize = 3  # Jumlah data per halaman
     total_data_tampil = len(df_filtered)
     total_data_sebenarnya = len(df_kecamatan)
     
@@ -347,14 +345,17 @@ with st.container():
     # ==========================================
     # STRUKTUR TABEL (HEADER & ISI)
     # ==========================================
+    # Inisialisasi state untuk melacak baris mana yang di-expand di mobile
+    if "expanded_row" not in st.session_state:
+        st.session_state.expanded_row = None
+
     with st.container():
         # Marker pembungkus tabel
         st.markdown('<span class="table-wrapper-marker" style="display:none;"></span>', unsafe_allow_html=True)
         
         # --- HEADER TABEL ---
-        hc1, hc2, hc3, hc4 = st.columns([0.35, 3, 2, 0.85])
+        hc1, hc2, hc3, hc4 = st.columns([0.35, 2.7, 1.7, 1.45])
         
-        # Cukup gunakan SATU baris ini untuk kolom No. (Gabungkan class markernya)
         hc1.markdown("<div class='header-text center table-header-marker'>No.</div>", unsafe_allow_html=True)        
         hc2.markdown("<div class='header-text'>Nama Kecamatan</div>", unsafe_allow_html=True)
         hc3.markdown("<div class='header-text'>Ketinggian (mdpl)</div>", unsafe_allow_html=True)
@@ -362,32 +363,57 @@ with st.container():
 
         # --- ISI TABEL ---
         if not df_paged.empty:
-            jumlah_baris = len(df_paged)  # <--- Hitung total data di halaman ini
-            iterasi = 0                   # <--- Mulai hitungan iterasi
+            jumlah_baris = len(df_paged)
+            iterasi = 0 
             
             for _, row in df_paged.iterrows():
-                c1, c2, c3, c4 = st.columns([0.35, 3, 2, 0.85])
+                # Cek apakah baris ini sedang di klik panahnya
+                is_expanded = (st.session_state.expanded_row == row['id'])
                 
-                # Cek apakah ini baris paling bawah, jika ya tambahkan class 'baris-terakhir'
-                kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) else ""
+                c1, c2, c3, c4 = st.columns([0.35, 2.7, 1.7, 1.45])
                 
-                # Sisipkan variabel {kelas_akhir} ke dalam div
-                c1.markdown(f"<div class='row-text center table-row-marker {kelas_akhir}'>{nomor_urut}</div>", unsafe_allow_html=True)                
+                # Pengaturan CSS class dinamis
+                kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) and not is_expanded else ""
+                kelas_expanded = "row-expanded" if is_expanded else ""
+                
+                c1.markdown(f"<div class='row-text center table-row-marker {kelas_akhir} {kelas_expanded}'>{nomor_urut}</div>", unsafe_allow_html=True)                
                 c2.markdown(f"<div class='row-text bold'>{row['nama']}</div>", unsafe_allow_html=True)
                 c3.markdown(f"<div class='row-text'>{format_ketinggian_ui(row['ketinggian_mdpl'])}</div>", unsafe_allow_html=True)
 
                 with c4:
-                    b1, b2 = st.columns(2)
+                    # Dibagi 3 untuk menampung Edit (Desktop), Hapus (Desktop), dan Panah (Mobile)
+                    b1, b2, b3 = st.columns([1, 1, 1])
                     with b1:
-                        st.markdown('<span class="btn-edit-marker" style="display:none;"></span>', unsafe_allow_html=True)
-                        if st.button("", icon=":material/edit:", key=f"edit_{row['id']}", help="Edit Data Kecamatan"):
+                        st.markdown('<span class="btn-edit-marker-desktop" style="display:none;"></span>', unsafe_allow_html=True)
+                        if st.button("Edit", icon=":material/edit:", key=f"edit_d_{row['id']}", help="Edit Data Kecamatan"):
                             modal_edit(row['id'], row['nama'], row['ketinggian_mdpl'])
                     with b2:
-                        st.markdown('<span class="btn-delete-marker" style="display:none;"></span>', unsafe_allow_html=True)
-                        if st.button("", icon=":material/delete:", key=f"del_{row['id']}", help="Hapus Data Kecamatan"):
+                        st.markdown('<span class="btn-delete-marker-desktop" style="display:none;"></span>', unsafe_allow_html=True)
+                        if st.button("Hapus", icon=":material/delete:", key=f"del_d_{row['id']}", help="Hapus Data Kecamatan"):
                             modal_hapus(row['id'], row['nama'])
+                    with b3:
+                        st.markdown('<span class="btn-expand-marker" style="display:none;"></span>', unsafe_allow_html=True)
+                        # Ganti arah panah jika sedang di-expand
+                        icon_arah = ":material/keyboard_arrow_up:" if is_expanded else ":material/keyboard_arrow_down:"
+                        if st.button("", icon=icon_arah, key=f"exp_{row['id']}"):
+                            st.session_state.expanded_row = None if is_expanded else row['id']
+                            st.rerun()
+
+                # --- PANEL EXPANDED KHUSUS MOBILE ---
+                if is_expanded:
+                    with st.container():
+                        st.markdown('<span class="mobile-action-marker" style="display:none;"></span>', unsafe_allow_html=True)
+                        m1, m2 = st.columns(2)
+                        with m1:
+                            st.markdown('<span class="btn-edit-marker-mobile" style="display:none;"></span>', unsafe_allow_html=True)
+                            if st.button("Edit", icon=":material/edit:", key=f"edit_m_{row['id']}"):
+                                modal_edit(row['id'], row['nama'], row['ketinggian_mdpl'])
+                        with m2:
+                            st.markdown('<span class="btn-delete-marker-mobile" style="display:none;"></span>', unsafe_allow_html=True)
+                            if st.button("Hapus", icon=":material/delete:", key=f"del_m_{row['id']}"):
+                                modal_hapus(row['id'], row['nama'])
                             
-                iterasi += 1      # <--- Tambah iterasi
+                iterasi += 1
                 nomor_urut += 1
         else:
             # Tampilan jika data kosong
@@ -399,11 +425,13 @@ with st.container():
             st.markdown("</div>", unsafe_allow_html=True)
             
     # --- FOOTER & KONTROL PAGINATION ---
-    col_info, col_pag = st.columns([2, 1])
+    # Tambahkan vertical_alignment="center" agar posisi atasnya rata/sejajar
+    col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
     
     with col_info:
         if total_data_tampil > 0:
-            st.markdown(f'<div style="font-size: 13px; color: #64748b; margin-top: 16px;">Menampilkan {start_idx + 1} - {end_idx} dari {total_data_tampil} data</div>', unsafe_allow_html=True)
+            # Gunakan class class="footer-info-text" agar responsif diatur dari CSS
+            st.markdown(f'<div class="footer-info-text">Menampilkan {start_idx + 1} - {end_idx} dari {total_data_tampil} data</div>', unsafe_allow_html=True)
             
     with col_pag:
         if total_pages > 1:
