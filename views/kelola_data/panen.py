@@ -1,3 +1,563 @@
 import streamlit as st
+import pandas as pd
+import os
+import base64
+import io
+from sqlalchemy import text
+from datetime import datetime
 
-st.write("Ini Halaman Data Panen")
+try:
+    from st_keyup import st_keyup
+except ImportError:
+    st.error("Silakan install library st_keyup terlebih dahulu: pip install streamlit-keyup")
+
+try:
+    from fpdf import FPDF
+except ImportError:
+    st.error("Silakan install library fpdf terlebih dahulu: pip install fpdf")
+
+# ==========================================
+# CSS LOADER
+# ==========================================
+def load_panen_css():
+    try:
+        with open("assets/kelola_data/panen.css", encoding="utf-8") as f:
+            st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+    except FileNotFoundError:
+        st.warning("File assets/kelola_data/panen.css tidak ditemukan.")
+
+# ==========================================
+# MODAL AKSI
+# ==========================================
+@st.dialog("Tambah Data Panen")
+def modal_tambah():
+    # Menarik data master untuk dropdown
+    conn = st.connection("mysql", type="sql")
+    df_kec = conn.query("SELECT id, nama FROM tb_kecamatan WHERE is_banned=0", ttl=0)
+    df_kom = conn.query("SELECT id, nama FROM tb_komoditas WHERE is_banned=0", ttl=0)
+    df_per = conn.query("SELECT id, tahun FROM tb_periode_publikasi WHERE is_banned=0", ttl=0)
+
+    kec_id = st.selectbox("Kecamatan", options=df_kec['id'].tolist(), format_func=lambda x: df_kec[df_kec['id']==x]['nama'].values[0] if not df_kec.empty else x)
+    kom_id = st.selectbox("Komoditas", options=df_kom['id'].tolist(), format_func=lambda x: df_kom[df_kom['id']==x]['nama'].values[0] if not df_kom.empty else x)
+    tahun_id = st.selectbox("Tahun Publikasi", options=df_per['id'].tolist(), format_func=lambda x: df_per[df_per['id']==x]['tahun'].values[0] if not df_per.empty else x)
+    
+    luas_panen = st.number_input("Luas Panen (Ha)", min_value=0.0, step=0.1)
+    jml_produksi = st.number_input("Jumlah Produksi (Ton)", min_value=0.0, step=0.1)
+    
+    c1, c2 = st.columns(2)
+    with c1:
+        if st.button("Simpan Data", use_container_width=True, type="primary", icon=":material/save:"):
+            try:
+                with conn.session as s:
+                    s.execute(
+                        text("""INSERT INTO tb_data_panen 
+                                (kecamatan_id, komoditas_id, tahun, luas_panen, jumlah_produksi, is_banned) 
+                                VALUES (:kec, :kom, :thn, :luas, :prod, 0)"""),
+                        {"kec": kec_id, "kom": kom_id, "thn": tahun_id, "luas": luas_panen, "prod": jml_produksi}
+                    )
+                    s.commit()
+                st.success("Data berhasil ditambahkan!")
+                st.rerun()
+            except Exception as e:
+                st.error(f"Gagal menyimpan data: {e}")
+    with c2:
+        if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
+            st.rerun()
+
+@st.dialog("Edit Data Panen")
+def modal_edit(id_panen, kec_awal, kom_awal, tahun_awal, luas_awal, prod_awal):
+    conn = st.connection("mysql", type="sql")
+    df_kec = conn.query("SELECT id, nama FROM tb_kecamatan WHERE is_banned=0", ttl=0)
+    df_kom = conn.query("SELECT id, nama FROM tb_komoditas WHERE is_banned=0", ttl=0)
+    df_per = conn.query("SELECT id, tahun FROM tb_periode_publikasi WHERE is_banned=0", ttl=0)
+
+    idx_kec = df_kec.index[df_kec['id'] == kec_awal].tolist()[0] if kec_awal in df_kec['id'].values else 0
+    idx_kom = df_kom.index[df_kom['id'] == kom_awal].tolist()[0] if kom_awal in df_kom['id'].values else 0
+    idx_thn = df_per.index[df_per['id'] == tahun_awal].tolist()[0] if tahun_awal in df_per['id'].values else 0
+
+    kec_id = st.selectbox("Kecamatan", options=df_kec['id'].tolist(), index=idx_kec, format_func=lambda x: df_kec[df_kec['id']==x]['nama'].values[0])
+    kom_id = st.selectbox("Komoditas", options=df_kom['id'].tolist(), index=idx_kom, format_func=lambda x: df_kom[df_kom['id']==x]['nama'].values[0])
+    tahun_id = st.selectbox("Tahun Publikasi", options=df_per['id'].tolist(), index=idx_thn, format_func=lambda x: df_per[df_per['id']==x]['tahun'].values[0])
+    
+    luas_panen = st.number_input("Luas Panen (Ha)", value=float(luas_awal) if pd.notna(luas_awal) else 0.0, min_value=0.0, step=0.1)
+    jml_produksi = st.number_input("Jumlah Produksi (Ton)", value=float(prod_awal) if pd.notna(prod_awal) else 0.0, min_value=0.0, step=0.1)
+    
+    c1, c2 = st.columns(2)
+    with c1:
+        if st.button("Update Data", use_container_width=True, type="primary", icon=":material/update:"):
+            try:
+                with conn.session as s:
+                    s.execute(
+                        text("""UPDATE tb_data_panen 
+                                SET kecamatan_id=:kec, komoditas_id=:kom, tahun=:thn, luas_panen=:luas, jumlah_produksi=:prod 
+                                WHERE id=:id"""),
+                        {"kec": kec_id, "kom": kom_id, "thn": tahun_id, "luas": luas_panen, "prod": jml_produksi, "id": int(id_panen)}
+                    )
+                    s.commit()
+                st.success("Data berhasil diupdate!")
+                st.rerun()
+            except Exception as e:
+                st.error(f"Gagal mengupdate data: {e}")
+    with c2:
+        if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
+            st.rerun()
+
+@st.dialog("Hapus Data Panen")
+def modal_hapus(id_panen):
+    st.warning("Apakah Anda yakin ingin menghapus data panen ini?")
+    c1, c2 = st.columns(2)
+    with c1:
+        if st.button("Ya, Hapus", use_container_width=True, type="primary", icon=":material/delete:"):
+            try:
+                conn = st.connection("mysql", type="sql")
+                with conn.session as s:
+                    s.execute(text("UPDATE tb_data_panen SET is_banned=1 WHERE id=:id"), {"id": int(id_panen)})
+                    s.commit()
+                st.success("Data berhasil dihapus!")
+                st.rerun()
+            except Exception as e:
+                st.error(f"Gagal menghapus data: {e}")
+    with c2:
+        if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
+            st.rerun()
+
+@st.dialog("Pilih Format Export")
+def modal_export(df_export_data, page_title_val):
+    waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
+    st.write("Pilih format file untuk mengunduh data:")
+    c1, c2 = st.columns(2)
+    
+    # EXCEL
+    excel_buffer = io.BytesIO()
+    with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
+        df_export_data.to_excel(writer, index_label="No", startrow=3, sheet_name='Data')
+        workbook = writer.book
+        worksheet = writer.sheets['Data']
+        title_format = workbook.add_format({'bold': True, 'font_size': 14})
+        date_format = workbook.add_format({'italic': True, 'font_size': 11, 'color': '#64748b'})
+        header_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#f8fafc', 'align': 'center'})
+        cell_format = workbook.add_format({'border': 1})
+        
+        worksheet.write('A1', f'DATA {page_title_val.upper()}', title_format)
+        worksheet.write('A2', f'Tanggal Tarikan: {waktu_sekarang}', date_format)
+        for col_num, value in enumerate(df_export_data.columns.insert(0, 'No')):
+            worksheet.write(3, col_num, value, header_format)
+        for row_num in range(len(df_export_data)):
+            worksheet.write(row_num + 4, 0, df_export_data.index[row_num], cell_format)
+            for c in range(len(df_export_data.columns)):
+                worksheet.write(row_num + 4, c + 1, str(df_export_data.iloc[row_num, c]), cell_format)
+                
+    with c1:
+        st.download_button("Unduh Excel", data=excel_buffer, file_name="Data_Panen.xlsx", use_container_width=True, icon=":material/table_view:")
+        
+    # PDF
+    class PDF(FPDF):
+        def header(self):
+            self.set_font('Arial', 'B', 14)
+            self.cell(0, 8, f'DATA {page_title_val.upper()}', ln=1, align='L')
+            self.set_font('Arial', 'I', 11)
+            self.set_text_color(100, 116, 139) 
+            self.cell(0, 8, f'Tanggal Tarikan: {waktu_sekarang}', ln=1, align='L')
+            self.ln(4)
+            
+    pdf = PDF(orientation='L') # Landscape untuk tabel panjang
+    pdf.add_page()
+    pdf.set_fill_color(248, 250, 252) 
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Arial", 'B', 9)
+    
+    # Kolom PDF disesuaikan
+    pdf.cell(10, 8, 'No', border=1, fill=True, align='C')
+    pdf.cell(50, 8, 'Kecamatan', border=1, fill=True, align='C')
+    pdf.cell(50, 8, 'Komoditas', border=1, fill=True, align='C')
+    pdf.cell(30, 8, 'Tahun', border=1, fill=True, align='C')
+    pdf.cell(40, 8, 'Luas (Ha)', border=1, fill=True, align='C')
+    pdf.cell(40, 8, 'Produksi (Ton)', border=1, fill=True, align='C', ln=1)
+    
+    pdf.set_font("Arial", size=9)
+    for i in range(len(df_export_data)):
+        pdf.cell(10, 8, str(df_export_data.index[i]), border=1, align='C')
+        pdf.cell(50, 8, str(df_export_data.iloc[i, 0]), border=1)
+        pdf.cell(50, 8, str(df_export_data.iloc[i, 1]), border=1)
+        pdf.cell(30, 8, str(df_export_data.iloc[i, 2]), border=1, align='C')
+        pdf.cell(40, 8, str(df_export_data.iloc[i, 3]), border=1, align='R')
+        pdf.cell(40, 8, str(df_export_data.iloc[i, 4]), border=1, align='R', ln=1)
+        
+    pdf_out = pdf.output(dest='S')
+    pdf_bytes = pdf_out.encode('latin-1') if isinstance(pdf_out, str) else bytes(pdf_out)
+    
+    with c2:
+        st.download_button("Unduh PDF", data=pdf_bytes, file_name="Data_Panen.pdf", mime="application/pdf", use_container_width=True, icon=":material/picture_as_pdf:")
+
+# ==========================================
+# LOAD CSS & KONFIGURASI AWAL
+# ==========================================
+load_panen_css()
+
+# ==========================================
+# BREADCRUMB & WELCOME BANNER SECTION
+# ==========================================
+current_filepath = os.path.abspath(__file__)
+
+if "views" in current_filepath:
+    relative_path = current_filepath.split(f"views{os.sep}")[-1].replace('.py', '')
+    url_db_slash = relative_path.replace("\\", "/")      
+    url_db_dash = relative_path.replace("\\", "-").replace("/", "-") 
+else:
+    url_db_slash = os.path.basename(__file__).replace('.py', '')
+    url_db_dash = url_db_slash
+
+# Nilai default 
+menu_category = "Menu"
+page_title = "Sub Menu"
+page_icon = ""
+
+try:
+    conn = st.connection("mysql", type="sql")
+    query_bc = text("""
+        SELECT 
+            m.menu, 
+            sm.title, 
+            sm.icon 
+        FROM tb_user_sub_menu sm
+        JOIN tb_user_menu m ON sm.menu_id = m.id
+        WHERE (sm.url = :url1 OR sm.url = :url2 OR sm.url = :url3)
+          AND sm.is_active = 1 
+          AND sm.is_banned = 0
+        LIMIT 1
+    """)
+    with conn.session as s:
+        result = s.execute(query_bc, {
+            "url1": url_db_slash, 
+            "url2": url_db_dash,
+            "url3": os.path.basename(__file__).replace('.py', '')
+        }).fetchone()
+        
+        if result:
+            menu_category = result[0] 
+            page_title = result[1]    
+            page_icon = result[2]     
+        else:
+            pass
+except Exception as e:
+    pass
+
+if page_icon and str(page_icon).strip() != "":
+    icon_clean = str(page_icon).replace(":material/", "").replace(":", "").strip()
+    logo_html = f'<span class="material-symbols-rounded banner-icon">{icon_clean}</span>'
+else:
+    logo_html = '<svg xmlns="http://www.w3.org/2000/svg" class="welcome-img" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8"/><path d="M12 12c-2 0-3-1-3-3"/><path d="M12 16c-2.5 0-4-1.5-4-3"/></svg>'
+
+# HTML
+st.markdown(f"""
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet" />
+
+<!-- Render Breadcrumb -->
+<div class="breadcrumb-container">
+    <span class="bc-menu">{menu_category.title()}</span>
+    <span class="bc-separator"><i class="fa-solid fa-chevron-right"></i></span>
+    <span class="bc-submenu">{page_title}</span>
+</div>
+
+<!-- Render Welcome Banner -->
+<div class="welcome-banner">
+    <div class="welcome-logo-container">
+        {logo_html}
+    </div>
+    <div class="welcome-text">
+        <div class="welcome-title">Kelola {page_title}</div>
+        <div class="welcome-subtitle">Kelola data {page_title.lower()} dari setiap wilayah kecamatan guna memastikan keakuratan analisis klasterisasi dan prediksi hasil tani.</div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+# ==========================================
+# DATABASE FETCH & PROSES DATA
+# ==========================================
+df_panen = pd.DataFrame()
+try:
+    conn = st.connection("mysql", type="sql")
+    query_table = """
+        SELECT 
+            dp.id, dp.kecamatan_id, dp.komoditas_id, dp.tahun as tahun_id, 
+            dp.luas_panen, dp.jumlah_produksi,
+            k.nama as nama_kecamatan,
+            kom.nama as nama_komoditas,
+            p.tahun as label_tahun,
+            p.status_data
+        FROM tb_data_panen dp
+        LEFT JOIN tb_kecamatan k ON dp.kecamatan_id = k.id
+        LEFT JOIN tb_komoditas kom ON dp.komoditas_id = kom.id
+        LEFT JOIN tb_periode_publikasi p ON dp.tahun = p.id
+        WHERE dp.is_banned = 0
+    """
+    df_panen = conn.query(query_table, ttl=0)
+except Exception as e:
+    st.error(f"Terjadi kesalahan koneksi/query: {e}")
+
+# Formatting helper
+def format_angka(angka, fallback="-"):
+    if pd.isna(angka) or angka is None: 
+        return fallback
+    try:
+        angka_float = float(angka)
+        if angka_float.is_integer():
+            return f"{int(angka_float):,}".replace(",", ".")
+        else:
+            return f"{angka_float:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    except:
+        return fallback
+
+# ==========================================
+# TOOLBAR FILTER (Di Atas Card)
+# ==========================================
+st.markdown('<div class="filter-wrapper">', unsafe_allow_html=True)
+cf1, cf2, cf3, cf4 = st.columns(4)
+
+list_tahun = sorted(df_panen['label_tahun'].dropna().unique().astype(str).tolist(), reverse=True) if not df_panen.empty else []
+list_komoditas = sorted(df_panen['nama_komoditas'].dropna().unique().tolist()) if not df_panen.empty else []
+list_kecamatan = sorted(df_panen['nama_kecamatan'].dropna().unique().tolist()) if not df_panen.empty else []
+
+with cf1: filter_tahun = st.selectbox("Tahun", ["Semua Tahun"] + list_tahun)
+with cf2: filter_komoditas = st.selectbox("Komoditas", ["Semua Komoditas"] + list_komoditas)
+with cf3: filter_kecamatan = st.selectbox("Kecamatan", ["Semua Kecamatan"] + list_kecamatan)
+with cf4:
+    try: search_query = st_keyup("Cari Data...", placeholder="Ketik kata kunci...", label_visibility="visible", key="search_panen")
+    except NameError: search_query = st.text_input("Cari Data...", placeholder="Ketik lalu Enter...", label_visibility="visible")
+st.markdown('</div>', unsafe_allow_html=True)
+
+# Aplikasikan Filter
+df_filtered = df_panen.copy()
+if not df_filtered.empty:
+    if filter_tahun != "Semua Tahun":
+        df_filtered = df_filtered[df_filtered['label_tahun'].astype(str) == filter_tahun]
+    if filter_komoditas != "Semua Komoditas":
+        df_filtered = df_filtered[df_filtered['nama_komoditas'] == filter_komoditas]
+    if filter_kecamatan != "Semua Kecamatan":
+        df_filtered = df_filtered[df_filtered['nama_kecamatan'] == filter_kecamatan]
+    if search_query:
+        # Search di beberapa kolom
+        mask = (
+            df_filtered['nama_kecamatan'].str.contains(search_query, case=False, na=False) |
+            df_filtered['nama_komoditas'].str.contains(search_query, case=False, na=False)
+        )
+        df_filtered = df_filtered[mask]
+
+# Hitung Statistik (Meniru Card di Gambar)
+total_wilayah = len(df_filtered['kecamatan_id'].unique()) if not df_filtered.empty else 0
+data_lengkap = len(df_filtered[df_filtered['status_data'].str.lower() == 'lengkap']['kecamatan_id'].unique()) if not df_filtered.empty and 'status_data' in df_filtered.columns else 0
+data_draft = len(df_filtered[df_filtered['status_data'].str.lower() == 'draft']['kecamatan_id'].unique()) if not df_filtered.empty and 'status_data' in df_filtered.columns else 0
+total_record = len(df_filtered)
+
+pct_lengkap = (data_lengkap / total_wilayah * 100) if total_wilayah > 0 else 0
+pct_draft = (data_draft / total_wilayah * 100) if total_wilayah > 0 else 0
+
+st.markdown(f"""
+<div class="stats-container">
+    <div class="stat-card card-green">
+        <div class="stat-icon icon-total"><i class="fa-solid fa-city"></i></div>
+        <div class="stat-info"><span class="stat-title">Kecamatan Tersurvei</span>
+            <div class="stat-value-group"><span class="stat-value">{total_wilayah}</span><span class="stat-unit">Wilayah</span></div>
+        </div>
+    </div>
+    <div class="stat-card card-blue">
+        <div class="stat-icon icon-rata"><i class="fa-solid fa-check-circle"></i></div>
+        <div class="stat-info"><span class="stat-title">Data Lengkap</span>
+            <div class="stat-value-group"><span class="stat-value">{data_lengkap}</span><span class="stat-unit">Kec ({pct_lengkap:.1f}%)</span></div>
+        </div>
+    </div>
+    <div class="stat-card card-orange">
+        <div class="stat-icon icon-min"><i class="fa-solid fa-file-signature"></i></div>
+        <div class="stat-info"><span class="stat-title">Status Draft</span>
+            <div class="stat-value-group"><span class="stat-value">{data_draft}</span><span class="stat-unit">Kec ({pct_draft:.1f}%)</span></div>
+        </div>
+    </div>
+    <div class="stat-card card-purple">
+        <div class="stat-icon icon-max"><i class="fa-solid fa-database"></i></div>
+        <div class="stat-info"><span class="stat-title">Total Record</span>
+            <div class="stat-value-group"><span class="stat-value">{format_angka(total_record, "0")}</span><span class="stat-unit">Baris Data</span></div>
+        </div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+# ==========================================
+# CARD UTAMA (Tabel Data)
+# ==========================================
+with st.container():
+    st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
+    
+    # Aksi Kanan Atas Tabel (Tambah & Export)
+    c_space, c_add, c_exp = st.columns([6, 1.2, 1.2], vertical_alignment="bottom")
+    with c_add:
+        st.markdown('<span class="btn-tambah-marker"></span>', unsafe_allow_html=True)
+        if st.button("Tambah", use_container_width=True, type="primary", icon=":material/add:"):
+            modal_tambah()
+            
+    with c_exp:
+        st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
+        if not df_filtered.empty:
+            if st.button("Export", use_container_width=True, icon=":material/download:"):
+                df_export = df_filtered[['nama_kecamatan', 'nama_komoditas', 'label_tahun', 'luas_panen', 'jumlah_produksi']].copy()
+                df_export.columns = ['Kecamatan', 'Komoditas', 'Tahun', 'Luas Panen (Ha)', 'Produksi (Ton)']
+                df_export.index = range(1, len(df_export) + 1)
+                modal_export(df_export, page_title)
+        else:
+            st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
+
+    # --- SETUP PAGINATION ---
+    pageSize = 10  
+    total_data_tampil = len(df_filtered)
+    if total_data_tampil > 0:
+        import math
+        total_pages = math.ceil(total_data_tampil / pageSize)
+        if "page_panen" not in st.session_state: st.session_state.page_panen = 1
+        if st.session_state.page_panen > total_pages: st.session_state.page_panen = 1
+            
+        start_idx = (st.session_state.page_panen - 1) * pageSize
+        end_idx = min(start_idx + pageSize, total_data_tampil)
+        df_paged = df_filtered.reset_index(drop=True).iloc[start_idx:end_idx]
+        nomor_urut = start_idx + 1
+    else:
+        df_paged = pd.DataFrame()
+        total_pages = 1
+        nomor_urut = 1
+
+    # ==========================================
+    # STRUKTUR TABEL PANEN
+    # ==========================================
+    if "expanded_row_panen" not in st.session_state: st.session_state.expanded_row_panen = None
+
+    with st.container():
+        st.markdown('<span class="table-wrapper-marker" style="display:none;"></span>', unsafe_allow_html=True)
+        
+        # --- HEADER TABEL (8 Kolom) ---
+        # Grid Ratio: No, Kec, Komoditas, Thn, Luas, Produksi, Status, Aksi
+        hc_ratios = [0.4, 1.8, 1.5, 0.8, 1.2, 1.2, 1.1, 1.3]
+        hc = st.columns(hc_ratios)
+        
+        hc[0].markdown("<div class='header-text center table-header-marker'>No.</div>", unsafe_allow_html=True)        
+        hc[1].markdown("<div class='header-text'>Kecamatan</div>", unsafe_allow_html=True)
+        hc[2].markdown("<div class='header-text'>Komoditas</div>", unsafe_allow_html=True)
+        hc[3].markdown("<div class='header-text center'>Tahun</div>", unsafe_allow_html=True)
+        hc[4].markdown("<div class='header-text right'>Luas (Ha)</div>", unsafe_allow_html=True)
+        hc[5].markdown("<div class='header-text right'>Prod (Ton)</div>", unsafe_allow_html=True)
+        hc[6].markdown("<div class='header-text center'>Status</div>", unsafe_allow_html=True)
+        hc[7].markdown("<div class='header-text center'>Aksi</div>", unsafe_allow_html=True)
+
+        # --- ISI TABEL ---
+        if not df_paged.empty:
+            jumlah_baris = len(df_paged)
+            iterasi = 0 
+            
+            for _, row in df_paged.iterrows():
+                is_expanded = (st.session_state.expanded_row_panen == row['id'])
+                c = st.columns(hc_ratios)
+                
+                kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) else ""
+                kelas_expanded = "row-expanded" if is_expanded else ""
+                
+                # Setup Badge Status (Meniru Gambar)
+                status_val = str(row['status_data']).lower() if pd.notna(row['status_data']) else 'draft'
+                if status_val == 'lengkap':
+                    badge = '<span class="status-badge badge-lengkap"><i class="fa-solid fa-check"></i> Lengkap</span>'
+                elif status_val == 'belum lengkap':
+                    badge = '<span class="status-badge badge-belum"><i class="fa-solid fa-circle-exclamation"></i> Belum Lengkap</span>'
+                else:
+                    badge = '<span class="status-badge badge-draft"><i class="fa-regular fa-clock"></i> Draft</span>'
+
+                c[0].markdown(f"<div class='row-text center table-row-marker {kelas_akhir} {kelas_expanded}'>{nomor_urut}</div>", unsafe_allow_html=True)                
+                c[1].markdown(f"<div class='row-text bold'>{row['nama_kecamatan']}</div>", unsafe_allow_html=True)
+                c[2].markdown(f"<div class='row-text'>{row['nama_komoditas']}</div>", unsafe_allow_html=True)
+                c[3].markdown(f"<div class='row-text center'>{int(row['label_tahun']) if pd.notna(row['label_tahun']) else '-'}</div>", unsafe_allow_html=True)
+                c[4].markdown(f"<div class='row-text right'>{format_angka(row['luas_panen'])}</div>", unsafe_allow_html=True)
+                c[5].markdown(f"<div class='row-text right'>{format_angka(row['jumlah_produksi'])}</div>", unsafe_allow_html=True)
+                c[6].markdown(f"<div class='row-text center'>{badge}</div>", unsafe_allow_html=True)
+
+                with c[7]:
+                    b1, b2, b3 = st.columns([1, 1, 1])
+                    with b1:
+                        st.markdown('<span class="btn-edit-marker-desktop" style="display:none;"></span>', unsafe_allow_html=True)
+                        if st.button("Edit", icon=":material/edit:", key=f"edit_d_{row['id']}", help="Edit Data"):
+                            modal_edit(row['id'], row['kecamatan_id'], row['komoditas_id'], row['tahun_id'], row['luas_panen'], row['jumlah_produksi'])
+                    with b2:
+                        st.markdown('<span class="btn-delete-marker-desktop" style="display:none;"></span>', unsafe_allow_html=True)
+                        if st.button("Hapus", icon=":material/delete:", key=f"del_d_{row['id']}", help="Hapus Data"):
+                            modal_hapus(row['id'])
+                    with b3:
+                        st.markdown('<span class="btn-expand-marker" style="display:none;"></span>', unsafe_allow_html=True)
+                        icon_arah = ":material/keyboard_arrow_up:" if is_expanded else ":material/keyboard_arrow_down:"
+                        if st.button("", icon=icon_arah, key=f"exp_{row['id']}"):
+                            st.session_state.expanded_row_panen = None if is_expanded else row['id']
+                            st.rerun()
+
+                # --- PANEL EXPANDED KHUSUS MOBILE ---
+                if is_expanded:
+                    with st.container():
+                        st.markdown('<span class="mobile-action-marker" style="display:none;"></span>', unsafe_allow_html=True)
+                        st.markdown(f"""
+                        <div style="padding: 0 16px 12px 16px; font-size: 13px; color: #475569; border-bottom: 1px solid #e2e8f0; margin-bottom: 8px;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Tahun:</span> <strong>{row['label_tahun']}</strong></div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Luas Panen:</span> <strong>{format_angka(row['luas_panen'])} Ha</strong></div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Produksi:</span> <strong>{format_angka(row['jumlah_produksi'])} Ton</strong></div>
+                            <div style="display:flex; justify-content:space-between;"><span>Status:</span> {badge}</div>
+                        </div>
+                        """, unsafe_allow_html=True)
+                        
+                        m1, m2 = st.columns(2)
+                        with m1:
+                            st.markdown('<span class="btn-edit-marker-mobile" style="display:none;"></span>', unsafe_allow_html=True)
+                            if st.button("Edit", icon=":material/edit:", key=f"edit_m_{row['id']}"):
+                                modal_edit(row['id'], row['kecamatan_id'], row['komoditas_id'], row['tahun_id'], row['luas_panen'], row['jumlah_produksi'])
+                        with m2:
+                            st.markdown('<span class="btn-delete-marker-mobile" style="display:none;"></span>', unsafe_allow_html=True)
+                            if st.button("Hapus", icon=":material/delete:", key=f"del_m_{row['id']}"):
+                                modal_hapus(row['id'])
+                            
+                iterasi += 1
+                nomor_urut += 1
+        else:
+            st.markdown("<div style='padding: 20px; text-align: center; color: #64748b;'>", unsafe_allow_html=True)
+            st.info('Belum ada data panen atau data tidak ditemukan.')
+            st.markdown("</div>", unsafe_allow_html=True)
+            
+    # --- FOOTER & KONTROL PAGINATION ---
+    col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
+    with col_info:
+        if total_data_tampil > 0:
+            st.markdown(f'<div class="footer-info-text">Menampilkan {start_idx + 1} - {end_idx} dari {total_data_tampil} data</div>', unsafe_allow_html=True)
+            
+    with col_pag:
+        if total_pages > 1:
+            st.markdown('<span class="pagination-marker" style="display:none;"></span>', unsafe_allow_html=True)
+            max_visible = 3
+            
+            if total_pages <= max_visible:
+                start_page, end_page = 1, total_pages
+            else:
+                if st.session_state.page_panen <= 2:
+                    start_page, end_page = 1, 3
+                elif st.session_state.page_panen >= total_pages - 1:
+                    start_page, end_page = total_pages - 2, total_pages
+                else:
+                    start_page, end_page = st.session_state.page_panen - 1, st.session_state.page_panen + 1
+            
+            visible_pages = list(range(start_page, end_page + 1))
+            p_cols = st.columns(len(visible_pages) + 2)
+            
+            with p_cols[0]:
+                if st.button("❮", key="prev_page", disabled=(st.session_state.page_panen == 1)):
+                    st.session_state.page_panen -= 1
+                    st.rerun()
+            
+            for idx, i in enumerate(visible_pages):
+                with p_cols[idx + 1]:
+                    btn_type = "primary" if (i == st.session_state.page_panen) else "secondary"
+                    if st.button(str(i), key=f"page_{i}", type=btn_type):
+                        st.session_state.page_panen = i
+                        st.rerun()
+                        
+            with p_cols[-1]:
+                if st.button("❯", key="next_page", disabled=(st.session_state.page_panen == total_pages)):
+                    st.session_state.page_panen += 1
+                    st.rerun()
