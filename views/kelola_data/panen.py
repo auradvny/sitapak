@@ -30,7 +30,9 @@ def modal_tambah():
 
     kec_id = st.selectbox("Kecamatan", options=df_kec['id'].tolist(), format_func=lambda x: df_kec[df_kec['id']==x]['nama'].values[0] if not df_kec.empty else x)
     kom_id = st.selectbox("Komoditas", options=df_kom['id'].tolist(), format_func=lambda x: df_kom[df_kom['id']==x]['nama'].values[0] if not df_kom.empty else x)
-    tahun_id = st.selectbox("Tahun Publikasi", options=df_per['id'].tolist(), format_func=lambda x: df_per[df_per['id']==x]['tahun'].values[0] if not df_per.empty else x)
+    
+    # Perbaikan: Langsung gunakan nilai tahunnya (bukan ID)
+    tahun_val = st.selectbox("Tahun Publikasi", options=df_per['tahun'].tolist())
     
     luas_panen = st.number_input("Luas Panen (Ha)", min_value=0.0, step=0.1)
     jml_produksi = st.number_input("Jumlah Produksi (Ton)", min_value=0.0, step=0.1)
@@ -42,7 +44,7 @@ def modal_tambah():
                 with conn.session as s:
                     s.execute(
                         text("INSERT INTO tb_data_panen (kecamatan_id, komoditas_id, tahun, luas_panen, jumlah_produksi, is_banned) VALUES (:kec, :kom, :thn, :luas, :prod, 0)"),
-                        {"kec": kec_id, "kom": kom_id, "thn": tahun_id, "luas": luas_panen, "prod": jml_produksi}
+                        {"kec": kec_id, "kom": kom_id, "thn": tahun_val, "luas": luas_panen, "prod": jml_produksi}
                     )
                     s.commit()
                 st.success("Data berhasil ditambahkan!")
@@ -62,11 +64,15 @@ def modal_edit(id_panen, kec_awal, kom_awal, tahun_awal, luas_awal, prod_awal):
 
     idx_kec = df_kec.index[df_kec['id'] == kec_awal].tolist()[0] if kec_awal in df_kec['id'].values else 0
     idx_kom = df_kom.index[df_kom['id'] == kom_awal].tolist()[0] if kom_awal in df_kom['id'].values else 0
-    idx_thn = df_per.index[df_per['id'] == tahun_awal].tolist()[0] if tahun_awal in df_per['id'].values else 0
+    
+    # Perbaikan: Mencari index berdasarkan nilai tahun
+    idx_thn = df_per.index[df_per['tahun'] == tahun_awal].tolist()[0] if tahun_awal in df_per['tahun'].values else 0
 
     kec_id = st.selectbox("Kecamatan", options=df_kec['id'].tolist(), index=idx_kec, format_func=lambda x: df_kec[df_kec['id']==x]['nama'].values[0])
     kom_id = st.selectbox("Komoditas", options=df_kom['id'].tolist(), index=idx_kom, format_func=lambda x: df_kom[df_kom['id']==x]['nama'].values[0])
-    tahun_id = st.selectbox("Tahun Publikasi", options=df_per['id'].tolist(), index=idx_thn, format_func=lambda x: df_per[df_per['id']==x]['tahun'].values[0])
+    
+    # Perbaikan: Langsung gunakan nilai tahunnya (bukan ID)
+    tahun_val = st.selectbox("Tahun Publikasi", options=df_per['tahun'].tolist(), index=idx_thn)
     
     luas_panen = st.number_input("Luas Panen (Ha)", value=float(luas_awal) if pd.notna(luas_awal) else 0.0, min_value=0.0, step=0.1)
     jml_produksi = st.number_input("Jumlah Produksi (Ton)", value=float(prod_awal) if pd.notna(prod_awal) else 0.0, min_value=0.0, step=0.1)
@@ -78,7 +84,7 @@ def modal_edit(id_panen, kec_awal, kom_awal, tahun_awal, luas_awal, prod_awal):
                 with conn.session as s:
                     s.execute(
                         text("UPDATE tb_data_panen SET kecamatan_id=:kec, komoditas_id=:kom, tahun=:thn, luas_panen=:luas, jumlah_produksi=:prod WHERE id=:id"),
-                        {"kec": kec_id, "kom": kom_id, "thn": tahun_id, "luas": luas_panen, "prod": jml_produksi, "id": int(id_panen)}
+                        {"kec": kec_id, "kom": kom_id, "thn": tahun_val, "luas": luas_panen, "prod": jml_produksi, "id": int(id_panen)}
                     )
                     s.commit()
                 st.success("Data berhasil diupdate!")
@@ -253,6 +259,10 @@ with st.container():
 # ==========================================
 df_panen = pd.DataFrame()
 try:
+    # Perbaikan: 
+    # 1. Mengubah LEFT JOIN menjadi JOIN agar data yang direferensikan wajib ada dan aktif
+    # 2. Menambahkan AND is_banned = 0 di setiap JOIN agar data yang dibanned otomatis terfilter
+    # 3. Mengubah relasi tahun menjadi dp.tahun = p.tahun
     query_table = """
         SELECT 
             dp.id, dp.kecamatan_id, dp.komoditas_id, dp.tahun as tahun_id, 
@@ -260,9 +270,9 @@ try:
             k.nama as nama_kecamatan, kom.nama as nama_komoditas,
             p.tahun as label_tahun, p.status_data
         FROM tb_data_panen dp
-        LEFT JOIN tb_kecamatan k ON dp.kecamatan_id = k.id
-        LEFT JOIN tb_komoditas kom ON dp.komoditas_id = kom.id
-        LEFT JOIN tb_periode_publikasi p ON dp.tahun = p.id
+        JOIN tb_kecamatan k ON dp.kecamatan_id = k.id AND k.is_banned = 0
+        JOIN tb_komoditas kom ON dp.komoditas_id = kom.id AND kom.is_banned = 0
+        JOIN tb_periode_publikasi p ON dp.tahun = p.tahun AND p.is_banned = 0
         WHERE dp.is_banned = 0
     """
     df_panen = conn.query(query_table, ttl=0)
@@ -280,7 +290,7 @@ def format_angka(angka, fallback="-"):
 df_filtered_year = df_panen.copy()
 if not df_filtered_year.empty and selected_tahun != "Semua Tahun":
     df_filtered_year = df_filtered_year[df_filtered_year['label_tahun'].astype(str) == selected_tahun]
-
+    
 # ==========================================
 # STATISTIC CARDS
 # ==========================================
@@ -303,8 +313,20 @@ else:
     target_footer = f"{total_kec} Kecamatan &times; {total_kom} Komoditas"
     target_desc = "Total kombinasi wilayah dan komoditas"
 
-data_lengkap = len(df_filtered_year[df_filtered_year['status_data'].str.lower() == 'lengkap']) if not df_filtered_year.empty and 'status_data' in df_filtered_year.columns else 0
+# Menghitung Data Lengkap aktual berdasarkan isian luas_panen dan jumlah_produksi
+data_lengkap = 0
+if not df_filtered_year.empty:
+    # Memeriksa apakah kolom tidak null/NaN dan bukan string kosong
+    mask_lengkap = (
+        pd.notna(df_filtered_year['luas_panen']) & (df_filtered_year['luas_panen'] != "") &
+        pd.notna(df_filtered_year['jumlah_produksi']) & (df_filtered_year['jumlah_produksi'] != "")
+    )
+    data_lengkap = len(df_filtered_year[mask_lengkap])
+
+# Menghitung sisa data yang belum lengkap dari Target Ideal
 data_belum_lengkap = target_record - data_lengkap
+if data_belum_lengkap < 0: 
+    data_belum_lengkap = 0 # Mencegah nilai minus jika ada data duplikat yang melebihi target
 
 pct_lengkap = (data_lengkap / target_record * 100) if target_record > 0 else 0
 pct_belum = (data_belum_lengkap / target_record * 100) if target_record > 0 else 0
@@ -330,7 +352,7 @@ st.markdown(f"""
             <div class="n-text-wrapper">
                 <div class="n-title">Data Lengkap</div>
                 <div class="n-value">{data_lengkap}</div>
-                <div class="n-desc">Luas panen dan produksi terisi penuh (Siap Analisis)</div>
+                <div class="n-desc">Luas panen dan produksi terisi (Siap Analisis)</div>
             </div>
         </div>
         <div class="n-card-footer green-footer">
@@ -343,7 +365,7 @@ st.markdown(f"""
             <div class="n-text-wrapper">
                 <div class="n-title">Data Belum Lengkap</div>
                 <div class="n-value">{data_belum_lengkap}</div>
-                <div class="n-desc">Terdapat nilai 0 atau kosong yang perlu divalidasi</div>
+                <div class="n-desc">Kombinasi data yang masih kosong/belum diinput</div>
             </div>
         </div>
         <div class="n-card-footer red-footer">
