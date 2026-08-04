@@ -1,3 +1,4 @@
+# komoditas.py
 import streamlit as st
 import pandas as pd
 import os
@@ -37,24 +38,40 @@ def modal_tambah():
     nama_baru = st.text_input("Nama Komoditas")
     deskripsi_baru = st.text_area("Deskripsi Singkat")
     
+    pesan_notif = st.empty()
+    
     c1, c2 = st.columns(2)
     with c1:
         if st.button("Simpan Data", use_container_width=True, type="primary", icon=":material/save:"):
-            if nama_baru.strip() == "":
-                st.error("Nama komoditas tidak boleh kosong!")
+            nama_bersih = nama_baru.strip()
+            
+            if nama_bersih == "":
+                pesan_notif.error("Nama komoditas tidak boleh kosong!")
             else:
                 try:
                     conn = st.connection("mysql", type="sql")
                     with conn.session as s:
-                        s.execute(
-                            text("INSERT INTO tb_komoditas (kategori_id, nama, deskripsi, is_banned) VALUES (1, :nama, :desc, 0)"),
-                            {"nama": nama_baru, "desc": deskripsi_baru if deskripsi_baru.strip() != "" else None}
-                        )
-                        s.commit()
-                    st.success("Data berhasil ditambahkan!")
-                    st.rerun()
+                        cek_duplikat = s.execute(
+                            text("SELECT id FROM tb_komoditas WHERE LOWER(nama) = LOWER(:nama) LIMIT 1"),
+                            {"nama": nama_bersih}
+                        ).fetchone()
+                        
+                        if cek_duplikat:
+                            pesan_notif.warning(f"Komoditas '{nama_bersih}' sudah terdaftar di database!")
+                        else:
+                            s.execute(
+                                text("INSERT INTO tb_komoditas (kategori_id, nama, deskripsi, is_banned) VALUES (1, :nama, :desc, 0)"),
+                                {"nama": nama_bersih, "desc": deskripsi_baru if deskripsi_baru.strip() != "" else None}
+                            )
+                            s.commit()
+                            pesan_notif.success("Data berhasil ditambahkan!")
+                            st.rerun()
                 except Exception as e:
-                    st.error(f"Gagal menyimpan data: {e}")
+                    error_str = str(e).lower()
+                    if "duplicate" in error_str or "1062" in error_str:
+                        pesan_notif.warning(f"Komoditas '{nama_bersih}' sudah terdaftar di database!")
+                    else:
+                        pesan_notif.error(f"Gagal menyimpan data: {e}")
     with c2:
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
@@ -62,32 +79,47 @@ def modal_tambah():
 @st.dialog("Edit Data Komoditas")
 def modal_edit(id_kom, nama_lama, deskripsi_lama):
     nama_edit = st.text_input("Nama Komoditas", value=nama_lama)
-    
     nilai_awal_deskripsi = format_deskripsi_value(deskripsi_lama)
     deskripsi_edit = st.text_area("Deskripsi Singkat", value=nilai_awal_deskripsi)
+    
+    pesan_notif = st.empty()
     
     c1, c2 = st.columns(2)
     with c1:
         if st.button("Update Data", use_container_width=True, type="primary", icon=":material/update:"):
-            if nama_edit.strip() == "":
-                st.error("Nama komoditas tidak boleh kosong!")
+            nama_bersih = nama_edit.strip()
+            
+            if nama_bersih == "":
+                pesan_notif.error("Nama komoditas tidak boleh kosong!")
             else:
                 try:
                     conn = st.connection("mysql", type="sql")
                     with conn.session as s:
-                        s.execute(
-                            text("UPDATE tb_komoditas SET nama=:nama, deskripsi=:desc WHERE id=:id"),
-                            {
-                                "nama": nama_edit, 
-                                "desc": deskripsi_edit if deskripsi_edit.strip() != "" else None, 
-                                "id": int(id_kom)
-                            }
-                        )
-                        s.commit()
-                    st.success("Data berhasil diupdate!")
-                    st.rerun()
+                        cek_duplikat = s.execute(
+                            text("SELECT id FROM tb_komoditas WHERE LOWER(nama) = LOWER(:nama) AND id != :id LIMIT 1"),
+                            {"nama": nama_bersih, "id": int(id_kom)}
+                        ).fetchone()
+                        
+                        if cek_duplikat:
+                            pesan_notif.warning(f"Komoditas '{nama_bersih}' sudah terdaftar pada data lain!")
+                        else:
+                            s.execute(
+                                text("UPDATE tb_komoditas SET nama=:nama, deskripsi=:desc WHERE id=:id"),
+                                {
+                                    "nama": nama_bersih, 
+                                    "desc": deskripsi_edit if deskripsi_edit.strip() != "" else None, 
+                                    "id": int(id_kom)
+                                }
+                            )
+                            s.commit()
+                            pesan_notif.success("Data berhasil diupdate!")
+                            st.rerun()
                 except Exception as e:
-                    st.error(f"Gagal mengupdate data: {e}")
+                    error_str = str(e).lower()
+                    if "duplicate" in error_str or "1062" in error_str:
+                        pesan_notif.warning(f"Komoditas '{nama_bersih}' sudah terdaftar pada data lain!")
+                    else:
+                        pesan_notif.error(f"Gagal mengupdate data: {e}")
     with c2:
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
@@ -332,6 +364,15 @@ try:
     conn = st.connection("mysql", type="sql")
     query_table = "SELECT id, nama, deskripsi FROM tb_komoditas WHERE is_banned = 0"
     df_komoditas = conn.query(query_table, ttl=0)
+    
+    # FORMATTING TEKS
+    if not df_komoditas.empty:
+        df_komoditas['nama'] = df_komoditas['nama'].str.title()
+        
+        df_komoditas['deskripsi'] = df_komoditas['deskripsi'].apply(
+            lambda x: str(x).strip()[0].upper() + str(x).strip()[1:] if pd.notna(x) and str(x).strip() != "" and str(x).lower() != "nan" else x
+        )
+        
 except Exception as e:
     st.error(f"Terjadi kesalahan koneksi/query: {e}")
 

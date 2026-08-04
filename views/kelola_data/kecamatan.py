@@ -27,24 +27,40 @@ def modal_tambah():
     nama_baru = st.text_input("Nama Kecamatan")
     ketinggian_baru = st.number_input("Ketinggian (mdpl)", value=None, min_value=0.0, step=1.0, placeholder="Kosongkan jika belum tahu")
     
+    pesan_notif = st.empty()
+    
     c1, c2 = st.columns(2)
     with c1:
         if st.button("Simpan Data", use_container_width=True, type="primary", icon=":material/save:"):
-            if nama_baru.strip() == "":
-                st.error("Nama kecamatan tidak boleh kosong!")
+            nama_bersih = nama_baru.strip()
+            
+            if nama_bersih == "":
+                pesan_notif.error("Nama kecamatan tidak boleh kosong!")
             else:
                 try:
                     conn = st.connection("mysql", type="sql")
                     with conn.session as s:
-                        s.execute(
-                            text("INSERT INTO tb_kecamatan (nama, ketinggian_mdpl, is_banned) VALUES (:nama, :ket, 0)"),
-                            {"nama": nama_baru, "ket": ketinggian_baru}
-                        )
-                        s.commit()
-                    st.success("Data berhasil ditambahkan!")
-                    st.rerun()
+                        cek_duplikat = s.execute(
+                            text("SELECT id FROM tb_kecamatan WHERE LOWER(nama) = LOWER(:nama) LIMIT 1"),
+                            {"nama": nama_bersih}
+                        ).fetchone()
+                        
+                        if cek_duplikat:
+                            pesan_notif.warning(f"Kecamatan '{nama_bersih}' sudah terdaftar di database!")
+                        else:
+                            s.execute(
+                                text("INSERT INTO tb_kecamatan (nama, ketinggian_mdpl, is_banned) VALUES (:nama, :ket, 0)"),
+                                {"nama": nama_bersih, "ket": ketinggian_baru}
+                            )
+                            s.commit()
+                            pesan_notif.success("Data berhasil ditambahkan!")
+                            st.rerun()
                 except Exception as e:
-                    st.error(f"Gagal menyimpan data: {e}")
+                    error_str = str(e).lower()
+                    if "duplicate" in error_str or "1062" in error_str:
+                        pesan_notif.warning(f"Kecamatan '{nama_bersih}' sudah terdaftar di database!")
+                    else:
+                        pesan_notif.error(f"Gagal menyimpan data: {e}")
     with c2:
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
@@ -56,24 +72,40 @@ def modal_edit(id_kec, nama_lama, ket_lama):
     
     ket_edit = st.number_input("Ketinggian (mdpl)", value=nilai_awal_ket, min_value=0.0, step=1.0, placeholder="Kosongkan jika belum tahu")
     
+    pesan_notif = st.empty()
+    
     c1, c2 = st.columns(2)
     with c1:
         if st.button("Update Data", use_container_width=True, type="primary", icon=":material/update:"):
-            if nama_edit.strip() == "":
-                st.error("Nama kecamatan tidak boleh kosong!")
+            nama_bersih = nama_edit.strip()
+            
+            if nama_bersih == "":
+                pesan_notif.error("Nama kecamatan tidak boleh kosong!")
             else:
                 try:
                     conn = st.connection("mysql", type="sql")
                     with conn.session as s:
-                        s.execute(
-                            text("UPDATE tb_kecamatan SET nama=:nama, ketinggian_mdpl=:ket WHERE id=:id"),
-                            {"nama": nama_edit, "ket": ket_edit, "id": int(id_kec)}
-                        )
-                        s.commit()
-                    st.success("Data berhasil diupdate!")
-                    st.rerun()
+                        cek_duplikat = s.execute(
+                            text("SELECT id FROM tb_kecamatan WHERE LOWER(nama) = LOWER(:nama) AND id != :id LIMIT 1"),
+                            {"nama": nama_bersih, "id": int(id_kec)}
+                        ).fetchone()
+                        
+                        if cek_duplikat:
+                            pesan_notif.warning(f"Kecamatan '{nama_bersih}' sudah terdaftar pada data lain!")
+                        else:
+                            s.execute(
+                                text("UPDATE tb_kecamatan SET nama=:nama, ketinggian_mdpl=:ket WHERE id=:id"),
+                                {"nama": nama_bersih, "ket": ket_edit, "id": int(id_kec)}
+                            )
+                            s.commit()
+                            pesan_notif.success("Data berhasil diupdate!")
+                            st.rerun()
                 except Exception as e:
-                    st.error(f"Gagal mengupdate data: {e}")
+                    error_str = str(e).lower()
+                    if "duplicate" in error_str or "1062" in error_str:
+                        pesan_notif.warning(f"Kecamatan '{nama_bersih}' sudah terdaftar pada data lain!")
+                    else:
+                        pesan_notif.error(f"Gagal mengupdate data: {e}")
     with c2:
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
@@ -286,6 +318,9 @@ try:
 
     query_table = "SELECT id, nama, ketinggian_mdpl FROM tb_kecamatan WHERE is_banned = 0"
     df_kecamatan = conn.query(query_table, ttl=0)
+    
+    if not df_kecamatan.empty:
+        df_kecamatan['nama'] = df_kecamatan['nama'].str.title()
 
 except Exception as e:
     st.error(f"Terjadi kesalahan koneksi/query: {e}")
