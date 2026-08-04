@@ -25,7 +25,6 @@ def format_deskripsi_ui(teks):
     return str(teks)
 
 def format_deskripsi_value(teks):
-    """Fungsi helper untuk mencegah nilai 'nan' muncul di text_area modal edit"""
     if pd.isna(teks) or teks is None or str(teks).lower() == "nan":
         return ""
     return str(teks)
@@ -47,7 +46,6 @@ def modal_tambah():
                 try:
                     conn = st.connection("mysql", type="sql")
                     with conn.session as s:
-                        # Menambahkan kategori_id = 1 agar insert tidak gagal
                         s.execute(
                             text("INSERT INTO tb_komoditas (kategori_id, nama, deskripsi, is_banned) VALUES (1, :nama, :desc, 0)"),
                             {"nama": nama_baru, "desc": deskripsi_baru if deskripsi_baru.strip() != "" else None}
@@ -146,7 +144,6 @@ def modal_export(df_export_data, page_title_val):
             worksheet.write(row_num + 4, 0, df_export_data.index[row_num], cell_format)
             worksheet.write(row_num + 4, 1, str(df_export_data.iloc[row_num, 0]), cell_format)
             
-            # Format deskripsi untuk Excel
             desc_excel = str(df_export_data.iloc[row_num, 1])
             if pd.isna(df_export_data.iloc[row_num, 1]) or desc_excel.lower() == 'nan' or desc_excel.strip() == "":
                 desc_excel = "-"
@@ -182,18 +179,67 @@ def modal_export(df_export_data, page_title_val):
     pdf.cell(50, 8, 'Nama Komoditas', border=1, fill=True, align='C')
     pdf.cell(125, 8, 'Deskripsi', border=1, fill=True, align='C', ln=1)
     
+    def hitung_baris(pdf_obj, text, width):
+        baris = 0
+        for paragraf in str(text).split('\n'):
+            words = paragraf.split(' ')
+            baris_paragraf = 1
+            baris_saat_ini = ""
+            for word in words:
+                if baris_saat_ini == "":
+                    baris_saat_ini = word
+                else:
+                    test_line = baris_saat_ini + " " + word
+                    if pdf_obj.get_string_width(test_line) > (width - 4): 
+                        baris_paragraf += 1
+                        baris_saat_ini = word
+                    else:
+                        baris_saat_ini = test_line
+            baris += baris_paragraf
+        return max(1, baris)
+
     # Isi Data Tabel
     pdf.set_font("Arial", size=10)
     for i in range(len(df_export_data)):
+        nama_val = str(df_export_data.iloc[i, 0])
         desc_val = str(df_export_data.iloc[i, 1])
+        
         if pd.isna(df_export_data.iloc[i, 1]) or desc_val.lower() == 'nan' or desc_val.strip() == "":
             desc_val = "-"
-        else:
-            desc_val = (desc_val[:90] + '...') if len(desc_val) > 90 else desc_val
+            
+        baris_nama = hitung_baris(pdf, nama_val, 50)
+        baris_desc = hitung_baris(pdf, desc_val, 125)
+        max_baris = max(baris_nama, baris_desc)
         
-        pdf.cell(15, 8, str(df_export_data.index[i]), border=1, align='C')
-        pdf.cell(50, 8, str(df_export_data.iloc[i, 0]), border=1)
-        pdf.cell(125, 8, desc_val, border=1, ln=1)
+        tinggi_baris = 6
+        tinggi_total = max_baris * tinggi_baris
+        
+        if pdf.get_y() + tinggi_total > 275:
+            pdf.add_page()
+            
+        pos_x = pdf.get_x()
+        pos_y = pdf.get_y()
+        
+        pdf.rect(pos_x, pos_y, 15, tinggi_total)
+        pdf.rect(pos_x + 15, pos_y, 50, tinggi_total)
+        pdf.rect(pos_x + 65, pos_y, 125, tinggi_total)
+        
+        pdf.set_xy(pos_x, pos_y)
+        pdf.cell(15, tinggi_total, str(df_export_data.index[i]), align='C')
+        
+        pdf.set_xy(pos_x + 15, pos_y)
+        if baris_nama > 1:
+            pdf.multi_cell(50, tinggi_baris, nama_val, align='L')
+        else:
+            pdf.cell(50, tinggi_total, nama_val, align='L')
+            
+        pdf.set_xy(pos_x + 65, pos_y)
+        if baris_desc > 1:
+            pdf.multi_cell(125, tinggi_baris, desc_val, align='L')
+        else:
+            pdf.cell(125, tinggi_total, desc_val, align='L')
+            
+        pdf.set_xy(pos_x, pos_y + tinggi_total)
         
     pdf_out = pdf.output(dest='S')
     pdf_bytes = pdf_out.encode('latin-1') if isinstance(pdf_out, str) else bytes(pdf_out)
@@ -290,7 +336,7 @@ except Exception as e:
     st.error(f"Terjadi kesalahan koneksi/query: {e}")
 
 # ==========================================
-# TAMPILAN TABEL & KONTROL
+# TABLE SECTION
 # ==========================================
 with st.container():
     st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
@@ -339,7 +385,7 @@ with st.container():
         else:
             st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
 
-    # --- SETUP PAGINATION ---
+    # --- PAGINATION ---
     pageSize = 10  
     total_data_tampil = len(df_filtered)
     total_data_sebenarnya = len(df_komoditas)
@@ -391,7 +437,7 @@ with st.container():
                 
                 c1, c2, c3, c4 = st.columns([0.35, 1.5, 2.9, 1.45])
                 
-                kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) and not is_expanded else ""
+                kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) else ""
                 kelas_expanded = "row-expanded" if is_expanded else ""
                 
                 desc_val = format_deskripsi_ui(row['deskripsi'])

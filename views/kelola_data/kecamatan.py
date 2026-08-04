@@ -254,7 +254,7 @@ st.markdown(f"""
     </div>
     <div class="welcome-text">
         <div class="welcome-title">Kelola {page_title}</div>
-        <div class="welcome-subtitle">Kelola data {page_title.lower()} yang digunakan sebagai referensi wilayah Kabupaten Banyumas.</div>
+        <div class="welcome-subtitle">Kelola data {page_title.lower()} di wilayah Kabupaten Banyumas. Data ini merupakan fondasi dalam pembagian zonasi produktivitas secara komputasi.</div>
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -447,7 +447,7 @@ with st.container():
                 
                 c1, c2, c3, c4 = st.columns([0.35, 2.7, 1.7, 1.45])
                 
-                kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) and not is_expanded else ""
+                kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) else ""
                 kelas_expanded = "row-expanded" if is_expanded else ""
                 
                 c1.markdown(f"<div class='row-text center table-row-marker {kelas_akhir} {kelas_expanded}'>{nomor_urut}</div>", unsafe_allow_html=True)                
