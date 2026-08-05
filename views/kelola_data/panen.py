@@ -1,4 +1,3 @@
-# panen.py
 import streamlit as st
 import pandas as pd
 import os
@@ -6,7 +5,6 @@ import io
 from sqlalchemy import text
 from datetime import datetime
 from components.styles import load_panen_css
-
 
 try:
     from st_keyup import st_keyup
@@ -259,10 +257,6 @@ with st.container():
 # ==========================================
 df_panen = pd.DataFrame()
 try:
-    # Perbaikan: 
-    # 1. Mengubah LEFT JOIN menjadi JOIN agar data yang direferensikan wajib ada dan aktif
-    # 2. Menambahkan AND is_banned = 0 di setiap JOIN agar data yang dibanned otomatis terfilter
-    # 3. Mengubah relasi tahun menjadi dp.tahun = p.tahun
     query_table = """
         SELECT 
             dp.id, dp.kecamatan_id, dp.komoditas_id, dp.tahun as tahun_id, 
@@ -303,7 +297,6 @@ except:
     total_kom = 6
     total_tahun = 1
 
-# Logika perhitungan target data berdasarkan filter tahun
 if selected_tahun == "Semua Tahun":
     target_record = int(total_kec * total_kom * total_tahun)
     target_footer = f"{total_kec} Kecamatan &times; {total_kom} Komoditas &times; {total_tahun} Tahun"
@@ -313,20 +306,17 @@ else:
     target_footer = f"{total_kec} Kecamatan &times; {total_kom} Komoditas"
     target_desc = "Total kombinasi wilayah dan komoditas"
 
-# Menghitung Data Lengkap aktual berdasarkan isian luas_panen dan jumlah_produksi
 data_lengkap = 0
 if not df_filtered_year.empty:
-    # Memeriksa apakah kolom tidak null/NaN dan bukan string kosong
     mask_lengkap = (
         pd.notna(df_filtered_year['luas_panen']) & (df_filtered_year['luas_panen'] != "") &
         pd.notna(df_filtered_year['jumlah_produksi']) & (df_filtered_year['jumlah_produksi'] != "")
     )
     data_lengkap = len(df_filtered_year[mask_lengkap])
 
-# Menghitung sisa data yang belum lengkap dari Target Ideal
 data_belum_lengkap = target_record - data_lengkap
 if data_belum_lengkap < 0: 
-    data_belum_lengkap = 0 # Mencegah nilai minus jika ada data duplikat yang melebihi target
+    data_belum_lengkap = 0
 
 pct_lengkap = (data_lengkap / target_record * 100) if target_record > 0 else 0
 pct_belum = (data_belum_lengkap / target_record * 100) if target_record > 0 else 0
@@ -381,34 +371,49 @@ st.markdown(f"""
 with st.container():
     st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
     
-    # Header Tabel & Action Buttons
-    c_title, c_space, c_add, c_exp = st.columns([4, 2, 1.5, 1.5], vertical_alignment="bottom")
+    c_title, c_space, c_add, c_exp = st.columns([4, 1, 1.2, 1.2], vertical_alignment="bottom")
     with c_title:
         st.markdown('<div class="table-title-container"><i class="fa-solid fa-table-list"></i> Data Hasil Panen</div>', unsafe_allow_html=True)
     with c_add:
         st.markdown('<span class="btn-tambah-marker"></span>', unsafe_allow_html=True)
-        if st.button("Tambah Data", use_container_width=True, type="primary", icon=":material/add:"):
+        if st.button("Tambah", use_container_width=True, type="primary", icon=":material/add:"):
             modal_tambah()
     with c_exp:
         st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
         if not df_filtered_year.empty:
-            if st.button("Export Excel", use_container_width=True, icon=":material/download:"):
+            if st.button("Export", use_container_width=True, icon=":material/download:"):
                 df_export = df_filtered_year[['nama_kecamatan', 'nama_komoditas', 'label_tahun', 'luas_panen', 'jumlah_produksi']].copy()
                 df_export.columns = ['Kecamatan', 'Komoditas', 'Tahun', 'Luas Panen (Ha)', 'Produksi (Ton)']
                 df_export.index = range(1, len(df_export) + 1)
                 modal_export(df_export, page_title)
         else:
-            st.button("Export Excel", disabled=True, use_container_width=True, icon=":material/download:")
+            st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
 
     # Table Filters
     st.markdown('<div class="table-filter-marker"></div>', unsafe_allow_html=True)
     cf1, cf2, cf3, cf4 = st.columns(4)
-    list_kecamatan = sorted(df_filtered_year['nama_kecamatan'].dropna().unique().tolist()) if not df_filtered_year.empty else []
-    list_komoditas = sorted(df_filtered_year['nama_komoditas'].dropna().unique().tolist()) if not df_filtered_year.empty else []
     
-    with cf1: filter_kecamatan = st.selectbox("Kecamatan", ["Semua Kecamatan"] + list_kecamatan)
+    # PERBAIKAN: Fetch data dropdown kecamatan dan komoditas dari database
+    try:
+        df_kecamatan = conn.query("SELECT nama FROM tb_kecamatan WHERE is_banned=0 ORDER BY nama ASC", ttl=0)
+        list_kecamatan = df_kecamatan['nama'].tolist() if not df_kecamatan.empty else []
+    except:
+        list_kecamatan = []
+        
+    try:
+        df_komoditas = conn.query("SELECT nama FROM tb_komoditas WHERE is_banned=0 ORDER BY nama ASC", ttl=0)
+        list_komoditas = df_komoditas['nama'].tolist() if not df_komoditas.empty else []
+    except:
+        list_komoditas = []
+    
+    with cf1: 
+        filter_kecamatan = st.selectbox("Kecamatan", ["Semua Kecamatan"] + list_kecamatan)
+        st.markdown('<span class="filter-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
+    
     with cf2: filter_komoditas = st.selectbox("Komoditas", ["Semua Komoditas"] + list_komoditas)
-    with cf3: filter_status = st.selectbox("Status", ["Semua Status", "Lengkap", "Belum Lengkap", "Draft"])
+    
+    # PERBAIKAN: Mengubah filter pilihan status menjadi Semua Status, Lengkap, dan Belum Lengkap
+    with cf3: filter_status = st.selectbox("Status", ["Semua Status", "Lengkap", "Belum Lengkap"])
     with cf4:
         try: search_query = st_keyup("Cari Data", placeholder="Ketik kata kunci...", label_visibility="visible", key="search_panen")
         except NameError: search_query = st.text_input("Cari Data", placeholder="Ketik lalu Enter...", label_visibility="visible")
@@ -493,23 +498,24 @@ with st.container():
                 with c[7]:
                     b1, b2, b3 = st.columns([1, 1, 1])
                     with b1:
-                        st.markdown('<span class="btn-edit-marker-desktop" style="display:none;"></span>', unsafe_allow_html=True)
+                        st.markdown('<span class="btn-edit-marker-desktop"></span>', unsafe_allow_html=True)
                         if st.button("Edit", icon=":material/edit:", key=f"edit_d_{row['id']}", help="Edit Data"):
                             modal_edit(row['id'], row['kecamatan_id'], row['komoditas_id'], row['tahun_id'], row['luas_panen'], row['jumlah_produksi'])
                     with b2:
-                        st.markdown('<span class="btn-delete-marker-desktop" style="display:none;"></span>', unsafe_allow_html=True)
+                        st.markdown('<span class="btn-delete-marker-desktop"></span>', unsafe_allow_html=True)
                         if st.button("Hapus", icon=":material/delete:", key=f"del_d_{row['id']}", help="Hapus Data"):
                             modal_hapus(row['id'])
                     with b3:
-                        st.markdown('<span class="btn-expand-marker" style="display:none;"></span>', unsafe_allow_html=True)
+                        st.markdown('<span class="btn-expand-marker"></span>', unsafe_allow_html=True)
                         icon_arah = ":material/keyboard_arrow_up:" if is_expanded else ":material/keyboard_arrow_down:"
                         if st.button("", icon=icon_arah, key=f"exp_{row['id']}"):
                             st.session_state.expanded_row_panen = None if is_expanded else row['id']
                             st.rerun()
 
+                # --- PANEL EXPANDED KHUSUS MOBILE ---
                 if is_expanded:
                     with st.container():
-                        st.markdown('<span class="mobile-action-marker" style="display:none;"></span>', unsafe_allow_html=True)
+                        st.markdown('<span class="mobile-action-marker"></span>', unsafe_allow_html=True)
                         st.markdown(f"""
                         <div style="padding: 0 16px 12px 16px; font-size: 13px; color: #475569; border-bottom: 1px solid #e2e8f0; margin-bottom: 8px;">
                             <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Tahun:</span> <strong>{row['label_tahun']}</strong></div>
@@ -520,11 +526,11 @@ with st.container():
                         """, unsafe_allow_html=True)
                         m1, m2 = st.columns(2)
                         with m1:
-                            st.markdown('<span class="btn-edit-marker-mobile" style="display:none;"></span>', unsafe_allow_html=True)
+                            st.markdown('<span class="btn-edit-marker-mobile"></span>', unsafe_allow_html=True)
                             if st.button("Edit", icon=":material/edit:", key=f"edit_m_{row['id']}"):
                                 modal_edit(row['id'], row['kecamatan_id'], row['komoditas_id'], row['tahun_id'], row['luas_panen'], row['jumlah_produksi'])
                         with m2:
-                            st.markdown('<span class="btn-delete-marker-mobile" style="display:none;"></span>', unsafe_allow_html=True)
+                            st.markdown('<span class="btn-delete-marker-mobile"></span>', unsafe_allow_html=True)
                             if st.button("Hapus", icon=":material/delete:", key=f"del_m_{row['id']}"):
                                 modal_hapus(row['id'])
                             
@@ -535,24 +541,37 @@ with st.container():
             st.info('Belum ada data panen atau data tidak ditemukan.')
             st.markdown("</div>", unsafe_allow_html=True)
             
+    # --- FOOTER & KONTROL PAGINATION ---
     col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
+    
     with col_info:
         if total_data_tampil > 0:
             st.markdown(f'<div class="footer-info-text">Menampilkan {start_idx + 1} - {end_idx} dari {total_data_tampil} data</div>', unsafe_allow_html=True)
             
     with col_pag:
         if total_pages > 1:
-            st.markdown('<span class="pagination-marker" style="display:none;"></span>', unsafe_allow_html=True)
+            st.markdown('<span class="pagination-marker"></span>', unsafe_allow_html=True)
+            
             max_visible = 3
+            
             if total_pages <= max_visible:
-                start_page, end_page = 1, total_pages
+                start_page = 1
+                end_page = total_pages
             else:
-                if st.session_state.page_panen <= 2: start_page, end_page = 1, 3
-                elif st.session_state.page_panen >= total_pages - 1: start_page, end_page = total_pages - 2, total_pages
-                else: start_page, end_page = st.session_state.page_panen - 1, st.session_state.page_panen + 1
+                if st.session_state.page_panen <= 2:
+                    start_page = 1
+                    end_page = 3
+                elif st.session_state.page_panen >= total_pages - 1:
+                    start_page = total_pages - 2
+                    end_page = total_pages
+                else:
+                    start_page = st.session_state.page_panen - 1
+                    end_page = st.session_state.page_panen + 1
             
             visible_pages = list(range(start_page, end_page + 1))
-            p_cols = st.columns(len(visible_pages) + 2)
+            total_columns = len(visible_pages) + 2
+            
+            p_cols = st.columns(total_columns)
             
             with p_cols[0]:
                 if st.button("❮", key="prev_page", disabled=(st.session_state.page_panen == 1)):
@@ -561,7 +580,8 @@ with st.container():
             
             for idx, i in enumerate(visible_pages):
                 with p_cols[idx + 1]:
-                    btn_type = "primary" if (i == st.session_state.page_panen) else "secondary"
+                    is_active = (i == st.session_state.page_panen)
+                    btn_type = "primary" if is_active else "secondary"
                     if st.button(str(i), key=f"page_{i}", type=btn_type):
                         st.session_state.page_panen = i
                         st.rerun()
