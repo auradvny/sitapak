@@ -183,7 +183,6 @@ div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-t
 
 .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
 .badge-lengkap { background-color: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
-.badge-draft { background-color: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
 .badge-belum { background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
 
 /* TOOLBAR BUTTONS INITIAL */
@@ -579,46 +578,49 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
 }
 
 @media screen and (max-width: 640px) {
-    /* --- LAYAR 640px: SUSUN VERTIKAL & KEMBALIKAN TOMBOL FULL WIDTH --- */
+    /* --- PERBAIKAN: SUSUN VERTIKAL DIPAKSA MENANG SPECIFICITY SAAT SIDEBAR TERBUKA --- */
     
-    /* Ubah horizontal row pembungkus menjadi vertical column */
-    div[data-testid="stHorizontalBlock"]:has(.btn-tambah-marker) {
+    div[data-testid="stHorizontalBlock"]:has(.btn-tambah-marker),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.btn-tambah-marker) {
         flex-direction: column !important;
         align-items: stretch !important;
-        gap: 10px !important; /* Jarak antara Tambah dan Export didekatkan */
+        gap: 10px !important; 
     }
     
-    /* Beri jarak antara judul tabel dengan tombol Tambah */
-    div[data-testid="stHorizontalBlock"]:has(.btn-tambah-marker) > div:nth-child(1) {
+    div[data-testid="stHorizontalBlock"]:has(.btn-tambah-marker) > div:nth-child(1),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.btn-tambah-marker) > div:nth-child(1) {
         margin-bottom: 12px !important; 
     }
 
-    /* Hilangkan spacer kosong (kolom ke-2) agar tidak menyebabkan ruang kosong berlebih */
-    div[data-testid="stHorizontalBlock"]:has(.btn-tambah-marker) > div:nth-child(2) {
+    div[data-testid="stHorizontalBlock"]:has(.btn-tambah-marker) > div:nth-child(2),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.btn-tambah-marker) > div:nth-child(2) {
         display: none !important;
     }
 
-    /* Pastikan lebar judul dan tombol merentang 100% full */
     div[data-testid="stHorizontalBlock"]:has(.btn-tambah-marker) > div:nth-child(1),
     div[data-testid="stHorizontalBlock"]:has(.btn-tambah-marker) > div:nth-child(3),
-    div[data-testid="stHorizontalBlock"]:has(.btn-tambah-marker) > div:nth-child(4) {
+    div[data-testid="stHorizontalBlock"]:has(.btn-tambah-marker) > div:nth-child(4),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.btn-tambah-marker) > div:nth-child(1),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.btn-tambah-marker) > div:nth-child(3),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.btn-tambah-marker) > div:nth-child(4) {
         width: 100% !important;
         flex: 1 1 auto !important;
         max-width: 100% !important;
     }
 
-    /* Turunkan posisi Y judul sedikit karena sudah pindah baris sendiri */
     .table-title-container { transform: translateY(0px); justify-content: flex-start; }
 
-    /* Munculkan kembali teks 'Tambah' dan 'Export' yang disembunyikan di 768px */
     div[data-testid="stColumn"]:has(.btn-tambah-marker) button div[data-testid="stMarkdownContainer"],
-    div[data-testid="stColumn"]:has(.btn-export-marker) button div[data-testid="stMarkdownContainer"] { 
+    div[data-testid="stColumn"]:has(.btn-export-marker) button div[data-testid="stMarkdownContainer"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-tambah-marker) button div[data-testid="stMarkdownContainer"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button div[data-testid="stMarkdownContainer"] { 
         display: block !important; 
     }
 
-    /* Kembalikan wujud dan dimensi tombol, hilangkan margin bawah bawaan */
     div[data-testid="stColumn"]:has(.btn-tambah-marker) button,
-    div[data-testid="stColumn"]:has(.btn-export-marker) button {
+    div[data-testid="stColumn"]:has(.btn-export-marker) button,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-tambah-marker) button,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button {
         width: 100% !important;
         height: 42px !important;
         min-height: 42px !important;
@@ -626,26 +628,24 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
         display: flex !important;
         justify-content: center !important;
         align-items: center !important;
-        margin-bottom: 0px !important; /* Menghilangkan gap luas di bawah tombol Export */
+        margin-bottom: 0px !important; 
     }
 
-    /* Kembalikan celah 8px antara icon dan teks */
     div[data-testid="stColumn"]:has(.btn-tambah-marker) button span[data-has-shortcut="false"],
-    div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"] {
+    div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-tambah-marker) button span[data-has-shortcut="false"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"] {
         gap: 8px !important;
     }
     
-    /* Sembunyikan kontainer marker bawaan agar tidak menyumbang ruang kosong (gap) tambahan */
     div[data-testid="stElementContainer"]:has(.table-filter-marker) {
         display: none !important;
     }
 
-    /* Tarik kontainer filter ke atas agar merapat dengan tombol Export */
     div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) {
-        margin-top: 0px !important; /* Disesuaikan agar pas di bawah tombol yang vertikal */
+        margin-top: 0px !important; 
     }
 
-    /* FOOTER */
     .footer-info-text { 
         justify-content: center !important; 
         text-align: center !important; 

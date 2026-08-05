@@ -29,7 +29,6 @@ def modal_tambah():
     kec_id = st.selectbox("Kecamatan", options=df_kec['id'].tolist(), format_func=lambda x: df_kec[df_kec['id']==x]['nama'].values[0] if not df_kec.empty else x)
     kom_id = st.selectbox("Komoditas", options=df_kom['id'].tolist(), format_func=lambda x: df_kom[df_kom['id']==x]['nama'].values[0] if not df_kom.empty else x)
     
-    # Perbaikan: Langsung gunakan nilai tahunnya (bukan ID)
     tahun_val = st.selectbox("Tahun Publikasi", options=df_per['tahun'].tolist())
     
     luas_panen = st.number_input("Luas Panen (Ha)", min_value=0.0, step=0.1)
@@ -63,13 +62,11 @@ def modal_edit(id_panen, kec_awal, kom_awal, tahun_awal, luas_awal, prod_awal):
     idx_kec = df_kec.index[df_kec['id'] == kec_awal].tolist()[0] if kec_awal in df_kec['id'].values else 0
     idx_kom = df_kom.index[df_kom['id'] == kom_awal].tolist()[0] if kom_awal in df_kom['id'].values else 0
     
-    # Perbaikan: Mencari index berdasarkan nilai tahun
     idx_thn = df_per.index[df_per['tahun'] == tahun_awal].tolist()[0] if tahun_awal in df_per['tahun'].values else 0
 
     kec_id = st.selectbox("Kecamatan", options=df_kec['id'].tolist(), index=idx_kec, format_func=lambda x: df_kec[df_kec['id']==x]['nama'].values[0])
     kom_id = st.selectbox("Komoditas", options=df_kom['id'].tolist(), index=idx_kom, format_func=lambda x: df_kom[df_kom['id']==x]['nama'].values[0])
     
-    # Perbaikan: Langsung gunakan nilai tahunnya (bukan ID)
     tahun_val = st.selectbox("Tahun Publikasi", options=df_per['tahun'].tolist(), index=idx_thn)
     
     luas_panen = st.number_input("Luas Panen (Ha)", value=float(luas_awal) if pd.notna(luas_awal) else 0.0, min_value=0.0, step=0.1)
@@ -257,12 +254,13 @@ with st.container():
 # ==========================================
 df_panen = pd.DataFrame()
 try:
+    # PERBAIKAN: Tidak perlu lagi men-select p.status_data karena status akan dihitung
     query_table = """
         SELECT 
             dp.id, dp.kecamatan_id, dp.komoditas_id, dp.tahun as tahun_id, 
             dp.luas_panen, dp.jumlah_produksi,
             k.nama as nama_kecamatan, kom.nama as nama_komoditas,
-            p.tahun as label_tahun, p.status_data
+            p.tahun as label_tahun
         FROM tb_data_panen dp
         JOIN tb_kecamatan k ON dp.kecamatan_id = k.id AND k.is_banned = 0
         JOIN tb_komoditas kom ON dp.komoditas_id = kom.id AND kom.is_banned = 0
@@ -270,6 +268,19 @@ try:
         WHERE dp.is_banned = 0
     """
     df_panen = conn.query(query_table, ttl=0)
+    
+    # PERBAIKAN: Menambahkan logika pembentukan status berdasarkan isian tabel
+    if not df_panen.empty:
+        # Buat masker: Lengkap jika luas_panen DAN jumlah_produksi bukan null, dan isinya lebih besar dari kosong
+        mask_lengkap = (
+            pd.notna(df_panen['luas_panen']) & (df_panen['luas_panen'] != "") &
+            pd.notna(df_panen['jumlah_produksi']) & (df_panen['jumlah_produksi'] != "")
+        )
+        
+        # Tambahkan kolom 'status_data' baru
+        df_panen['status_data'] = 'Belum Lengkap'
+        df_panen.loc[mask_lengkap, 'status_data'] = 'Lengkap'
+        
 except Exception as e:
     st.error(f"Terjadi kesalahan koneksi/query: {e}")
 
@@ -308,6 +319,7 @@ else:
 
 data_lengkap = 0
 if not df_filtered_year.empty:
+    # Logika yang sama yang digunakan saat pembentukan status_data
     mask_lengkap = (
         pd.notna(df_filtered_year['luas_panen']) & (df_filtered_year['luas_panen'] != "") &
         pd.notna(df_filtered_year['jumlah_produksi']) & (df_filtered_year['jumlah_produksi'] != "")
@@ -393,7 +405,6 @@ with st.container():
     st.markdown('<div class="table-filter-marker"></div>', unsafe_allow_html=True)
     cf1, cf2, cf3, cf4 = st.columns(4)
     
-    # PERBAIKAN: Fetch data dropdown kecamatan dan komoditas dari database
     try:
         df_kecamatan = conn.query("SELECT nama FROM tb_kecamatan WHERE is_banned=0 ORDER BY nama ASC", ttl=0)
         list_kecamatan = df_kecamatan['nama'].tolist() if not df_kecamatan.empty else []
@@ -411,8 +422,6 @@ with st.container():
         st.markdown('<span class="filter-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
     
     with cf2: filter_komoditas = st.selectbox("Komoditas", ["Semua Komoditas"] + list_komoditas)
-    
-    # PERBAIKAN: Mengubah filter pilihan status menjadi Semua Status, Lengkap, dan Belum Lengkap
     with cf3: filter_status = st.selectbox("Status", ["Semua Status", "Lengkap", "Belum Lengkap"])
     with cf4:
         try: search_query = st_keyup("Cari Data", placeholder="Ketik kata kunci...", label_visibility="visible", key="search_panen")
@@ -424,7 +433,7 @@ with st.container():
         if filter_kecamatan != "Semua Kecamatan": df_table = df_table[df_table['nama_kecamatan'] == filter_kecamatan]
         if filter_komoditas != "Semua Komoditas": df_table = df_table[df_table['nama_komoditas'] == filter_komoditas]
         if filter_status != "Semua Status": 
-            status_series = df_table['status_data'].fillna('draft').astype(str).str.lower()
+            status_series = df_table['status_data'].astype(str).str.lower()
             df_table = df_table[status_series == filter_status.lower()]
         if search_query:
             mask = (
@@ -434,7 +443,7 @@ with st.container():
             df_table = df_table[mask]
 
     # Pagination Setup
-    pageSize = 2  
+    pageSize = 10  
     total_data_tampil = len(df_table)
     if total_data_tampil > 0:
         import math
@@ -479,13 +488,12 @@ with st.container():
                 kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) else ""
                 kelas_expanded = "row-expanded" if is_expanded else ""
                 
-                status_val = str(row['status_data']).lower() if pd.notna(row['status_data']) else 'draft'
+                # PERBAIKAN: Menentukan badge berdasarkan status_data (yang sudah dihitung pandas)
+                status_val = str(row['status_data']).lower()
                 if status_val == 'lengkap':
                     badge = '<span class="status-badge badge-lengkap"><i class="fa-solid fa-check"></i> Lengkap</span>'
-                elif status_val == 'belum lengkap':
-                    badge = '<span class="status-badge badge-belum"><i class="fa-solid fa-circle-exclamation"></i> Belum Lengkap</span>'
                 else:
-                    badge = '<span class="status-badge badge-draft"><i class="fa-regular fa-clock"></i> Draft</span>'
+                    badge = '<span class="status-badge badge-belum"><i class="fa-solid fa-circle-exclamation"></i> Belum Lengkap</span>'
 
                 c[0].markdown(f"<div class='row-text center table-row-marker {kelas_akhir} {kelas_expanded}'>{nomor_urut}</div>", unsafe_allow_html=True)                
                 c[1].markdown(f"<div class='row-text bold'>{row['nama_kecamatan']}</div>", unsafe_allow_html=True)
