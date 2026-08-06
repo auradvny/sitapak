@@ -524,7 +524,7 @@ with st.container():
             df_table = df_table[mask]
 
     # Pagination Setup
-    pageSize = 10  
+    pageSize = 2  
     total_data_tampil = len(df_table)
     if total_data_tampil > 0:
         import math
@@ -572,9 +572,9 @@ with st.container():
                 # PERBAIKAN: Menentukan badge berdasarkan status_data (yang sudah dihitung pandas)
                 status_val = str(row['status_data']).lower()
                 if status_val == 'lengkap':
-                    badge = '<span class="status-badge badge-lengkap"><i class="fa-solid fa-check"></i> Lengkap</span>'
+                    badge = '<span class="status-badge badge-lengkap">Lengkap</span>'
                 else:
-                    badge = '<span class="status-badge badge-belum"><i class="fa-solid fa-circle-exclamation"></i> Belum Lengkap</span>'
+                    badge = '<span class="status-badge badge-belum">Belum Lengkap</span>'
 
                 c[0].markdown(f"<div class='row-text center table-row-marker {kelas_akhir} {kelas_expanded}'>{nomor_urut}</div>", unsafe_allow_html=True)                
                 

@@ -222,7 +222,16 @@ div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-t
 }
 div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) > div { gap: 0.4rem; }
 
-.status-badge { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+.status-badge { 
+    padding: 3px 6px; 
+    border-radius: 4px; 
+    font-size: 11px; 
+    font-weight: 600; 
+    display: inline-flex; 
+    align-items: center; 
+    justify-content: center;
+    gap: 4px; 
+}
 .badge-lengkap { background-color: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
 .badge-belum { background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
 
@@ -572,15 +581,6 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
         padding-top: 0;
         margin-top: -12px !important; 
     }
-    /* Filter Atas Responsif Mobile (Tombol Sinkronisasi & Tahun) */
-    div[data-testid="stHorizontalBlock"]:has(.btn-sync-marker) {
-        flex-direction: column !important;
-        gap: 12px !important;
-    }
-    div[data-testid="stHorizontalBlock"]:has(.btn-sync-marker) > div[data-testid="stColumn"] {
-        width: 100% !important;
-        min-width: 100% !important;
-    }
 
 /* --- LAYAR 768px: ICON PAS DI TENGAH --- */
     div[data-testid="stColumn"]:has(.btn-tambah-marker) button div[data-testid="stMarkdownContainer"],
@@ -703,7 +703,59 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     }
 }
 
+@media screen and (min-width: 641px) {
+    div[data-testid="stHorizontalBlock"]:has(.btn-sync-marker),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.btn-sync-marker) {
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: flex-end !important;
+        gap: 16px !important;
+    }
+    
+    /* Kolom 1 (Tahun Analisis): Lebar fix agar tidak kepanjangan tapi cukup untuk teks */
+    div[data-testid="stHorizontalBlock"]:has(.btn-sync-marker) > div[data-testid="stColumn"]:nth-child(1),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.btn-sync-marker) > div[data-testid="stColumn"]:nth-child(1) {
+        flex: 0 0 200px !important;
+        width: 200px !important;
+        min-width: 200px !important;
+    }
+
+    /* Kolom 2 (Tombol Sinkronisasi): Lebar menyesuaikan ukuran teks tombol otomatis */
+    div[data-testid="stHorizontalBlock"]:has(.btn-sync-marker) > div[data-testid="stColumn"]:nth-child(2),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.btn-sync-marker) > div[data-testid="stColumn"]:nth-child(2) {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: max-content !important; /* Kunci agar tombol hanya sebesar teksnya */
+    }
+
+    /* Kolom 3 (Ruang kosong): Menyerap seluruh sisa ruang di kanan */
+    div[data-testid="stHorizontalBlock"]:has(.btn-sync-marker) > div[data-testid="stColumn"]:nth-child(3),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.btn-sync-marker) > div[data-testid="stColumn"]:nth-child(3) {
+        flex: 1 1 0% !important;
+        width: auto !important;
+    }
+
+    /* Mencegah teks tombol jadi dua baris saat layar menyempit */
+    div[data-testid="stColumn"]:has(.btn-sync-marker) button p {
+        white-space: nowrap !important;
+    }
+}
+
 @media screen and (max-width: 640px) {
+div[data-testid="stHorizontalBlock"]:has(.btn-sync-marker),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.btn-sync-marker) {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+    
+    div[data-testid="stHorizontalBlock"]:has(.btn-sync-marker) > div[data-testid="stColumn"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.btn-sync-marker) > div[data-testid="stColumn"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 100% !important;
+        margin-bottom: 0px !important;
+    }
 
 /* --- PERBAIKAN: PAKSA TABEL TETAP HORIZONTAL --- */
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker),

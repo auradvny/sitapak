@@ -59,13 +59,14 @@ body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
 /* =========================================================
    RESPONSIVE DESIGN
    ========================================================= */
-@media screen and (max-width: 768px) {
-    /* Sidebar Terbuka */
-    [data-testid="stSidebar"][aria-expanded="true"] + div .block-container {
-        padding-left: 100px !important; 
+@media screen and (min-width: 768px) {
+    [data-testid="stSidebar"][aria-expanded="true"] + div .block-container,
+    [data-testid="stSidebar"][aria-expanded="false"] + div .block-container {
+        padding-left: 24px !important; 
     }
-
-    /* Sidebar Tertutup */
+}
+@media screen and (max-width: 767px) {
+    [data-testid="stSidebar"][aria-expanded="true"] + div .block-container,
     [data-testid="stSidebar"][aria-expanded="false"] + div .block-container {
         padding-left: 100px !important; 
     }

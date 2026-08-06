@@ -25,7 +25,7 @@ except ImportError:
 @st.dialog("Tambah Data Kecamatan")
 def modal_tambah():
     nama_baru = st.text_input("Nama Kecamatan")
-    ketinggian_baru = st.number_input("Ketinggian (mdpl)", value=None, min_value=0.0, step=1.0, placeholder="Kosongkan jika belum tahu")
+    ketinggian_baru = st.number_input("Ketinggian (mdpl)", value=None, step=1.0, placeholder="Kosongkan jika belum tahu")
     
     pesan_notif = st.empty()
     
@@ -36,6 +36,8 @@ def modal_tambah():
             
             if nama_bersih == "":
                 pesan_notif.error("Nama kecamatan tidak boleh kosong!", icon=":material/error:")
+            elif ketinggian_baru is not None and ketinggian_baru < 0:
+                pesan_notif.error("Ketinggian tidak boleh bernilai negatif!", icon=":material/error:")
             else:
                 try:
                     conn = st.connection("mysql", type="sql")
@@ -67,20 +69,42 @@ def modal_tambah():
 
 @st.dialog("Edit Data Kecamatan")
 def modal_edit(id_kec, nama_lama, ket_lama):
-    nama_edit = st.text_input("Nama Kecamatan", value=nama_lama)
-    nilai_awal_ket = float(ket_lama) if pd.notna(ket_lama) else None
+    nama_key = f"edit_nama_{id_kec}"
+    ket_key = f"edit_ket_{id_kec}"
+   
+    if nama_key not in st.session_state:
+        st.session_state[nama_key] = nama_lama
+       
+    if ket_key not in st.session_state:
+        st.session_state[ket_key] = str(ket_lama) if pd.notna(ket_lama) else ""
+
+    nama_edit = st.text_input("Nama Kecamatan", key=nama_key)
     
-    ket_edit = st.number_input("Ketinggian (mdpl)", value=nilai_awal_ket, min_value=0.0, step=1.0, placeholder="Kosongkan jika belum tahu")
-    
+    ket_edit_str = st.text_input("Ketinggian (mdpl)", key=ket_key, placeholder="Kosongkan jika belum tahu")
+   
     pesan_notif = st.empty()
-    
+   
     c1, c2 = st.columns(2)
     with c1:
         if st.button("Update Data", use_container_width=True, type="primary", icon=":material/update:"):
             nama_bersih = nama_edit.strip()
+            ket_str_bersih = ket_edit_str.strip()
             
+            ketinggian_update = None
+            is_valid_ket = True
+            
+            if ket_str_bersih != "" and ket_str_bersih.lower() != "nan":
+                try:
+                    ketinggian_update = float(ket_str_bersih.replace(",", "."))
+                except ValueError:
+                    is_valid_ket = False
+           
             if nama_bersih == "":
                 pesan_notif.error("Nama kecamatan tidak boleh kosong!", icon=":material/error:")
+            elif not is_valid_ket:
+                pesan_notif.error("Ketinggian harus berupa angka!", icon=":material/error:")
+            elif ketinggian_update is not None and ketinggian_update < 0:
+                pesan_notif.error("Ketinggian tidak boleh bernilai negatif!", icon=":material/error:")
             else:
                 try:
                     conn = st.connection("mysql", type="sql")
@@ -89,16 +113,20 @@ def modal_edit(id_kec, nama_lama, ket_lama):
                             text("SELECT id FROM tb_kecamatan WHERE LOWER(nama) = LOWER(:nama) AND id != :id LIMIT 1"),
                             {"nama": nama_bersih, "id": int(id_kec)}
                         ).fetchone()
-                        
+                       
                         if cek_duplikat:
                             pesan_notif.warning(f"Kecamatan '{nama_bersih}' sudah terdaftar pada data lain!", icon=":material/warning:")
                         else:
                             s.execute(
                                 text("UPDATE tb_kecamatan SET nama=:nama, ketinggian_mdpl=:ket WHERE id=:id"),
-                                {"nama": nama_bersih, "ket": ket_edit, "id": int(id_kec)}
+                                {"nama": nama_bersih, "ket": ketinggian_update, "id": int(id_kec)}
                             )
                             s.commit()
+                           
                             st.session_state.notif_toast = {"pesan": "Data kecamatan berhasil diupdate!", "icon": ":material/check_circle:"}
+                           
+                            del st.session_state[nama_key]
+                            del st.session_state[ket_key]
                             st.rerun()
                 except Exception as e:
                     error_str = str(e).lower()
@@ -108,6 +136,8 @@ def modal_edit(id_kec, nama_lama, ket_lama):
                         pesan_notif.error(f"Gagal mengupdate data: {e}", icon=":material/error:")
     with c2:
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
+            if nama_key in st.session_state: del st.session_state[nama_key]
+            if ket_key in st.session_state: del st.session_state[ket_key]
             st.rerun()
 
 @st.dialog("Hapus Data Kecamatan")
@@ -134,8 +164,8 @@ def modal_hapus(id_kec, nama_kec):
     with c2:
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
-@st.dialog("Pilih Format Export")
 
+@st.dialog("Pilih Format Export")
 def modal_export(df_export_data, page_title_val):
     waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
     st.write("Pilih format file untuk mengunduh data:")
