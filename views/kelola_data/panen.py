@@ -1,7 +1,9 @@
+# panen.py
 import streamlit as st
 import pandas as pd
 import os
 import io
+import time
 from sqlalchemy import text
 from datetime import datetime
 from components.styles import load_panen_css
@@ -44,10 +46,11 @@ def modal_tambah():
                         {"kec": kec_id, "kom": kom_id, "thn": tahun_val, "luas": luas_panen, "prod": jml_produksi}
                     )
                     s.commit()
-                st.success("Data berhasil ditambahkan!")
+                st.toast("Data berhasil ditambahkan!", icon=":material/check_circle:")
+                time.sleep(2)
                 st.rerun()
             except Exception as e:
-                st.error(f"Gagal menyimpan data: {e}")
+                st.toast(f"Gagal menyimpan data: {e}", icon=":material/error:")
     with c2:
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
@@ -82,10 +85,11 @@ def modal_edit(id_panen, kec_awal, kom_awal, tahun_awal, luas_awal, prod_awal):
                         {"kec": kec_id, "kom": kom_id, "thn": tahun_val, "luas": luas_panen, "prod": jml_produksi, "id": int(id_panen)}
                     )
                     s.commit()
-                st.success("Data berhasil diupdate!")
+                st.toast("Data berhasil diupdate!", icon=":material/check_circle:")
+                time.sleep(2)
                 st.rerun()
             except Exception as e:
-                st.error(f"Gagal mengupdate data: {e}")
+                st.toast(f"Gagal mengupdate data: {e}", icon=":material/error:")
     with c2:
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
@@ -101,10 +105,11 @@ def modal_hapus(id_panen):
                 with conn.session as s:
                     s.execute(text("UPDATE tb_data_panen SET is_banned=1 WHERE id=:id"), {"id": int(id_panen)})
                     s.commit()
-                st.success("Data berhasil dihapus!")
+                st.toast("Data berhasil dihapus!", icon=":material/check_circle:")
+                time.sleep(2)
                 st.rerun()
             except Exception as e:
-                st.error(f"Gagal menghapus data: {e}")
+                st.toast(f"Gagal menghapus data: {e}", icon=":material/error:")
     with c2:
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
@@ -243,11 +248,79 @@ except: list_tahun_dd = []
 
 with st.container():
     st.markdown('<span class="top-filter-marker" style="display:none;"></span>', unsafe_allow_html=True)
-    t_col1, t_col2 = st.columns([1.5, 4], vertical_alignment="center")
+    t_col1, t_col2, t_col3 = st.columns([1.5, 2.2, 4], vertical_alignment="bottom")
+    
     with t_col1:
-        selected_tahun = st.selectbox("Tahun", ["Semua Tahun"] + list_tahun_dd, key="global_tahun")
+        selected_tahun = st.selectbox("Tahun Analisis", ["Semua Tahun"] + list_tahun_dd, key="global_tahun")
+        
     with t_col2:
-        st.markdown('<div class="top-filter-info">Statistik berikut menampilkan ringkasan data berdasarkan tahun yang dipilih.</div>', unsafe_allow_html=True)
+        st.markdown('<span class="btn-sync-marker"></span>', unsafe_allow_html=True)
+        help_text = "Tekan tombol ini untuk menambahkan baris kosong secara otomatis jika terdapat penambahan data Kecamatan atau Komoditas baru."
+        
+        if selected_tahun == "Semua Tahun":
+            st.button("Sinkronisasi Data", disabled=True, use_container_width=True, icon=":material/sync:", help="Pilih satu tahun spesifik untuk melakukan sinkronisasi data.")
+        else:
+            if st.button(f"Sinkronisasi Data {selected_tahun}", use_container_width=True, icon=":material/sync:", help=help_text):
+                try:
+                    df_kec_sync = conn.query("SELECT id FROM tb_kecamatan WHERE is_banned=0", ttl=0)
+                    df_kom_sync = conn.query("SELECT id FROM tb_komoditas WHERE is_banned=0", ttl=0)
+                    
+                    with conn.session as s:
+                        # 1. Sistem Mengecek tb_data_panen (Ambil SEMUA data, baik aktif maupun banned)
+                        existing_data = s.execute(
+                            text("SELECT kecamatan_id, komoditas_id, is_banned FROM tb_data_panen WHERE tahun=:thn"), 
+                            {"thn": selected_tahun}
+                        ).fetchall()
+                        
+                    # Pisahkan set untuk yang aktif dan yang dibanned
+                    existing_active = set((row.kecamatan_id, row.komoditas_id) for row in existing_data if row.is_banned == 0)
+                    existing_banned = set((row.kecamatan_id, row.komoditas_id) for row in existing_data if row.is_banned == 1)
+                    
+                    target_set = set()
+                    for k_id in df_kec_sync['id'].tolist():
+                        for kom_id in df_kom_sync['id'].tolist():
+                            target_set.add((k_id, kom_id))
+                            
+                    # 2. Sistem Mencari Selisihnya (Target dibandingkan dengan yang masih AKTIF)
+                    missing_set = target_set - existing_active
+                    
+                    # 3. Eksekusi
+                    if missing_set:
+                        with conn.session as s:
+                            for kec, kom in missing_set:
+                                # Jika kombinasi ternyata ada di dalam daftar BANNED
+                                if (kec, kom) in existing_banned:
+                                    # Lakukan UPDATE: Timpa dan aktifkan kembali
+                                    s.execute(
+                                        text("""
+                                            UPDATE tb_data_panen 
+                                            SET is_banned=0, luas_panen=NULL, jumlah_produksi=NULL 
+                                            WHERE kecamatan_id=:kec AND komoditas_id=:kom AND tahun=:thn
+                                        """),
+                                        {"kec": kec, "kom": kom, "thn": selected_tahun}
+                                    )
+                                else:
+                                    # Jika memang benar-benar data baru, lakukan INSERT
+                                    s.execute(
+                                        text("INSERT INTO tb_data_panen (kecamatan_id, komoditas_id, tahun, is_banned) VALUES (:kec, :kom, :thn, 0)"),
+                                        {"kec": kec, "kom": kom, "thn": selected_tahun}
+                                    )
+                            s.commit()
+                        
+                        # Menampilkan Toast Notifikasi Sukses dengan Material Icon
+                        st.toast(f"Berhasil menyinkronkan {len(missing_set)} kombinasi baris baru untuk tahun {selected_tahun}.", icon=":material/check_circle:")
+                        # Jeda 2 detik agar notifikasi toast terlihat sebelum memuat ulang halaman
+                        time.sleep(2)
+                        st.rerun()
+                    else:
+                        # Menampilkan Toast Notifikasi Info dengan Material Icon
+                        st.toast("Tidak ada selisih kombinasi. Seluruh data Kecamatan dan Komoditas sudah tersedia untuk tahun ini.", icon=":material/info:")
+                except Exception as e:
+                    # Menampilkan Toast Notifikasi Error dengan Material Icon
+                    st.toast(f"Gagal melakukan sinkronisasi data: {e}", icon=":material/error:")
+
+    with t_col3:
+        st.markdown('<div class="top-filter-info"></div>', unsafe_allow_html=True)
 
 # ==========================================
 # DATABASE FETCH & PROSES DATA
@@ -284,8 +357,10 @@ try:
 except Exception as e:
     st.error(f"Terjadi kesalahan koneksi/query: {e}")
 
-def format_angka(angka, fallback="-"):
-    if pd.isna(angka) or angka is None: return fallback
+# Ganti fungsi format_angka Anda dengan ini:
+def format_angka(angka, fallback="<span class='empty-text'>Belum diisi</span>"):
+    if pd.isna(angka) or angka is None or str(angka).strip() == "": 
+        return fallback
     try:
         angka_float = float(angka)
         if angka_float.is_integer(): return f"{int(angka_float):,}".replace(",", ".")
@@ -395,6 +470,11 @@ with st.container():
         if not df_filtered_year.empty:
             if st.button("Export", use_container_width=True, icon=":material/download:"):
                 df_export = df_filtered_year[['nama_kecamatan', 'nama_komoditas', 'label_tahun', 'luas_panen', 'jumlah_produksi']].copy()
+                
+                # --- PERBAIKAN HURUF KAPITAL UNTUK EXPORT ---
+                df_export['nama_kecamatan'] = df_export['nama_kecamatan'].astype(str).str.title()
+                df_export['nama_komoditas'] = df_export['nama_komoditas'].astype(str).str.title()
+                
                 df_export.columns = ['Kecamatan', 'Komoditas', 'Tahun', 'Luas Panen (Ha)', 'Produksi (Ton)']
                 df_export.index = range(1, len(df_export) + 1)
                 modal_export(df_export, page_title)
@@ -472,8 +552,8 @@ with st.container():
         hc[1].markdown("<div class='header-text'>Kecamatan</div>", unsafe_allow_html=True)
         hc[2].markdown("<div class='header-text'>Komoditas</div>", unsafe_allow_html=True)
         hc[3].markdown("<div class='header-text center'>Tahun</div>", unsafe_allow_html=True)
-        hc[4].markdown("<div class='header-text right'>Luas (Ha)</div>", unsafe_allow_html=True)
-        hc[5].markdown("<div class='header-text right'>Prod (Ton)</div>", unsafe_allow_html=True)
+        hc[4].markdown("<div class='header-text right'>Luas Panen (Ha)</div>", unsafe_allow_html=True)
+        hc[5].markdown("<div class='header-text right'>Jumlah Produksi (Ton)</div>", unsafe_allow_html=True)
         hc[6].markdown("<div class='header-text center'>Status</div>", unsafe_allow_html=True)
         hc[7].markdown("<div class='header-text center'>Aksi</div>", unsafe_allow_html=True)
 
@@ -496,8 +576,11 @@ with st.container():
                     badge = '<span class="status-badge badge-belum"><i class="fa-solid fa-circle-exclamation"></i> Belum Lengkap</span>'
 
                 c[0].markdown(f"<div class='row-text center table-row-marker {kelas_akhir} {kelas_expanded}'>{nomor_urut}</div>", unsafe_allow_html=True)                
-                c[1].markdown(f"<div class='row-text bold'>{row['nama_kecamatan']}</div>", unsafe_allow_html=True)
-                c[2].markdown(f"<div class='row-text'>{row['nama_komoditas']}</div>", unsafe_allow_html=True)
+                
+                # --- PERBAIKAN HURUF KAPITAL (TITLE CASE) DI TABEL ---
+                c[1].markdown(f"<div class='row-text bold'>{str(row['nama_kecamatan']).title()}</div>", unsafe_allow_html=True)
+                c[2].markdown(f"<div class='row-text'>{str(row['nama_komoditas']).title()}</div>", unsafe_allow_html=True)
+                
                 c[3].markdown(f"<div class='row-text center'>{int(row['label_tahun']) if pd.notna(row['label_tahun']) else '-'}</div>", unsafe_allow_html=True)
                 c[4].markdown(f"<div class='row-text right'>{format_angka(row['luas_panen'])}</div>", unsafe_allow_html=True)
                 c[5].markdown(f"<div class='row-text right'>{format_angka(row['jumlah_produksi'])}</div>", unsafe_allow_html=True)
@@ -524,11 +607,19 @@ with st.container():
                 if is_expanded:
                     with st.container():
                         st.markdown('<span class="mobile-action-marker"></span>', unsafe_allow_html=True)
+                        
+                        # Filter string jika isinya 'Belum diisi', jangan tambahkan teks 'Ha' dan 'Ton'
+                        luas_val = format_angka(row['luas_panen'])
+                        luas_label = f"{luas_val} Ha" if "Belum diisi" not in luas_val else luas_val
+                        
+                        prod_val = format_angka(row['jumlah_produksi'])
+                        prod_label = f"{prod_val} Ton" if "Belum diisi" not in prod_val else prod_val
+                        
                         st.markdown(f"""
                         <div style="padding: 0 16px 12px 16px; font-size: 13px; color: #475569; border-bottom: 1px solid #e2e8f0; margin-bottom: 8px;">
                             <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Tahun:</span> <strong>{row['label_tahun']}</strong></div>
-                            <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Luas Panen:</span> <strong>{format_angka(row['luas_panen'])} Ha</strong></div>
-                            <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Produksi:</span> <strong>{format_angka(row['jumlah_produksi'])} Ton</strong></div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Luas Panen:</span> <strong>{luas_label}</strong></div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Produksi:</span> <strong>{prod_label}</strong></div>
                             <div style="display:flex; justify-content:space-between;"><span>Status:</span> {badge}</div>
                         </div>
                         """, unsafe_allow_html=True)

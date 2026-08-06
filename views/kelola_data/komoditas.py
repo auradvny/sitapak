@@ -46,7 +46,7 @@ def modal_tambah():
             nama_bersih = nama_baru.strip()
             
             if nama_bersih == "":
-                pesan_notif.error("Nama komoditas tidak boleh kosong!")
+                pesan_notif.error("Nama komoditas tidak boleh kosong!", icon=":material/error:")
             else:
                 try:
                     conn = st.connection("mysql", type="sql")
@@ -57,21 +57,21 @@ def modal_tambah():
                         ).fetchone()
                         
                         if cek_duplikat:
-                            pesan_notif.warning(f"Komoditas '{nama_bersih}' sudah terdaftar di database!")
+                            pesan_notif.warning(f"Komoditas '{nama_bersih}' sudah terdaftar di database!", icon=":material/warning:")
                         else:
                             s.execute(
                                 text("INSERT INTO tb_komoditas (kategori_id, nama, deskripsi, is_banned) VALUES (1, :nama, :desc, 0)"),
                                 {"nama": nama_bersih, "desc": deskripsi_baru if deskripsi_baru.strip() != "" else None}
                             )
                             s.commit()
-                            pesan_notif.success("Data berhasil ditambahkan!")
+                            st.session_state.notif_toast = {"pesan": "Data komoditas berhasil ditambahkan!", "icon": ":material/check_circle:"}
                             st.rerun()
                 except Exception as e:
                     error_str = str(e).lower()
                     if "duplicate" in error_str or "1062" in error_str:
-                        pesan_notif.warning(f"Komoditas '{nama_bersih}' sudah terdaftar di database!")
+                        pesan_notif.warning(f"Komoditas '{nama_bersih}' sudah terdaftar di database!", icon=":material/warning:")
                     else:
-                        pesan_notif.error(f"Gagal menyimpan data: {e}")
+                        pesan_notif.error(f"Gagal menyimpan data: {e}", icon=":material/error:")
     with c2:
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
@@ -90,7 +90,7 @@ def modal_edit(id_kom, nama_lama, deskripsi_lama):
             nama_bersih = nama_edit.strip()
             
             if nama_bersih == "":
-                pesan_notif.error("Nama komoditas tidak boleh kosong!")
+                pesan_notif.error("Nama komoditas tidak boleh kosong!", icon=":material/error:")
             else:
                 try:
                     conn = st.connection("mysql", type="sql")
@@ -101,7 +101,7 @@ def modal_edit(id_kom, nama_lama, deskripsi_lama):
                         ).fetchone()
                         
                         if cek_duplikat:
-                            pesan_notif.warning(f"Komoditas '{nama_bersih}' sudah terdaftar pada data lain!")
+                            pesan_notif.warning(f"Komoditas '{nama_bersih}' sudah terdaftar pada data lain!", icon=":material/warning:")
                         else:
                             s.execute(
                                 text("UPDATE tb_komoditas SET nama=:nama, deskripsi=:desc WHERE id=:id"),
@@ -112,14 +112,14 @@ def modal_edit(id_kom, nama_lama, deskripsi_lama):
                                 }
                             )
                             s.commit()
-                            pesan_notif.success("Data berhasil diupdate!")
+                            st.session_state.notif_toast = {"pesan": "Data komoditas berhasil diupdate!", "icon": ":material/check_circle:"}
                             st.rerun()
                 except Exception as e:
                     error_str = str(e).lower()
                     if "duplicate" in error_str or "1062" in error_str:
-                        pesan_notif.warning(f"Komoditas '{nama_bersih}' sudah terdaftar pada data lain!")
+                        pesan_notif.warning(f"Komoditas '{nama_bersih}' sudah terdaftar pada data lain!", icon=":material/warning:")
                     else:
-                        pesan_notif.error(f"Gagal mengupdate data: {e}")
+                        pesan_notif.error(f"Gagal mengupdate data: {e}", icon=":material/error:")
     with c2:
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
@@ -127,6 +127,7 @@ def modal_edit(id_kom, nama_lama, deskripsi_lama):
 @st.dialog("Hapus Data Komoditas")
 def modal_hapus(id_kom, nama_kom):
     st.warning(f"Apakah Anda yakin ingin menghapus komoditas **{nama_kom}**?")
+    pesan_notif = st.empty()
     
     c1, c2 = st.columns(2)
     with c1:
@@ -139,10 +140,10 @@ def modal_hapus(id_kom, nama_kom):
                         {"id": int(id_kom)}
                     )
                     s.commit()
-                st.success("Data berhasil dihapus!")
+                st.session_state.notif_toast = {"pesan": f"Komoditas {nama_kom} berhasil dihapus!", "icon": ":material/delete_sweep:"}
                 st.rerun()
             except Exception as e:
-                st.error(f"Gagal menghapus data: {e}")
+                pesan_notif.error(f"Gagal menghapus data: {e}", icon=":material/error:")
     with c2:
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
@@ -354,6 +355,10 @@ st.markdown(f"""
     </div>
 </div>
 """, unsafe_allow_html=True)
+
+if "notif_toast" in st.session_state:
+    st.toast(st.session_state.notif_toast["pesan"], icon=st.session_state.notif_toast["icon"])
+    del st.session_state.notif_toast
 
 # ==========================================
 # DATABASE
