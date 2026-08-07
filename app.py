@@ -149,7 +149,7 @@ if not st.session_state['logged_in']:
     # --- AREA PUBLIK (Belum Login) ---
     public_pages = [
         st.Page("views/landing/beranda.py", title="Beranda", url_path="/", default=True),
-        st.Page("views/landing/komoditas.py", title="Data Komoditas", url_path="komoditas"),
+        # st.Page("views/landing/komoditas.py", title="Data Komoditas", url_path="komoditas"),
         st.Page("views/landing/zonasi.py", title="Peta Zonasi", url_path="zonasi"),
         st.Page("views/landing/prediksi.py", title="Prediksi", url_path="prediksi"),
         st.Page("auth/login.py", title="Login", url_path="login")
@@ -245,7 +245,7 @@ else:
         # 3. Ganti file asli halaman publik dengan Fungsi Jebakan saat posisi Login
         admin_pages["HIDDEN_SYSTEM"] = [
             st.Page(force_redirect_to_dashboard, title="Redirecting...", url_path="/", default=True),
-            st.Page(force_redirect_to_dashboard, title="Redirecting...", url_path="komoditas"),
+            # st.Page(force_redirect_to_dashboard, title="Redirecting...", url_path="komoditas"),
             st.Page(force_redirect_to_dashboard, title="Redirecting...", url_path="zonasi"),
             st.Page(force_redirect_to_dashboard, title="Redirecting...", url_path="prediksi"),
             st.Page(force_redirect_to_dashboard, title="Redirecting...", url_path="login")

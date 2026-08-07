@@ -20,9 +20,9 @@ def show_navbar():
         if st.button("Beranda", key="beranda", use_container_width=True):
             st.switch_page("views/landing/beranda.py")
             
-    with col_m2:
-        if st.button("Data Komoditas", key="komoditas", use_container_width=True):
-            st.switch_page("views/landing/komoditas.py") 
+    # with col_m2:
+    #     if st.button("Data Komoditas", key="komoditas", use_container_width=True):
+    #         st.switch_page("views/landing/komoditas.py") 
 
     with col_m3:
         if st.button("Zonasi Wilayah", key="zonasi", use_container_width=True):
@@ -48,8 +48,8 @@ def show_navbar():
         if st.button("🏠 Beranda", key="mob_beranda", use_container_width=True):
             st.switch_page("views/landing/beranda.py")
             
-        if st.button("📦 Data Komoditas", key="mob_komoditas", use_container_width=True):
-            st.switch_page("views/landing/komoditas.py")
+        # if st.button("📦 Data Komoditas", key="mob_komoditas", use_container_width=True):
+        #     st.switch_page("views/landing/komoditas.py")
             
         if st.button("🗺️ Zonasi Wilayah", key="mob_zonasi", use_container_width=True):
             st.switch_page("views/landing/zonasi.py")

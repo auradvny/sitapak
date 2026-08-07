@@ -21,39 +21,130 @@ except ImportError:
 # ==========================================
 # MODAL
 # ==========================================
-@st.dialog("Tambah Data Panen")
+@st.dialog("Inisialisasi Data Panen Baru")
 def modal_tambah():
+    st.markdown("<p style='color: #64748b; font-size: 14px; margin-top: -10px; margin-bottom: 20px;'>Sistem akan membuat data awal secara otomatis untuk tahun yang dipilih.</p>", unsafe_allow_html=True)
+    
     conn = st.connection("mysql", type="sql")
-    df_kec = conn.query("SELECT id, nama FROM tb_kecamatan WHERE is_banned=0", ttl=0)
-    df_kom = conn.query("SELECT id, nama FROM tb_komoditas WHERE is_banned=0", ttl=0)
-    df_per = conn.query("SELECT id, tahun FROM tb_periode_publikasi WHERE is_banned=0", ttl=0)
+    
+    try:
+        df_kec = conn.query("SELECT id FROM tb_kecamatan WHERE is_banned=0", ttl=0)
+        df_kom = conn.query("SELECT id FROM tb_komoditas WHERE is_banned=0", ttl=0)
+        jml_kec = len(df_kec)
+        jml_kom = len(df_kom)
+    except:
+        jml_kec, jml_kom = 0, 0
+        
+    total_baris = jml_kec * jml_kom
+    
+    # Set batas bawah tahun 1990, dan batas atas tahun berjalan + 2
+    tahun_sekarang = datetime.now().year
+    batas_atas = tahun_sekarang + 2
+    batas_bawah = 1990
+    list_tahun = list(range(batas_atas, batas_bawah - 1, -1))
+    
+    # Default value menunjuk ke tahun berjalan
+    idx_default = list_tahun.index(tahun_sekarang) if tahun_sekarang in list_tahun else 0
+    tahun_dipilih = st.selectbox("Pilih Tahun", options=list_tahun, index=idx_default)
+    
+    # Mengecek apakah data tahun tersebut sudah pernah diinisialisasi
+    is_exists = False
+    try:
+        df_exist = conn.query(f"SELECT id FROM tb_data_panen WHERE tahun={tahun_dipilih} AND is_banned=0 LIMIT 1", ttl=0)
+        is_exists = not df_exist.empty
+    except:
+        pass
+        
+    # Tampilan UI Dinamis Berdasarkan Data Exist / Tidak
+    if not is_exists:
+        # Skenario A (Hijau): Data Belum Ada
+        st.markdown(f"""
+        <div class="init-box init-box-green">
+            <div class="init-icon-wrapper green-icon"><i class="fa-solid fa-check"></i></div>
+            <div class="init-content">
+                <div class="init-title">Tahun {tahun_dipilih} tersedia untuk diinisialisasi.</div>
+                <p class="init-text">Sistem akan men-generate otomatis <strong>{total_baris} baris</strong> data kosong <br>({jml_kec} Kecamatan &times; {jml_kom} Komoditas).</p>
+                <div class="init-divider"></div>
+                <div class="init-info">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>Anda akan diarahkan ke halaman utama untuk melengkapi angkanya nanti.</span>
+                </div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+    else:
+        # Skenario B (Merah): Data Sudah Ada
+        st.markdown(f"""
+        <div class="init-box init-box-red">
+            <div class="init-icon-wrapper red-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="init-content">
+                <div class="init-title">Data Tahun {tahun_dipilih} sudah ada.</div>
+                <p class="init-text">Inisialisasi tidak dapat dilakukan.</p>
+                <div class="init-divider"></div>
+                <div class="init-info">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>Jika ada kecamatan/komoditas baru yang belum masuk, silakan gunakan fitur <strong style="color: #dc2626;">Sinkronisasi</strong> di halaman utama.</span>
+                </div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
 
-    kec_id = st.selectbox("Kecamatan", options=df_kec['id'].tolist(), format_func=lambda x: df_kec[df_kec['id']==x]['nama'].values[0] if not df_kec.empty else x)
-    kom_id = st.selectbox("Komoditas", options=df_kom['id'].tolist(), format_func=lambda x: df_kom[df_kom['id']==x]['nama'].values[0] if not df_kom.empty else x)
-    
-    tahun_val = st.selectbox("Tahun Publikasi", options=df_per['tahun'].tolist())
-    
-    luas_panen = st.number_input("Luas Panen (Ha)", min_value=0.0, step=0.1)
-    jml_produksi = st.number_input("Jumlah Produksi (Ton)", min_value=0.0, step=0.1)
+    st.markdown('<span class="init-btn-marker"></span>', unsafe_allow_html=True)
     
     c1, c2 = st.columns(2)
     with c1:
-        if st.button("Simpan Data", use_container_width=True, type="primary", icon=":material/save:"):
-            try:
-                with conn.session as s:
-                    s.execute(
-                        text("INSERT INTO tb_data_panen (kecamatan_id, komoditas_id, tahun, luas_panen, jumlah_produksi, is_banned) VALUES (:kec, :kom, :thn, :luas, :prod, 0)"),
-                        {"kec": kec_id, "kom": kom_id, "thn": tahun_val, "luas": luas_panen, "prod": jml_produksi}
-                    )
-                    s.commit()
-                st.toast("Data berhasil ditambahkan!", icon=":material/check_circle:")
-                time.sleep(2)
-                st.rerun()
-            except Exception as e:
-                st.toast(f"Gagal menyimpan data: {e}", icon=":material/error:")
-    with c2:
-        if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
+        if st.button("Batal", use_container_width=True):
             st.rerun()
+            
+    with c2:
+        # Tombol bekerja jika belum ada data dan tahun masuk akal (Skenario A)
+        if not is_exists and batas_bawah <= tahun_dipilih <= batas_atas:
+            if st.button(f"Generate Data {tahun_dipilih}", use_container_width=True, type="primary"):
+                try:
+                    with conn.session as s:
+                        # 1. Pastikan Tahun juga tersedia di tabel periode publikasi
+                        cek_periode = s.execute(text("SELECT id FROM tb_periode_publikasi WHERE tahun=:thn"), {"thn": tahun_dipilih}).fetchone()
+                        if not cek_periode:
+                            s.execute(text("INSERT INTO tb_periode_publikasi (tahun, is_banned) VALUES (:thn, 0)"), {"thn": tahun_dipilih})
+                        else:
+                            s.execute(text("UPDATE tb_periode_publikasi SET is_banned=0 WHERE tahun=:thn"), {"thn": tahun_dipilih})
+                            
+                        # 2. Ambil data panen (untuk handle soft delete yg is_banned = 1)
+                        existing_data = s.execute(
+                            text("SELECT kecamatan_id, komoditas_id FROM tb_data_panen WHERE tahun=:thn"), 
+                            {"thn": tahun_dipilih}
+                        ).fetchall()
+                        existing_set = set((row.kecamatan_id, row.komoditas_id) for row in existing_data)
+                        
+                        kec_ids = df_kec['id'].tolist()
+                        kom_ids = df_kom['id'].tolist()
+                        
+                        # 3. Looping Generate & Insert Data
+                        for k_id in kec_ids:
+                            for kom_id in kom_ids:
+                                if (k_id, kom_id) in existing_set:
+                                    # Jika pernah di soft-delete, timpa lalu aktifkan kembali dengan nilai NULL
+                                    s.execute(
+                                        text("UPDATE tb_data_panen SET is_banned=0, luas_panen=NULL, jumlah_produksi=NULL WHERE kecamatan_id=:kec AND komoditas_id=:kom AND tahun=:thn"),
+                                        {"kec": k_id, "kom": kom_id, "thn": tahun_dipilih}
+                                    )
+                                else:
+                                    # Jika murni data baru
+                                    s.execute(
+                                        text("INSERT INTO tb_data_panen (kecamatan_id, komoditas_id, tahun, is_banned) VALUES (:kec, :kom, :thn, 0)"),
+                                        {"kec": k_id, "kom": kom_id, "thn": tahun_dipilih}
+                                    )
+                        s.commit()
+                    st.success("Data berhasil diinisialisasi!")
+                    time.sleep(2)
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Gagal generate data: {e}")
+        else:
+            # Tombol dimatikan jika data sudah ada / Skenario B / Di luar nalar UI
+            st.button(f"Generate Data {tahun_dipilih}", use_container_width=True, type="primary", disabled=True)
+            
+    st.markdown("<p style='color: #94a3b8; font-size: 13px; margin-top: 15px;'><i class='fa-solid fa-circle-info' style='margin-right: 5px;'></i> Inisialisasi hanya perlu dilakukan sekali untuk setiap tahun.</p>", unsafe_allow_html=True)
 
 @st.dialog("Edit Data Panen")
 def modal_edit(id_panen, kec_awal, kom_awal, tahun_awal, luas_awal, prod_awal):
@@ -328,7 +419,7 @@ with st.container():
 # ==========================================
 df_panen = pd.DataFrame()
 try:
-    # PERBAIKAN: Tidak perlu lagi men-select p.status_data karena status akan dihitung
+    # PERBAIKAN: Ditambahkan ORDER BY agar data terurut secara otomatis oleh SQL
     query_table = """
         SELECT 
             dp.id, dp.kecamatan_id, dp.komoditas_id, dp.tahun as tahun_id, 
@@ -340,6 +431,7 @@ try:
         JOIN tb_komoditas kom ON dp.komoditas_id = kom.id AND kom.is_banned = 0
         JOIN tb_periode_publikasi p ON dp.tahun = p.tahun AND p.is_banned = 0
         WHERE dp.is_banned = 0
+        ORDER BY p.tahun DESC, k.nama ASC, kom.nama ASC
     """
     df_panen = conn.query(query_table, ttl=0)
     
@@ -358,7 +450,6 @@ try:
 except Exception as e:
     st.error(f"Terjadi kesalahan koneksi/query: {e}")
 
-# Ganti fungsi format_angka Anda dengan ini:
 def format_angka(angka, fallback="<span class='empty-text'>Belum diisi</span>"):
     if pd.isna(angka) or angka is None or str(angka).strip() == "": 
         return fallback
@@ -395,7 +486,6 @@ else:
 
 data_lengkap = 0
 if not df_filtered_year.empty:
-    # Logika yang sama yang digunakan saat pembentukan status_data
     mask_lengkap = (
         pd.notna(df_filtered_year['luas_panen']) & (df_filtered_year['luas_panen'] != "") &
         pd.notna(df_filtered_year['jumlah_produksi']) & (df_filtered_year['jumlah_produksi'] != "")
@@ -524,7 +614,7 @@ with st.container():
             df_table = df_table[mask]
 
     # Pagination Setup
-    pageSize = 2  
+    pageSize = 10  
     total_data_tampil = len(df_table)
     if total_data_tampil > 0:
         import math
@@ -569,7 +659,6 @@ with st.container():
                 kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) else ""
                 kelas_expanded = "row-expanded" if is_expanded else ""
                 
-                # PERBAIKAN: Menentukan badge berdasarkan status_data (yang sudah dihitung pandas)
                 status_val = str(row['status_data']).lower()
                 if status_val == 'lengkap':
                     badge = '<span class="status-badge badge-lengkap">Lengkap</span>'

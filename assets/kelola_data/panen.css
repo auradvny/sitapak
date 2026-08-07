@@ -873,3 +873,156 @@ div[data-testid="stHorizontalBlock"]:has(.btn-sync-marker),
         justify-content: center !important; 
     }
 }
+
+/* ==========================================
+   MODAL INISIALISASI DATA PANEN (TAMBAH DATA)
+   ========================================== */
+
+/* Kotak Notifikasi Utama */
+.init-box {
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 10px;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.init-box-green {
+    background-color: #f0fdf4; /* Hijau sangat muda */
+    border: 1px solid #dcfce7;
+}
+
+.init-box-red {
+    background-color: #fef2f2; /* Merah sangat muda */
+    border: 1px solid #fee2e2;
+}
+
+/* Icon Bulat Sebelah Kiri */
+.init-icon-wrapper {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.init-icon-wrapper.green-icon {
+    background-color: #166534; /* Solid Dark Green */
+}
+
+.init-icon-wrapper.red-icon {
+    background-color: #b91c1c; /* Solid Dark Red */
+}
+
+/* Bagian Kanan (Konten Teks) */
+.init-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+
+.init-title {
+    font-weight: 700;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.init-box-green .init-title {
+    color: #166534;
+}
+
+.init-box-red .init-title {
+    color: #b91c1c;
+}
+
+.init-text {
+    font-size: 14px;
+    color: #334155;
+    line-height: 1.5;
+    margin: 0 !important;
+}
+
+.init-divider {
+    height: 1px;
+    background-color: rgba(0,0,0,0.06);
+    margin: 4px 0;
+}
+
+.init-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.5;
+}
+
+.init-info i {
+    font-size: 16px;
+    margin-top: 2px;
+}
+
+.init-box-red .init-info i {
+    color: #dc2626;
+}
+
+.init-box-green .init-info i {
+    color: #10b981;
+}
+
+/* Pengaturan Tombol di Dalam Modal Inisialisasi */
+div[data-testid="stHorizontalBlock"]:has(.init-btn-marker) {
+    display: none !important;
+}
+
+/* Tombol Primary (Hijau Solid) */
+div[data-testid="stDialog"] .stButton > button[kind="primary"] {
+    background-color: #166534 !important;
+    border-color: #166534 !important;
+    color: white !important;
+    font-weight: 600 !important;
+}
+
+div[data-testid="stDialog"] .stButton > button[kind="primary"]:hover {
+    background-color: #14532d !important;
+    border-color: #14532d !important;
+}
+
+/* Tombol Disabled (Abu-abu Solid) */
+div[data-testid="stDialog"] .stButton > button[disabled] {
+    background-color: #e2e8f0 !important; /* Latar abu-abu terang */
+    border-color: #cbd5e1 !important;     /* Border abu-abu */
+    color: #64748b !important;            /* Teks abu-abu gelap agar jelas terbaca */
+    cursor: not-allowed !important;
+    opacity: 1 !important;
+}
+
+div[data-testid="stDialog"] .stButton > button[disabled]:hover {
+    background-color: #e2e8f0 !important;
+    border-color: #cbd5e1 !important;
+}
+
+div[data-testid="stDialog"] .stButton > button[disabled] * {
+    color: #64748b !important;            /* Mengubah warna teks icon dan tulisan di dalamnya */
+}
+
+/* Tombol Batal (Secondary) */
+div[data-testid="stDialog"] .stButton > button[kind="secondary"] {
+    background-color: #ffffff !important;
+    border-color: #166534 !important;
+    color: #166534 !important;
+    font-weight: 600 !important;
+}
+
+div[data-testid="stDialog"] .stButton > button[kind="secondary"]:hover {
+    background-color: #f0fdf4 !important;
+}
