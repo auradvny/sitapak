@@ -516,7 +516,7 @@ with st.container():
             df_table = df_table[df_table['nama_kecamatan'].str.contains(search_query, case=False, na=False)]
 
     # Pagination 
-    pageSize = 2 
+    pageSize = 10 
     total_data_tampil = len(df_table)
     if total_data_tampil > 0:
         import math
@@ -546,7 +546,7 @@ with st.container():
         hc[2].markdown("<div class='header-text center'>Tahun</div>", unsafe_allow_html=True)
         hc[3].markdown("<div class='header-text right'>Sawah Irigasi (Ha)</div>", unsafe_allow_html=True)
         hc[4].markdown("<div class='header-text right'>Sawah Tadah Hujan (Ha)</div>", unsafe_allow_html=True)
-        hc[5].markdown("<div class='header-text right'>Tegalan/Ladang (Ha)</div>", unsafe_allow_html=True)
+        hc[5].markdown("<div class='header-text right'>Tegalan/ Ladang (Ha)</div>", unsafe_allow_html=True)
         hc[6].markdown("<div class='header-text center'>Status</div>", unsafe_allow_html=True)
         hc[7].markdown("<div class='header-text center'>Aksi</div>", unsafe_allow_html=True)
 
@@ -605,7 +605,7 @@ with st.container():
                             <div class="me-row mb-2"><span>- Irigasi:</span> <strong>{format_angka(row['sawah_irigasi'])}</strong></div>
                             <div class="me-row mb-8"><span>- Tadah Hujan:</span> <strong>{format_angka(row['sawah_tadah_hujan'])}</strong></div>
                             <div class="me-section-title">Lahan Bukan Sawah</div>
-                            <div class="me-row mb-8"><span>- Tegalan/Ladang:</span> <strong>{format_angka(row['bksawah_tegalan_ladang'])}</strong></div>
+                            <div class="me-row mb-8"><span>- Tegalan/ Ladang:</span> <strong>{format_angka(row['bksawah_tegalan_ladang'])}</strong></div>
                             <div class="me-row"><span>Status Data:</span> {badge}</div>
                         </div>
                         """, unsafe_allow_html=True)

@@ -311,35 +311,6 @@ div[data-testid="stDialog"]:has(.modal-hapus-marker) .stButton > button[kind="se
     div[data-testid="stColumn"]:has(.btn-tambah-marker) button, div[data-testid="stColumn"]:has(.btn-export-marker) button,
     div[data-testid="stColumn"]:has(.btn-tambah-marker) button p, div[data-testid="stColumn"]:has(.btn-export-marker) button p { white-space: nowrap !important; }
 
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4),
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5),
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(6),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(6) { display: none !important; }
-
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4),
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5),
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(6),
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4),
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5),
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(6) { display: none !important; }
-
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(1),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(1) { width: 8% !important; flex: 0 0 8% !important; }
-    
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) { width: 32% !important; flex: 0 0 32% !important; }
-    
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3) { width: 20% !important; flex: 0 0 20% !important; }
-    
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(7),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(7) { width: 25% !important; flex: 0 0 25% !important; }
-    
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(8),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(8) { width: 15% !important; flex: 0 0 15% !important; border-right: none !important; }
-
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-edit-marker-desktop),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-delete-marker-desktop) { display: none !important; }
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-expand-marker),
@@ -374,14 +345,6 @@ div[data-testid="stDialog"]:has(.modal-hapus-marker) .stButton > button[kind="se
 
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(8) * { font-size: 0 !important; color: transparent !important; }
     
-   :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-edit-marker-desktop),
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-delete-marker-desktop) { display: none !important; }
-    
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-expand-marker),
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) { display: block !important; }
-    
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-expand-marker) button { background: transparent !important; border: none !important; height: 35px !important; box-shadow: none !important;}
-
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) { display: block !important; background-color: #f8fafc !important; border-bottom: 4px solid #f1f5f9 !important; padding: 12px 16px !important; }
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; justify-content: center !important; align-items: center !important; gap: 8px !important; background-color: transparent !important; border-top: none !important; margin-top: 0px !important; box-shadow: none !important; }
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] div[data-testid="stColumn"] { width: auto !important; flex: 0 1 auto !important; min-width: 0 !important; padding: 0 !important; border: none !important; }
@@ -434,13 +397,25 @@ div[data-testid="stDialog"]:has(.modal-hapus-marker) .stButton > button[kind="se
     div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"] { display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; margin: 0 !important; gap: 0 !important; }
 
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(6),
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(7),
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(6),
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(7) { display: none !important; }
 
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(6),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(7),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(6),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(7) { display: none !important; }
 
 
