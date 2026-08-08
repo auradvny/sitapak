@@ -142,6 +142,7 @@ def modal_edit(id_kec, nama_lama, ket_lama):
 
 @st.dialog("Hapus Data Kecamatan")
 def modal_hapus(id_kec, nama_kec):
+    st.markdown('<span class="modal-hapus-marker" style="display:none;"></span>', unsafe_allow_html=True)
     st.warning(f"Apakah Anda yakin ingin menghapus kecamatan **{nama_kec}**?")
     
     pesan_notif = st.empty()

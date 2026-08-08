@@ -258,6 +258,50 @@ div[data-testid="stColumn"]:has(.btn-export-marker) button span { gap: 4px !impo
 div[data-testid="stColumn"]:has(.btn-tambah-marker) button p,
 div[data-testid="stColumn"]:has(.btn-export-marker) button p { white-space: nowrap !important; }
 
+/* Tombol Primary */
+div[data-testid="stDialog"] .stButton > button[kind="primary"] {
+    background-color: #166534 !important;
+    border-color: #166534 !important;
+    color: white !important;
+    font-weight: 600 !important;
+}
+
+div[data-testid="stDialog"] .stButton > button[kind="primary"]:hover {
+    background-color: #14532d !important;
+    border-color: #14532d !important;
+}
+
+/* Tombol Secondary */
+div[data-testid="stDialog"] .stButton > button[kind="secondary"] {
+    background-color: #ffffff !important;
+    border-color: #166534 !important;
+    color: #166534 !important;
+    font-weight: 600 !important;
+}
+
+div[data-testid="stDialog"] .stButton > button[kind="secondary"]:hover {
+    background-color: #f0fdf4 !important;
+}
+
+/* Tombol Hapus */
+div[data-testid="stDialog"]:has(.modal-hapus-marker) .stButton > button[kind="primary"] {
+    background-color: #dc2626 !important; 
+    border-color: #dc2626 !important;
+}
+
+div[data-testid="stDialog"]:has(.modal-hapus-marker) .stButton > button[kind="primary"]:hover {
+    background-color: #b91c1c !important; 
+    border-color: #b91c1c !important;
+}
+
+div[data-testid="stDialog"]:has(.modal-hapus-marker) .stButton > button[kind="secondary"] {
+    border-color: #dc2626 !important;
+    color: #dc2626 !important;
+}
+
+div[data-testid="stDialog"]:has(.modal-hapus-marker) .stButton > button[kind="secondary"]:hover {
+    background-color: #fef2f2 !important; 
+}
 /* ------------------------------------------
    TABLE STRUCTURE
    ------------------------------------------ */

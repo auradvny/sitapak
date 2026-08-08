@@ -173,6 +173,7 @@ def modal_edit(id_lahan, kec_awal, tahun_awal):
 
 @st.dialog("Hapus Data Lahan")
 def modal_hapus(id_lahan):
+    st.markdown('<span class="modal-hapus-marker" style="display:none;"></span>', unsafe_allow_html=True)
     st.warning("Apakah Anda yakin ingin menghapus data lahan ini?")
     pesan_notif = st.empty()
     c1, c2 = st.columns(2)
@@ -459,7 +460,7 @@ with st.container():
             df_table = df_table[df_table['nama_kecamatan'].str.contains(search_query, case=False, na=False)]
 
     # Pagination Setup
-    pageSize = 10  
+    pageSize = 2 
     total_data_tampil = len(df_table)
     if total_data_tampil > 0:
         import math

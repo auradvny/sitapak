@@ -3,7 +3,6 @@ import streamlit as st
 import pandas as pd
 import os
 import io
-import time
 from sqlalchemy import text
 from datetime import datetime
 from components.styles import load_panen_css
@@ -18,9 +17,6 @@ try:
 except ImportError:
     st.error("Silakan install library fpdf terlebih dahulu: pip install fpdf")
 
-# ==========================================
-# MODAL
-# ==========================================
 @st.dialog("Inisialisasi Data Panen Baru")
 def modal_tambah():
     st.markdown("<p style='color: #64748b; font-size: 14px; margin-top: -10px; margin-bottom: 20px;'>Sistem akan membuat data awal secara otomatis untuk tahun yang dipilih.</p>", unsafe_allow_html=True)
@@ -135,8 +131,14 @@ def modal_tambah():
                                         {"kec": k_id, "kom": kom_id, "thn": tahun_dipilih}
                                     )
                         s.commit()
-                    st.success("Data berhasil diinisialisasi!")
-                    time.sleep(2)
+                    
+                    st.session_state.notif_toast = {
+                        "pesan": f"Data hasil panen tahun {tahun_dipilih} berhasil diinisialisasi!", 
+                        "icon": ":material/check_circle:"
+                    }
+                    # 2. Atur filter global otomatis ke tahun yang baru ditambahkan
+                    st.session_state.global_tahun = str(tahun_dipilih)
+                    
                     st.rerun()
                 except Exception as e:
                     st.error(f"Gagal generate data: {e}")
@@ -177,7 +179,7 @@ def modal_edit(id_panen, kec_awal, kom_awal, tahun_awal, luas_awal, prod_awal):
                     )
                     s.commit()
                 st.toast("Data berhasil diupdate!", icon=":material/check_circle:")
-                time.sleep(2)
+                
                 st.rerun()
             except Exception as e:
                 st.toast(f"Gagal mengupdate data: {e}", icon=":material/error:")
@@ -187,6 +189,7 @@ def modal_edit(id_panen, kec_awal, kom_awal, tahun_awal, luas_awal, prod_awal):
 
 @st.dialog("Hapus Data Panen")
 def modal_hapus(id_panen):
+    st.markdown('<span class="modal-hapus-marker" style="display:none;"></span>', unsafe_allow_html=True)
     st.warning("Apakah Anda yakin ingin menghapus data panen ini?")
     c1, c2 = st.columns(2)
     with c1:
@@ -197,7 +200,7 @@ def modal_hapus(id_panen):
                     s.execute(text("UPDATE tb_data_panen SET is_banned=1 WHERE id=:id"), {"id": int(id_panen)})
                     s.commit()
                 st.toast("Data berhasil dihapus!", icon=":material/check_circle:")
-                time.sleep(2)
+                
                 st.rerun()
             except Exception as e:
                 st.toast(f"Gagal menghapus data: {e}", icon=":material/error:")
@@ -207,6 +210,16 @@ def modal_hapus(id_panen):
 
 @st.dialog("Pilih Format Export")
 def modal_export(df_export_data, page_title_val):
+    # --- PERBAIKAN: Bersihkan data kosong/NaN menjadi "-" ---
+    def bersihkan_null(val):
+        if pd.isna(val) or val is None or str(val).strip().lower() == 'nan' or str(val).strip() == "":
+            return "-"
+        return val
+        
+    for col in df_export_data.columns:
+        df_export_data[col] = df_export_data[col].apply(bersihkan_null)
+    # --------------------------------------------------------
+
     waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
     st.write("Pilih format file untuk mengunduh data:")
     c1, c2 = st.columns(2)
@@ -228,6 +241,7 @@ def modal_export(df_export_data, page_title_val):
         for row_num in range(len(df_export_data)):
             worksheet.write(row_num + 4, 0, df_export_data.index[row_num], cell_format)
             for c in range(len(df_export_data.columns)):
+                # Nilai di sini dipastikan sudah bersih dari 'nan'
                 worksheet.write(row_num + 4, c + 1, str(df_export_data.iloc[row_num, c]), cell_format)
                 
     with c1:
@@ -274,6 +288,15 @@ def modal_export(df_export_data, page_title_val):
 # CSS
 # ==========================================
 load_panen_css()
+
+if "pesan_sukses" in st.session_state:
+    st.toast(st.session_state.pesan_sukses, icon=":material/check_circle:")
+    del st.session_state.pesan_sukses
+
+# Penangkapan notifikasi toast standar (seragam dengan komoditas.py)
+if "notif_toast" in st.session_state:
+    st.toast(st.session_state.notif_toast["pesan"], icon=st.session_state.notif_toast["icon"])
+    del st.session_state.notif_toast
 
 # ==========================================
 # BREADCRUMB & WELCOME BANNER SECTION
@@ -400,9 +423,11 @@ with st.container():
                             s.commit()
                         
                         # Menampilkan Toast Notifikasi Sukses dengan Material Icon
-                        st.toast(f"Berhasil menyinkronkan {len(missing_set)} kombinasi baris baru untuk tahun {selected_tahun}.", icon=":material/check_circle:")
-                        # Jeda 2 detik agar notifikasi toast terlihat sebelum memuat ulang halaman
-                        time.sleep(2)
+# 1. Titipkan pesan ke session_state
+                        st.session_state.pesan_sukses = f"Berhasil menyinkronkan {len(missing_set)} kombinasi baris baru untuk tahun {selected_tahun}."
+
+                        # 2. Langsung rerun tanpa time.sleep
+                        
                         st.rerun()
                     else:
                         # Menampilkan Toast Notifikasi Info dengan Material Icon

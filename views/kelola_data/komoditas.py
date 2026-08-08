@@ -126,6 +126,7 @@ def modal_edit(id_kom, nama_lama, deskripsi_lama):
 
 @st.dialog("Hapus Data Komoditas")
 def modal_hapus(id_kom, nama_kom):
+    st.markdown('<span class="modal-hapus-marker" style="display:none;"></span>', unsafe_allow_html=True)
     st.warning(f"Apakah Anda yakin ingin menghapus komoditas **{nama_kom}**?")
     pesan_notif = st.empty()
     

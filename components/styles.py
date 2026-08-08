@@ -97,6 +97,13 @@ def load_lahan_css():
     except FileNotFoundError:
         pass
 
+def load_zonasi_css():
+    try:
+        with open("assets/analisis/zonasi.css", encoding="utf-8") as f:
+            st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+    except FileNotFoundError:
+        pass
+
 def load_profil_css():
     try:
         with open("assets/profil.css", encoding="utf-8") as f:
