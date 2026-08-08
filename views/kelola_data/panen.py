@@ -33,17 +33,14 @@ def modal_tambah():
         
     total_baris = jml_kec * jml_kom
     
-    # Set batas bawah tahun 1990, dan batas atas tahun berjalan + 2
     tahun_sekarang = datetime.now().year
     batas_atas = tahun_sekarang + 2
     batas_bawah = 1990
     list_tahun = list(range(batas_atas, batas_bawah - 1, -1))
     
-    # Default value menunjuk ke tahun berjalan
     idx_default = list_tahun.index(tahun_sekarang) if tahun_sekarang in list_tahun else 0
     tahun_dipilih = st.selectbox("Pilih Tahun", options=list_tahun, index=idx_default)
     
-    # Mengecek apakah data tahun tersebut sudah pernah diinisialisasi
     is_exists = False
     try:
         df_exist = conn.query(f"SELECT id FROM tb_data_panen WHERE tahun={tahun_dipilih} AND is_banned=0 LIMIT 1", ttl=0)
@@ -51,9 +48,7 @@ def modal_tambah():
     except:
         pass
         
-    # Tampilan UI Dinamis Berdasarkan Data Exist / Tidak
     if not is_exists:
-        # Skenario A (Hijau): Data Belum Ada
         st.markdown(f"""
         <div class="init-box init-box-green">
             <div class="init-icon-wrapper green-icon"><i class="fa-solid fa-check"></i></div>
@@ -69,7 +64,6 @@ def modal_tambah():
         </div>
         """, unsafe_allow_html=True)
     else:
-        # Skenario B (Merah): Data Sudah Ada
         st.markdown(f"""
         <div class="init-box init-box-red">
             <div class="init-icon-wrapper red-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
@@ -93,19 +87,16 @@ def modal_tambah():
             st.rerun()
             
     with c2:
-        # Tombol bekerja jika belum ada data dan tahun masuk akal (Skenario A)
         if not is_exists and batas_bawah <= tahun_dipilih <= batas_atas:
             if st.button(f"Generate Data {tahun_dipilih}", use_container_width=True, type="primary"):
                 try:
                     with conn.session as s:
-                        # 1. Pastikan Tahun juga tersedia di tabel periode publikasi
                         cek_periode = s.execute(text("SELECT id FROM tb_periode_publikasi WHERE tahun=:thn"), {"thn": tahun_dipilih}).fetchone()
                         if not cek_periode:
                             s.execute(text("INSERT INTO tb_periode_publikasi (tahun, is_banned) VALUES (:thn, 0)"), {"thn": tahun_dipilih})
                         else:
                             s.execute(text("UPDATE tb_periode_publikasi SET is_banned=0 WHERE tahun=:thn"), {"thn": tahun_dipilih})
                             
-                        # 2. Ambil data panen (untuk handle soft delete yg is_banned = 1)
                         existing_data = s.execute(
                             text("SELECT kecamatan_id, komoditas_id FROM tb_data_panen WHERE tahun=:thn"), 
                             {"thn": tahun_dipilih}
@@ -115,17 +106,14 @@ def modal_tambah():
                         kec_ids = df_kec['id'].tolist()
                         kom_ids = df_kom['id'].tolist()
                         
-                        # 3. Looping Generate & Insert Data
                         for k_id in kec_ids:
                             for kom_id in kom_ids:
                                 if (k_id, kom_id) in existing_set:
-                                    # Jika pernah di soft-delete, timpa lalu aktifkan kembali dengan nilai NULL
                                     s.execute(
                                         text("UPDATE tb_data_panen SET is_banned=0, luas_panen=NULL, jumlah_produksi=NULL WHERE kecamatan_id=:kec AND komoditas_id=:kom AND tahun=:thn"),
                                         {"kec": k_id, "kom": kom_id, "thn": tahun_dipilih}
                                     )
                                 else:
-                                    # Jika murni data baru
                                     s.execute(
                                         text("INSERT INTO tb_data_panen (kecamatan_id, komoditas_id, tahun, is_banned) VALUES (:kec, :kom, :thn, 0)"),
                                         {"kec": k_id, "kom": kom_id, "thn": tahun_dipilih}
@@ -136,14 +124,12 @@ def modal_tambah():
                         "pesan": f"Data hasil panen tahun {tahun_dipilih} berhasil diinisialisasi!", 
                         "icon": ":material/check_circle:"
                     }
-                    # 2. Atur filter global otomatis ke tahun yang baru ditambahkan
                     st.session_state.global_tahun = str(tahun_dipilih)
                     
                     st.rerun()
                 except Exception as e:
                     st.error(f"Gagal generate data: {e}")
         else:
-            # Tombol dimatikan jika data sudah ada / Skenario B / Di luar nalar UI
             st.button(f"Generate Data {tahun_dipilih}", use_container_width=True, type="primary", disabled=True)
             
     st.markdown("<p style='color: #94a3b8; font-size: 13px; margin-top: 15px;'><i class='fa-solid fa-circle-info' style='margin-right: 5px;'></i> Inisialisasi hanya perlu dilakukan sekali untuk setiap tahun.</p>", unsafe_allow_html=True)
@@ -157,34 +143,77 @@ def modal_edit(id_panen, kec_awal, kom_awal, tahun_awal, luas_awal, prod_awal):
 
     idx_kec = df_kec.index[df_kec['id'] == kec_awal].tolist()[0] if kec_awal in df_kec['id'].values else 0
     idx_kom = df_kom.index[df_kom['id'] == kom_awal].tolist()[0] if kom_awal in df_kom['id'].values else 0
-    
     idx_thn = df_per.index[df_per['tahun'] == tahun_awal].tolist()[0] if tahun_awal in df_per['tahun'].values else 0
 
-    kec_id = st.selectbox("Kecamatan", options=df_kec['id'].tolist(), index=idx_kec, format_func=lambda x: df_kec[df_kec['id']==x]['nama'].values[0])
-    kom_id = st.selectbox("Komoditas", options=df_kom['id'].tolist(), index=idx_kom, format_func=lambda x: df_kom[df_kom['id']==x]['nama'].values[0])
+    luas_key = f"edit_luas_panen_{id_panen}"
+    prod_key = f"edit_prod_panen_{id_panen}"
     
-    tahun_val = st.selectbox("Tahun Publikasi", options=df_per['tahun'].tolist(), index=idx_thn)
+    if luas_key not in st.session_state:
+        st.session_state[luas_key] = str(luas_awal) if pd.notna(luas_awal) and str(luas_awal).strip() != "" else ""
+        
+    if prod_key not in st.session_state:
+        st.session_state[prod_key] = str(prod_awal) if pd.notna(prod_awal) and str(prod_awal).strip() != "" else ""
+
+    kec_id = st.selectbox("Kecamatan", options=df_kec['id'].tolist(), index=idx_kec, format_func=lambda x: df_kec[df_kec['id']==x]['nama'].values[0], disabled=True)
+    kom_id = st.selectbox("Komoditas", options=df_kom['id'].tolist(), index=idx_kom, format_func=lambda x: df_kom[df_kom['id']==x]['nama'].values[0], disabled=True)
+    tahun_val = st.selectbox("Tahun Publikasi", options=df_per['tahun'].tolist(), index=idx_thn, disabled=True)
     
-    luas_panen = st.number_input("Luas Panen (Ha)", value=float(luas_awal) if pd.notna(luas_awal) else 0.0, min_value=0.0, step=0.1)
-    jml_produksi = st.number_input("Jumlah Produksi (Ton)", value=float(prod_awal) if pd.notna(prod_awal) else 0.0, min_value=0.0, step=0.1)
+    luas_edit_str = st.text_input("Luas Panen (Ha)", key=luas_key, placeholder="Belum diisi")
+    prod_edit_str = st.text_input("Jumlah Produksi (Ton)", key=prod_key, placeholder="Belum diisi")
+    
+    pesan_notif = st.empty()
     
     c1, c2 = st.columns(2)
     with c1:
         if st.button("Update Data", use_container_width=True, type="primary", icon=":material/update:"):
-            try:
-                with conn.session as s:
-                    s.execute(
-                        text("UPDATE tb_data_panen SET kecamatan_id=:kec, komoditas_id=:kom, tahun=:thn, luas_panen=:luas, jumlah_produksi=:prod WHERE id=:id"),
-                        {"kec": kec_id, "kom": kom_id, "thn": tahun_val, "luas": luas_panen, "prod": jml_produksi, "id": int(id_panen)}
-                    )
-                    s.commit()
-                st.toast("Data berhasil diupdate!", icon=":material/check_circle:")
-                
-                st.rerun()
-            except Exception as e:
-                st.toast(f"Gagal mengupdate data: {e}", icon=":material/error:")
+            luas_str_bersih = luas_edit_str.strip()
+            prod_str_bersih = prod_edit_str.strip()
+            
+            luas_update = None
+            prod_update = None
+            is_valid_angka = True
+            
+            if luas_str_bersih != "" and luas_str_bersih.lower() != "nan":
+                try:
+                    luas_update = float(luas_str_bersih.replace(",", "."))
+                except ValueError:
+                    is_valid_angka = False
+                    
+            if prod_str_bersih != "" and prod_str_bersih.lower() != "nan":
+                try:
+                    prod_update = float(prod_str_bersih.replace(",", "."))
+                except ValueError:
+                    is_valid_angka = False
+
+            if not is_valid_angka:
+                pesan_notif.error("Luas panen dan jumlah produksi harus berupa angka!", icon=":material/error:")
+            elif (luas_update is not None and luas_update < 0) or (prod_update is not None and prod_update < 0):
+                pesan_notif.error("Luas panen dan jumlah produksi tidak boleh bernilai negatif!", icon=":material/error:")
+            else:
+                try:
+                    with conn.session as s:
+                        s.execute(
+                            text("UPDATE tb_data_panen SET kecamatan_id=:kec, komoditas_id=:kom, tahun=:thn, luas_panen=:luas, jumlah_produksi=:prod WHERE id=:id"),
+                            {"kec": kec_id, "kom": kom_id, "thn": tahun_val, "luas": luas_update, "prod": prod_update, "id": int(id_panen)}
+                        )
+                        s.commit()
+                    
+                    st.session_state.notif_toast = {"pesan": "Data berhasil diupdate!", "icon": ":material/check_circle:"}
+                    
+                    if luas_key in st.session_state: del st.session_state[luas_key]
+                    if prod_key in st.session_state: del st.session_state[prod_key]
+                    
+                    st.rerun()
+                except Exception as e:
+                    st.session_state.notif_toast = {"pesan": f"Gagal mengupdate data: {e}", "icon": ":material/error:"}
+                    if luas_key in st.session_state: del st.session_state[luas_key]
+                    if prod_key in st.session_state: del st.session_state[prod_key]
+                    
+                    st.rerun()
     with c2:
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
+            if luas_key in st.session_state: del st.session_state[luas_key]
+            if prod_key in st.session_state: del st.session_state[prod_key]
             st.rerun()
 
 @st.dialog("Hapus Data Panen")
@@ -199,18 +228,18 @@ def modal_hapus(id_panen):
                 with conn.session as s:
                     s.execute(text("UPDATE tb_data_panen SET is_banned=1 WHERE id=:id"), {"id": int(id_panen)})
                     s.commit()
-                st.toast("Data berhasil dihapus!", icon=":material/check_circle:")
                 
+                st.session_state.notif_toast = {"pesan": "Data berhasil dihapus!", "icon": ":material/check_circle:"}
                 st.rerun()
             except Exception as e:
-                st.toast(f"Gagal menghapus data: {e}", icon=":material/error:")
+                st.session_state.notif_toast = {"pesan": f"Gagal menghapus data: {e}", "icon": ":material/error:"}
+                st.rerun()
     with c2:
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
 
 @st.dialog("Pilih Format Export")
 def modal_export(df_export_data, page_title_val):
-    # --- PERBAIKAN: Bersihkan data kosong/NaN menjadi "-" ---
     def bersihkan_null(val):
         if pd.isna(val) or val is None or str(val).strip().lower() == 'nan' or str(val).strip() == "":
             return "-"
@@ -241,7 +270,6 @@ def modal_export(df_export_data, page_title_val):
         for row_num in range(len(df_export_data)):
             worksheet.write(row_num + 4, 0, df_export_data.index[row_num], cell_format)
             for c in range(len(df_export_data.columns)):
-                # Nilai di sini dipastikan sudah bersih dari 'nan'
                 worksheet.write(row_num + 4, c + 1, str(df_export_data.iloc[row_num, c]), cell_format)
                 
     with c1:
@@ -293,7 +321,6 @@ if "pesan_sukses" in st.session_state:
     st.toast(st.session_state.pesan_sukses, icon=":material/check_circle:")
     del st.session_state.pesan_sukses
 
-# Penangkapan notifikasi toast standar (seragam dengan komoditas.py)
 if "notif_toast" in st.session_state:
     st.toast(st.session_state.notif_toast["pesan"], icon=st.session_state.notif_toast["icon"])
     del st.session_state.notif_toast
@@ -381,13 +408,11 @@ with st.container():
                     df_kom_sync = conn.query("SELECT id FROM tb_komoditas WHERE is_banned=0", ttl=0)
                     
                     with conn.session as s:
-                        # 1. Sistem Mengecek tb_data_panen (Ambil SEMUA data, baik aktif maupun banned)
                         existing_data = s.execute(
                             text("SELECT kecamatan_id, komoditas_id, is_banned FROM tb_data_panen WHERE tahun=:thn"), 
                             {"thn": selected_tahun}
                         ).fetchall()
                         
-                    # Pisahkan set untuk yang aktif dan yang dibanned
                     existing_active = set((row.kecamatan_id, row.komoditas_id) for row in existing_data if row.is_banned == 0)
                     existing_banned = set((row.kecamatan_id, row.komoditas_id) for row in existing_data if row.is_banned == 1)
                     
@@ -396,16 +421,12 @@ with st.container():
                         for kom_id in df_kom_sync['id'].tolist():
                             target_set.add((k_id, kom_id))
                             
-                    # 2. Sistem Mencari Selisihnya (Target dibandingkan dengan yang masih AKTIF)
                     missing_set = target_set - existing_active
                     
-                    # 3. Eksekusi
                     if missing_set:
                         with conn.session as s:
                             for kec, kom in missing_set:
-                                # Jika kombinasi ternyata ada di dalam daftar BANNED
                                 if (kec, kom) in existing_banned:
-                                    # Lakukan UPDATE: Timpa dan aktifkan kembali
                                     s.execute(
                                         text("""
                                             UPDATE tb_data_panen 
@@ -415,25 +436,18 @@ with st.container():
                                         {"kec": kec, "kom": kom, "thn": selected_tahun}
                                     )
                                 else:
-                                    # Jika memang benar-benar data baru, lakukan INSERT
                                     s.execute(
                                         text("INSERT INTO tb_data_panen (kecamatan_id, komoditas_id, tahun, is_banned) VALUES (:kec, :kom, :thn, 0)"),
                                         {"kec": kec, "kom": kom, "thn": selected_tahun}
                                     )
                             s.commit()
                         
-                        # Menampilkan Toast Notifikasi Sukses dengan Material Icon
-# 1. Titipkan pesan ke session_state
                         st.session_state.pesan_sukses = f"Berhasil menyinkronkan {len(missing_set)} kombinasi baris baru untuk tahun {selected_tahun}."
-
-                        # 2. Langsung rerun tanpa time.sleep
                         
                         st.rerun()
                     else:
-                        # Menampilkan Toast Notifikasi Info dengan Material Icon
                         st.toast("Tidak ada selisih kombinasi. Seluruh data Kecamatan dan Komoditas sudah tersedia untuk tahun ini.", icon=":material/info:")
                 except Exception as e:
-                    # Menampilkan Toast Notifikasi Error dengan Material Icon
                     st.toast(f"Gagal melakukan sinkronisasi data: {e}", icon=":material/error:")
 
     with t_col3:
@@ -444,7 +458,6 @@ with st.container():
 # ==========================================
 df_panen = pd.DataFrame()
 try:
-    # PERBAIKAN: Ditambahkan ORDER BY agar data terurut secara otomatis oleh SQL
     query_table = """
         SELECT 
             dp.id, dp.kecamatan_id, dp.komoditas_id, dp.tahun as tahun_id, 
@@ -460,15 +473,12 @@ try:
     """
     df_panen = conn.query(query_table, ttl=0)
     
-    # PERBAIKAN: Menambahkan logika pembentukan status berdasarkan isian tabel
     if not df_panen.empty:
-        # Buat masker: Lengkap jika luas_panen DAN jumlah_produksi bukan null, dan isinya lebih besar dari kosong
         mask_lengkap = (
             pd.notna(df_panen['luas_panen']) & (df_panen['luas_panen'] != "") &
             pd.notna(df_panen['jumlah_produksi']) & (df_panen['jumlah_produksi'] != "")
         )
         
-        # Tambahkan kolom 'status_data' baru
         df_panen['status_data'] = 'Belum Lengkap'
         df_panen.loc[mask_lengkap, 'status_data'] = 'Lengkap'
         
@@ -587,7 +597,6 @@ with st.container():
             if st.button("Export", use_container_width=True, icon=":material/download:"):
                 df_export = df_filtered_year[['nama_kecamatan', 'nama_komoditas', 'label_tahun', 'luas_panen', 'jumlah_produksi']].copy()
                 
-                # --- PERBAIKAN HURUF KAPITAL UNTUK EXPORT ---
                 df_export['nama_kecamatan'] = df_export['nama_kecamatan'].astype(str).str.title()
                 df_export['nama_komoditas'] = df_export['nama_komoditas'].astype(str).str.title()
                 
@@ -623,7 +632,6 @@ with st.container():
         try: search_query = st_keyup("Cari Data", placeholder="Ketik kata kunci...", label_visibility="visible", key="search_panen")
         except NameError: search_query = st.text_input("Cari Data", placeholder="Ketik lalu Enter...", label_visibility="visible")
 
-    # Apply Table Filters
     df_table = df_filtered_year.copy()
     if not df_table.empty:
         if filter_kecamatan != "Semua Kecamatan": df_table = df_table[df_table['nama_kecamatan'] == filter_kecamatan]
@@ -638,7 +646,7 @@ with st.container():
             )
             df_table = df_table[mask]
 
-    # Pagination Setup
+    # Pagination
     pageSize = 10  
     total_data_tampil = len(df_table)
     if total_data_tampil > 0:
@@ -692,7 +700,6 @@ with st.container():
 
                 c[0].markdown(f"<div class='row-text center table-row-marker {kelas_akhir} {kelas_expanded}'>{nomor_urut}</div>", unsafe_allow_html=True)                
                 
-                # --- PERBAIKAN HURUF KAPITAL (TITLE CASE) DI TABEL ---
                 c[1].markdown(f"<div class='row-text bold'>{str(row['nama_kecamatan']).title()}</div>", unsafe_allow_html=True)
                 c[2].markdown(f"<div class='row-text'>{str(row['nama_komoditas']).title()}</div>", unsafe_allow_html=True)
                 
@@ -723,7 +730,6 @@ with st.container():
                     with st.container():
                         st.markdown('<span class="mobile-action-marker"></span>', unsafe_allow_html=True)
                         
-                        # Filter string jika isinya 'Belum diisi', jangan tambahkan teks 'Ha' dan 'Ton'
                         luas_val = format_angka(row['luas_panen'])
                         luas_label = f"{luas_val} Ha" if "Belum diisi" not in luas_val else luas_val
                         
