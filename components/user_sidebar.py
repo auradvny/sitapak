@@ -1,3 +1,4 @@
+# user_sidebar.py
 import streamlit as st
 import base64
 import os
@@ -31,10 +32,7 @@ def render_logout_button(cookie_manager):
     st.sidebar.markdown('<hr class="sidebar-divider">', unsafe_allow_html=True)
     
     if st.sidebar.button("Keluar", icon=":material/logout:", use_container_width=True):
-        st.session_state['logged_in'] = False
-        st.session_state['role'] = ''
-        st.session_state['role_id'] = 0
-        cookie_manager.delete("logged_in", key="del_login")
-        cookie_manager.delete("role", key="del_role")
-        cookie_manager.delete("role_id", key="del_role_id")
+        # Alih-alih menghapus state di sini, kita lempar parameter action=logout
+        # Biarkan app.py yang menangani penghapusan persis seperti navbar
+        st.query_params["action"] = "logout"
         st.rerun()

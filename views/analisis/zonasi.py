@@ -5,10 +5,10 @@ import plotly.express as px
 import plotly.graph_objects as go
 from sqlalchemy import text
 from datetime import datetime
-from components.styles import load_zonasi_css 
+from components.styles import load_kmedoids_css 
 
 # Load CSS
-load_zonasi_css()
+load_kmedoids_css()
 
 # ==========================================
 # BREADCRUMB & WELCOME BANNER SECTION
@@ -58,7 +58,7 @@ st.markdown(f"""
 <div class="welcome-banner">
     <div class="welcome-logo-container">{logo_html}</div>
     <div class="welcome-text">
-        <div class="welcome-title">{page_title}</div>
+        <div class="welcome-title">Analisis {page_title}</div>
         <div class="welcome-subtitle">Lakukan proses klasterisasi wilayah berdasarkan karakteristik produksi tanaman pangan menggunakan algoritma K-Medoids.</div>
     </div>
 </div>

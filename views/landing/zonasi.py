@@ -60,7 +60,7 @@ def show_zonasi():
     with map_col:
         st.markdown(f'''
             <div class="map-card-marker"></div>
-            <div class="map-title">Peta Zonasi Potensi {komoditas} Tahun {tahun}</div>
+            <div class="map-title">Distribusi Zonasi Potensi {komoditas} Tahun {tahun}</div>
         ''', unsafe_allow_html=True)
         
         m = folium.Map(location=[-7.4500, 109.1667], zoom_start=10.5, tiles="CartoDB positron")

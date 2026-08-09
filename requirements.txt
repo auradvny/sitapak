@@ -8,3 +8,4 @@ bcrypt-5.0.0
 xlsxwriter-3.2.9
 fpdf-1.7.2
 plotly-6.9.0
+pip is available: 25.2 -> 26.2.1

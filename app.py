@@ -62,6 +62,7 @@ from components.user_navbar import render_navbar
 # 1. BACA COOKIE SECARA INSTAN
 # =========================
 cookie_manager = stx.CookieManager(key="sistem_cookie_manager")
+st.session_state['cookie_manager'] = cookie_manager
 
 # --- TANGKAP KLIK LOGOUT DARI NAVBAR HTML ---
 if st.query_params.get("action") == "logout":

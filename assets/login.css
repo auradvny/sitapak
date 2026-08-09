@@ -1,3 +1,4 @@
+/* login.css */
 /* ========================================================
    COLOR PALETTE
 ======================================================== */
@@ -341,79 +342,6 @@ button[kind="secondary"]:hover {
     margin-bottom: 2px;
 }
 
-/* ========================================================
-   ALERT / NOTIFIKASI ERROR (AKSES DITOLAK & FORM ERROR)
-======================================================== */
-
-/* 1. Sembunyikan elemen marker pembantu agar tidak makan tempat */
-div[data-testid="stElementContainer"]:has(.top-alert-marker) {
-    display: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-}
-
-/* 2. Top Alert (Akses Ditolak): Dorong logo & posisi dinaikkan */
-div[data-testid="stElementContainer"]:has(.top-alert-marker) + div[data-testid="stElementContainer"] {
-    overflow: hidden !important;
-    animation: collapseTopAlert 3s forwards !important;
-}
-
-/* 3. Form Alert (Password/Username Salah): Tetap di dalam form */
-div[data-testid="stForm"] div[data-testid="stElementContainer"]:has(div[data-testid="stAlert"]) {
-    overflow: hidden !important;
-    animation: collapseFormAlert 3s forwards !important;
-}
-
-/* Animasi pudar untuk warna isi kedua tipe Alert */
-div[data-testid="stElementContainer"]:has(.top-alert-marker) + div[data-testid="stElementContainer"] div[data-testid="stAlert"],
-div[data-testid="stForm"] div[data-testid="stElementContainer"] div[data-testid="stAlert"] {
-    animation: fadeOutAlertContent 3s forwards !important;
-}
-
-/* Mengempiskan ruang Top Alert & menghilangkan sisa space Streamlit */
-@keyframes collapseTopAlert {
-    /* margin-top: -25px menaikkan posisi card notifikasi ke atas */
-    /* margin-bottom: 85px menetralkan tarikan logo */
-    0% { max-height: 150px; margin-bottom: 85px; margin-top: -25px; } 
-    80% { max-height: 150px; margin-bottom: 85px; margin-top: -25px; }
-    99% { max-height: 0px; margin-bottom: 0px; margin-top: 0px; }
-    100% { 
-        max-height: 0px; 
-        margin: 0px !important; 
-        padding: 0px !important; 
-        /* Mencabut elemen dari layout agar sisa space (gap) hilang tak berbekas */
-        position: absolute !important; 
-        visibility: hidden; 
-    }
-}
-
-/* Mengempiskan ruang Form Alert & menghilangkan sisa space */
-@keyframes collapseFormAlert {
-    0% { max-height: 150px; margin-top: 18px; }
-    80% { max-height: 150px; margin-top: 18px; }
-    99% { max-height: 0px; margin-top: 0px; margin-bottom: 0px; }
-    100% { 
-        max-height: 0px; 
-        margin: 0px !important; 
-        padding: 0px !important; 
-        /* Mencabut elemen dari layout agar sisa space (gap) hilang tak berbekas */
-        position: absolute !important; 
-        visibility: hidden; 
-    }
-}
-
-/* Memudarkan warna notifikasi secara halus dan hilangkan border/padding di akhir */
-@keyframes fadeOutAlertContent {
-    0% { opacity: 1; }
-    80% { opacity: 1; }
-    100% { 
-        opacity: 0; 
-        padding: 0px !important; 
-        margin: 0px !important; 
-        min-height: 0px !important;
-        border: none !important; 
-    }
-}
 /* ========================================================
    RESPONSIVE DESIGN
 ======================================================== */

@@ -1,7 +1,7 @@
 /* assets/profil.css */
 
 /* ==========================================
-   BREADCRUMB & WELCOME BANNER
+   BREADCRUMB & WELCOME BANNER SECTION
    ========================================== */
 /* BREADCRUMB */
 .breadcrumb-container {
@@ -110,11 +110,9 @@
     font-weight: 500;
 }
 
-
 /* ==========================================
-   CARDS CONTAINER & RESPONSIVE LAYOUT
+   CARDS CONTAINER
    ========================================== */
-/* Menyembunyikan marker pembantu */
 div[data-testid="stElementContainer"]:has(.main-profil-layout),
 div[data-testid="stElementContainer"]:has(.card-left-marker),
 div[data-testid="stElementContainer"]:has(.card-right-marker),
@@ -136,8 +134,6 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
     background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02); margin-bottom: 8px;
 }
-
-
 
 /* ==========================================
    PROFILE (LEFT SIDE)
@@ -229,7 +225,6 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
     white-space: normal; 
 }
 
-
 /* ==========================================
    SECTION HEADER (RIGHT SIDE)
    ========================================== */
@@ -237,7 +232,7 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
     display: flex; 
     align-items: center; 
     gap: 14px; 
-    margin-bottom: 4px; 
+    margin-bottom: 2px; 
 }
 
 .sh-icon-box { 
@@ -263,25 +258,22 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
 }
 
 /* ==========================================
-   BUTTON STYLES
+   BUTTON
    ========================================== */
-/* 1. Tombol Simpan Perubahan (Hijau Solid) */
-/* 1. Tombol Simpan Perubahan (Hijau Solid) */
+/* 1. Tombol Simpan Perubahan */
 div[data-testid="stElementContainer"]:has(.btn-simpan-marker) + div[data-testid="stElementContainer"] button {
     background-color: #166534 !important; 
     border-color: #166534 !important; 
     color: #ffffff !important;
-    white-space: nowrap !important; /* Memaksa agar layout tombol tidak melebar sembarangan */
+    white-space: nowrap !important; 
 }
 
-/* Mengatur teks di dalam tombol agar responsif dan tidak turun ke baris 2 */
 div[data-testid="stElementContainer"]:has(.btn-simpan-marker) + div[data-testid="stElementContainer"] button p {
-    white-space: nowrap !important; /* Cegah teks turun jadi 2 baris */
-    font-size: clamp(11px, 1.2vw, 16px) !important; /* Font akan mengecil otomatis mengikuti layar (Min:11px, Max:16px) */
+    white-space: nowrap !important; 
+    font-size: clamp(11px, 1.2vw, 16px) !important; 
     margin: 0 !important;
 }
 
-/* Jika ikon pada tombol terlalu besar di layar sempit, kita bisa mengecilkannya juga */
 div[data-testid="stElementContainer"]:has(.btn-simpan-marker) + div[data-testid="stElementContainer"] button span[class^="material-symbols"] {
     font-size: clamp(14px, 1.5vw, 20px) !important; 
 }
@@ -291,21 +283,21 @@ div[data-testid="stElementContainer"]:has(.btn-simpan-marker) + div[data-testid=
     border-color: #14532d !important;
 }
 
-/* 2. Tombol Lihat Foto (Biru Outline) */
+/* 2. Tombol Lihat Foto */
 div[data-testid="stElementContainer"]:has(.btn-lihat-marker) + div[data-testid="stElementContainer"] button {
     background-color: #ffffff !important; border-color: #0284c7 !important; color: #0284c7 !important; width: 100%;
 }
 div[data-testid="stElementContainer"]:has(.btn-lihat-marker) + div[data-testid="stElementContainer"] button:hover { background-color: #f0f9ff !important; border-color: #0284c7 !important;}
 div[data-testid="stElementContainer"]:has(.btn-lihat-marker) + div[data-testid="stElementContainer"] button * { color: #0284c7 !important; }
 
-/* 3. Tombol Ganti Foto (Hijau Outline) */
+/* 3. Tombol Ganti Foto */
 div[data-testid="stElementContainer"]:has(.btn-ganti-marker) + div[data-testid="stElementContainer"] button {
     background-color: #ffffff !important; border-color: #166534 !important; color: #166534 !important; width: 100%;
 }
 div[data-testid="stElementContainer"]:has(.btn-ganti-marker) + div[data-testid="stElementContainer"] button:hover { background-color: #f0fdf4 !important; border-color: #166534 !important;}
 div[data-testid="stElementContainer"]:has(.btn-ganti-marker) + div[data-testid="stElementContainer"] button * { color: #166534 !important; }
 
-/* 4. Tombol Hapus Foto (Merah Outline) */
+/* 4. Tombol Hapus Foto  */
 div[data-testid="stElementContainer"]:has(.btn-hapus-marker) + div[data-testid="stElementContainer"] button {
     background-color: #fef2f2 !important; border-color: #fca5a5 !important; color: #ef4444 !important; width: 100%;
 }
@@ -314,13 +306,12 @@ div[data-testid="stElementContainer"]:has(.btn-hapus-marker) + div[data-testid="
 
 
 /* ==========================================
-   FORM INPUTS & CUSTOM FIELDS
+   FORM INPUT
    ========================================== */
 div[data-testid="stVerticalBlock"]:has(.card-right-marker) div[data-baseweb="input"] { border-radius: 8px !important; border-color: #cbd5e1 !important; }
 div[data-testid="stVerticalBlock"]:has(.card-right-marker) div[data-baseweb="input"]:focus-within { border-color: #10b981 !important; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2) !important; }
 div[data-testid="stVerticalBlock"]:has(.card-right-marker) label p { font-size: 14px !important; font-weight: 600 !important; color: #0f172a !important; }
 
-/* Read Only */
 .custom-readonly-field { margin-bottom: 1rem; }
 .custom-readonly-field label { font-size: 14px; font-weight: 600; color: #0f172a; display: block; margin-bottom: 6px; }
 .readonly-box { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; height: 42px; }
@@ -334,20 +325,25 @@ div[data-testid="stVerticalBlock"]:has(.card-right-marker) label p { font-size: 
 .pr-list li i { color: #10b981; font-size: 16px; }
 
 /* ==========================================
-   RESPONSIVE DESIGN
+   RESPONSIVE
    ========================================== */
 @media (max-width: 992px) {
-    /* Menargetkan blok baris Streamlit secara spesifik yang membungkus card kiri */
     div[data-testid="stHorizontalBlock"]:has(.card-left-marker) {
         flex-direction: column !important;
         gap: 16px !important;
     }
     
-    /* Mengubah lebar kolom kiri dan kanan menjadi 100% penuh */
     div[data-testid="stHorizontalBlock"]:has(.card-left-marker) > div[data-testid="stColumn"],
     div[data-testid="stHorizontalBlock"]:has(.card-left-marker) > div[data-testid="column"] {
         width: 100% !important;
         flex: 1 1 100% !important;
         min-width: 100% !important;
     }
+}
+
+@media screen and (max-width: 768px) {
+    .welcome-banner { padding: 20px; gap: 12px; }
+    .welcome-logo-container { width: 50px; height: 50px; }
+    .welcome-title { font-size: 18px; }
+    .welcome-banner::after { display: none; }
 }

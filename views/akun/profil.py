@@ -1,28 +1,28 @@
-# views/akun/profil.py
+# profil.py
 import streamlit as st
 import os
 import base64
 import time
-import re # Ditambahkan untuk validasi email
-import bcrypt # Ditambahkan untuk enkripsi password
+import re 
+import bcrypt
 from datetime import datetime
 from sqlalchemy import text
 from components.styles import load_profil_css
 
 # ==========================================
-# LOAD CSS
+# CSS
 # ==========================================
 load_profil_css()
 
 # ==========================================
-# INISIALISASI DYNAMIC KEYS (Untuk Mereset Form)
+# DYNAMIC KEYS (Untuk Mereset Form)
 # ==========================================
 if 'reset_akun' not in st.session_state: st.session_state.reset_akun = 0
 if 'reset_pegawai' not in st.session_state: st.session_state.reset_pegawai = 0
 if 'reset_pass' not in st.session_state: st.session_state.reset_pass = 0
 
 # ==========================================
-# CEK NOTIFIKASI SETELAH RERUN (Tanpa Freeze)
+# NOTIFIKASI SETELAH RERUN
 # ==========================================
 if 'toast_pesan' in st.session_state:
     st.toast(st.session_state['toast_pesan'], icon=st.session_state.get('toast_icon', ":material/check_circle:"))
@@ -31,7 +31,7 @@ if 'toast_pesan' in st.session_state:
         del st.session_state['toast_icon']
 
 # ==========================================
-# 1. FETCH DATA USER DARI DATABASE
+# USER DARI DATABASE
 # ==========================================
 user_id = st.session_state.get('user_id', 1) 
 
@@ -68,7 +68,7 @@ else:
     tgl_bergabung = "-"
 
 # ==========================================
-# LOGIKA FOTO PROFIL BERLAPIS
+# FOTO PROFIL
 # ==========================================
 img_src = ""
 def get_b64_image(file_path):
@@ -105,13 +105,12 @@ if not img_src:
     elif os.path.exists(default_path_2):
         img_src = get_b64_image(default_path_2)
 
-# C. Fallback Inisial
 if not img_src:
     safe_name = nama.replace(' ', '+')
     img_src = f"https://ui-avatars.com/api/?name={safe_name}&background=10b981&color=fff&bold=true&size=200&rounded=true"
     
 # ==========================================
-# FUNGSI MODAL (DIALOG) UNTUK FOTO
+# MODAL
 # ==========================================
 @st.dialog("Tampilan Foto Profil")
 def modal_lihat_foto(img_b64):
@@ -179,7 +178,7 @@ def modal_hapus_foto(user_id, current_filename, current_root):
             st.error(f"Gagal menghapus foto: {e}")
 
 # ==========================================
-# 2. BREADCRUMB & WELCOME BANNER
+# BREADCRUMB & WELCOME BANNER
 # ==========================================
 current_filepath = os.path.abspath(__file__)
 
@@ -236,7 +235,7 @@ st.markdown(f"""
     </div>
     <div class="welcome-text">
         <div class="welcome-title">{page_title}</div>
-        <div class="welcome-subtitle">Halaman {page_title.lower()} untuk memperbarui data diri Anda.</div>    
+        <div class="welcome-subtitle">Halaman {page_title.lower()} untuk memperbarui data diri.</div>    
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -308,7 +307,6 @@ with col_kanan:
         <br>
         """, unsafe_allow_html=True)
         
-        # Mengambil Reset Key untuk Card 1
         rk_a = st.session_state.reset_akun
         
         ca1, ca2 = st.columns(2)
@@ -322,7 +320,6 @@ with col_kanan:
         st.markdown('<span class="btn-simpan-marker"></span>', unsafe_allow_html=True)
         if st.button("Simpan Perubahan", key="btn_simpan_akun", icon=":material/save:", use_container_width=True):
             
-            # Ambil nilai berdasarkan key dinamis
             v_nama = st.session_state.get(f"val_nama_{rk_a}", "")
             v_email = st.session_state.get(f"val_email_{rk_a}", "")
             v_username = st.session_state.get(f"val_username_{rk_a}", "")
@@ -332,7 +329,10 @@ with col_kanan:
             is_error = False
             error_msg = ""
             
-            if v_email and not re.match(email_regex, v_email):
+            if not v_nama.strip() or not v_email.strip() or not v_username.strip():
+                is_error = True
+                error_msg = "Gagal disimpan: Nama Lengkap, Email, dan Username wajib diisi!"
+            elif v_email and not re.match(email_regex, v_email):
                 is_error = True
                 error_msg = "Gagal disimpan: Format Email tidak valid!"
             elif v_telp and not v_telp.isdigit():
@@ -342,7 +342,6 @@ with col_kanan:
             if is_error:
                 st.session_state['toast_pesan'] = error_msg
                 st.session_state['toast_icon'] = ":material/error:"
-                # Trik Ampuh: Tambah nilai reset key agar Streamlit mereset form ke nilai asli DB!
                 st.session_state.reset_akun += 1
                 st.rerun()
                 
@@ -367,7 +366,7 @@ with col_kanan:
                     
                     st.session_state['toast_pesan'] = "Informasi akun berhasil diperbarui!"
                     st.session_state['toast_icon'] = ":material/check_circle:"
-                    st.session_state.reset_akun += 1 # Reset form setelah sukses
+                    st.session_state.reset_akun += 1 
                     st.rerun()
                 except Exception as e:
                     st.toast(f"Gagal memperbarui akun: {e}", icon=":material/error:")
@@ -388,7 +387,6 @@ with col_kanan:
         <br>
         """, unsafe_allow_html=True)
         
-        # Mengambil Reset Key untuk Card 2
         rk_p = st.session_state.reset_pegawai
         
         cp1, cp2 = st.columns(2)
@@ -430,7 +428,6 @@ with col_kanan:
         st.markdown('<span class="btn-simpan-marker"></span>', unsafe_allow_html=True)
         if st.button("Simpan Perubahan", key="btn_simpan_pegawai", icon=":material/save:", use_container_width=True):
             
-            # Ambil nilai berdasarkan key dinamis
             v_nik = st.session_state.get(f"val_nik_{rk_p}", "")
             v_nip = st.session_state.get(f"val_nip_{rk_p}", "")
             
@@ -445,7 +442,6 @@ with col_kanan:
             if is_error:
                 st.session_state['toast_pesan'] = error_msg
                 st.session_state['toast_icon'] = ":material/error:"
-                # Paksa form mereset ke nilai DB
                 st.session_state.reset_pegawai += 1
                 st.rerun()
                 
@@ -468,7 +464,7 @@ with col_kanan:
                         
                     st.session_state['toast_pesan'] = "Data pegawai berhasil diperbarui!"
                     st.session_state['toast_icon'] = ":material/check_circle:"
-                    st.session_state.reset_pegawai += 1 # Reset form setelah sukses
+                    st.session_state.reset_pegawai += 1 
                     st.rerun()
                 except Exception as e:
                     st.toast(f"Gagal memperbarui pegawai: {e}", icon=":material/error:")
@@ -489,7 +485,6 @@ with col_kanan:
         <br>
         """, unsafe_allow_html=True)
         
-        # Mengambil Reset Key untuk Card 3
         rk_pw = st.session_state.reset_pass
         
         ck1, ck2 = st.columns(2)
@@ -499,11 +494,9 @@ with col_kanan:
             st.text_input("Password Baru *", value="", placeholder="Masukkan password baru", type="password", key=f"val_pass_baru_{rk_pw}")
             st.text_input("Konfirmasi Password Baru *", value="", placeholder="Masukkan ulang password baru", type="password", key=f"val_pass_konfirm_{rk_pw}")
             
-            # --- TOMBOL DIPINDAHKAN KE DALAM ck1 ---
             st.markdown('<span class="btn-simpan-marker"></span>', unsafe_allow_html=True)
             if st.button("Ubah Password", key="btn_ubah_password", icon=":material/lock:", use_container_width=True):
                 
-                # Ambil nilai berdasarkan key dinamis
                 p_lama = st.session_state.get(f"val_pass_lama_{rk_pw}", "")
                 p_baru = st.session_state.get(f"val_pass_baru_{rk_pw}", "")
                 p_konfirm = st.session_state.get(f"val_pass_konfirm_{rk_pw}", "")
@@ -576,10 +569,8 @@ with col_kanan:
                         st.rerun()
                     except Exception as e:
                         st.toast(f"Gagal memperbarui password: {e}", icon=":material/error:")
-            # --- AKHIR BLOK TOMBOL ---
             
         with ck2:
-            # Mengurangi sedikit margin-top karena tinggi ck1 bertambah akibat adanya tombol
             st.markdown("""
             <div class="password-rules-box" style="margin-top: 10px; height: calc(100% - 10px);">
                 <div class="pr-title">Ketentuan Password:</div>
