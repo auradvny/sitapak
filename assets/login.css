@@ -247,6 +247,10 @@ div[data-testid="stCheckbox"] label p {
 /* ========================================================
    TOMBOL (LOGIN & KEMBALI)
 ======================================================== */
+div[data-testid="stForm"] div[data-testid="stFormSubmitButton"] {
+    margin-top: -10px !important; 
+}
+
 button[kind="primary"] {
     background-color: var(--green-primary) !important; 
     color: var(--color-white) !important;
@@ -255,7 +259,7 @@ button[kind="primary"] {
     font-weight: 600 !important;
     font-size: 16px !important; 
     border: none !important;
-    margin-top: -10px !important;
+    margin-top: 0px !important;
 }
 
 button[kind="primary"]:hover {
@@ -278,6 +282,57 @@ button[kind="secondary"]:hover {
     color: var(--green-hover) !important; 
     border-color: var(--green-hover) !important;
     box-shadow: 0 4px 6px -1px var(--shadow-green-btn-1), 0 2px 4px -1px var(--shadow-green-btn-2) !important; 
+}
+
+/* ========================================================
+   TOMBOL TERTIARY (LUPA PASSWORD)
+======================================================== */
+div[data-testid="stForm"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-of-type(2) {
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: flex-end !important; 
+}
+
+div[data-testid="stForm"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-of-type(2) div[data-testid="stVerticalBlock"] {
+    width: 100% !important;
+    display: flex !important;
+    align-items: flex-end !important;
+}
+
+div[data-testid="stForm"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-of-type(2) div[data-testid="stElementContainer"] {
+    width: 100% !important; 
+    display: flex !important;
+    justify-content: flex-end !important;
+    margin-bottom: 0px !important;
+}
+
+div[data-testid="stForm"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-of-type(2) div[data-testid="stFormSubmitButton"] {
+    display: flex;
+    justify-content: flex-end; 
+    margin-top: 10px !important; 
+    padding-right: 0 !important; 
+    margin-right: -5px !important; 
+}
+
+button[kind="tertiaryFormSubmit"],
+button[kind="tertiaryFormSubmit"] p {
+    color: var(--text-gray-med) !important; 
+    font-size: 13px !important;
+    font-weight: 500 !important; 
+    padding: 0 !important;
+    margin: 0 !important;
+    background-color: transparent !important;
+    border: none !important;
+    min-height: auto !important;
+    line-height: normal !important;
+    white-space: nowrap !important;
+}
+
+button[kind="tertiaryFormSubmit"]:hover,
+button[kind="tertiaryFormSubmit"]:hover p {
+    text-decoration: underline !important;
+    color: var(--green-focus) !important; 
+    background-color: transparent !important;
 }
 
 /* Divider */
@@ -470,3 +525,4 @@ div[class*="st-key-del_foto"] {
     padding: 0px !important;
     position: absolute !important;
 }
+
