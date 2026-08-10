@@ -149,8 +149,9 @@ def run_login():
                         
                         try: cm.delete('sitapak_pwd', key='del_p')
                         except KeyError: pass
-                    # =========================
-                    
+
+                    time.sleep(1.5)
+
                     st.session_state['logged_in'] = True
                     st.session_state['username'] = username
                     st.session_state['user_id'] = auth_result['user_id']
@@ -159,13 +160,12 @@ def run_login():
                     st.session_state['role_id'] = auth_result['role_id'] 
                     st.session_state['user_foto'] = auth_result['foto'] 
                     st.session_state['login_success'] = True 
-                    
+
                     st.rerun() 
                 else:
-                    # Munculkan error di wadah sementara
                     notif_placeholder.error(auth_result["message"])
-                    time.sleep(3) # Tunggu 3 detik
-                    notif_placeholder.empty() # Hapus total dari layout (dijamin 100% bersih tanpa jeda spasi)
+                    time.sleep(3)
+                    notif_placeholder.empty()
             else:
                 notif_placeholder.warning("Silakan isi username dan password terlebih dahulu.")
                 time.sleep(3)
