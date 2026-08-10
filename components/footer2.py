@@ -1,3 +1,4 @@
+# footer2.py
 import streamlit as st
 
 def render_login_footer():

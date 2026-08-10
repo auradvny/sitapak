@@ -211,10 +211,10 @@ div[data-testid="stForm"] {
 }
 
 /* ========================================================
-   CHECKBOX & LUPA PASSWORD
+   CHECKBOX
 ======================================================== */
 div[data-testid="stCheckbox"] {
-    margin-top: 4px !important; 
+    margin-top: 2px !important; 
 }
 
 div[data-testid="stCheckbox"] label {
@@ -228,30 +228,18 @@ div[data-testid="stCheckbox"] label p {
     margin-left: -8px !important; 
 }
 
-.forgot-pwd {
-    text-align: right;
-    margin-top: 6px; 
-}
-
-.forgot-pwd a {
-    color: var(--green-focus);
-    text-decoration: none;
-    font-size: 13.5px; 
-    font-weight: 600;
-}
-
-.forgot-pwd a:hover {
-    text-decoration: underline;
-}
-
 /* ========================================================
-   TOMBOL (LOGIN & KEMBALI)
+   TOMBOL
 ======================================================== */
-div[data-testid="stForm"] div[data-testid="stFormSubmitButton"] {
-    margin-top: -10px !important; 
+/* --------------------------------------------------------
+   LOGIN & KEMBALI
+-------------------------------------------------------- */
+div[data-testid="stFormSubmitButton"]:has(button[kind="primaryFormSubmit"]),
+div[data-testid="stFormSubmitButton"]:has(button[kind="secondaryFormSubmit"]) {
+    margin-top: -14px !important; 
 }
 
-button[kind="primary"] {
+button[kind="primary"], button[kind="primaryFormSubmit"] {
     background-color: var(--green-primary) !important; 
     color: var(--color-white) !important;
     border-radius: 8px !important;
@@ -262,56 +250,43 @@ button[kind="primary"] {
     margin-top: 0px !important;
 }
 
-button[kind="primary"]:hover {
+button[kind="primary"]:hover, button[kind="primaryFormSubmit"]:hover {
     background-color: var(--green-hover) !important; 
 }
 
-button[kind="secondary"] {
+button[kind="secondary"], button[kind="secondaryFormSubmit"] {
     background-color: var(--color-white) !important;
     color: var(--green-primary) !important; 
-    border: 1.5px solid var(--green-primary) !important; 
+    border: 1px solid var(--green-primary) !important; 
     border-radius: 8px !important;
     padding: 12px 0 !important; 
     font-weight: 600 !important;
-    font-size: 15px !important; 
+    font-size: 16px !important; 
     transition: all 0.3s ease !important; 
 }
 
-button[kind="secondary"]:hover {
+button[kind="secondary"]:hover, button[kind="secondaryFormSubmit"]:hover {
     background-color: var(--info-bg) !important; 
     color: var(--green-hover) !important; 
     border-color: var(--green-hover) !important;
     box-shadow: 0 4px 6px -1px var(--shadow-green-btn-1), 0 2px 4px -1px var(--shadow-green-btn-2) !important; 
 }
 
-/* ========================================================
-   TOMBOL TERTIARY (LUPA PASSWORD)
-======================================================== */
-div[data-testid="stForm"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-of-type(2) {
-    display: flex !important;
-    justify-content: flex-end !important;
-    align-items: flex-end !important; 
-}
-
-div[data-testid="stForm"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-of-type(2) div[data-testid="stVerticalBlock"] {
+/* --------------------------------------------------------
+   TERTIARY (LUPA PASSWORD)
+-------------------------------------------------------- */
+/* 1. Ambil alih container bawaan Streamlit yang tadinya fit-content menjadi full width 100% dari kolom, lalu dorong isinya ke kanan */
+div[data-testid="stElementContainer"]:has(button[kind="tertiaryFormSubmit"]) {
     width: 100% !important;
     display: flex !important;
-    align-items: flex-end !important;
+    justify-content: flex-end !important; 
 }
 
-div[data-testid="stForm"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-of-type(2) div[data-testid="stElementContainer"] {
-    width: 100% !important; 
-    display: flex !important;
-    justify-content: flex-end !important;
+/* 2. Area tombol mengikuti lebar teks saja, margin dirapikan */
+div[data-testid="stFormSubmitButton"]:has(button[kind="tertiaryFormSubmit"]) {
+    width: auto !important;
+    margin-top: 6px !important; 
     margin-bottom: 0px !important;
-}
-
-div[data-testid="stForm"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-of-type(2) div[data-testid="stFormSubmitButton"] {
-    display: flex;
-    justify-content: flex-end; 
-    margin-top: 10px !important; 
-    padding-right: 0 !important; 
-    margin-right: -5px !important; 
 }
 
 button[kind="tertiaryFormSubmit"],
@@ -325,7 +300,7 @@ button[kind="tertiaryFormSubmit"] p {
     border: none !important;
     min-height: auto !important;
     line-height: normal !important;
-    white-space: nowrap !important;
+    white-space: nowrap !important; 
 }
 
 button[kind="tertiaryFormSubmit"]:hover,
@@ -334,8 +309,9 @@ button[kind="tertiaryFormSubmit"]:hover p {
     color: var(--green-focus) !important; 
     background-color: transparent !important;
 }
-
-/* Divider */
+/* ========================================================
+   DIVIDER
+======================================================== */
 .divider {
     display: flex;
     align-items: center;
@@ -367,6 +343,7 @@ button[kind="tertiaryFormSubmit"]:hover p {
     display: flex;
     align-items: center; 
     margin-top: 10px; 
+    margin-bottom: 10px; 
     border: 1px solid var(--info-border); 
     border-left: 5px solid var(--green-primary); 
     box-shadow: 0 4px 10px -2px var(--shadow-green-btn-1); 
@@ -407,7 +384,7 @@ div[data-testid="stHorizontalBlock"] {
     filter: none !important;
 }
 
-.info-box, .divider, .forgot-pwd a {
+.info-box, .divider {
     opacity: 1 !important;
 }
 
@@ -415,11 +392,6 @@ div[data-testid="stHorizontalBlock"] {
    RESPONSIVE DESIGN
 ======================================================== */
 @media (max-width: 768px) {
-    .block-container {
-        padding: 0 25px 30px 25px !important; 
-        margin: 2vh auto !important;
-    }
-
     /* HEADER & LOGO */
     .logo-title { 
         font-size: 26px !important; 
@@ -447,44 +419,36 @@ div[data-testid="stHorizontalBlock"] {
         font-size: 13.5px !important; 
     }
 
-    /* CHECKBOX & LUPA PASSWORD */
+   /* CHECKBOX & KOLOM FORM */
     div[data-testid="stHorizontalBlock"] {
         flex-direction: row !important;
         flex-wrap: nowrap !important; 
+        gap: 15px !important;
     }
 
     div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
-        width: 50% !important;
-        min-width: 50% !important;
-        flex: 1 1 50% !important;
+        width: auto !important;
+        min-width: 0 !important;
+        flex: 1 1 0% !important; 
     }
     
     div[data-testid="stCheckbox"] label p {
         font-size: 12px !important;
     }
-    
-    .forgot-pwd {
-        margin-top: 4px !important; 
-        text-align: right !important; 
-        padding-right: 16px !important; 
-    }
-    
-    .forgot-pwd a {
-        font-size: 12px !important;
-    }
 
     /* TOMBOL */
-    button[kind="primary"] {
-        margin-top: -20px !important; 
-        font-size: 14.5px !important;
-        padding: 10px 0 !important;
-    }
-
-    button[kind="secondary"] {
+    button[kind="primary"], button[kind="primaryFormSubmit"] {
+        margin-top: 0px !important;
         font-size: 13.5px !important;
         padding: 10px 0 !important;
     }
-    
+
+    button[kind="secondary"], button[kind="secondaryFormSubmit"] {
+        margin-top: 0px !important;
+        font-size: 13.5px !important;
+        padding: 10px 0 !important;
+    }
+
     .divider { 
         margin-top: 0px !important;    
         margin-bottom: 15px !important; 
@@ -500,29 +464,4 @@ div[data-testid="stHorizontalBlock"] {
     }
 }
 
-/* ========================================================
-   HIDING COOKIE MANAGER GAPS
-======================================================== */
-div[data-testid="stElementContainer"]:has(iframe[title*="cookie_manager"]) {
-    display: none !important;
-    height: 0px !important;
-    margin: 0px !important;
-    padding: 0px !important;
-    position: absolute !important;
-}
-
-/* Menyembunyikan semua eksekusi key cookie manager yang ada di app.py */
-div[class*="st-key-sistem_cookie_manager"],
-div[class*="st-key-set_cookie"],
-div[class*="st-key-del_cookie"],
-div[class*="st-key-del_login"],
-div[class*="st-key-del_role"],
-div[class*="st-key-del_nama"],
-div[class*="st-key-del_foto"] {
-    display: none !important;
-    height: 0px !important;
-    margin: 0px !important;
-    padding: 0px !important;
-    position: absolute !important;
-}
 

@@ -1,3 +1,4 @@
+/* footer2.css */
 /* ========================================================
    COLOR PALETTE
 ======================================================== */
@@ -21,7 +22,7 @@
     margin-left: -50vw;
     width: 100vw; 
     background-color: var(--footer-bg); 
-    padding: 12px 15px; 
+    padding: 12px 15px 14px 15px; 
     text-align: center;
     z-index: 10;
 }

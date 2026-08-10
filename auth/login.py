@@ -194,6 +194,8 @@ def run_login():
     # LAYAR 1: FORM LOGIN UTAMA
     # ---------------------------------------------------------
     if st.session_state['view_mode'] == 'login':
+        
+        # KEMBALIKAN clear_on_submit=True agar isian form bisa kosong otomatis
         with st.form("login_form", clear_on_submit=True):
             username = st.text_input("Username", placeholder="Masukkan username", value=saved_usr if saved_usr else "")
             password = st.text_input("Password", placeholder="Masukkan password", type="password", value=saved_pwd if saved_pwd else "")
@@ -206,28 +208,31 @@ def run_login():
                 
             submitted = st.form_submit_button("MASUK", type="primary", use_container_width=True)
 
-        # LOGIKA PERPINDAHAN HARUS DI LUAR ST.FORM AGAR TIDAK ERROR SAAT CTRL+R
+        # Penanganan Bug Tombol Enter (Tetap dipertahankan)
         if btn_forgot:
-            st.session_state['view_mode'] = 'forgot_password'
-            st.session_state['step_lupa_password'] = 1
-            st.rerun()
-
+            if username and password:
+                submitted = True  
+            else:
+                st.session_state['view_mode'] = 'forgot_password'
+                st.session_state['step_lupa_password'] = 1
+                st.rerun()
+        
         if submitted:
             notif_placeholder = st.empty() 
             if username and password:
                 auth_result = authenticate_user(username, password)
                 if auth_result["status"] == "success":
-                    timestamp = str(time.time())
+                    
                     if is_remembered and cm:
-                        cm.set('sitapak_usr', username, key=f'set_u_{timestamp}')
-                        cm.set('sitapak_pwd', password, key=f'set_p_{timestamp}')
+                        cm.set('sitapak_usr', username, key='set_u_login')
+                        cm.set('sitapak_pwd', password, key='set_p_login')
                     elif cm:
-                        try: cm.delete('sitapak_usr', key=f'del_u_{timestamp}')
+                        try: cm.delete('sitapak_usr', key='del_u_login')
                         except KeyError: pass
-                        try: cm.delete('sitapak_pwd', key=f'del_p_{timestamp}')
+                        try: cm.delete('sitapak_pwd', key='del_p_login')
                         except KeyError: pass
 
-                    time.sleep(1.5)
+                    # DI SINI TETAP TANPA time.sleep() agar sistem tidak crash saat masuk dashboard
                     st.session_state['logged_in'] = True
                     st.session_state['username'] = username
                     st.session_state['user_id'] = auth_result['user_id']
@@ -236,12 +241,15 @@ def run_login():
                     st.session_state['role_id'] = auth_result['role_id'] 
                     st.session_state['user_foto'] = auth_result['foto'] 
                     st.session_state['login_success'] = True 
+
                     st.rerun() 
                 else:
+                    # KEMBALIKAN time.sleep(3) DI SINI (Khusus skenario Error)
                     notif_placeholder.error(auth_result["message"])
                     time.sleep(3)
                     notif_placeholder.empty()
             else:
+                # KEMBALIKAN time.sleep(3) DI SINI (Khusus skenario Form Kosong)
                 notif_placeholder.warning("Silakan isi username dan password terlebih dahulu.")
                 time.sleep(3)
                 notif_placeholder.empty()
@@ -257,12 +265,12 @@ def run_login():
         step = st.session_state['step_lupa_password']
         
         st.markdown(f"""
-            <div style="display:flex; justify-content:space-between; margin-bottom: 25px; font-size:12px; color:var(--text-gray-med); font-weight:600;">
-                <span style="color:{'var(--green-primary)' if step>=1 else ''}">1. Email</span>
+            <div style="display:flex; justify-content:center; gap: 15px; margin-bottom: 15px; font-size:12px; color:var(--text-gray-med); font-weight:600;">
+                <span style="color:{'var(--green-primary)' if step>=1 else ''}">Email</span>
                 <span>⟶</span>
-                <span style="color:{'var(--green-primary)' if step>=2 else ''}">2. Verifikasi OTP</span>
+                <span style="color:{'var(--green-primary)' if step>=2 else ''}">Verifikasi OTP</span>
                 <span>⟶</span>
-                <span style="color:{'var(--green-primary)' if step>=3 else ''}">3. Password Baru</span>
+                <span style="color:{'var(--green-primary)' if step>=3 else ''}">Password Baru</span>
             </div>
         """, unsafe_allow_html=True)
         
@@ -271,38 +279,44 @@ def run_login():
         # Langkah 1: Input Email
         if step == 1:
             with st.form("form_step_1", clear_on_submit=False):
-                inp_email = st.text_input("Alamat Email", placeholder="Masukkan email terdaftar Anda")
+                inp_email = st.text_input("Email", placeholder="Masukkan email terdaftar Anda")
+                
+                st.markdown('<div style="margin-top: 15px;"></div>', unsafe_allow_html=True)
+                
                 c1, c2 = st.columns(2)
                 with c1:
-                    btn_batal = st.form_submit_button("Batal", use_container_width=True)
+                    btn_batal = st.form_submit_button("Batal", type="secondary", use_container_width=True)
                 with c2:
                     btn_kirim = st.form_submit_button("Kirim OTP", type="primary", use_container_width=True)
             
-            # LOGIKA DI LUAR FORM
             if btn_batal:
                 st.session_state['view_mode'] = 'login'
                 st.rerun()
             
             if btn_kirim:
                 if inp_email:
-                    cek = check_email_exists(inp_email)
-                    if cek['status'] == 'success':
-                        otp = str(random.randint(100000, 999999))
-                        
-                        st.session_state['temp_otp'] = otp
-                        st.session_state['temp_email'] = inp_email
-                        st.session_state['temp_user_id'] = cek['user_id']
-                        st.session_state['otp_time'] = time.time() 
-                        
-                        send_otp_email(inp_email, otp)
-                        
-                        notif_area.success(f"OTP berhasil dikirim ke {inp_email}! Silakan cek kotak masuk atau folder spam Anda.")
-                        time.sleep(2)
-                        
-                        st.session_state['step_lupa_password'] = 2
-                        st.rerun()
+                    email_regex = r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$"
+                    if not re.match(email_regex, inp_email):
+                        notif_area.warning("Format email tidak valid. Pastikan penulisan email sudah benar.")
                     else:
-                        notif_area.error(cek['message'])
+                        cek = check_email_exists(inp_email)
+                        if cek['status'] == 'success':
+                            otp = str(random.randint(100000, 999999))
+                            
+                            st.session_state['temp_otp'] = otp
+                            st.session_state['temp_email'] = inp_email
+                            st.session_state['temp_user_id'] = cek['user_id']
+                            st.session_state['otp_time'] = time.time() 
+                            
+                            send_otp_email(inp_email, otp)
+                            
+                            notif_area.success(f"OTP berhasil dikirim ke {inp_email}! Silakan cek kotak masuk atau folder spam Anda.")
+                            time.sleep(2)
+                            
+                            st.session_state['step_lupa_password'] = 2
+                            st.rerun()
+                        else:
+                            notif_area.error(cek['message'])
                 else:
                     notif_area.warning("Email tidak boleh kosong.")
 
@@ -311,13 +325,15 @@ def run_login():
             st.info(f"Kode OTP 6-digit telah dikirim ke **{st.session_state.get('temp_email','')}**.")
             with st.form("form_step_2", clear_on_submit=False):
                 inp_otp = st.text_input("Kode OTP", placeholder="Masukkan 6 digit angka", max_chars=6)
+                
+                st.markdown('<div style="margin-top: 15px;"></div>', unsafe_allow_html=True)
+                
                 c1, c2 = st.columns(2)
                 with c1:
-                    btn_kembali = st.form_submit_button("Kembali", use_container_width=True)
+                    btn_kembali = st.form_submit_button("Kembali", type="secondary", use_container_width=True)
                 with c2:
                     btn_verif = st.form_submit_button("Verifikasi", type="primary", use_container_width=True)
             
-            # LOGIKA DI LUAR FORM
             if btn_kembali:
                 st.session_state['step_lupa_password'] = 1
                 st.rerun()
@@ -346,9 +362,9 @@ def run_login():
                 pw_baru = st.text_input("Password Baru", type="password", placeholder="Ketik password baru")
                 pw_konfirm = st.text_input("Konfirmasi Password", type="password", placeholder="Ketik ulang password baru")
                 
+                st.markdown('<div style="margin-top: 15px;"></div>', unsafe_allow_html=True)
                 btn_simpan = st.form_submit_button("Simpan Password", type="primary", use_container_width=True)
             
-            # LOGIKA DI LUAR FORM
             if btn_simpan:
                 is_length_valid = len(pw_baru) >= 8
                 has_upper = re.search(r'[A-Z]', pw_baru) is not None
@@ -392,7 +408,8 @@ def run_login():
         </div>
     """, unsafe_allow_html=True)
 
-    render_login_footer()
+    if st.session_state['view_mode'] == 'login':
+        render_login_footer()
 
 if __name__ == "__main__":
     run_login()
