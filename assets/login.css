@@ -79,7 +79,7 @@ html, body {
     min-height: auto !important;
     background-color: var(--color-white) !important;
     border-radius: 16px !important;
-    padding: 15px 40px 45px 40px !important; 
+    padding: 0 40px 35px 40px !important; 
     box-shadow: 0 20px 40px var(--shadow-black-1), 0 1px 3px var(--shadow-black-2) !important;
     margin: 3vh auto !important; 
     display: block !important;
@@ -99,7 +99,7 @@ div[data-testid="stElementContainer"] {
 ======================================================== */
 .login-header {
     text-align: center;
-    margin-top: -25px !important; 
+    margin-top: -45px !important; 
     margin-bottom: 25px; 
 }
 
@@ -343,11 +343,25 @@ button[kind="secondary"]:hover {
 }
 
 /* ========================================================
+   ANTI-BLUR SAAT LOADING / SLEEP
+======================================================== */
+div[data-testid="stElementContainer"],
+div[data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"] {
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+.info-box, .divider, .forgot-pwd a {
+    opacity: 1 !important;
+}
+
+/* ========================================================
    RESPONSIVE DESIGN
 ======================================================== */
 @media (max-width: 768px) {
     .block-container {
-        padding: 20px 25px 30px 25px !important; 
+        padding: 0 25px 30px 25px !important; 
         margin: 2vh auto !important;
     }
 

@@ -257,7 +257,7 @@ with col_kiri:
         <div class="profile-avatar-wrapper">
             <img src="{img_src}" class="profile-avatar" alt="Profile Picture">
         </div>
-        <div class="profile-name">{nama}</div>
+        <div class="page-profile-name">{nama}</div>
         <div class="profile-role-badge">
             <i class="fa-solid fa-shield-halved"></i> {role_name}
         </div>

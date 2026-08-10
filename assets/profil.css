@@ -153,7 +153,7 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
     box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
 }
 
-.profile-name { 
+.page-profile-name { 
     display: block;
     text-align: center; 
     font-size: 20px; 

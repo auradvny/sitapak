@@ -32,7 +32,4 @@ def render_logout_button(cookie_manager):
     st.sidebar.markdown('<hr class="sidebar-divider">', unsafe_allow_html=True)
     
     if st.sidebar.button("Keluar", icon=":material/logout:", use_container_width=True):
-        # Alih-alih menghapus state di sini, kita lempar parameter action=logout
-        # Biarkan app.py yang menangani penghapusan persis seperti navbar
-        st.query_params["action"] = "logout"
-        st.rerun()
+        st.markdown('<meta http-equiv="refresh" content="0; url=/?action=logout">', unsafe_allow_html=True)

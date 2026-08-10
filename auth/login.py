@@ -1,9 +1,10 @@
+# login.py
 import streamlit as st
 import os
 import base64
 import bcrypt
 import time
-import extra_streamlit_components as stx  # Import untuk mengatur Cookies
+import extra_streamlit_components as stx 
 
 from components.styles import load_login_css, load_footer2_css
 from components.footer2 import render_login_footer
@@ -13,7 +14,6 @@ def get_image_base64(image_path):
         return base64.b64encode(img_file.read()).decode('utf-8')
 
 def authenticate_user(username, password):
-    # ... (KODE AUTHENTICATE ANDA TETAP SAMA) ...
     try:
         conn = st.connection('mysql', type='sql')
         query = """
@@ -62,33 +62,38 @@ def authenticate_user(username, password):
     except Exception as e:
         return {"status": "error", "message": f"Terjadi kesalahan database: {e}"}
 
+def auto_hide_alert():
+    """Menyuntikkan animasi CSS dinamis agar browser selalu mereset notifikasi tiap kemunculan"""
+    anim_id = int(time.time() * 1000)
+    st.markdown(f"""
+        <style>
+        @keyframes fadeOutAlertContainer_{anim_id} {{
+            0% {{ opacity: 1; max-height: 200px; }}
+            80% {{ opacity: 1; max-height: 200px; }}
+            99% {{ opacity: 0; max-height: 0px; margin: 0 !important; padding: 0 !important; position: relative; }}
+            100% {{ opacity: 0; max-height: 0px; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; position: absolute !important; visibility: hidden; }}
+        }}
+        div[data-testid="stElementContainer"]:has(div[data-testid="stAlert"]) {{
+            animation: fadeOutAlertContainer_{anim_id} 3s forwards !important;
+        }}
+        </style>
+    """, unsafe_allow_html=True)
 
 
 def run_login():
     load_login_css()
     load_footer2_css()
     
-    # Ambil instance CookieManager
     cm = st.session_state.get('cookie_manager')
     
-    # Ambil data dari cookies jika sebelumnya dicentang "Ingat saya"
     saved_usr = cm.get('sitapak_usr')
     saved_pwd = cm.get('sitapak_pwd')
-
-    # =========================================================
-    # TANGKAP DAN TAMPILKAN PESAN ERROR DARI APP.PY
-    # =========================================================
+    
     if 'login_error_msg' in st.session_state:
-        # Buat penampung sementara
-        alert_placeholder = st.empty() 
-        
-        # Tampilkan error
-        alert_placeholder.error(st.session_state['login_error_msg'], icon=":material/error:")
+        st.error(st.session_state['login_error_msg'], icon=":material/error:")
+        auto_hide_alert() 
         del st.session_state['login_error_msg'] 
-        
-        # Jeda 3 detik lalu kosongkan penampung
-        time.sleep(3)
-        alert_placeholder.empty()
+    
     # =========================================================
     
     logo_path = "assets/images/logo.png"
@@ -116,13 +121,11 @@ def run_login():
     """, unsafe_allow_html=True)
     
     with st.form("login_form", clear_on_submit=True):
-        # Masukkan value default dari cookies (jika ada)
         username = st.text_input("Username", placeholder="Masukkan username", value=saved_usr if saved_usr else "")
         password = st.text_input("Password", placeholder="Masukkan password", type="password", value=saved_pwd if saved_pwd else "")
         
         col1, col2 = st.columns([1, 1])
         with col1:
-            # Centang otomatis jika ada data tersimpan di cookie
             is_remembered = st.checkbox("Ingat saya", value=True if saved_usr else False)
         with col2:
             st.markdown('<div class="forgot-pwd"><a href="#">Lupa password?</a></div>', unsafe_allow_html=True)
@@ -130,26 +133,22 @@ def run_login():
         submitted = st.form_submit_button("MASUK", type="primary", use_container_width=True)
 
         if submitted:
+            # Buat wadah sementara
+            notif_placeholder = st.empty() 
+            
             if username and password:
                 auth_result = authenticate_user(username, password)
                 
                 if auth_result["status"] == "success":
-                    
-                    # === LOGIKA INGAT SAYA ===
                     if is_remembered:
                         cm.set('sitapak_usr', username, key='set_u')
                         cm.set('sitapak_pwd', password, key='set_p')
                     else:
-                        # Tambahkan try-except agar tidak error (KeyError)
-                        try:
-                            cm.delete('sitapak_usr', key='del_u')
-                        except KeyError:
-                            pass
+                        try: cm.delete('sitapak_usr', key='del_u')
+                        except KeyError: pass
                         
-                        try:
-                            cm.delete('sitapak_pwd', key='del_p')
-                        except KeyError:
-                            pass
+                        try: cm.delete('sitapak_pwd', key='del_p')
+                        except KeyError: pass
                     # =========================
                     
                     st.session_state['logged_in'] = True
@@ -163,9 +162,14 @@ def run_login():
                     
                     st.rerun() 
                 else:
-                    st.error(auth_result["message"])
+                    # Munculkan error di wadah sementara
+                    notif_placeholder.error(auth_result["message"])
+                    time.sleep(3) # Tunggu 3 detik
+                    notif_placeholder.empty() # Hapus total dari layout (dijamin 100% bersih tanpa jeda spasi)
             else:
-                st.warning("Silakan isi username dan password terlebih dahulu.")
+                notif_placeholder.warning("Silakan isi username dan password terlebih dahulu.")
+                time.sleep(3)
+                notif_placeholder.empty()
         
     st.markdown('<div class="divider"><span>atau</span></div>', unsafe_allow_html=True)
     
