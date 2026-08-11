@@ -224,7 +224,7 @@ div[data-testid="stCheckbox"] label {
 div[data-testid="stCheckbox"] label p {
     color: var(--text-gray-med) !important;
     font-size: 13.5px !important; 
-    margin-top: 2px !important;
+    margin-top: 3px !important;
     margin-left: -8px !important; 
 }
 
@@ -275,17 +275,15 @@ button[kind="secondary"]:hover, button[kind="secondaryFormSubmit"]:hover {
 /* --------------------------------------------------------
    TERTIARY (LUPA PASSWORD)
 -------------------------------------------------------- */
-/* 1. Ambil alih container bawaan Streamlit yang tadinya fit-content menjadi full width 100% dari kolom, lalu dorong isinya ke kanan */
 div[data-testid="stElementContainer"]:has(button[kind="tertiaryFormSubmit"]) {
     width: 100% !important;
     display: flex !important;
     justify-content: flex-end !important; 
 }
 
-/* 2. Area tombol mengikuti lebar teks saja, margin dirapikan */
 div[data-testid="stFormSubmitButton"]:has(button[kind="tertiaryFormSubmit"]) {
     width: auto !important;
-    margin-top: 6px !important; 
+    margin-top: 4px !important; 
     margin-bottom: 0px !important;
 }
 
@@ -464,4 +462,21 @@ div[data-testid="stHorizontalBlock"] {
     }
 }
 
+/* ========================================================
+   "MISSING SUBMIT BUTTON" FLASH
+======================================================== */
+div[data-testid="stForm"] div[data-testid="stAlert"]:has(p) {
+    display: none !important;
+}
 
+/* ========================================================
+   TATA LETAK FORM
+======================================================== */
+div[data-testid="stForm"]:has(button[kind="tertiaryFormSubmit"]) > div[data-testid="stVerticalBlock"] {
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+div[data-testid="stForm"]:has(button[kind="tertiaryFormSubmit"]) > div[data-testid="stVerticalBlock"] > div:has(button[kind="primaryFormSubmit"]) {
+    order: 99 !important;
+}

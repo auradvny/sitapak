@@ -6,7 +6,8 @@ import bcrypt
 import time
 import random
 import smtplib
-import re 
+import re
+import datetime 
 from email.message import EmailMessage
 from sqlalchemy import text
 import extra_streamlit_components as stx 
@@ -67,7 +68,7 @@ def authenticate_user(username, password):
         return {"status": "error", "message": f"Terjadi kesalahan database: {e}"}
 
 # ==========================================
-# FUNGSI LUPA PASSWORD (EMAIL & DB)
+# FUNGSI LUPA PASSWORD
 # ==========================================
 def send_otp_email(email_penerima, otp_code):
     try:
@@ -126,9 +127,6 @@ def update_new_password(user_id, new_password):
     except Exception as e:
         return False
 
-# ==========================================
-# ANIMASI UI
-# ==========================================
 def auto_hide_alert():
     anim_id = int(time.time() * 1000)
     st.markdown(f"""
@@ -147,7 +145,7 @@ def auto_hide_alert():
 
 
 # ==========================================
-# MAIN RUN LOGIN
+# LOGIN
 # ==========================================
 def run_login():
     load_login_css()
@@ -191,48 +189,45 @@ def run_login():
     """, unsafe_allow_html=True)
     
     # ---------------------------------------------------------
-    # LAYAR 1: FORM LOGIN UTAMA
+    # FORM LOGIN UTAMA
     # ---------------------------------------------------------
     if st.session_state['view_mode'] == 'login':
         
-        # KEMBALIKAN clear_on_submit=True agar isian form bisa kosong otomatis
         with st.form("login_form", clear_on_submit=True):
             username = st.text_input("Username", placeholder="Masukkan username", value=saved_usr if saved_usr else "")
             password = st.text_input("Password", placeholder="Masukkan password", type="password", value=saved_pwd if saved_pwd else "")
             
+            submitted = st.form_submit_button("MASUK", type="primary", use_container_width=True)
+
             col1, col2 = st.columns([1, 1])
             with col1:
                 is_remembered = st.checkbox("Ingat saya", value=True if saved_usr else False)
             with col2:
                 btn_forgot = st.form_submit_button("Lupa password?", type="tertiary", use_container_width=False)
                 
-            submitted = st.form_submit_button("MASUK", type="primary", use_container_width=True)
-
-        # Penanganan Bug Tombol Enter (Tetap dipertahankan)
         if btn_forgot:
-            if username and password:
-                submitted = True  
-            else:
-                st.session_state['view_mode'] = 'forgot_password'
-                st.session_state['step_lupa_password'] = 1
-                st.rerun()
+            st.session_state['view_mode'] = 'forgot_password'
+            st.session_state['step_lupa_password'] = 1
+            st.rerun()
+        
+        notif_placeholder = st.empty() 
         
         if submitted:
-            notif_placeholder = st.empty() 
             if username and password:
                 auth_result = authenticate_user(username, password)
                 if auth_result["status"] == "success":
                     
                     if is_remembered and cm:
-                        cm.set('sitapak_usr', username, key='set_u_login')
-                        cm.set('sitapak_pwd', password, key='set_p_login')
+                        # -- Set masa kedaluwarsa cookie menjadi 30 hari ke depan --
+                        expire_date = datetime.datetime.now() + datetime.timedelta(days=30)
+                        cm.set('sitapak_usr', username, key='set_u_login', expires_at=expire_date)
+                        cm.set('sitapak_pwd', password, key='set_p_login', expires_at=expire_date)
                     elif cm:
                         try: cm.delete('sitapak_usr', key='del_u_login')
                         except KeyError: pass
                         try: cm.delete('sitapak_pwd', key='del_p_login')
                         except KeyError: pass
 
-                    # DI SINI TETAP TANPA time.sleep() agar sistem tidak crash saat masuk dashboard
                     st.session_state['logged_in'] = True
                     st.session_state['username'] = username
                     st.session_state['user_id'] = auth_result['user_id']
@@ -244,12 +239,10 @@ def run_login():
 
                     st.rerun() 
                 else:
-                    # KEMBALIKAN time.sleep(3) DI SINI (Khusus skenario Error)
                     notif_placeholder.error(auth_result["message"])
                     time.sleep(3)
                     notif_placeholder.empty()
             else:
-                # KEMBALIKAN time.sleep(3) DI SINI (Khusus skenario Form Kosong)
                 notif_placeholder.warning("Silakan isi username dan password terlebih dahulu.")
                 time.sleep(3)
                 notif_placeholder.empty()
@@ -259,7 +252,7 @@ def run_login():
             st.markdown('<meta http-equiv="refresh" content="0; url=/">', unsafe_allow_html=True)
 
     # ---------------------------------------------------------
-    # LAYAR 2: WIZARD LUPA PASSWORD (3-STEP)
+    # WIZARD LUPA PASSWORD (3-STEP)
     # ---------------------------------------------------------
     elif st.session_state['view_mode'] == 'forgot_password':
         step = st.session_state['step_lupa_password']
