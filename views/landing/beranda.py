@@ -21,10 +21,6 @@ def show_beranda():
     st.markdown("""
         <div class="hero-wrapper">
             <div class="hero-left">
-                <div class="hero-badge">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.97-4.97 8-9.68 8-14a8 8 0 1 0-16 0c0 4.32 3.03 9.03 8 14z"/><path d="M12 22c-4.97-4.97-8-9.68-8-14a8 8 0 1 1 16 0c0 4.32-3.03 9.03-8 14z"/><path d="M12 12v10"/></svg> 
-                    SISTEM INFORMASI TANAMAN PANGAN
-                </div>
                 <div class="hero-title">SITAPAK<br><span class="subtitle">Kabupaten Banyumas</span></div>
                 <p class="hero-desc">Platform digital untuk memvisualisasikan potensi pertanian dan memproyeksikan tren produksi komoditas pangan mendatang guna mendukung kebijakan strategis pemerintah daerah.</p>                
                 <a href="/zonasi" class="hero-btn" target="_self">

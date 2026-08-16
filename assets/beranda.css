@@ -92,25 +92,6 @@
     position: relative; 
 }
 
-.hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background-color: var(--green-light-bg);
-    color: var(--green-badge-text);
-    padding: 8px 20px;
-    border-radius: 25px;
-    font-size: 15px;     
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    margin-top: 15px; 
-}
-
-.hero-badge svg {
-    width: 20px;
-    height: 20px;
-}
-
 .hero-wrapper .hero-left .hero-title {
     font-size: 82px;    
     font-weight: 900;
@@ -481,12 +462,6 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
     /* HERO SECTION */
     .hero-wrapper {
         padding: 70px 20px 40px 20px !important;    
-    }
-
-    .hero-badge {
-        font-size: 12px;
-        margin-top: 10px !important; 
-        margin-bottom: 0px !important; 
     }
 
     .hero-wrapper .hero-left .hero-title {
