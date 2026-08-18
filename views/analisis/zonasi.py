@@ -82,36 +82,171 @@ st.markdown(f"""
 # ==========================================
 # SECTION 0: STATUS DATA
 # ==========================================
-st.markdown("""
-<div class="status-card-container">
+jml_kec = 0
+jml_kom = 0
+all_years = []
+valid_years = []
+skipped_years = []
+
+try:
+    conn = st.connection("mysql", type="sql")
+    with conn.session as s:
+        # Hitung referensi jumlah ideal berdasarkan data yang valid (is_banned = 0) dan ketinggian tidak null
+        jml_kec = s.execute(text("SELECT COUNT(id) FROM tb_kecamatan WHERE is_banned=0 AND ketinggian_mdpl IS NOT NULL")).scalar() or 0
+        jml_kom = s.execute(text("SELECT COUNT(id) FROM tb_komoditas WHERE is_banned=0")).scalar() or 0
+        
+        # LOGIKA BARU: Ambil tahun irisan antara tb_periode_publikasi dan tb_luas_lahan
+        all_years_rows = s.execute(text("""
+            SELECT DISTINCT p.tahun 
+            FROM tb_periode_publikasi p
+            INNER JOIN tb_luas_lahan l ON p.tahun = l.tahun
+            WHERE p.is_banned = 0 AND l.is_banned = 0
+            ORDER BY p.tahun ASC
+        """)).fetchall()
+        
+        all_years = [r[0] for r in all_years_rows]
+        
+        target_panen = jml_kec * jml_kom
+        target_lahan = jml_kec
+        
+        if target_panen > 0 and target_lahan > 0:
+            for thn in all_years:
+                # Cek Kelengkapan tb_data_panen
+                panen_count = s.execute(text("""
+                    SELECT COUNT(id) FROM tb_data_panen 
+                    WHERE tahun = :thn 
+                    AND is_banned = 0
+                    AND luas_panen IS NOT NULL 
+                    AND jumlah_produksi IS NOT NULL
+                    AND kecamatan_id IN (SELECT id FROM tb_kecamatan WHERE is_banned = 0 AND ketinggian_mdpl IS NOT NULL)
+                    AND komoditas_id IN (SELECT id FROM tb_komoditas WHERE is_banned = 0)
+                """), {"thn": thn}).scalar() or 0
+                
+                # Cek Kelengkapan tb_luas_lahan
+                lahan_count = s.execute(text("""
+                    SELECT COUNT(id) FROM tb_luas_lahan 
+                    WHERE tahun = :thn 
+                    AND is_banned = 0
+                    AND sawah_irigasi IS NOT NULL 
+                    AND sawah_tadah_hujan IS NOT NULL 
+                    AND bksawah_tegalan_ladang IS NOT NULL
+                    AND kecamatan_id IN (SELECT id FROM tb_kecamatan WHERE is_banned = 0 AND ketinggian_mdpl IS NOT NULL)
+                """), {"thn": thn}).scalar() or 0
+                
+                # Valid hanya jika KEDUA tabel 100% terisi penuh
+                if panen_count == target_panen and lahan_count == target_lahan:
+                    valid_years.append(thn)
+except Exception as e:
+    pass
+
+# Penentuan rentang Tahun Proses & Tahun Dilewati
+if all_years:
+    # Menggunakan all_years agar rentang mencakup seluruh tahun dari 2023 - 2025
+    min_thn = min(all_years)
+    max_thn = max(all_years)
+    jml_valid = len(valid_years)
+    
+    # LOGIKA BARU: Tahun dilewati adalah semua tahun publikasi aktif yang datanya tidak valid/bolong
+    skipped_years = [y for y in all_years if y not in valid_years]
+    
+    if min_thn == max_thn:
+        thn_text = str(min_thn)
+    else:
+        thn_text = f"{min_thn} - {max_thn}"
+else:
+    thn_text = "-"
+    jml_valid = 0
+    skipped_years = []
+
+# Penentuan Variabel Kondisi Tema Berdasarkan Validitas Data
+if jml_valid > 0 and len(skipped_years) == 0:
+    # KONDISI 1: SEMPURNA (TEMA HIJAU)
+    card_bg = "#f0fdf4"        # Background luar Card
+    card_border = "#a7f3d0"    # Border luar Card
+    divider_color = "#a7f3d0"  # Garis pembatas
+    title_color = "#065f46"    # Warna judul teks
+    
+    icon_name = "check"
+    icon_bg = "#059669" 
+    icon_border = "#d1fae5"
+    
+    status_title = "Status Kesiapan Data"
+    status_desc = "Data siap digunakan. Seluruh catatan pada periode ini sudah terisi penuh. Sistem siap memproses pengelompokan wilayah dengan hasil yang optimal."
+    
+    stat1_val = thn_text
+    stat1_sub = f"({jml_valid} Tahun)"
+    stat3_val = "0 Tahun"
+    stat3_sub = "(Status: Optimal)"
+
+elif jml_valid > 0 and len(skipped_years) > 0:
+    # KONDISI 2: ADA TAHUN DILEWATI (TEMA KUNING/ORANYE)
+    card_bg = "#fffbeb"        # Background luar Card
+    card_border = "#fde68a"    # Border luar Card
+    divider_color = "#fde68a"  # Garis pembatas
+    title_color = "#92400e"    # Warna judul teks
+    
+    icon_name = "warning"
+    icon_bg = "#d97706" 
+    icon_border = "#fef3c7"
+    
+    status_title = "Status Kesiapan Data"
+    status_desc = "Sistem melakukan penyesuaian. Terdapat data yang belum terisi penuh di antara rentang tahun tersebut. Sistem hanya akan memproses tahun yang datanya sudah lengkap."
+    
+    stat1_val = thn_text
+    stat1_sub = f"(Hanya {jml_valid} Tahun Valid)"
+    stat3_val = f"{len(skipped_years)} Tahun"
+    stat3_sub = "(Status: Disaring)"
+
+else:
+    # KONDISI 3: BELUM ADA DATA VALID SAMA SEKALI (TEMA MERAH)
+    card_bg = "#fef2f2"        # Background luar Card
+    card_border = "#fecaca"    # Border luar Card
+    divider_color = "#fecaca"  # Garis pembatas
+    title_color = "#991b1b"    # Warna judul teks
+    
+    icon_name = "error"
+    icon_bg = "#dc2626" 
+    icon_border = "#fee2e2"
+    
+    status_title = "Data Belum Siap"
+    status_desc = "Sistem belum mendeteksi satupun tahun yang datanya terisi lengkap. Silakan lengkapi data lahan dan panen terlebih dahulu agar dapat diproses."
+    
+    stat1_val = "-"
+    stat1_sub = "(0 Tahun Valid)"
+    stat3_val = "-"
+    stat3_sub = "(Tidak Diproses)"
+
+# Rendering HTML dengan penyesuaian Style Card 
+st.markdown(f"""
+<div class="status-card-container" style="background-color: {card_bg}; border-color: {card_border};">
     <div class="status-left">
-        <div class="status-icon-large">
-            <span class="material-symbols-rounded">check</span>
+        <div class="status-icon-large" style="background-color: {icon_bg}; border-color: {icon_border};">
+            <span class="material-symbols-rounded">{icon_name}</span>
         </div>
         <div class="status-text-area">
-            <div class="status-title">Status Data & Agregasi</div>
-            <div class="status-desc">Data siap diproses. Mesin mendeteksi ketersediaan data historis selama 15 Tahun (2010 - 2025) untuk 27 Kecamatan di Banyumas secara penuh. Tidak ada data yang kosong (Missing Values: 0).</div>
+            <div class="status-title" style="color: {title_color};">{status_title}</div>
+            <div class="status-desc">{status_desc}</div>
         </div>
     </div>
-    <div class="status-divider"></div>
+    <div class="status-divider" style="background-color: {divider_color};"></div>
     <div class="status-right">
         <div class="status-stat">
-            <span class="material-symbols-rounded stat-icon">calendar_month</span>
-            <div class="stat-title">Periode Data</div>
-            <div class="stat-value">2010 - 2025</div>
-            <div class="stat-sub">(15 Tahun)</div>
+            <span class="material-symbols-rounded stat-icon" style="color: {icon_bg};">calendar_month</span>
+            <div class="stat-title">Tahun Diproses</div>
+            <div class="stat-value">{stat1_val}</div>
+            <div class="stat-sub">{stat1_sub}</div>
         </div>
         <div class="status-stat">
-            <span class="material-symbols-rounded stat-icon">location_on</span>
-            <div class="stat-title">Wilayah</div>
-            <div class="stat-value">27</div>
+            <span class="material-symbols-rounded stat-icon" style="color: {icon_bg};">location_on</span>
+            <div class="stat-title">Jumlah Wilayah</div>
+            <div class="stat-value">{jml_kec}</div>
             <div class="stat-sub">Kecamatan</div>
         </div>
         <div class="status-stat">
-            <span class="material-symbols-rounded stat-icon">database</span>
+            <span class="material-symbols-rounded stat-icon" style="color: {icon_bg};">database</span>
             <div class="stat-title">Tahun Dilewati</div>
-            <div class="stat-value">0</div>
-            <div class="stat-sub">(Sangat Baik)</div>
+            <div class="stat-value">{stat3_val}</div>
+            <div class="stat-sub">{stat3_sub}</div>
         </div>
     </div>
 </div>
