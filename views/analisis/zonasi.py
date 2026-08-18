@@ -109,7 +109,7 @@ st.markdown("""
         </div>
         <div class="status-stat">
             <span class="material-symbols-rounded stat-icon">database</span>
-            <div class="stat-title">Missing Values</div>
+            <div class="stat-title">Tahun Dilewati</div>
             <div class="stat-value">0</div>
             <div class="stat-sub">(Sangat Baik)</div>
         </div>
@@ -121,9 +121,9 @@ st.markdown("""
 # ==========================================
 # SECTION 1: KONFIGURASI PARAMETER
 # ==========================================
-st.markdown('<div class="section-title"><span class="material-symbols-rounded">settings</span>Konfigurasi Parameter</div>', unsafe_allow_html=True)
 with st.container():
     st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title"><span class="material-symbols-rounded">settings</span>Konfigurasi Parameter</div>', unsafe_allow_html=True)
     
     c1, c_spacer, c2, c3 = st.columns([2, 2.5, 1.2, 1.8], vertical_alignment="bottom")
     
@@ -174,98 +174,106 @@ if st.session_state.is_processed:
     # ==========================================
     # SECTION 2: RINGKASAN EVALUASI
     # ==========================================
-    st.markdown('<div class="section-title"><span class="material-symbols-rounded">science</span>2. Ringkasan Evaluasi</div>', unsafe_allow_html=True)
-    m1, m2, m3, m4 = st.columns(4)
+    with st.container():
+        st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title title-evaluasi"><span class="material-symbols-rounded">science</span>Ringkasan Evaluasi</div>', unsafe_allow_html=True)
+        m1, m2, m3, m4 = st.columns(4)
 
-    m1.markdown("""
-    <div class="metric-card">
-        <div class="metric-icon bg-green-light text-green"><span class="material-symbols-rounded">pie_chart</span></div>
-        <div class="metric-content">
-            <div class="metric-title">Silhouette Score</div>
-            <div class="metric-value">0.73 <span class="badge badge-green">Baik</span></div>
-            <div class="metric-desc">Rentang: -1 s.d 1</div>
+        m1.markdown("""
+        <div class="metric-card">
+            <div class="metric-icon bg-green-light text-green"><span class="material-symbols-rounded">pie_chart</span></div>
+            <div class="metric-content">
+                <div class="metric-title">Silhouette Score</div>
+                <div class="metric-value">0.73 <span class="badge badge-green">Baik</span></div>
+                <div class="metric-desc">Rentang: -1 s.d 1</div>
+            </div>
         </div>
-    </div>
-    """, unsafe_allow_html=True)
+        """, unsafe_allow_html=True)
 
-    m2.markdown("""
-    <div class="metric-card">
-        <div class="metric-icon bg-blue-light text-blue"><span class="material-symbols-rounded">sync</span></div>
-        <div class="metric-content">
-            <div class="metric-title">Jumlah Iterasi</div>
-            <div class="metric-value">6</div>
-            <div class="metric-desc">Iterasi hingga konvergen</div>
+        m2.markdown("""
+        <div class="metric-card">
+            <div class="metric-icon bg-blue-light text-blue"><span class="material-symbols-rounded">sync</span></div>
+            <div class="metric-content">
+                <div class="metric-title">Jumlah Iterasi</div>
+                <div class="metric-value">6</div>
+                <div class="metric-desc">Iterasi hingga konvergen</div>
+            </div>
         </div>
-    </div>
-    """, unsafe_allow_html=True)
+        """, unsafe_allow_html=True)
 
-    m3.markdown("""
-    <div class="metric-card">
-        <div class="metric-icon bg-orange-light text-orange"><span class="material-symbols-rounded">star</span></div>
-        <div class="metric-content">
-            <div class="metric-title">Medoid Terpilih</div>
-            <div class="metric-value text-sm">Ajibarang, Baturraden, Gumelar</div>
-            <div class="metric-desc">3 medoid terpilih</div>
+        m3.markdown("""
+        <div class="metric-card">
+            <div class="metric-icon bg-orange-light text-orange"><span class="material-symbols-rounded">star</span></div>
+            <div class="metric-content">
+                <div class="metric-title">Medoid Terpilih</div>
+                <div class="metric-value text-sm">Ajibarang, Baturraden, Gumelar, Banyumas</div>
+                <div class="metric-desc">4 medoid terpilih</div>
+            </div>
         </div>
-    </div>
-    """, unsafe_allow_html=True)
+        """, unsafe_allow_html=True)
 
-    m4.markdown("""
-    <div class="metric-card">
-        <div class="metric-icon bg-green-light text-green"><span class="material-symbols-rounded">verified_user</span></div>
-        <div class="metric-content">
-            <div class="metric-title">Status Proses</div>
-            <div class="metric-value text-green">Berhasil</div>
-            <div class="metric-desc">Proses klasterisasi selesai</div>
+        m4.markdown("""
+        <div class="metric-card">
+            <div class="metric-icon bg-green-light text-green"><span class="material-symbols-rounded">verified_user</span></div>
+            <div class="metric-content">
+                <div class="metric-title">Status Proses</div>
+                <div class="metric-value text-green">Berhasil</div>
+                <div class="metric-desc">Proses klasterisasi selesai</div>
+            </div>
         </div>
-    </div>
-    """, unsafe_allow_html=True)
-
+        """, unsafe_allow_html=True)
 
     # ==========================================
     # SECTION 3: DETAIL PROSES ALGORITMA
     # ==========================================
-    st.markdown('<div class="section-title"><span class="material-symbols-rounded">memory</span>3. Detail Proses Algoritma</div>', unsafe_allow_html=True)
     with st.container():
         st.markdown('<div class="unified-card-marker p-0"></div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title title-algoritma"><span class="material-symbols-rounded">memory</span>Detail Proses Algoritma</div>', unsafe_allow_html=True)
         
         st.markdown("""
         <div class="horizontal-stepper-container">
             <div class="horizontal-stepper">
                 <div class="step-item">
                     <div class="step-circle">1</div>
-                    <div class="step-title">Load Data</div>
-                    <div class="step-desc">Data berhasil<br>dimuat</div>
+                    <div class="step-content">
+                        <div class="step-title">Load Data</div>
+                        <div class="step-desc">Data berhasil dimuat</div>
+                    </div>
                 </div>
-                <div class="step-line"></div>
                 <div class="step-item">
                     <div class="step-circle">2</div>
-                    <div class="step-title">Standarisasi</div>
-                    <div class="step-desc">Variabel dinormalisasi<br>(Z-score)</div>
+                    <div class="step-content">
+                        <div class="step-title">Standarisasi</div>
+                        <div class="step-desc">Variabel dinormalisasi (Z-score)</div>
+                    </div>
                 </div>
-                <div class="step-line"></div>
                 <div class="step-item">
                     <div class="step-circle">3</div>
-                    <div class="step-title">Pemilihan Medoid Awal</div>
-                    <div class="step-desc">Menggunakan metode<br><strong class="text-green">K-Means++ Initializer</strong></div>
+                    <div class="step-content">
+                        <div class="step-title">Pemilihan Medoid Awal</div>
+                        <div class="step-desc">Menggunakan metode <strong class="text-green">K-Means++ Initializer</strong></div>
+                    </div>
                 </div>
-                <div class="step-line"></div>
                 <div class="step-item">
                     <div class="step-circle">4</div>
-                    <div class="step-title">Iterasi & Update Medoid</div>
-                    <div class="step-desc">Iterasi dilakukan hingga<br>stabil</div>
+                    <div class="step-content">
+                        <div class="step-title">Iterasi & Update Medoid</div>
+                        <div class="step-desc">Iterasi dilakukan hingga stabil</div>
+                    </div>
                 </div>
-                <div class="step-line"></div>
                 <div class="step-item">
                     <div class="step-circle">5</div>
-                    <div class="step-title">Evaluasi (Silhouette Score)</div>
-                    <div class="step-desc">Kualitas klaster<br>dihitung</div>
+                    <div class="step-content">
+                        <div class="step-title">Evaluasi (Silhouette Score)</div>
+                        <div class="step-desc">Kualitas klaster dihitung</div>
+                    </div>
                 </div>
-                <div class="step-line"></div>
                 <div class="step-item">
                     <div class="step-circle">6</div>
-                    <div class="step-title">Selesai</div>
-                    <div class="step-desc">Proses klasterisasi<br>berhasil</div>
+                    <div class="step-content">
+                        <div class="step-title">Selesai</div>
+                        <div class="step-desc">Proses klasterisasi berhasil</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -275,9 +283,9 @@ if st.session_state.is_processed:
     # ==========================================
     # SECTION 4: VISUALISASI HASIL KLASTERISASI
     # ==========================================
-    st.markdown('<div class="section-title"><span class="material-symbols-rounded">gps_fixed</span>4. Visualisasi Hasil Klasterisasi</div>', unsafe_allow_html=True)
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title"><span class="material-symbols-rounded">gps_fixed</span>Visualisasi Hasil Klasterisasi</div>', unsafe_allow_html=True)
         
         # Header Tools & Legenda Kustom
         t1, t2, t3 = st.columns([1.5, 1.5, 4])
@@ -294,9 +302,7 @@ if st.session_state.is_processed:
                 <div class="legend-item"><span class="material-symbols-rounded icon-star">star</span> Medoid</div>
             </div>
             """, unsafe_allow_html=True)
-            
-        st.markdown("<hr class='chart-divider'>", unsafe_allow_html=True)
-        
+                    
         # Mock Data untuk Grafik
         np.random.seed(42)
         df_scatter = pd.DataFrame({
@@ -332,9 +338,9 @@ if st.session_state.is_processed:
     # ==========================================
     # SECTION 5: HASIL ZONASI KECAMATAN
     # ==========================================
-    st.markdown('<div class="section-title"><span class="material-symbols-rounded">grid_on</span>5. Hasil Zonasi Kecamatan</div>', unsafe_allow_html=True)
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title"><span class="material-symbols-rounded">grid_on</span>Hasil Zonasi Kecamatan</div>', unsafe_allow_html=True)
         
         # Toolbar Tabel
         t1, t2, t3, t4, t5 = st.columns([1.5, 1.5, 0.2, 1.6, 1.2])
@@ -347,56 +353,58 @@ if st.session_state.is_processed:
         with t5:
             st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
             st.button("Export Excel", icon=":material/download:", use_container_width=True)
-            
+        
         st.markdown("<br>", unsafe_allow_html=True)
 
-        # UI Tabel
-        st.markdown('<span class="table-wrapper-marker"></span>', unsafe_allow_html=True)
-        hc_ratios = [0.5, 1.5, 1.2, 1.2, 1.2, 1.5, 1.5]
-        hc = st.columns(hc_ratios)
-        
-        hc[0].markdown("<div class='header-text center table-header-marker'>No.</div>", unsafe_allow_html=True)        
-        hc[1].markdown("<div class='header-text'>Kecamatan</div>", unsafe_allow_html=True)
-        hc[2].markdown("<div class='header-text center'>Luas Lahan (ha)</div>", unsafe_allow_html=True)
-        hc[3].markdown("<div class='header-text center'>Produktivitas (ton/ha)</div>", unsafe_allow_html=True)
-        hc[4].markdown("<div class='header-text center'>Ketinggian (mdpl)</div>", unsafe_allow_html=True)
-        hc[5].markdown("<div class='header-text center'>Cluster</div>", unsafe_allow_html=True)
-        hc[6].markdown("<div class='header-text center'>Status</div>", unsafe_allow_html=True)
-        
-        # Mock Data Table Rows
-        data_zonasi = [
-            {"no": 1, "kec": "Ajibarang", "luas": "1.245", "prod": "9.82", "tinggi": "145", "cluster": "Cluster 1 (Tinggi)", "class": "badge-green-outline", "status_text": "PUSAT KLASTER<br>(MEDOID)", "status_icon": "star", "status_class": "badge-status-medoid"},
-            {"no": 2, "kec": "Banyumas", "luas": "820", "prod": "6.11", "tinggi": "212", "cluster": "Cluster 2 (Sedang)", "class": "badge-blue-outline", "status_text": "Anggota", "status_icon": "group", "status_class": "badge-status-anggota"},
-            {"no": 3, "kec": "Baturraden", "luas": "1.050", "prod": "8.97", "tinggi": "820", "cluster": "Cluster 2 (Sedang)", "class": "badge-blue-outline", "status_text": "Anggota", "status_icon": "group", "status_class": "badge-status-anggota"},
-            {"no": 4, "kec": "Cilongok", "luas": "560", "prod": "5.23", "tinggi": "310", "cluster": "Cluster 3 (Rendah)", "class": "badge-orange-outline", "status_text": "Anggota", "status_icon": "group", "status_class": "badge-status-anggota"},
-            {"no": 5, "kec": "Gumelar", "luas": "980", "prod": "6.84", "tinggi": "184", "cluster": "Cluster 1 (Tinggi)", "class": "badge-green-outline", "status_text": "PUSAT KLASTER<br>(MEDOID)", "status_icon": "star", "status_class": "badge-status-medoid"}
-        ]
-        
-        for row in data_zonasi:
-            c = st.columns(hc_ratios)
-            c[0].markdown(f"<div class='row-text center table-row-marker'>{row['no']}</div>", unsafe_allow_html=True)                
-            c[1].markdown(f"<div class='row-text bold'>{row['kec']}</div>", unsafe_allow_html=True)
-            c[2].markdown(f"<div class='row-text center'>{row['luas']}</div>", unsafe_allow_html=True)
-            c[3].markdown(f"<div class='row-text center'>{row['prod']}</div>", unsafe_allow_html=True)
-            c[4].markdown(f"<div class='row-text center'>{row['tinggi']}</div>", unsafe_allow_html=True)
-            c[5].markdown(f"<div class='row-text center'><span class='status-badge {row['class']}'>{row['cluster']}</span></div>", unsafe_allow_html=True)
-            c[6].markdown(f"<div class='row-text center'><span class='{row['status_class']}'><span class='material-symbols-rounded'>{row['status_icon']}</span> {row['status_text']}</span></div>", unsafe_allow_html=True)
+        # --- TAMBAHKAN CONTAINER DI SINI ---
+        # Membungkus UI Tabel agar CSS marker terisolasi hanya untuk tabel
+        with st.container():
+            st.markdown('<span class="table-wrapper-marker"></span>', unsafe_allow_html=True)
+            hc_ratios = [0.5, 1.5, 1.2, 1.2, 1.2, 1.5, 1.5]
+            hc = st.columns(hc_ratios)
             
-        # Pagination
-        st.markdown("<br>", unsafe_allow_html=True)
-        col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
-        with col_info:
-            st.markdown('<div class="footer-info-text">Menampilkan 1 - 5 dari 27 data</div>', unsafe_allow_html=True)
-        with col_pag:
-            st.markdown('<span class="pagination-marker"></span>', unsafe_allow_html=True)
-            p_cols = st.columns([1,1,1,1,1,1,1])
-            p_cols[0].button("❮", key="p_prev")
-            p_cols[1].button("1", type="primary", key="p1")
-            p_cols[2].button("2", key="p2")
-            p_cols[3].button("3", key="p3")
-            p_cols[4].markdown("<div class='center mt-2'>...</div>", unsafe_allow_html=True)
-            p_cols[5].button("6", key="p6")
-            p_cols[6].button("❯", key="p_next")
+            hc[0].markdown("<div class='header-text center table-header-marker'>No.</div>", unsafe_allow_html=True)        
+            hc[1].markdown("<div class='header-text'>Kecamatan</div>", unsafe_allow_html=True)
+            hc[2].markdown("<div class='header-text center'>Luas Lahan (ha)</div>", unsafe_allow_html=True)
+            hc[3].markdown("<div class='header-text center'>Produktivitas (ton/ha)</div>", unsafe_allow_html=True)
+            hc[4].markdown("<div class='header-text center'>Ketinggian (mdpl)</div>", unsafe_allow_html=True)
+            hc[5].markdown("<div class='header-text center'>Cluster</div>", unsafe_allow_html=True)
+            hc[6].markdown("<div class='header-text center'>Status</div>", unsafe_allow_html=True)
+            
+            # Mock Data Table Rows
+            data_zonasi = [
+                {"no": 1, "kec": "Ajibarang", "luas": "1.245", "prod": "9.82", "tinggi": "145", "cluster": "Cluster 1 (Tinggi)", "class": "badge-green-outline", "status_text": "PUSAT KLASTER<br>(MEDOID)", "status_icon": "star", "status_class": "badge-status-medoid"},
+                {"no": 2, "kec": "Banyumas", "luas": "820", "prod": "6.11", "tinggi": "212", "cluster": "Cluster 2 (Sedang)", "class": "badge-blue-outline", "status_text": "Anggota", "status_icon": "group", "status_class": "badge-status-anggota"},
+                {"no": 3, "kec": "Baturraden", "luas": "1.050", "prod": "8.97", "tinggi": "820", "cluster": "Cluster 2 (Sedang)", "class": "badge-blue-outline", "status_text": "Anggota", "status_icon": "group", "status_class": "badge-status-anggota"},
+                {"no": 4, "kec": "Cilongok", "luas": "560", "prod": "5.23", "tinggi": "310", "cluster": "Cluster 3 (Rendah)", "class": "badge-orange-outline", "status_text": "Anggota", "status_icon": "group", "status_class": "badge-status-anggota"},
+                {"no": 5, "kec": "Gumelar", "luas": "980", "prod": "6.84", "tinggi": "184", "cluster": "Cluster 1 (Tinggi)", "class": "badge-green-outline", "status_text": "PUSAT KLASTER<br>(MEDOID)", "status_icon": "star", "status_class": "badge-status-medoid"}
+            ]
+            
+            for row in data_zonasi:
+                c = st.columns(hc_ratios)
+                c[0].markdown(f"<div class='row-text center table-row-marker'>{row['no']}</div>", unsafe_allow_html=True)                
+                c[1].markdown(f"<div class='row-text bold'>{row['kec']}</div>", unsafe_allow_html=True)
+                c[2].markdown(f"<div class='row-text center'>{row['luas']}</div>", unsafe_allow_html=True)
+                c[3].markdown(f"<div class='row-text center'>{row['prod']}</div>", unsafe_allow_html=True)
+                c[4].markdown(f"<div class='row-text center'>{row['tinggi']}</div>", unsafe_allow_html=True)
+                c[5].markdown(f"<div class='row-text center'><span class='status-badge {row['class']}'>{row['cluster']}</span></div>", unsafe_allow_html=True)
+                c[6].markdown(f"<div class='row-text center'><span class='{row['status_class']}'><span class='material-symbols-rounded'>{row['status_icon']}</span> {row['status_text']}</span></div>", unsafe_allow_html=True)
+                
+            # Pagination
+            st.markdown("<br>", unsafe_allow_html=True)
+            col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
+            with col_info:
+                st.markdown('<div class="footer-info-text">Menampilkan 1 - 5 dari 27 data</div>', unsafe_allow_html=True)
+            with col_pag:
+                st.markdown('<span class="pagination-marker"></span>', unsafe_allow_html=True)
+                p_cols = st.columns([1,1,1,1,1,1,1])
+                p_cols[0].button("❮", key="p_prev")
+                p_cols[1].button("1", type="primary", key="p1")
+                p_cols[2].button("2", key="p2")
+                p_cols[3].button("3", key="p3")
+                p_cols[4].markdown("<div class='center mt-2'>...</div>", unsafe_allow_html=True)
+                p_cols[5].button("6", key="p6")
+                p_cols[6].button("❯", key="p_next")
 
 else:
     # ==========================================
