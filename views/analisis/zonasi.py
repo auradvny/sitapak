@@ -733,7 +733,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         """, unsafe_allow_html=True)
 
 
-    # ==========================================
+   # ==========================================
     # SECTION 4: VISUALISASI HASIL KLASTERISASI
     # ==========================================
     with st.container():
@@ -747,9 +747,12 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             "Ketinggian": ("Ketinggian_mdpl", "Ketinggian_Scaled")
         }
 
-        t1, t2, t3 = st.columns([1.5, 1.5, 4])
+        # [PERBAIKAN] Tambahkan vertical_alignment="bottom" agar sejajar
+        t1, t2, t3 = st.columns([1.5, 1.5, 4], vertical_alignment="bottom")
         with t1:
             x_axis = st.selectbox("Pilih Sumbu X", ["Luas Lahan", "Produktivitas", "Ketinggian"])
+            # Pindahkan marker ke bawah agar tidak menekan input ke bawah
+            st.markdown('<span class="vis-row-1-marker" style="display:none;"></span>', unsafe_allow_html=True)
         with t2:
             y_axis = st.selectbox("Pilih Sumbu Y", ["Produktivitas", "Luas Lahan", "Ketinggian"])
         with t3:
@@ -787,9 +790,10 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             ))
 
             fig_scatter.update_layout(margin=dict(l=20, r=20, t=20, b=20), showlegend=False, plot_bgcolor='white')
-            fig_scatter.update_xaxes(showgrid=True, gridwidth=1, gridcolor='#f1f5f9', zeroline=True, zerolinewidth=2, zerolinecolor='#cbd5e1')
-            fig_scatter.update_yaxes(showgrid=True, gridwidth=1, gridcolor='#f1f5f9', zeroline=True, zerolinewidth=2, zerolinecolor='#cbd5e1')
+            fig_scatter.update_xaxes(title_text=f"{x_axis} (Z-Score)", showgrid=True, gridwidth=1, gridcolor='#f1f5f9', zeroline=True, zerolinewidth=2, zerolinecolor='#cbd5e1')
+            fig_scatter.update_yaxes(title_text=f"{y_axis} (Z-Score)", showgrid=True, gridwidth=1, gridcolor='#f1f5f9', zeroline=True, zerolinewidth=2, zerolinecolor='#cbd5e1')
             st.plotly_chart(fig_scatter, use_container_width=True, config={'displayModeBar': False})
+            st.markdown('<span class="vis-row-2-marker" style="display:none;"></span>', unsafe_allow_html=True)
             
         with v2:
             st.markdown('<div class="chart-title">Distribusi Klaster</div>', unsafe_allow_html=True)

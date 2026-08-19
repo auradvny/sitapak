@@ -475,6 +475,19 @@ div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stElementContaine
 .dot.cluster-3 { background-color: #f59e0b; }
 .icon-star { font-size: 18px !important; color: #1e293b; }
 
+/* KOTAK GRAFIK (BERLAKU GLOBAL) */
+div[data-testid="stHorizontalBlock"]:has(.vis-row-2-marker) {
+    gap: 16px !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.vis-row-2-marker) > div[data-testid="stColumn"] {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    background-color: #ffffff !important;
+    padding: 20px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02) !important;
+    height: 100% !important;
+}
+
 
 /* ==========================================
    TABLE SECTION (Struktur Baru)
@@ -627,8 +640,16 @@ div[data-testid="stElementContainer"]:has(.btn-save-marker),
 div[data-testid="stElementContainer"]:has(.btn-export-marker),
 div[data-testid="stElementContainer"]:has(.spacer-marker),
 div[data-testid="stElementContainer"]:has(.btn-expand-marker),
-div[data-testid="stElementContainer"]:has(.mobile-action-marker) {
-    display: none !important; position: absolute !important; width: 0 !important; height: 0 !important; overflow: hidden !important;
+div[data-testid="stElementContainer"]:has(.mobile-action-marker),
+div[data-testid="stElementContainer"]:has(.vis-row-1-marker),
+div[data-testid="stElementContainer"]:has(.vis-row-2-marker) {
+    display: none !important; 
+    position: absolute !important; 
+    width: 0 !important; 
+    height: 0 !important; 
+    overflow: hidden !important; 
+    margin: 0 !important; 
+    padding: 0 !important;
 }
 
 /* Tombol Save (Hijau) */
@@ -782,13 +803,58 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
         color: #1e293b !important; font-size: 22px !important; 
     }
 
-    /* Penyesuaian agar mirip dengan baris data saat expander di klik */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stLayoutWrapper"]:has(.row-expanded) { 
         background-color: #ffffff !important;
     }
     
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) {
         display: block !important; background-color: #f8fafc !important; border-bottom: 1px solid #cbd5e1 !important; padding: 0 !important;
+    }
+
+    /* VISUALISASI HASIL KLASTERISASI */
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.vis-row-1-marker),
+    div[data-testid="stHorizontalBlock"]:has(.vis-row-1-marker) {
+        flex-wrap: wrap !important;
+        flex-direction: row !important;
+    }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.vis-row-1-marker) > div[data-testid="stColumn"],
+    div[data-testid="stHorizontalBlock"]:has(.vis-row-1-marker) > div[data-testid="stColumn"] {
+        min-width: 0 !important;
+    }
+    
+\    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.vis-row-1-marker) > div[data-testid="stColumn"]:nth-child(1),
+    div[data-testid="stHorizontalBlock"]:has(.vis-row-1-marker) > div[data-testid="stColumn"]:nth-child(1),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.vis-row-1-marker) > div[data-testid="stColumn"]:nth-child(2),
+    div[data-testid="stHorizontalBlock"]:has(.vis-row-1-marker) > div[data-testid="stColumn"]:nth-child(2) {
+        width: calc(50% - 8px) !important;
+        flex: 0 0 calc(50% - 8px) !important;
+    }
+    
+\    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.vis-row-1-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.vis-row-1-marker) > div[data-testid="stColumn"]:nth-child(3) {
+        width: 100% !important;
+        flex: 0 0 100% !important;
+        margin-top: 8px !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.vis-row-1-marker) .custom-legend-container {
+        justify-content: center !important;
+        padding-top: 4px !important;
+        padding-bottom: 8px !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.vis-row-2-marker),
+    div[data-testid="stHorizontalBlock"]:has(.vis-row-2-marker) {
+        flex-direction: column !important;
+        gap: 16px !important;
+    }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.vis-row-2-marker) > div[data-testid="stColumn"],
+    div[data-testid="stHorizontalBlock"]:has(.vis-row-2-marker) > div[data-testid="stColumn"] {
+        width: 100% !important;
+        min-width: 100% !important;
+        flex: 0 0 100% !important;
+        /* Hapus border, radius, shadow dll dari sini karena sudah diletakkan di global */
     }
 }
 
