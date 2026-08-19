@@ -1,4 +1,3 @@
-# zonasi.py
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -7,12 +6,27 @@ import plotly.express as px
 import plotly.graph_objects as go
 from sqlalchemy import text
 import warnings
+import io
+from datetime import datetime
 
 # --- IMPORT ALGORITMA K-MEDOIDS ---
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import silhouette_score, davies_bouldin_score
 from pyclustering.cluster.kmedoids import kmedoids
 from pyclustering.cluster.center_initializer import kmeans_plusplus_initializer
+
+# --- IMPORT ST_KEYUP UNTUK SEARCH REALTIME ---
+try:
+    from st_keyup import st_keyup
+except ImportError:
+    st.error("Silakan install library st_keyup terlebih dahulu: pip install streamlit-keyup")
+
+# --- IMPORT FPDF UNTUK EXPORT PDF ---
+try:
+    from fpdf import FPDF
+except ImportError:
+    FPDF = None
+    st.warning("Silakan install library fpdf untuk mengaktifkan export PDF: pip install fpdf")
 
 # Patch (Penambal Bug) untuk pyclustering
 np.warnings = warnings 
@@ -21,6 +35,125 @@ from components.styles import load_kmedoids_css
 
 # Load CSS
 load_kmedoids_css()
+
+# ==========================================
+# FUNGSI EXPORT (PDF & EXCEL)
+# ==========================================
+def generate_excel(df, page_title_val):
+    waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
+    output = io.BytesIO()
+    
+    df_export = df[['Kecamatan', 'Total_Luas_Lahan', 'Produktivitas', 'Ketinggian_mdpl', 'Nama Cluster', 'Status']].copy()
+    df_export['Status'] = df_export['Status'].apply(lambda x: "Pusat Klaster" if x != 'Anggota' else "Anggota")
+    df_export.columns = ['Kecamatan', 'Luas Lahan (Ha)', 'Produktivitas (T/Ha)', 'Ketinggian (mdpl)', 'Klaster', 'Status']
+    
+    with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
+        df_export.to_excel(writer, index_label="No", startrow=3, sheet_name='Hasil Zonasi')
+        workbook = writer.book
+        worksheet = writer.sheets['Hasil Zonasi']
+        
+        # Format Style Excel
+        title_format = workbook.add_format({'bold': True, 'font_size': 14})
+        date_format = workbook.add_format({'italic': True, 'font_size': 11, 'color': '#64748b'})
+        header_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#f8fafc', 'align': 'center'})
+        cell_format = workbook.add_format({'border': 1})
+        
+        # Tulis Judul & Tanggal
+        worksheet.write('A1', f'DATA HASIL ZONASI KECAMATAN', title_format)
+        worksheet.write('A2', f'Tanggal Tarikan: {waktu_sekarang}', date_format)
+        
+        # Tulis Header Tabel
+        for col_num, value in enumerate(df_export.columns.insert(0, 'No')):
+            worksheet.write(3, col_num, value, header_format)
+            
+        # Tulis Isi Data beserta Border
+        for row_num in range(len(df_export)):
+            worksheet.write(row_num + 4, 0, row_num + 1, cell_format)
+            for c in range(len(df_export.columns)):
+                val = df_export.iloc[row_num, c]
+                
+                if pd.isna(val) or val is None or str(val).strip() == "" or str(val).strip().lower() == "nan":
+                    val_export = "-"
+                else:
+                    if c in [1, 2, 3]: # Kolom Angka Numerik
+                        try:
+                            vf = float(val)
+                            val_export = int(vf) if vf.is_integer() else vf
+                        except Exception:
+                            val_export = str(val)
+                    else:
+                        val_export = str(val)
+                        
+                worksheet.write(row_num + 4, c + 1, val_export, cell_format)
+                
+    return output.getvalue()
+
+def generate_pdf(df, page_title_val):
+    if FPDF is None:
+        return None
+        
+    waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
+    df_export = df[['Kecamatan', 'Total_Luas_Lahan', 'Produktivitas', 'Ketinggian_mdpl', 'Nama Cluster', 'Status']].copy()
+    
+    class PDF(FPDF):
+        def header(self):
+            self.set_font('Arial', 'B', 14)
+            self.cell(0, 8, f'DATA HASIL ZONASI KECAMATAN', ln=1, align='L')
+            self.set_font('Arial', 'I', 11)
+            self.set_text_color(100, 116, 139) 
+            self.cell(0, 8, f'Tanggal Tarikan: {waktu_sekarang}', ln=1, align='L')
+            self.ln(4)
+            
+    pdf = PDF(orientation='L', unit='mm', format='A4')
+    pdf.add_page()
+    pdf.set_fill_color(248, 250, 252) 
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Arial", 'B', 9)
+    
+    columns = ['No', 'Kecamatan', 'Luas Lahan (Ha)', 'Produktivitas (T/Ha)', 'Ketinggian (mdpl)', 'Klaster', 'Status']
+    col_widths = [10, 50, 40, 45, 35, 30, 45] # Total lebar ~255mm
+    
+    # Hitung margin agar tabel berada di tengah
+    total_width = sum(col_widths)
+    margin_left = (297 - total_width) / 2
+    pdf.set_x(margin_left)
+    
+    for i, col in enumerate(columns):
+        pdf.cell(col_widths[i], 8, col, border=1, fill=True, align='C')
+    pdf.ln()
+    
+    pdf.set_font("Arial", '', 9)
+    
+    def get_pdf_val(val, is_numeric=False):
+        if pd.isna(val) or val is None or str(val).strip() == "" or str(val).strip().lower() == "nan":
+            return "-"
+        if is_numeric:
+            try:
+                vf = float(val)
+                if vf.is_integer(): return f"{int(vf):,}".replace(",", ".")
+                else: return f"{vf:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+            except:
+                return str(val)
+        return str(val)
+
+    # Isi Data Tabel
+    for i, row in df_export.reset_index(drop=True).iterrows():
+        pdf.set_x(margin_left) 
+        pdf.cell(col_widths[0], 8, str(i+1), border=1, align='C')
+        pdf.cell(col_widths[1], 8, str(row['Kecamatan']), border=1)
+        pdf.cell(col_widths[2], 8, get_pdf_val(row['Total_Luas_Lahan'], True), border=1, align='R')
+        pdf.cell(col_widths[3], 8, get_pdf_val(row['Produktivitas'], True), border=1, align='R')
+        pdf.cell(col_widths[4], 8, get_pdf_val(row['Ketinggian_mdpl'], True), border=1, align='C')
+        pdf.cell(col_widths[5], 8, str(row['Nama Cluster']), border=1, align='C')
+        
+        status = "Pusat Klaster" if row['Status'] != 'Anggota' else "Anggota"
+        pdf.cell(col_widths[6], 8, status, border=1, align='C')
+        pdf.ln()
+        
+    pdf_out = pdf.output(dest='S')
+    pdf_bytes = pdf_out.encode('latin-1') if isinstance(pdf_out, str) else bytes(pdf_out)
+    return pdf_bytes
+
 
 # ==========================================
 # INISIALISASI SESSION STATE
@@ -687,7 +820,10 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         c_search, c_filter, c_spacer, c_save, c_exp = st.columns([2.5, 1.5, 0.5, 1.6, 1.2], vertical_alignment="bottom")
         
         with c_search:
-            search_query = st.text_input("Cari kecamatan...", placeholder="Cari kecamatan... (Tekan Enter)", label_visibility="collapsed", key="search_zonasi")
+            try:
+                search_query = st_keyup("", placeholder="Cari kecamatan...", label_visibility="collapsed", key="search_zonasi")
+            except NameError:
+                search_query = st.text_input("", placeholder="Cari kecamatan... (Tekan Enter)", label_visibility="collapsed", key="search_zonasi")
             
         with c_filter:
             pilihan_cluster = ["Semua Cluster"] + [f"Cluster {i+1}" for i in range(res['best_k'])]
@@ -709,10 +845,37 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             st.markdown('<span class="btn-save-marker"></span>', unsafe_allow_html=True)
             st.button("Simpan Simulasi", type="primary", icon=":material/save:", use_container_width=True)
             
+        # ---------------------------------------------
+        # FITUR EXPORT (POPOVER)
+        # ---------------------------------------------
         with c_exp:
             st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
             if not df_filtered.empty:
-                st.button("Export", icon=":material/download:", use_container_width=True)
+                with st.popover("Export", icon=":material/download:", use_container_width=True):
+                    st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
+                    
+                    # 1. EXCEL EXPORT
+                    excel_data = generate_excel(df_filtered, page_title)
+                    st.download_button(
+                        label="📄 Excel (.xlsx)", 
+                        data=excel_data, 
+                        file_name="Hasil_Zonasi_Kecamatan.xlsx", 
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        use_container_width=True
+                    )
+                    
+                    # 2. PDF EXPORT
+                    pdf_data = generate_pdf(df_filtered, page_title)
+                    if pdf_data:
+                        st.download_button(
+                            label="📄 PDF (.pdf)", 
+                            data=pdf_data, 
+                            file_name="Hasil_Zonasi_Kecamatan.pdf", 
+                            mime="application/pdf",
+                            use_container_width=True
+                        )
+                    else:
+                        st.caption("PDF gagal dimuat (Library FPDF belum diinstal).")
             else:
                 st.button("Export", disabled=True, icon=":material/download:", use_container_width=True)
         
@@ -752,10 +915,10 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             
             hc[0].markdown("<div class='header-text center table-header-marker'>No.</div>", unsafe_allow_html=True)        
             hc[1].markdown("<div class='header-text'>Kecamatan</div>", unsafe_allow_html=True)
-            hc[2].markdown("<div class='header-text center'>Luas (ha)</div>", unsafe_allow_html=True)
-            hc[3].markdown("<div class='header-text center'>Prod (t/ha)</div>", unsafe_allow_html=True)
-            hc[4].markdown("<div class='header-text center'>Tinggi (m)</div>", unsafe_allow_html=True)
-            hc[5].markdown("<div class='header-text center'>Cluster</div>", unsafe_allow_html=True)
+            hc[2].markdown("<div class='header-text center'>Luas Lahan (Ha)</div>", unsafe_allow_html=True)
+            hc[3].markdown("<div class='header-text center'>Produktivitas (T/Ha)</div>", unsafe_allow_html=True)
+            hc[4].markdown("<div class='header-text center'>Ketinggian (mdpl)</div>", unsafe_allow_html=True)
+            hc[5].markdown("<div class='header-text center'>Klaster</div>", unsafe_allow_html=True)
             hc[6].markdown("<div class='header-text center'>Status</div>", unsafe_allow_html=True)
             hc[7].markdown("<div class='header-text center'></div>", unsafe_allow_html=True) 
             
@@ -785,23 +948,23 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                     
                     # Kolom aksi expand khusus mobile
                     with c[7]:
-                        st.markdown('<span class="btn-expand-marker" style="display:none;"></span>', unsafe_allow_html=True)
+                        st.markdown('<span class="btn-expand-marker"></span>', unsafe_allow_html=True)
                         icon_arah = ":material/keyboard_arrow_up:" if is_expanded else ":material/keyboard_arrow_down:"
                         if st.button("", icon=icon_arah, key=f"exp_{row['Kecamatan']}"):
                             st.session_state.expanded_row = None if is_expanded else row['Kecamatan']
                             st.rerun()
 
-                    # PANEL EXPANDED KHUSUS MOBILE
+                    # PANEL EXPANDED KHUSUS MOBILE (Disesuaikan agar lebih minimalis)
                     if is_expanded:
                         with st.container():
-                            st.markdown('<span class="mobile-action-marker" style="display:none;"></span>', unsafe_allow_html=True)
+                            st.markdown('<span class="mobile-action-marker"></span>', unsafe_allow_html=True)
                             st.markdown(f"""
-                            <div class="expanded-details-grid">
-                                <div class="detail-item"><span class="detail-label">Luas Lahan:</span> <span class="detail-val">{row['Total_Luas_Lahan']:,.2f} ha</span></div>
-                                <div class="detail-item"><span class="detail-label">Produktivitas:</span> <span class="detail-val">{row['Produktivitas']:,.2f} t/ha</span></div>
-                                <div class="detail-item"><span class="detail-label">Ketinggian:</span> <span class="detail-val">{row['Ketinggian_mdpl']} mdpl</span></div>
-                                <div class="detail-item"><span class="detail-label">Cluster:</span> <span class="detail-val">{row['Nama Cluster']}</span></div>
-                                <div class="detail-item" style="grid-column: span 2;"><span class="detail-label">Status:</span> <span class="detail-val">{s_text_plain}</span></div>
+                            <div style="padding: 12px 16px 20px 16px; font-size: 13px; color: #475569;">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Luas Lahan:</span> <strong>{row['Total_Luas_Lahan']:,.2f} Ha</strong></div>
+                                <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Produktivitas:</span> <strong>{row['Produktivitas']:,.2f} T/Ha</strong></div>
+                                <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Ketinggian:</span> <strong>{row['Ketinggian_mdpl']} mdpl</strong></div>
+                                <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Cluster:</span> <strong>{row['Nama Cluster']}</strong></div>
+                                <div style="display:flex; justify-content:space-between;"><span>Status:</span> <strong>{s_text_plain}</strong></div>
                             </div>
                             """, unsafe_allow_html=True)
                             
@@ -824,7 +987,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                 
         with col_pag:
             if total_pages > 1:
-                st.markdown('<span class="pagination-marker" style="display:none;"></span>', unsafe_allow_html=True)
+                st.markdown('<span class="pagination-marker"></span>', unsafe_allow_html=True)
                 
                 max_visible = 3
                 if total_pages <= max_visible:
