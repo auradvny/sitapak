@@ -134,9 +134,9 @@ div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-t
     background-color: #ffffff; 
     border: 1px solid #e2e8f0; 
     border-radius: 12px; 
-    padding: 16px 24px 28px 24px;
+    padding: 16px 24px 24px 24px; /* Disamakan dengan kecamatan.css */
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02); 
-    margin-bottom: 0px !important; 
+    margin-bottom: 0px !important;
 }
 
 div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) > div {
@@ -487,311 +487,364 @@ div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stElementContaine
 
 
 /* ==========================================
-   TABLE ZONASI
+   TABLE SECTION (Struktur Baru)
    ========================================== */
-div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) { border: 1px solid #e2e8f0 !important; border-radius: 8px !important; background-color: #ffffff !important; margin-bottom: 0px !important; overflow: hidden !important; gap: 0 !important; }
-div[data-testid="stHorizontalBlock"]:has(.table-row-marker), div[data-testid="stHorizontalBlock"]:has(.table-header-marker) { gap: 0 !important; align-items: stretch !important; }
-div[data-testid="stHorizontalBlock"]:has(.table-header-marker) { background-color: #f8fafc !important; border-bottom: 2px solid #cbd5e1 !important; }
-div[data-testid="stHorizontalBlock"]:has(.table-row-marker) { border-bottom: 1px solid #e2e8f0 !important; }
-div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"], 
-div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] { display: flex !important; flex-direction: column !important; justify-content: center !important; }
-div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] { padding: 12px 8px !important; }
-div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] { padding: 10px 8px !important; }
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    background-color: #ffffff !important; 
+    margin-top: 0px !important; 
+    margin-bottom: 0px !important;
+    overflow: hidden !important; 
+    gap: 0 !important; 
+}
 
-.header-text { color: #475569; font-weight: 600; font-size: 13px; margin: 0 !important; }
-.row-text { color: #334155; font-size: 13px; margin: 0 !important; }
-.row-text.bold { color: #0f172a; font-weight: 500; }
-.center { display: flex; justify-content: center; text-align: center; }
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker),
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) {
+    gap: 0 !important; 
+    align-items: stretch !important; 
+}
 
-.status-badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; white-space: nowrap; }
-.badge-green-outline { background-color: #ecfdf5; color: #059669; border: 1px solid #6ee7b7; }
-.badge-blue-outline { background-color: #eff6ff; color: #2563eb; border: 1px solid #93c5fd; }
-.badge-orange-outline { background-color: #fffbeb; color: #d97706; border: 1px solid #fcd34d; }
+div[data-testid="stLayoutWrapper"]:has(.table-header-marker) {
+    background-color: #f4f5f7 !important; 
+    border-bottom: 2px solid #cbd5e1 !important; 
+}
 
-/* Status "Pusat Klaster" dan "Anggota" */
-.badge-status-medoid { background-color: #ecfdf5; color: #065f46; padding: 6px 12px; border-radius: 6px; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #a7f3d0; line-height: 1.2; text-align: left; }
-.badge-status-anggota { background-color: #f8fafc; color: #475569; padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e2e8f0; }
-.badge-status-medoid .material-symbols-rounded, .badge-status-anggota .material-symbols-rounded { font-size: 16px !important; }
+div[data-testid="stLayoutWrapper"]:has(.table-row-marker) {
+    border-bottom: 1px solid #cbd5e1 !important; 
+}
 
+/* FIX: MENGHILANGKAN GARIS GANDA DI BAWAH */
+div[data-testid="stHorizontalBlock"]:has(.baris-terakhir),
+div[data-testid="stLayoutWrapper"]:has(.baris-terakhir) {
+    border-bottom: none !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
+    background-color: transparent !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"],
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
+    border-right: 1px solid #e2e8f0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+/* FIX: JARAK PADDING SAMA DENGAN KECAMATAN */
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
+    padding: 14px 16px 22px 16px !important; 
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] {
+    padding: 8px 16px !important; 
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:last-child,
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:last-child {
+    border-right: none !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important; 
+    gap: 0 !important; 
+    height: 100% !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) p,
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) p,
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) .stMarkdown,
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) .stMarkdown {
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important; 
+    height: 100% !important;
+}
+
+/* TEXT TABEL */
+.header-text { 
+    color: #1e293b; 
+    font-weight: 700; 
+    font-size: 13px; 
+    margin: 0 !important; 
+    padding-bottom: 3px !important; 
+    display: flex; 
+    align-items: center; 
+    width: 100%; 
+    height: 100%;
+}
+
+.row-text { 
+    color: #334155; 
+    font-size: 13px; 
+    margin: 0 !important; 
+    padding: 0 !important; 
+    display: flex; 
+    align-items: center; 
+    width: 100%; 
+    height: 28px !important; 
+    line-height: 1 !important; 
+    transform: translateY(-7px) !important; 
+}
+
+.row-text.bold { 
+    color: #0f172a; 
+    font-weight: 500; 
+}
+.center { justify-content: center; text-align: center; }
+
+/* INPUT BOX & TOOLBAR BUTTONS */
+div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="input"],
+div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="select"] {
+    min-height: 42px !important; height: 42px !important;
+    border-radius: 8px !important;
+}
+
+div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) input[type="text"] {
+    padding-left: 36px !important;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%2394a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>') no-repeat 12px center !important;
+    background-size: 16px !important;
+}
+
+div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) .stButton > button {
+    min-height: 42px !important; height: 42px !important;
+    display: flex; align-items: center; justify-content: center;
+}
+
+/* Sembunyikan Marker */
+div[data-testid="stElementContainer"]:has(.table-wrapper-marker),
+div[data-testid="stElementContainer"]:has(.btn-save-marker),
+div[data-testid="stElementContainer"]:has(.btn-export-marker),
+div[data-testid="stElementContainer"]:has(.spacer-marker),
+div[data-testid="stElementContainer"]:has(.btn-expand-marker),
+div[data-testid="stElementContainer"]:has(.mobile-action-marker) {
+    display: none !important; position: absolute !important; width: 0 !important; height: 0 !important; overflow: hidden !important;
+}
+
+/* Tombol Save (Hijau) */
+div[data-testid="stColumn"]:has(.btn-save-marker) button { background-color: #166534 !important; border-color: #166534 !important; color: #ffffff !important; }
+div[data-testid="stColumn"]:has(.btn-save-marker) button:hover { background-color: #14532d !important; border-color: #14532d !important; color: #ffffff !important; }
+div[data-testid="stColumn"]:has(.btn-save-marker) button span { white-space: nowrap !important; }
+
+/* Tombol Export (Outline Hijau) */
+div[data-testid="stColumn"]:has(.btn-export-marker) button { background-color: #ffffff !important; border-color: #166534 !important; color: #166534 !important; }
+div[data-testid="stColumn"]:has(.btn-export-marker) button:hover { background-color: #f0fdf4 !important; border-color: #166534 !important; }
+div[data-testid="stColumn"]:has(.btn-export-marker) button * { color: #166534 !important; }
+div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] { background-color: #f8fafc !important; border-color: #cbd5e1 !important; cursor: not-allowed !important; }
+div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] * { color: #94a3b8 !important; }
+
+/* Style Grid Panel Expand khusus Mobile */
+.expanded-details-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; padding: 4px;
+}
+.detail-item {
+    display: flex; flex-direction: column; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px;
+}
+.detail-label { font-size: 11px; color: #64748b; font-weight: 600; margin-bottom: 4px; }
+.detail-val { font-size: 13px; color: #1e293b; font-weight: 700; }
 
 /* ==========================================
    PAGINATION
    ========================================== */
-.footer-info-text { font-size: 14px; color: #64748b; margin: 0; }
+div[data-testid="stHorizontalBlock"]:has(.footer-info-text),
+div[data-testid="stHorizontalBlock"]:has(.pagination-marker) { 
+    margin-top: -12px !important; /* FIX JARAK PAGINATION */
+    padding-top: 0 !important; 
+}
+
+.footer-info-text { font-size: 14px; color: #64748b; margin: 0; display: flex; align-items: center; }
+
 div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] { justify-content: flex-end !important; gap: 6px !important; flex-wrap: nowrap !important; }
 div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] { width: auto !important; flex: 0 0 auto !important; min-width: 0 !important; }
-div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button { min-height: 36px !important; height: 36px !important; width: 36px !important; padding: 0 !important; display: flex; align-items: center; justify-content: center; border-radius: 6px !important; font-size: 14px !important; }
 
-/* BUTTON STANDARD OVERRIDES */
-div[data-testid="stDialog"] .stButton > button[kind="primary"] { background-color: #166534 !important; border-color: #166534 !important; color: white !important; font-weight: 600 !important; }
-div[data-testid="stDialog"] .stButton > button[kind="primary"]:hover { background-color: #14532d !important; border-color: #14532d !important; }
-div[data-testid="stDialog"] .stButton > button[kind="secondary"] { background-color: #ffffff !important; border-color: #166534 !important; color: #166534 !important; font-weight: 600 !important; }
-div[data-testid="stDialog"] .stButton > button[kind="secondary"]:hover { background-color: #f0fdf4 !important; }
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button {
+    min-height: 40px !important; height: 40px !important; width: 40px !important; padding: 0 !important; display: flex; align-items: center; justify-content: center; border-radius: 8px !important; font-size: 15px !important; font-weight: 600 !important;
+}
 
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="primary"] { background-color: #166534 !important; border-color: #166534 !important; color: #ffffff !important; }
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="primary"]:hover { background-color: #14532d !important; border-color: #14532d !important; }
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="secondary"] { background-color: #ffffff !important; border-color: #cbd5e1 !important; color: #334155 !important; }
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="secondary"]:hover { background-color: #f8fafc !important; border-color: #94a3b8 !important; color: #0f172a !important; }
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] { background-color: #f1f5f9 !important; border-color: #e2e8f0 !important; cursor: not-allowed !important; box-shadow: none !important; }
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] * { color: #94a3b8 !important; }
 
 /* ==========================================
-   RESPONSIVE
+   RESPONSIVE LAYOUT 
    ========================================== */
-@media screen and (max-width: 1360px) {
-    /* KONFIGURASI PARAMETER */
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="column"]:has(.spacer-marker),
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.spacer-marker) {
+
+/* DESKTOP (Sembunyikan Panah Expand Mobile) */
+@media screen and (min-width: 993px) {
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(8),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(8) {
         display: none !important;
     }
+}
 
-    /* RINGKASAN EVALUASI */
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.metric-card) {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        gap: 16px !important;
-    }
-
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.metric-card) > div[data-testid="stColumn"] {
-        width: calc(50% - 8px) !important;
-        min-width: calc(50% - 8px) !important;
-        flex: 0 0 calc(50% - 8px) !important;
-        margin-bottom: 8px !important;
-    }
+/* KHUSUS 1360px */
+@media screen and (max-width: 1360px) {
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="column"]:has(.spacer-marker),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.spacer-marker) { display: none !important; }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.metric-card) { display: flex !important; flex-wrap: wrap !important; gap: 16px !important; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.metric-card) > div[data-testid="stColumn"] { width: calc(50% - 8px) !important; min-width: calc(50% - 8px) !important; flex: 0 0 calc(50% - 8px) !important; margin-bottom: 8px !important; }
 }
 
 @media screen and (max-width: 1024px) {
-    /* STATUS DATA */
-    .status-card-container {
-        padding: 16px;
-    }
-    .status-left {
-        padding-right: 12px;
-    }
-    .status-right {
-        padding-left: 12px;
-        gap: 16px;
-        min-width: unset; 
-    }
-    .status-icon-large {
-        width: 45px;
-        height: 45px;
-        border-width: 4px;
-    }
-    .status-icon-large .material-symbols-rounded {
-        font-size: 26px !important;
-    }
-    .stat-icon {
-        font-size: 20px !important;
-    }
-    .stat-value {
-        font-size: 14px;
-    }
-    .status-title {
-        font-size: 14px;
-    }
-    .status-desc {
-        font-size: 12px;
-    }
-
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-card-container { 
-        flex-direction: column; 
-    }
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-left { 
-        padding-right: 0; 
-        flex-direction: column; 
-        text-align: center; 
-    }
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-divider { 
-        width: 100%; 
-        height: 1px; 
-        margin: 16px 0; 
-    }
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-right { 
-        width: 100%; 
-        padding-left: 0; 
-        justify-content: center; 
-        gap: 32px; 
-        flex-wrap: wrap; 
-    }
-
-    /* KONFIGURASI PARAMETER */
-    div[data-testid="column"]:has(.spacer-marker), 
-    div[data-testid="stColumn"]:has(.spacer-marker) { 
-        display: none !important; 
-    }
-
-    /* RINGKASAN EVALUASI */
-    div[data-testid="stHorizontalBlock"]:has(.metric-card) {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        gap: 16px !important;
-    }
-
-    div[data-testid="stHorizontalBlock"]:has(.metric-card) > div[data-testid="stColumn"] {
-        width: calc(50% - 8px) !important;
-        min-width: calc(50% - 8px) !important;
-        flex: 0 0 calc(50% - 8px) !important;
-        margin-bottom: 8px !important;
-    }
-
-   .metric-card {
-        padding: clamp(12px, 1.5vw, 16px) clamp(8px, 1.2vw, 12px);
-        gap: clamp(8px, 1.2vw, 12px);
-    }
-    .metric-icon {
-        width: clamp(32px, 4vw, 40px);
-        height: clamp(32px, 4vw, 40px);
-        font-size: clamp(16px, 2vw, 20px);
-    }
-    .metric-title { font-size: clamp(10px, 1.2vw, 13px); }
-    .metric-value { font-size: clamp(18px, 2.4vw, 24px); }
-    .metric-desc { font-size: clamp(10px, 1.2vw, 13px); }
-
-    /* DETAIL PROSES ALGORITMA */
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .horizontal-stepper { 
-        flex-direction: column; 
-        align-items: flex-start; 
-        gap: 0; 
-        padding-left: 10px; 
-    }
+    .status-card-container { padding: 16px; }
+    .status-left { padding-right: 12px; }
+    .status-right { padding-left: 12px; gap: 16px; min-width: unset; }
+    .status-icon-large { width: 45px; height: 45px; border-width: 4px; }
+    .status-icon-large .material-symbols-rounded { font-size: 26px !important; }
     
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .step-item { 
-        width: 100%; 
-        margin-bottom: 20px; 
-        flex-direction: row; 
-        align-items: flex-start; 
-        text-align: left; 
-        gap: 16px; 
-    }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-card-container { flex-direction: column; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-left { padding-right: 0; flex-direction: column; text-align: center; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-divider { width: 100%; height: 1px; margin: 16px 0; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-right { width: 100%; padding-left: 0; justify-content: center; gap: 32px; flex-wrap: wrap; }
     
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .step-circle { 
-        margin-bottom: 0; 
-        margin-top: -2px; 
-    }
+    div[data-testid="column"]:has(.spacer-marker), div[data-testid="stColumn"]:has(.spacer-marker) { display: none !important; }
+
+    div[data-testid="stHorizontalBlock"]:has(.metric-card) { display: flex !important; flex-wrap: wrap !important; gap: 16px !important; }
+    div[data-testid="stHorizontalBlock"]:has(.metric-card) > div[data-testid="stColumn"] { width: calc(50% - 8px) !important; min-width: calc(50% - 8px) !important; flex: 0 0 calc(50% - 8px) !important; margin-bottom: 8px !important; }
     
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .step-content { 
-        align-items: flex-start; 
-    }
-    
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .step-title { 
-        margin-bottom: 2px; 
-    }
+    .horizontal-stepper { flex-direction: column; align-items: flex-start; gap: 0; padding-left: 10px; }
+    .step-item { width: 100%; margin-bottom: 20px; flex-direction: row; align-items: flex-start; text-align: left; gap: 16px; }
+    .step-circle { margin-bottom: 0; margin-top: -2px; }
+    .step-content { align-items: flex-start; }
 }
 
 @media screen and (max-width: 992px) {
-    /* KONFIGURASI PARAMETER */
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.btn-run-marker) {
-        flex-direction: column !important;
-        gap: 12px !important;
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.btn-run-marker) { flex-direction: column !important; gap: 12px !important; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.btn-run-marker) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.metric-card) { flex-direction: column !important; gap: 16px !important; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.metric-card) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; flex: 0 0 100% !important; }
+
+    /* KONVERSI TABEL KE MODE MOBILE */
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) { 
+        flex-wrap: nowrap !important; flex-direction: row !important; 
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] {
+        min-width: 0 !important; 
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] { padding: 12px 6px 16px 6px !important; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] { padding: 12px 6px 8px 6px !important; }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(1),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(1) { 
+        width: 12% !important; flex: 0 0 12% !important; 
     }
     
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.btn-run-marker) > div[data-testid="stColumn"] {
-        width: 100% !important;
-        min-width: 100% !important;
-    }
-
-    /* RINGKASAN EVALUASI */
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.metric-card) {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 16px !important;
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) { 
+        width: 48% !important; flex: 0 0 48% !important; 
     }
     
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.metric-card) > div[data-testid="stColumn"] {
-        width: 100% !important;
-        min-width: 100% !important;
-        flex: 0 0 100% !important;
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(7),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(7) { 
+        display: none !important; 
+    } 
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(6) { 
+        width: 30% !important; flex: 0 0 30% !important; border-right: none !important; 
+    }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(6) { 
+        width: 40% !important; flex: 0 0 40% !important; border-right: none !important; 
     }
 
-        /* SEC 3 */
-    .horizontal-stepper { flex-direction: column; align-items: flex-start; gap: 0; padding-left: 10px; }
-    .step-item { 
-        width: 100%; 
-        margin-bottom: 20px; 
-        flex-direction: row; 
-        align-items: flex-start; 
-        text-align: left; 
-        gap: 16px; 
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(8) { 
+        width: 10% !important; flex: 0 0 10% !important; padding: 0 !important; display: flex !important;
     }
-    .step-circle { margin-bottom: 0; margin-top: -2px; }
-    .step-content { align-items: flex-start; }
-    .step-title { margin-bottom: 2px; }
-    .custom-legend-container { justify-content: flex-start; padding-top: 10px; flex-wrap: wrap; }
 
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-expand-marker) button { 
+        background-color: transparent !important; border: none !important; box-shadow: none !important; height: 40px !important; width: 100% !important; padding: 0 !important; 
+    }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-expand-marker) button span { 
+        color: #1e293b !important; font-size: 22px !important; 
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stLayoutWrapper"]:has(.row-expanded) { 
+        background-color: #f4fdf8 !important; border-bottom: none !important; 
+    }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) {
+        display: block !important; background-color: #f4fdf8 !important; border-bottom: 4px solid #f1f5f9 !important; padding: 0px 16px 16px 16px !important;
+    }
 }
 
 @media screen and (max-width: 768px) {
-    /* BREADCRUMB & WELCOME BANNER */
-    .welcome-banner { 
-        padding: 20px; 
-        gap: 12px; 
-    }
-    .welcome-logo-container { 
-        width: 50px; 
-        height: 50px; 
-    }
-    .welcome-title { 
-        font-size: 18px; 
-    }
-    .welcome-banner::after { 
-        display: none; 
-    }
+    .welcome-banner { padding: 20px; gap: 12px; }
+    .welcome-logo-container { width: 50px; height: 50px; }
+    .welcome-title { font-size: 18px; }
+    .welcome-banner::after { display: none; }
     
-    /* STATUS DATA */
-    .status-card-container { 
-        flex-direction: column; 
-        padding: 16px; 
-    }
-    .status-left { 
-        padding-right: 0; 
-        flex-direction: column; 
-        text-align: center; 
-    }
-    .status-divider { 
-        width: 100%; 
-        height: 1px; 
-        margin: 16px 0; 
-    }
-    .status-right { 
-        width: 100%; 
-        padding-left: 0; 
-        justify-content: center; 
-        gap: 32px; 
-        flex-wrap: wrap; 
-    }    
-    
-    /* KONFIGURASI PARAMETER */
-    div[data-testid="stHorizontalBlock"]:has(.btn-run-marker) {
-        flex-direction: column !important;
-        gap: 12px !important;
-    }
-    div[data-testid="stHorizontalBlock"]:has(.btn-run-marker) > div[data-testid="stColumn"] {
-        width: 100% !important;
-        min-width: 100% !important;
-    }
+    .status-card-container { flex-direction: column; padding: 16px; }
+    .status-left { padding-right: 0; flex-direction: column; text-align: center; }
+    .status-divider { width: 100%; height: 1px; margin: 16px 0; }
+    .status-right { width: 100%; padding-left: 0; justify-content: center; gap: 32px; flex-wrap: wrap; }    
 
-    /* RINGKASAN EVALUASI */
-    div[data-testid="stHorizontalBlock"]:has(.metric-card) {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 16px !important;
-    }
-    
-    div[data-testid="stHorizontalBlock"]:has(.metric-card) > div[data-testid="stColumn"] {
-        width: 100% !important;
-        min-width: 100% !important;
-        flex: 0 0 100% !important;
-    }
+    div[data-testid="stHorizontalBlock"]:has(.btn-run-marker) { flex-direction: column !important; gap: 12px !important; }
+    div[data-testid="stHorizontalBlock"]:has(.btn-run-marker) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; }
 
-    .metric-card {
-        padding: clamp(12px, 2vw, 16px) clamp(8px, 1.5vw, 12px);
-        gap: clamp(8px, 1.5vw, 12px);
-    }
+    div[data-testid="stHorizontalBlock"]:has(.metric-card) { display: flex !important; flex-direction: column !important; gap: 16px !important; }
+    div[data-testid="stHorizontalBlock"]:has(.metric-card) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; flex: 0 0 100% !important; }
 
-    .metric-icon {
-        width: clamp(32px, 5.2vw, 40px);
-        height: clamp(32px, 5.2vw, 40px);
-        font-size: clamp(16px, 2.6vw, 20px);
-    }
-    
-    .metric-title { font-size: clamp(11px, 1.7vw, 13px); }
-    .metric-value { font-size: clamp(18px, 3.2vw, 24px); }
-    .metric-desc { font-size: clamp(11px, 1.5vw, 13px); }
-    
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) { flex-wrap: nowrap !important; flex-direction: row !important; }
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"],
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] { min-width: 0 !important; }
 
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] { padding: 12px 6px 16px 6px !important; }
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] { padding: 12px 6px 8px 6px !important; }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(1),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(1) { width: 12% !important; flex: 0 0 12% !important; }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) { width: 48% !important; flex: 0 0 48% !important; }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(7),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(7) { display: none !important; } 
+
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(6) { width: 30% !important; flex: 0 0 30% !important; border-right: none !important; }
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(6) { width: 40% !important; flex: 0 0 40% !important; border-right: none !important; }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(8) { width: 10% !important; flex: 0 0 10% !important; padding: 0 !important; display: flex !important; }
+
+    div[data-testid="stColumn"]:has(.btn-expand-marker) button { background-color: transparent !important; border: none !important; box-shadow: none !important; height: 40px !important; width: 100% !important; padding: 0 !important; }
+    div[data-testid="stColumn"]:has(.btn-expand-marker) button span { color: #1e293b !important; font-size: 22px !important; }
+
+    div[data-testid="stLayoutWrapper"]:has(.row-expanded) { background-color: #f4fdf8 !important; border-bottom: none !important; }
+    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) { display: block !important; background-color: #f4fdf8 !important; border-bottom: 4px solid #f1f5f9 !important; padding: 0px 16px 16px 16px !important; }
+}
+
+@media screen and (min-width: 641px) and (max-width: 992px) {
+    div[data-testid="stColumn"]:has(.btn-save-marker) button p, div[data-testid="stColumn"]:has(.btn-export-marker) button p { display: none !important; }
+    div[data-testid="stColumn"]:has(.btn-save-marker) button, div[data-testid="stColumn"]:has(.btn-export-marker) button { width: 42px !important; min-width: 42px !important; padding: 0 !important; display: flex !important; justify-content: center !important; align-items: center !important; margin: 0 !important; }
+    div[data-testid="stColumn"]:has(.btn-save-marker), div[data-testid="stColumn"]:has(.btn-export-marker) { flex: 0 0 42px !important; width: 42px !important; min-width: 42px !important; }
+    div[data-testid="stColumn"]:has(.spacer-marker) { display: none !important; position: absolute !important; width: 0 !important; height: 0 !important; padding: 0 !important; margin: 0 !important; }
+    div[data-testid="stColumn"]:has(.btn-save-marker) button > div, div[data-testid="stColumn"]:has(.btn-export-marker) button > div, div[data-testid="stColumn"]:has(.btn-save-marker) button span, div[data-testid="stColumn"]:has(.btn-export-marker) button span { gap: 0 !important; margin: 0 !important; justify-content: center !important; }
+}
+
+@media screen and (max-width: 640px) {
+    .footer-info-text { justify-content: center !important; text-align: center !important; margin-bottom: 6px !important; }
+    div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] { justify-content: center !important; }
 }

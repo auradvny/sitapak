@@ -1,12 +1,22 @@
 # zonasi.py
 import streamlit as st
 import pandas as pd
+import numpy as np
 import os
 import plotly.express as px
 import plotly.graph_objects as go
-import numpy as np
 from sqlalchemy import text
-from datetime import datetime
+import warnings
+
+# --- IMPORT ALGORITMA K-MEDOIDS ---
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import silhouette_score, davies_bouldin_score
+from pyclustering.cluster.kmedoids import kmedoids
+from pyclustering.cluster.center_initializer import kmeans_plusplus_initializer
+
+# Patch (Penambal Bug) untuk pyclustering
+np.warnings = warnings 
+
 from components.styles import load_kmedoids_css 
 
 # Load CSS
@@ -17,12 +27,157 @@ load_kmedoids_css()
 # ==========================================
 if 'is_processed' not in st.session_state:
     st.session_state.is_processed = False
-
-def run_process():
-    st.session_state.is_processed = True
+if 'clustering_result' not in st.session_state:
+    st.session_state.clustering_result = None
 
 def reset_process():
     st.session_state.is_processed = False
+    st.session_state.clustering_result = None
+    # Reset dropdown kembali ke Auto
+    st.session_state.k_selector = "Auto (Cari yang Terbaik)"
+
+# Fungsi Utama Perhitungan K-Medoids
+def run_kmedoids_process(k_option, valid_years_list):
+    # Mengambil nilai terkini langsung dari widget state untuk menghindari bug render 'args' Streamlit
+    current_k = st.session_state.get('k_selector', k_option)
+
+    # 1. VALIDASI TAHUN
+    if not valid_years_list:
+        st.error("Tidak ada data tahun yang valid untuk diproses! Lengkapi data terlebih dahulu.")
+        return
+
+    # 2. AMBIL DAN AGREGASI DATA DARI DATABASE SECARA REALTIME
+    try:
+        conn = st.connection("mysql", type="sql")
+        
+        # Buat format parameter dinamis untuk klausa IN () di SQL
+        format_strings = ', '.join([f':y{i}' for i in range(len(valid_years_list))])
+        params = {f'y{i}': year for i, year in enumerate(valid_years_list)}
+        
+        # Query yang hanya mengambil kecamatan aktif, ketinggian ada, dan agregasi khusus di tahun valid
+        query_data = f"""
+            SELECT 
+                k.nama AS Kecamatan,
+                l.avg_luas AS Total_Luas_Lahan,
+                p.avg_produktivitas AS Produktivitas,
+                k.ketinggian_mdpl AS Ketinggian_mdpl
+            FROM tb_kecamatan k
+            INNER JOIN (
+                SELECT kecamatan_id, 
+                       AVG(sawah_irigasi + sawah_tadah_hujan + bksawah_tegalan_ladang) AS avg_luas
+                FROM tb_luas_lahan
+                WHERE is_banned = 0 AND tahun IN ({format_strings})
+                GROUP BY kecamatan_id
+            ) l ON k.id = l.kecamatan_id
+            INNER JOIN (
+                SELECT kecamatan_id, 
+                       AVG(jumlah_produksi / NULLIF(luas_panen, 0)) AS avg_produktivitas
+                FROM tb_data_panen
+                WHERE is_banned = 0 AND tahun IN ({format_strings})
+                GROUP BY kecamatan_id
+            ) p ON k.id = p.kecamatan_id
+            WHERE k.is_banned = 0 AND k.ketinggian_mdpl IS NOT NULL
+        """
+        
+        # Eksekusi query ke pandas DataFrame
+        df_agregasi = conn.query(query_data, params=params, ttl=0)
+        
+        if df_agregasi.empty:
+            st.error("Data kosong setelah diagregasi. Pastikan tabel lahan dan panen terisi dengan benar.")
+            return
+            
+        # Memastikan tidak ada nilai yang kosong/NaN masuk ke algoritma
+        df_agregasi = df_agregasi.dropna().reset_index(drop=True)
+
+    except Exception as e:
+        st.error(f"Gagal mengambil data dari database: {e}")
+        return
+
+    # 3. STANDARISASI (Z-SCORE)
+    variabel_fokus = ['Total_Luas_Lahan', 'Produktivitas', 'Ketinggian_mdpl']
+    X_agregasi = df_agregasi[variabel_fokus]
+    
+    scaler = StandardScaler()
+    X_scaled = scaler.fit_transform(X_agregasi)
+    data_list = X_scaled.tolist()
+
+    # 4. MENENTUKAN NILAI K
+    if current_k == "Auto (Cari yang Terbaik)":
+        k_range = range(2, min(8, len(df_agregasi))) # Maksimal k=7 atau jumlah data
+    else:
+        k_manual = int(current_k)
+        
+        # Safeguard: Paksa turunkan nilai K jika K ternyata melebihi / sama dengan jumlah baris data
+        if k_manual >= len(df_agregasi):
+            k_manual = max(2, len(df_agregasi) - 1)
+            
+        k_range = [k_manual]
+
+    best_k = 2
+    best_sil_score = -1
+    best_dbi_score = float('inf')
+    best_clusters = None
+    best_medoids_idx = None
+
+    # 5. ITERASI K-MEDOIDS ALGORITHM
+    for k in k_range:
+        initial_medoids = kmeans_plusplus_initializer(data_list, k).initialize(return_index=True)
+        kmedoids_instance = kmedoids(data_list, initial_medoids)
+        kmedoids_instance.process()
+        clusters = kmedoids_instance.get_clusters()
+
+        labels = np.zeros(len(data_list))
+        for cluster_id, cluster_indices in enumerate(clusters):
+            for index in cluster_indices:
+                labels[index] = cluster_id
+
+        # Evaluasi dengan Silhouette dan DBI
+        if 1 < k < len(data_list):
+            sil_score = silhouette_score(X_scaled, labels)
+            dbi_score = davies_bouldin_score(X_scaled, labels)
+        else:
+            sil_score = 0
+            dbi_score = 0
+
+        # Simpan state terbaik
+        if sil_score > best_sil_score or (len(k_range) == 1):
+            best_sil_score = sil_score
+            best_dbi_score = dbi_score
+            best_k = k
+            best_clusters = clusters
+            best_medoids_idx = kmedoids_instance.get_medoids()
+
+    # 6. PELABELAN FINAL & PENYIMPANAN KE SESSION STATE
+    labels_final = np.zeros(len(df_agregasi), dtype=int)
+    for cluster_id, cluster_indices in enumerate(best_clusters):
+        for index in cluster_indices:
+            labels_final[index] = cluster_id + 1
+
+    df_agregasi['Klaster'] = labels_final
+    df_agregasi['Status'] = 'Anggota'
+    
+    medoid_names = []
+    for medoid_idx in best_medoids_idx:
+        df_agregasi.loc[medoid_idx, 'Status'] = 'PUSAT KLASTER (MEDOID)'
+        medoid_names.append(df_agregasi.loc[medoid_idx, 'Kecamatan'])
+
+    # Simpan scaled data untuk keperluan plotting Scatter visualisasi
+    df_agregasi['Luas_Lahan_Scaled'] = X_scaled[:, 0]
+    df_agregasi['Produktivitas_Scaled'] = X_scaled[:, 1]
+    df_agregasi['Ketinggian_Scaled'] = X_scaled[:, 2]
+
+    st.session_state.clustering_result = {
+        'df': df_agregasi.sort_values(by=['Klaster', 'Total_Luas_Lahan'], ascending=[True, False]).reset_index(drop=True),
+        'best_k': best_k,
+        'sil_score': best_sil_score,
+        'dbi_score': best_dbi_score,
+        'medoids': ", ".join(medoid_names)
+    }
+    
+    st.session_state.is_processed = True
+    
+    # Force set dropdown widget ke k terbaik yang baru ditemukan
+    st.session_state.k_selector = str(best_k)
 
 # ==========================================
 # BREADCRUMB & WELCOME BANNER SECTION
@@ -91,11 +246,9 @@ skipped_years = []
 try:
     conn = st.connection("mysql", type="sql")
     with conn.session as s:
-        # Hitung referensi jumlah ideal berdasarkan data yang valid (is_banned = 0) dan ketinggian tidak null
         jml_kec = s.execute(text("SELECT COUNT(id) FROM tb_kecamatan WHERE is_banned=0 AND ketinggian_mdpl IS NOT NULL")).scalar() or 0
         jml_kom = s.execute(text("SELECT COUNT(id) FROM tb_komoditas WHERE is_banned=0")).scalar() or 0
         
-        # LOGIKA BARU: Ambil tahun irisan antara tb_periode_publikasi dan tb_luas_lahan
         all_years_rows = s.execute(text("""
             SELECT DISTINCT p.tahun 
             FROM tb_periode_publikasi p
@@ -111,7 +264,6 @@ try:
         
         if target_panen > 0 and target_lahan > 0:
             for thn in all_years:
-                # Cek Kelengkapan tb_data_panen
                 panen_count = s.execute(text("""
                     SELECT COUNT(id) FROM tb_data_panen 
                     WHERE tahun = :thn 
@@ -122,7 +274,6 @@ try:
                     AND komoditas_id IN (SELECT id FROM tb_komoditas WHERE is_banned = 0)
                 """), {"thn": thn}).scalar() or 0
                 
-                # Cek Kelengkapan tb_luas_lahan
                 lahan_count = s.execute(text("""
                     SELECT COUNT(id) FROM tb_luas_lahan 
                     WHERE tahun = :thn 
@@ -133,20 +284,16 @@ try:
                     AND kecamatan_id IN (SELECT id FROM tb_kecamatan WHERE is_banned = 0 AND ketinggian_mdpl IS NOT NULL)
                 """), {"thn": thn}).scalar() or 0
                 
-                # Valid hanya jika KEDUA tabel 100% terisi penuh
                 if panen_count == target_panen and lahan_count == target_lahan:
                     valid_years.append(thn)
 except Exception as e:
     pass
 
-# Penentuan rentang Tahun Proses & Tahun Dilewati
 if all_years:
-    # Menggunakan all_years agar rentang mencakup seluruh tahun dari 2023 - 2025
     min_thn = min(all_years)
     max_thn = max(all_years)
     jml_valid = len(valid_years)
     
-    # LOGIKA BARU: Tahun dilewati adalah semua tahun publikasi aktif yang datanya tidak valid/bolong
     skipped_years = [y for y in all_years if y not in valid_years]
     
     if min_thn == max_thn:
@@ -275,7 +422,20 @@ with st.container():
         </div>
         """
     else:
-        k_options = ["3", "2", "4", "5", "6", "7", "8", "9", "10"]
+        # Mengambil jumlah data yang berhasil diklasterisasi
+        if st.session_state.clustering_result is not None:
+            jumlah_baris_data = len(st.session_state.clustering_result['df'])
+        else:
+            jumlah_baris_data = jml_kec # Fallback menggunakan jumlah kecamatan
+            
+        # Batasi K maksimal adalah 10, atau (jumlah_data - 1) jika datanya sangat sedikit
+        max_k = min(10, jumlah_baris_data - 1) if jumlah_baris_data > 2 else 2
+        
+        # Bangun dropdown opsi K secara dinamis
+        k_options = ["Auto (Cari yang Terbaik)"]
+        if max_k >= 2:
+            k_options.extend([str(i) for i in range(2, max_k + 1)])
+            
         is_disabled = False 
         info_html = """
         <div class="info-box-kmedoids">
@@ -285,7 +445,8 @@ with st.container():
         """
     
     with c1:
-        k_val = st.selectbox("Jumlah Cluster (k)", k_options, disabled=is_disabled)
+        # Gunakan key agar Streamlit melacak state dropdown
+        k_val = st.selectbox("Jumlah Cluster (k)", k_options, disabled=is_disabled, key="k_selector")
         
     with c_spacer:
         st.markdown('<span class="spacer-marker"></span>', unsafe_allow_html=True)
@@ -296,7 +457,9 @@ with st.container():
         
     with c3:
         st.markdown('<span class="btn-run-marker"></span>', unsafe_allow_html=True)
-        st.button("Jalankan K-Medoids", type="primary", icon=":material/play_arrow:", use_container_width=True, on_click=run_process)
+        # Tombol pemicu yang melemparkan data ke fungsi
+        st.button("Jalankan K-Medoids", type="primary", icon=":material/play_arrow:", use_container_width=True, 
+                  on_click=run_kmedoids_process, args=(st.session_state.get('k_selector', "Auto (Cari yang Terbaik)"), valid_years))
 
     st.markdown(info_html, unsafe_allow_html=True)
 
@@ -304,7 +467,17 @@ with st.container():
 # ==========================================
 # CONDITIONAL RENDERING (Tampil jika sudah diproses)
 # ==========================================
-if st.session_state.is_processed:
+if st.session_state.is_processed and st.session_state.clustering_result is not None:
+    
+    # Ekstrak data hasil clustering dari session state
+    res = st.session_state.clustering_result
+    df_hasil = res['df']
+
+    # Penentuan klasifikasi Silhouette Score
+    if res['sil_score'] > 0.7: sil_badge, sil_class = "Sangat Baik", "badge-green"
+    elif res['sil_score'] > 0.5: sil_badge, sil_class = "Baik", "badge-green"
+    elif res['sil_score'] > 0.25: sil_badge, sil_class = "Cukup", "badge-orange"
+    else: sil_badge, sil_class = "Buruk", "badge-red"
 
     # ==========================================
     # SECTION 2: RINGKASAN EVALUASI
@@ -314,46 +487,58 @@ if st.session_state.is_processed:
         st.markdown('<div class="section-title title-evaluasi"><span class="material-symbols-rounded">science</span>Ringkasan Evaluasi</div>', unsafe_allow_html=True)
         m1, m2, m3, m4 = st.columns(4)
 
-        m1.markdown("""
+        m1.markdown(f"""
         <div class="metric-card">
             <div class="metric-icon bg-green-light text-green"><span class="material-symbols-rounded">pie_chart</span></div>
             <div class="metric-content">
                 <div class="metric-title">Silhouette Score</div>
-                <div class="metric-value">0.73 <span class="badge badge-green">Baik</span></div>
-                <div class="metric-desc">Rentang: -1 s.d 1</div>
+                <div class="metric-value">{res['sil_score']:.3f} <span class="badge {sil_class}">{sil_badge}</span></div>
+                <div class="metric-desc">Optimal k = {res['best_k']}</div>
             </div>
         </div>
         """, unsafe_allow_html=True)
 
-        m2.markdown("""
+        m2.markdown(f"""
         <div class="metric-card">
-            <div class="metric-icon bg-blue-light text-blue"><span class="material-symbols-rounded">sync</span></div>
+            <div class="metric-icon bg-blue-light text-blue"><span class="material-symbols-rounded">analytics</span></div>
             <div class="metric-content">
-                <div class="metric-title">Jumlah Iterasi</div>
-                <div class="metric-value">6</div>
-                <div class="metric-desc">Iterasi hingga konvergen</div>
+                <div class="metric-title">Davies-Bouldin Index</div>
+                <div class="metric-value">{res['dbi_score']:.3f}</div>
+                <div class="metric-desc">Semakin kecil semakin baik</div>
             </div>
         </div>
         """, unsafe_allow_html=True)
 
-        m3.markdown("""
+        m3.markdown(f"""
         <div class="metric-card">
             <div class="metric-icon bg-orange-light text-orange"><span class="material-symbols-rounded">star</span></div>
             <div class="metric-content">
                 <div class="metric-title">Medoid Terpilih</div>
-                <div class="metric-value text-sm">Ajibarang, Baturraden, Gumelar, Banyumas</div>
-                <div class="metric-desc">4 medoid terpilih</div>
+                <div class="metric-value text-sm">{res['medoids']}</div>
+                <div class="metric-desc">{res['best_k']} titik pusat cluster</div>
             </div>
         </div>
         """, unsafe_allow_html=True)
 
-        m4.markdown("""
+        # --- MENGHITUNG KLASTER DOMINAN UNTUK METRIK KE-4 ---
+        # 1. Hitung jumlah anggota tiap klaster
+        cluster_counts = df_hasil['Klaster'].value_counts()
+        
+        # 2. Ambil klaster dengan anggota terbanyak
+        dominant_cluster_id = cluster_counts.idxmax()
+        dominant_count = cluster_counts.max()
+        
+        # 3. Hitung persentase
+        total_kecamatan = len(df_hasil)
+        dominant_percentage = (dominant_count / total_kecamatan) * 100
+
+        m4.markdown(f"""
         <div class="metric-card">
-            <div class="metric-icon bg-green-light text-green"><span class="material-symbols-rounded">verified_user</span></div>
+            <div class="metric-icon bg-green-light text-green"><span class="material-symbols-rounded">donut_large</span></div>
             <div class="metric-content">
-                <div class="metric-title">Status Proses</div>
-                <div class="metric-value text-green">Berhasil</div>
-                <div class="metric-desc">Proses klasterisasi selesai</div>
+                <div class="metric-title">Distribusi Dominan</div>
+                <div class="metric-value">Klaster {dominant_cluster_id} <span style="font-size: 14px; color: #64748b; font-weight: normal; margin-left: 4px;">({dominant_count} Kec)</span></div>
+                <div class="metric-desc">{dominant_percentage:.0f}% dari total wilayah</div>
             </div>
         </div>
         """, unsafe_allow_html=True)
@@ -422,39 +607,52 @@ if st.session_state.is_processed:
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
         st.markdown('<div class="section-title"><span class="material-symbols-rounded">gps_fixed</span>Visualisasi Hasil Klasterisasi</div>', unsafe_allow_html=True)
         
-        # Header Tools & Legenda Kustom
+        # Mapping Data Sumbu X dan Y ke nama kolom DataFrame hasil
+        axis_mapping = {
+            "Luas Lahan": ("Total_Luas_Lahan", "Luas_Lahan_Scaled"),
+            "Produktivitas": ("Produktivitas", "Produktivitas_Scaled"),
+            "Ketinggian": ("Ketinggian_mdpl", "Ketinggian_Scaled")
+        }
+
         t1, t2, t3 = st.columns([1.5, 1.5, 4])
         with t1:
-            st.selectbox("Pilih Sumbu X", ["Luas Lahan", "Produktivitas", "Ketinggian"])
+            x_axis = st.selectbox("Pilih Sumbu X", ["Luas Lahan", "Produktivitas", "Ketinggian"])
         with t2:
-            st.selectbox("Pilih Sumbu Y", ["Produktivitas", "Luas Lahan", "Ketinggian"])
+            y_axis = st.selectbox("Pilih Sumbu Y", ["Produktivitas", "Luas Lahan", "Ketinggian"])
         with t3:
-            st.markdown("""
-            <div class="custom-legend-container">
-                <div class="legend-item"><span class="dot cluster-1"></span> Cluster 1</div>
-                <div class="legend-item"><span class="dot cluster-2"></span> Cluster 2</div>
-                <div class="legend-item"><span class="dot cluster-3"></span> Cluster 3</div>
-                <div class="legend-item"><span class="material-symbols-rounded icon-star">star</span> Medoid</div>
-            </div>
-            """, unsafe_allow_html=True)
-                    
-        # Mock Data untuk Grafik
-        np.random.seed(42)
-        df_scatter = pd.DataFrame({
-            'Luas Lahan (Z-Score)': np.random.normal(0, 1, 30),
-            'Produktivitas (Z-Score)': np.random.normal(0, 1, 30),
-            'Cluster': np.random.choice(['Cluster 1', 'Cluster 2', 'Cluster 3'], 30)
-        })
-        color_map = {'Cluster 1': '#10b981', 'Cluster 2': '#3b82f6', 'Cluster 3': '#f59e0b'}
-        
+            # Generate Legend secara dinamis berdasarkan best_k
+            legend_html = '<div class="custom-legend-container">'
+            colors = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ef4444', '#14b8a6', '#f97316']
+            for i in range(1, res['best_k'] + 1):
+                c = colors[(i-1) % len(colors)]
+                legend_html += f'<div class="legend-item"><span class="dot" style="background-color:{c};"></span> Cluster {i}</div>'
+            legend_html += '<div class="legend-item"><span class="material-symbols-rounded icon-star">star</span> Medoid</div></div>'
+            st.markdown(legend_html, unsafe_allow_html=True)
+
         v1, v2 = st.columns([1.5, 1])
         
         with v1:
-            st.markdown('<div class="chart-title">Scatter Plot: Luas Lahan vs Produktivitas (Z-Score)</div>', unsafe_allow_html=True)
-            fig_scatter = px.scatter(df_scatter, x='Luas Lahan (Z-Score)', y='Produktivitas (Z-Score)', color='Cluster', 
-                                     color_discrete_map=color_map, height=350)
-            # Mock medoid stars
-            fig_scatter.add_trace(go.Scatter(x=[1, -1, 0.5], y=[1, 0.5, -1.5], mode='markers', marker=dict(symbol='star', size=15, color='black'), name='Medoid', showlegend=False))
+            st.markdown(f'<div class="chart-title">Scatter Plot: {x_axis} vs {y_axis} (Z-Score)</div>', unsafe_allow_html=True)
+            
+            # Menggunakan Data Asli yang sudah dihitung
+            x_col = axis_mapping[x_axis][1]
+            y_col = axis_mapping[y_axis][1]
+            
+            df_hasil['Nama Cluster'] = 'Cluster ' + df_hasil['Klaster'].astype(str)
+            color_discrete_map = {f'Cluster {i+1}': colors[i % len(colors)] for i in range(res['best_k'])}
+
+            fig_scatter = px.scatter(df_hasil, x=x_col, y=y_col, color='Nama Cluster', 
+                                     hover_data=['Kecamatan'], color_discrete_map=color_discrete_map, height=350)
+            
+            # Menambahkan marker bintang untuk Medoid
+            df_medoids = df_hasil[df_hasil['Status'] == 'PUSAT KLASTER (MEDOID)']
+            fig_scatter.add_trace(go.Scatter(
+                x=df_medoids[x_col], y=df_medoids[y_col], mode='markers', 
+                marker=dict(symbol='star', size=15, color='black'), 
+                name='Medoid', showlegend=False,
+                hoverinfo='text', text=df_medoids['Kecamatan'] + ' (Medoid)'
+            ))
+
             fig_scatter.update_layout(margin=dict(l=20, r=20, t=20, b=20), showlegend=False, plot_bgcolor='white')
             fig_scatter.update_xaxes(showgrid=True, gridwidth=1, gridcolor='#f1f5f9', zeroline=True, zerolinewidth=2, zerolinecolor='#cbd5e1')
             fig_scatter.update_yaxes(showgrid=True, gridwidth=1, gridcolor='#f1f5f9', zeroline=True, zerolinewidth=2, zerolinecolor='#cbd5e1')
@@ -462,84 +660,212 @@ if st.session_state.is_processed:
             
         with v2:
             st.markdown('<div class="chart-title">Distribusi Klaster</div>', unsafe_allow_html=True)
-            df_bar = pd.DataFrame({'Cluster': ['Cluster 1<br>(Tinggi)', 'Cluster 2<br>(Sedang)', 'Cluster 3<br>(Rendah)'], 'Jumlah': [6, 14, 7]})
-            fig_bar = px.bar(df_bar, x='Cluster', y='Jumlah', text='Jumlah', height=350)
-            fig_bar.update_traces(marker_color=['#10b981', '#3b82f6', '#f59e0b'], textposition='outside')
-            fig_bar.update_layout(margin=dict(l=20, r=20, t=30, b=20), plot_bgcolor='white', yaxis_title="Jumlah Kecamatan", xaxis_title="")
-            fig_bar.update_yaxes(showgrid=True, gridwidth=1, gridcolor='#f1f5f9', range=[0, 20])
+            
+            # Hitung jumlah anggota tiap cluster secara dinamis
+            df_bar = df_hasil['Nama Cluster'].value_counts().reset_index()
+            df_bar.columns = ['Cluster', 'Jumlah']
+            df_bar = df_bar.sort_values(by='Cluster')
+
+            fig_bar = px.bar(df_bar, x='Cluster', y='Jumlah', text='Jumlah', height=350, color='Cluster', color_discrete_map=color_discrete_map)
+            fig_bar.update_layout(margin=dict(l=20, r=20, t=30, b=20), plot_bgcolor='white', yaxis_title="Jumlah Kecamatan", xaxis_title="", showlegend=False)
+            fig_bar.update_traces(textposition='outside')
+            fig_bar.update_yaxes(showgrid=True, gridwidth=1, gridcolor='#f1f5f9', range=[0, df_bar['Jumlah'].max() * 1.2])
             st.plotly_chart(fig_bar, use_container_width=True, config={'displayModeBar': False})
 
 
     # ==========================================
     # SECTION 5: HASIL ZONASI KECAMATAN
     # ==========================================
+    if "expanded_row" not in st.session_state:
+        st.session_state.expanded_row = None
+
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
         st.markdown('<div class="section-title"><span class="material-symbols-rounded">grid_on</span>Hasil Zonasi Kecamatan</div>', unsafe_allow_html=True)
         
         # Toolbar Tabel
-        t1, t2, t3, t4, t5 = st.columns([1.5, 1.5, 0.2, 1.6, 1.2])
-        with t1:
-            st.text_input("Cari kecamatan...", placeholder="Cari kecamatan...", label_visibility="collapsed")
-        with t2:
-            st.selectbox("Filter Cluster", ["Semua Cluster", "Cluster 1", "Cluster 2", "Cluster 3"], label_visibility="collapsed")
-        with t4:
-            st.button("Simpan Hasil Simulasi", type="primary", icon=":material/save:", use_container_width=True)
-        with t5:
-            st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
-            st.button("Export Excel", icon=":material/download:", use_container_width=True)
+        c_search, c_filter, c_spacer, c_save, c_exp = st.columns([2.5, 1.5, 0.5, 1.6, 1.2], vertical_alignment="bottom")
         
-        st.markdown("<br>", unsafe_allow_html=True)
+        with c_search:
+            search_query = st.text_input("Cari kecamatan...", placeholder="Cari kecamatan... (Tekan Enter)", label_visibility="collapsed", key="search_zonasi")
+            
+        with c_filter:
+            pilihan_cluster = ["Semua Cluster"] + [f"Cluster {i+1}" for i in range(res['best_k'])]
+            filter_cluster = st.selectbox("Filter Cluster", pilihan_cluster, label_visibility="collapsed")
+            
+        # Logika Filter Data
+        df_filtered = df_hasil.copy()
+        if filter_cluster != "Semua Cluster":
+            c_num = int(filter_cluster.split(" ")[1])
+            df_filtered = df_filtered[df_filtered['Klaster'] == c_num]
+            
+        if search_query:
+            df_filtered = df_filtered[df_filtered['Kecamatan'].str.contains(search_query, case=False, na=False)]
 
-        # --- TAMBAHKAN CONTAINER DI SINI ---
-        # Membungkus UI Tabel agar CSS marker terisolasi hanya untuk tabel
+        with c_spacer:
+            st.markdown('<span class="spacer-marker"></span>', unsafe_allow_html=True)
+            
+        with c_save:
+            st.markdown('<span class="btn-save-marker"></span>', unsafe_allow_html=True)
+            st.button("Simpan Simulasi", type="primary", icon=":material/save:", use_container_width=True)
+            
+        with c_exp:
+            st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
+            if not df_filtered.empty:
+                st.button("Export", icon=":material/download:", use_container_width=True)
+            else:
+                st.button("Export", disabled=True, icon=":material/download:", use_container_width=True)
+        
+        # --- SETUP PAGINATION ---
+        pageSize = 3  
+        total_data_tampil = len(df_filtered)
+        
+        if total_data_tampil > 0:
+            import math
+            total_pages = math.ceil(total_data_tampil / pageSize)
+            
+            if "page_zonasi" not in st.session_state:
+                st.session_state.page_zonasi = 1
+            
+            if st.session_state.page_zonasi > total_pages:
+                st.session_state.page_zonasi = 1
+                
+            start_idx = (st.session_state.page_zonasi - 1) * pageSize
+            end_idx = min(start_idx + pageSize, total_data_tampil)
+            
+            df_paged = df_filtered.reset_index(drop=True).iloc[start_idx:end_idx]
+            nomor_urut = start_idx + 1
+        else:
+            df_paged = pd.DataFrame()
+            total_pages = 1
+            nomor_urut = 1
+
+        # ==========================================
+        # STRUKTUR TABEL (HEADER & ISI)
+        # ==========================================
         with st.container():
-            st.markdown('<span class="table-wrapper-marker"></span>', unsafe_allow_html=True)
-            hc_ratios = [0.5, 1.5, 1.2, 1.2, 1.2, 1.5, 1.5]
+            st.markdown('<span class="table-wrapper-marker" style="display:none;"></span>', unsafe_allow_html=True)
+            
+            # Header Ratios
+            hc_ratios = [0.4, 1.6, 1.2, 1.2, 1.2, 1.2, 1.5, 0.4]
             hc = st.columns(hc_ratios)
             
             hc[0].markdown("<div class='header-text center table-header-marker'>No.</div>", unsafe_allow_html=True)        
             hc[1].markdown("<div class='header-text'>Kecamatan</div>", unsafe_allow_html=True)
-            hc[2].markdown("<div class='header-text center'>Luas Lahan (ha)</div>", unsafe_allow_html=True)
-            hc[3].markdown("<div class='header-text center'>Produktivitas (ton/ha)</div>", unsafe_allow_html=True)
-            hc[4].markdown("<div class='header-text center'>Ketinggian (mdpl)</div>", unsafe_allow_html=True)
+            hc[2].markdown("<div class='header-text center'>Luas (ha)</div>", unsafe_allow_html=True)
+            hc[3].markdown("<div class='header-text center'>Prod (t/ha)</div>", unsafe_allow_html=True)
+            hc[4].markdown("<div class='header-text center'>Tinggi (m)</div>", unsafe_allow_html=True)
             hc[5].markdown("<div class='header-text center'>Cluster</div>", unsafe_allow_html=True)
             hc[6].markdown("<div class='header-text center'>Status</div>", unsafe_allow_html=True)
+            hc[7].markdown("<div class='header-text center'></div>", unsafe_allow_html=True) 
             
-            # Mock Data Table Rows
-            data_zonasi = [
-                {"no": 1, "kec": "Ajibarang", "luas": "1.245", "prod": "9.82", "tinggi": "145", "cluster": "Cluster 1 (Tinggi)", "class": "badge-green-outline", "status_text": "PUSAT KLASTER<br>(MEDOID)", "status_icon": "star", "status_class": "badge-status-medoid"},
-                {"no": 2, "kec": "Banyumas", "luas": "820", "prod": "6.11", "tinggi": "212", "cluster": "Cluster 2 (Sedang)", "class": "badge-blue-outline", "status_text": "Anggota", "status_icon": "group", "status_class": "badge-status-anggota"},
-                {"no": 3, "kec": "Baturraden", "luas": "1.050", "prod": "8.97", "tinggi": "820", "cluster": "Cluster 2 (Sedang)", "class": "badge-blue-outline", "status_text": "Anggota", "status_icon": "group", "status_class": "badge-status-anggota"},
-                {"no": 4, "kec": "Cilongok", "luas": "560", "prod": "5.23", "tinggi": "310", "cluster": "Cluster 3 (Rendah)", "class": "badge-orange-outline", "status_text": "Anggota", "status_icon": "group", "status_class": "badge-status-anggota"},
-                {"no": 5, "kec": "Gumelar", "luas": "980", "prod": "6.84", "tinggi": "184", "cluster": "Cluster 1 (Tinggi)", "class": "badge-green-outline", "status_text": "PUSAT KLASTER<br>(MEDOID)", "status_icon": "star", "status_class": "badge-status-medoid"}
-            ]
-            
-            for row in data_zonasi:
-                c = st.columns(hc_ratios)
-                c[0].markdown(f"<div class='row-text center table-row-marker'>{row['no']}</div>", unsafe_allow_html=True)                
-                c[1].markdown(f"<div class='row-text bold'>{row['kec']}</div>", unsafe_allow_html=True)
-                c[2].markdown(f"<div class='row-text center'>{row['luas']}</div>", unsafe_allow_html=True)
-                c[3].markdown(f"<div class='row-text center'>{row['prod']}</div>", unsafe_allow_html=True)
-                c[4].markdown(f"<div class='row-text center'>{row['tinggi']}</div>", unsafe_allow_html=True)
-                c[5].markdown(f"<div class='row-text center'><span class='status-badge {row['class']}'>{row['cluster']}</span></div>", unsafe_allow_html=True)
-                c[6].markdown(f"<div class='row-text center'><span class='{row['status_class']}'><span class='material-symbols-rounded'>{row['status_icon']}</span> {row['status_text']}</span></div>", unsafe_allow_html=True)
+            # --- ISI TABEL ---
+            if not df_paged.empty:
+                jumlah_baris = len(df_paged)
+                iterasi = 0 
                 
-            # Pagination
-            st.markdown("<br>", unsafe_allow_html=True)
-            col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
-            with col_info:
-                st.markdown('<div class="footer-info-text">Menampilkan 1 - 5 dari 27 data</div>', unsafe_allow_html=True)
-            with col_pag:
-                st.markdown('<span class="pagination-marker"></span>', unsafe_allow_html=True)
-                p_cols = st.columns([1,1,1,1,1,1,1])
-                p_cols[0].button("❮", key="p_prev")
-                p_cols[1].button("1", type="primary", key="p1")
-                p_cols[2].button("2", key="p2")
-                p_cols[3].button("3", key="p3")
-                p_cols[4].markdown("<div class='center mt-2'>...</div>", unsafe_allow_html=True)
-                p_cols[5].button("6", key="p6")
-                p_cols[6].button("❯", key="p_next")
+                for i, row in df_paged.iterrows():
+                    is_expanded = (st.session_state.expanded_row == row['Kecamatan'])
+                    
+                    # Konversi Teks Status Menjadi Biasa
+                    s_text_plain = "Pusat Klaster" if row['Status'] != 'Anggota' else "Anggota"
+
+                    c = st.columns(hc_ratios)
+                    
+                    kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) else ""
+                    kelas_expanded = "row-expanded" if is_expanded else ""
+                    
+                    c[0].markdown(f"<div class='row-text center table-row-marker {kelas_akhir} {kelas_expanded}'>{nomor_urut}</div>", unsafe_allow_html=True)                
+                    c[1].markdown(f"<div class='row-text bold'>{row['Kecamatan']}</div>", unsafe_allow_html=True)
+                    c[2].markdown(f"<div class='row-text center'>{row['Total_Luas_Lahan']:,.2f}</div>", unsafe_allow_html=True)
+                    c[3].markdown(f"<div class='row-text center'>{row['Produktivitas']:,.2f}</div>", unsafe_allow_html=True)
+                    c[4].markdown(f"<div class='row-text center'>{row['Ketinggian_mdpl']}</div>", unsafe_allow_html=True)
+                    c[5].markdown(f"<div class='row-text center'>{row['Nama Cluster']}</div>", unsafe_allow_html=True)
+                    c[6].markdown(f"<div class='row-text center'>{s_text_plain}</div>", unsafe_allow_html=True)
+                    
+                    # Kolom aksi expand khusus mobile
+                    with c[7]:
+                        st.markdown('<span class="btn-expand-marker" style="display:none;"></span>', unsafe_allow_html=True)
+                        icon_arah = ":material/keyboard_arrow_up:" if is_expanded else ":material/keyboard_arrow_down:"
+                        if st.button("", icon=icon_arah, key=f"exp_{row['Kecamatan']}"):
+                            st.session_state.expanded_row = None if is_expanded else row['Kecamatan']
+                            st.rerun()
+
+                    # PANEL EXPANDED KHUSUS MOBILE
+                    if is_expanded:
+                        with st.container():
+                            st.markdown('<span class="mobile-action-marker" style="display:none;"></span>', unsafe_allow_html=True)
+                            st.markdown(f"""
+                            <div class="expanded-details-grid">
+                                <div class="detail-item"><span class="detail-label">Luas Lahan:</span> <span class="detail-val">{row['Total_Luas_Lahan']:,.2f} ha</span></div>
+                                <div class="detail-item"><span class="detail-label">Produktivitas:</span> <span class="detail-val">{row['Produktivitas']:,.2f} t/ha</span></div>
+                                <div class="detail-item"><span class="detail-label">Ketinggian:</span> <span class="detail-val">{row['Ketinggian_mdpl']} mdpl</span></div>
+                                <div class="detail-item"><span class="detail-label">Cluster:</span> <span class="detail-val">{row['Nama Cluster']}</span></div>
+                                <div class="detail-item" style="grid-column: span 2;"><span class="detail-label">Status:</span> <span class="detail-val">{s_text_plain}</span></div>
+                            </div>
+                            """, unsafe_allow_html=True)
+                            
+                    iterasi += 1
+                    nomor_urut += 1
+            else:
+                st.markdown("<div style='padding: 20px; text-align: center; color: #64748b;'>", unsafe_allow_html=True)
+                if search_query:
+                    st.info(f'Tidak ada data yang mengandung kata "{search_query}"')
+                else:
+                    st.info('Tidak ada data pada filter cluster ini.')
+                st.markdown("</div>", unsafe_allow_html=True)
+                
+        # --- FOOTER & KONTROL PAGINATION ---
+        col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
+        
+        with col_info:
+            if total_data_tampil > 0:
+                st.markdown(f'<div class="footer-info-text">Menampilkan {start_idx + 1} - {end_idx} dari {total_data_tampil} data</div>', unsafe_allow_html=True)
+                
+        with col_pag:
+            if total_pages > 1:
+                st.markdown('<span class="pagination-marker" style="display:none;"></span>', unsafe_allow_html=True)
+                
+                max_visible = 3
+                if total_pages <= max_visible:
+                    start_page = 1
+                    end_page = total_pages
+                else:
+                    if st.session_state.page_zonasi <= 2:
+                        start_page = 1
+                        end_page = 3
+                    elif st.session_state.page_zonasi >= total_pages - 1:
+                        start_page = total_pages - 2
+                        end_page = total_pages
+                    else:
+                        start_page = st.session_state.page_zonasi - 1
+                        end_page = st.session_state.page_zonasi + 1
+                
+                visible_pages = list(range(start_page, end_page + 1))
+                total_columns = len(visible_pages) + 2
+                
+                p_cols = st.columns(total_columns)
+                
+                # Tombol Previous
+                with p_cols[0]:
+                    if st.button("❮", key="prev_page", disabled=(st.session_state.page_zonasi == 1)):
+                        st.session_state.page_zonasi -= 1
+                        st.rerun()
+                
+                # Nomor Halaman
+                for idx, i in enumerate(visible_pages):
+                    with p_cols[idx + 1]:
+                        is_active = (i == st.session_state.page_zonasi)
+                        btn_type = "primary" if is_active else "secondary"
+                        if st.button(str(i), key=f"page_{i}", type=btn_type):
+                            st.session_state.page_zonasi = i
+                            st.rerun()
+                            
+                # Tombol Next
+                with p_cols[-1]:
+                    if st.button("❯", key="next_page", disabled=(st.session_state.page_zonasi == total_pages)):
+                        st.session_state.page_zonasi += 1
+                        st.rerun()
 
 else:
     # ==========================================
