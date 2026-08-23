@@ -1,3 +1,4 @@
+/* prediksi.css */
 /* ==========================================
    BREADCRUMB & WELCOME BANNER SECTION
    ========================================== */
@@ -350,14 +351,90 @@ div[data-testid="stColumn"]:has(.btn-run-marker) button span {
 /* ==========================================
    METRIC CARDS (Ringkasan Evaluasi)
    ========================================== */
-div[data-testid="stHorizontalBlock"]:has(.metric-card) { align-items: stretch !important; }
-.metric-card { display: flex; align-items: center; gap: 12px; padding: 16px 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; height: 100%; min-height: 90px; }
-.metric-icon { width: 44px; height: 44px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 22px; flex-shrink: 0; }
-.metric-content { display: flex; flex-direction: column; gap: 2px; }
-.metric-title { font-size: 12px; color: #64748b; font-weight: 600; }
-.metric-value { font-size: 20px; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 8px; }
-.metric-desc { font-size: 12px; color: #94a3b8; }
-.badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+div[data-testid="stHorizontalBlock"]:has(.metric-card) {
+    align-items: stretch !important;
+}
+
+div[data-testid="stColumn"]:has(.metric-card) > div,
+div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stElementContainer"],
+div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stElementContainer"] > div {
+    height: 100% !important;
+}
+
+.metric-card {
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 1vw, 12px);
+    padding: clamp(12px, 1.2vw, 16px) clamp(8px, 1vw, 12px);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+    height: 100%; 
+    min-height: 100px; 
+    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    box-sizing: border-box;
+}
+
+.metric-icon {
+    width: clamp(32px, 2.5vw, 40px);
+    height: clamp(32px, 2.5vw, 40px);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: clamp(16px, 1.5vw, 20px);
+    flex-shrink: 0;
+}
+
+.metric-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-grow: 1; 
+    justify-content: center;
+    overflow: hidden;
+}
+
+.metric-title {
+    font-size: clamp(11px, 1vw, 13px);
+    color: #64748b;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap; 
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.metric-value {
+    font-size: clamp(18px, 1.8vw, 24px);
+    font-weight: 700;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 1.1;
+    flex-wrap: wrap; 
+}
+
+.metric-desc {
+    font-size: clamp(11px, 1vw, 13px);
+    color: #94a3b8;
+    line-height: 1.2;
+    display: -webkit-box;
+    -webkit-line-clamp: 2; 
+    line-clamp: 2;     
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.badge {
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: clamp(10px, 0.9vw, 12px);
+    font-weight: 600;
+}
+
 .badge-green { background-color: #d1fae5; color: #065f46; }
 
 /* ==========================================
@@ -418,6 +495,19 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     /* Hide the spacer for layout adjustments when sidebar opens */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="column"]:has(.spacer-marker),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.spacer-marker) { display: none !important; }
+
+    /* RINGKASAN EVALUASI */
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.metric-card) { 
+        display: flex !important; 
+        flex-wrap: wrap !important; 
+        gap: 16px !important; 
+    }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.metric-card) > div[data-testid="stColumn"] { 
+        width: calc(50% - 8px) !important; 
+        min-width: calc(50% - 8px) !important; 
+        flex: 0 0 calc(50% - 8px) !important; 
+        margin-bottom: 8px !important; 
+    }
 }
 
 @media screen and (max-width: 1024px) {
@@ -435,9 +525,19 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-divider { width: 100%; height: 1px; margin: 16px 0; }
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-right { width: 100%; padding-left: 0; justify-content: center; gap: 32px; flex-wrap: wrap; }
     
-    div[data-testid="stHorizontalBlock"]:has(.metric-card) { flex-direction: column !important; }
-    div[data-testid="stHorizontalBlock"]:has(.metric-card) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; }
-    
+    /* RINGKASAN EVALUASI */
+div[data-testid="stHorizontalBlock"]:has(.metric-card) { 
+        display: flex !important; 
+        flex-wrap: wrap !important; 
+        gap: 16px !important; 
+    }
+    div[data-testid="stHorizontalBlock"]:has(.metric-card) > div[data-testid="stColumn"] { 
+        width: calc(50% - 8px) !important; 
+        min-width: calc(50% - 8px) !important; 
+        flex: 0 0 calc(50% - 8px) !important; 
+        margin-bottom: 8px !important; 
+    }
+
     .horizontal-stepper::before { display: none; }
     .horizontal-stepper { flex-direction: column; gap: 16px; padding-left: 20px; border-left: 2px solid #d1fae5; margin-left: 20px;}
     .step-item { width: 100%; flex-direction: row; text-align: left; gap: 16px; }
@@ -464,6 +564,17 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button > div,
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-save-marker) button span,
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button span { gap: 0 !important; margin: 0 !important; justify-content: center !important; }
+
+    /* RINGKASAN EVALUASI */
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.metric-card) { 
+        flex-direction: column !important; 
+        gap: 16px !important; 
+    }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.metric-card) > div[data-testid="stColumn"] { 
+        width: 100% !important; 
+        min-width: 100% !important; 
+        flex: 0 0 100% !important; 
+    }
 }
 
 @media screen and (min-width: 641px) and (max-width: 992px) {
@@ -483,6 +594,18 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     .status-left { padding-right: 0; flex-direction: column; text-align: center; }
     .status-divider { width: 100%; height: 1px; margin: 16px 0; }
     .status-right { width: 100%; padding-left: 0; justify-content: center; gap: 32px; flex-wrap: wrap; } 
+
+    /* RINGKASANA EVALUASI */
+    div[data-testid="stHorizontalBlock"]:has(.metric-card) { 
+        display: flex !important; 
+        flex-direction: column !important; 
+        gap: 16px !important; 
+    }
+    div[data-testid="stHorizontalBlock"]:has(.metric-card) > div[data-testid="stColumn"] { 
+        width: 100% !important; 
+        min-width: 100% !important; 
+        flex: 0 0 100% !important; 
+    }
 }
 
 @media screen and (max-width: 640px) {

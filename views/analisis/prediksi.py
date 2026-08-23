@@ -182,9 +182,11 @@ if st.session_state.is_arima_processed:
     # --- 2. RINGKASAN EVALUASI ---
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
-        st.markdown('<div class="section-title"><span class="material-symbols-rounded">assignment_turned_in</span>Ringkasan Evaluasi</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title title-evaluasi"><span class="material-symbols-rounded">assignment_turned_in</span>Ringkasan Evaluasi</div>', unsafe_allow_html=True)
         
-        m1, m2, m3 = st.columns(3)
+        m1, m2, m3, m4 = st.columns(4)
+        
+        # Kotak 1: MODEL TERBAIK
         m1.markdown("""
         <div class="metric-card">
             <div class="metric-icon bg-blue-light text-blue"><span class="material-symbols-rounded">workspace_premium</span></div>
@@ -196,6 +198,7 @@ if st.session_state.is_arima_processed:
         </div>
         """, unsafe_allow_html=True)
         
+        # Kotak 2: TINGKAT ERROR (MAPE)
         m2.markdown("""
         <div class="metric-card">
             <div class="metric-icon bg-green-light text-green"><span class="material-symbols-rounded">track_changes</span></div>
@@ -207,7 +210,20 @@ if st.session_state.is_arima_processed:
         </div>
         """, unsafe_allow_html=True)
         
+        # Kotak 3: EVALUASI TEKNIS (RMSE) - Kotak Tambahan
         m3.markdown("""
+        <div class="metric-card">
+            <div class="metric-icon bg-green-light text-green"><span class="material-symbols-rounded">query_stats</span></div>
+            <div class="metric-content">
+                <div class="metric-title">Evaluasi Teknis (RMSE)</div>
+                <div class="metric-value">0.38 <span style="font-size: 14px; color: #64748b; font-weight: normal; margin-left: 4px;">Ton/Ha</span></div>
+                <div class="metric-desc">Penyimpangan absolut data latih</div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        # Kotak 4: PROYEKSI TREN
+        m4.markdown("""
         <div class="metric-card">
             <div class="metric-icon bg-orange-light text-orange"><span class="material-symbols-rounded">trending_up</span></div>
             <div class="metric-content">
