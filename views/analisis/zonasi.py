@@ -518,16 +518,16 @@ st.markdown(f"""
             <div class="stat-sub">{stat1_sub}</div>
         </div>
         <div class="status-stat">
-            <span class="material-symbols-rounded stat-icon" style="color: {icon_bg};">location_on</span>
-            <div class="stat-title">Jumlah Wilayah</div>
-            <div class="stat-value">{jml_kec}</div>
-            <div class="stat-sub">Kecamatan</div>
-        </div>
-        <div class="status-stat">
             <span class="material-symbols-rounded stat-icon" style="color: {icon_bg};">database</span>
             <div class="stat-title">Tahun Dilewati</div>
             <div class="stat-value">{stat3_val}</div>
             <div class="stat-sub">{stat3_sub}</div>
+        </div>
+        <div class="status-stat">
+            <span class="material-symbols-rounded stat-icon" style="color: {icon_bg};">location_on</span>
+            <div class="stat-title">Jumlah Wilayah</div>
+            <div class="stat-value">{jml_kec}</div>
+            <div class="stat-sub">Kecamatan</div>
         </div>
     </div>
 </div>
@@ -885,7 +885,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                 st.button("Export", disabled=True, icon=":material/download:", use_container_width=True)
         
         # --- SETUP PAGINATION ---
-        pageSize = 3  
+        pageSize = 10  
         total_data_tampil = len(df_filtered)
         
         if total_data_tampil > 0:

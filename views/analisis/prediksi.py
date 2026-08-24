@@ -3,26 +3,252 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import os
+import io
 import plotly.graph_objects as go
 from sqlalchemy import text
 from datetime import datetime
+
+# --- IMPORT ALGORITMA ARIMA & EVALUASI ---
+try:
+    from pmdarima import auto_arima
+    from sklearn.metrics import mean_absolute_percentage_error, mean_squared_error
+except ImportError:
+    st.error("Silakan install library untuk peramalan terlebih dahulu: pip install pmdarima scikit-learn")
+
+# --- IMPORT FPDF UNTUK EXPORT PDF ---
+try:
+    from fpdf import FPDF
+except ImportError:
+    FPDF = None
+    st.warning("Silakan install library fpdf untuk mengaktifkan export PDF: pip install fpdf")
+
+import warnings
+warnings.filterwarnings('ignore')
+
 from components.styles import load_arima_css 
 
 # Load CSS
 load_arima_css()
 
+# ==========================================
+# FUNGSI EXPORT (EXCEL & PDF)
+# ==========================================
+def generate_arima_excel(df_export, komoditas_name, min_year, max_year):
+    waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
+    output = io.BytesIO()
+    
+    with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
+        df_export.to_excel(writer, index_label="No", startrow=4, sheet_name='Hasil Peramalan')
+        workbook = writer.book
+        worksheet = writer.sheets['Hasil Peramalan']
+        
+        title_format = workbook.add_format({'bold': True, 'font_size': 14})
+        subtitle_format = workbook.add_format({'bold': True, 'font_size': 11, 'color': '#334155'})
+        date_format = workbook.add_format({'italic': True, 'font_size': 10, 'color': '#64748b'})
+        header_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#f8fafc', 'align': 'center'})
+        cell_format = workbook.add_format({'border': 1, 'align': 'center'})
+        
+        teks_komoditas = "AGREGAT KESELURUHAN KOMODITAS PANGAN" if komoditas_name == "Semua Komoditas" else f"KOMODITAS {komoditas_name.upper()}"
+        
+        worksheet.write('A1', f'DATA HASIL PERAMALAN PRODUKTIVITAS', title_format)
+        worksheet.write('A2', f'Fokus Analisis : {teks_komoditas}', subtitle_format)
+        worksheet.write('A3', f'Periode Historis: {min_year} - {max_year} | Tanggal Tarikan: {waktu_sekarang}', date_format)
+        
+        for col_num, value in enumerate(df_export.columns.insert(0, 'No')):
+            worksheet.write(4, col_num, value, header_format)
+            
+        for row_num in range(len(df_export)):
+            worksheet.write(row_num + 5, 0, row_num + 1, cell_format)
+            for c in range(len(df_export.columns)):
+                val = df_export.iloc[row_num, c]
+                if isinstance(val, (int, float)):
+                    worksheet.write(row_num + 5, c + 1, round(val, 2), cell_format)
+                else:
+                    worksheet.write(row_num + 5, c + 1, str(val), cell_format)
+                
+    return output.getvalue()
+
+def generate_arima_pdf(df_export, komoditas_name, min_year, max_year):
+    if FPDF is None: return None
+    waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
+    teks_komoditas = "AGREGAT KESELURUHAN KOMODITAS PANGAN" if komoditas_name == "Semua Komoditas" else f"KOMODITAS {komoditas_name.upper()}"
+    
+    class PDF(FPDF):
+        def header(self):
+            self.set_font('Arial', 'B', 14)
+            self.cell(0, 8, f'DATA HASIL PERAMALAN PRODUKTIVITAS', ln=1, align='L')
+            self.set_font('Arial', 'B', 11)
+            self.set_text_color(51, 65, 85)
+            self.cell(0, 6, f'Fokus Analisis : {teks_komoditas}', ln=1, align='L')
+            self.set_font('Arial', 'I', 10)
+            self.set_text_color(100, 116, 139) 
+            self.cell(0, 6, f'Periode Historis: {min_year} - {max_year} | Tanggal Tarikan: {waktu_sekarang}', ln=1, align='L')
+            self.ln(4)
+            
+    pdf = PDF(orientation='P', unit='mm', format='A4')
+    pdf.add_page()
+    pdf.set_fill_color(248, 250, 252) 
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Arial", 'B', 9)
+    
+    columns = ['No', 'Tahun', 'Proyeksi (Ton/Ha)', 'Batas Bawah', 'Batas Atas', 'Tren Pertumbuhan']
+    col_widths = [10, 25, 40, 35, 35, 45]
+    
+    total_width = sum(col_widths)
+    margin_left = (210 - total_width) / 2
+    pdf.set_x(margin_left)
+    
+    for i, col in enumerate(columns):
+        pdf.cell(col_widths[i], 8, col, border=1, fill=True, align='C')
+    pdf.ln()
+    
+    pdf.set_font("Arial", '', 9)
+    for i, row in df_export.reset_index(drop=True).iterrows():
+        pdf.set_x(margin_left) 
+        pdf.cell(col_widths[0], 8, str(i+1), border=1, align='C')
+        pdf.cell(col_widths[1], 8, str(row['Tahun']), border=1, align='C')
+        pdf.cell(col_widths[2], 8, f"{row['Proyeksi Produktivitas (Ton/Ha)']:.2f}".replace('.',','), border=1, align='C')
+        pdf.cell(col_widths[3], 8, f"{row['Estimasi Pesimis (Batas Bawah)']:.2f}".replace('.',','), border=1, align='C')
+        pdf.cell(col_widths[4], 8, f"{row['Estimasi Optimis (Batas Atas)']:.2f}".replace('.',','), border=1, align='C')
+        pdf.cell(col_widths[5], 8, str(row['Tren Pertumbuhan']), border=1, align='C')
+        pdf.ln()
+        
+    pdf_out = pdf.output(dest='S')
+    return pdf_out.encode('latin-1') if isinstance(pdf_out, str) else bytes(pdf_out)
+
 
 # ==========================================
-# INISIALISASI SESSION STATE
+# INISIALISASI SESSION STATE & FUNGSI PROSES
 # ==========================================
 if 'is_arima_processed' not in st.session_state:
     st.session_state.is_arima_processed = False
+if 'arima_result' not in st.session_state:
+    st.session_state.arima_result = None
 
 def reset_arima_process():
     st.session_state.is_arima_processed = False
+    st.session_state.arima_result = None
+    if 'k_komoditas' in st.session_state:
+        del st.session_state['k_komoditas']
+    if 'k_durasi' in st.session_state:
+        del st.session_state['k_durasi']
 
-def run_arima_process():
-    st.session_state.is_arima_processed = True
+def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
+    try:
+        # Ekstrak angka tahun dari string (misal: "3 Tahun ke depan" -> 3)
+        n_periods = int(durasi_str.split(" ")[0])
+        
+        conn = st.connection("mysql", type="sql")
+        
+        # Penyesuaian Query Berdasarkan Agregat vs Spesifik
+        if komoditas_terpilih == "Semua Komoditas":
+            query = """
+                SELECT tahun, SUM(jumlah_produksi) AS prod, SUM(luas_panen) AS luas 
+                FROM tb_data_panen 
+                WHERE is_banned=0 
+                AND kecamatan_id IN (SELECT id FROM tb_kecamatan WHERE is_banned=0)
+                AND komoditas_id IN (SELECT id FROM tb_komoditas WHERE is_banned=0)
+                AND tahun BETWEEN :min_y AND :max_y
+                GROUP BY tahun ORDER BY tahun ASC
+            """
+            params = {"min_y": min_year, "max_y": max_year}
+        else:
+            query = """
+                SELECT tahun, SUM(jumlah_produksi) AS prod, SUM(luas_panen) AS luas 
+                FROM tb_data_panen 
+                WHERE is_banned=0 
+                AND kecamatan_id IN (SELECT id FROM tb_kecamatan WHERE is_banned=0)
+                AND komoditas_id = (SELECT id FROM tb_komoditas WHERE nama = :kom_nama AND is_banned=0 LIMIT 1)
+                AND tahun BETWEEN :min_y AND :max_y
+                GROUP BY tahun ORDER BY tahun ASC
+            """
+            params = {"kom_nama": komoditas_terpilih, "min_y": min_year, "max_y": max_year}
+            
+        df_raw = conn.query(query, params=params, ttl=0)
+        
+        if df_raw.empty:
+            st.error("Gagal memuat data dari database.")
+            return False
+            
+        # Hitung produktivitas
+        df_raw['Produktivitas'] = df_raw['prod'] / df_raw['luas']
+        df_raw.set_index('tahun', inplace=True)
+        
+        # Reindex untuk memastikan rentang tahun lengkap (agar yang kosong jadi NaN lalu diinterpolasi)
+        full_index = pd.Index(range(min_year, max_year + 1), name='tahun')
+        df_ts = df_raw.reindex(full_index)
+        
+        # Interpolasi (KONDISI 2: Menambal data bolong)
+        df_ts['Produktivitas'] = df_ts['Produktivitas'].interpolate(method='linear', limit_direction='both')
+        
+        # Eksekusi Auto-ARIMA
+        model_arima = auto_arima(df_ts['Produktivitas'], seasonal=False, stepwise=True, suppress_warnings=True, error_action="ignore", trace=False)
+        
+        # Evaluasi
+        pred_hist = model_arima.predict_in_sample()
+        actual = df_ts['Produktivitas'].values
+        
+        mape_val = mean_absolute_percentage_error(actual, pred_hist) * 100
+        rmse_val = np.sqrt(mean_squared_error(actual, pred_hist))
+        
+        # Peramalan Masa Depan
+        pred_future, conf_int = model_arima.predict(n_periods=n_periods, return_conf_int=True)
+        
+        # Evaluasi Tren Makro (Dari ujung historis ke ujung masa depan)
+        trend_diff = pred_future.iloc[-1] - actual[-1]
+        if trend_diff > 0.05:
+            macro_trend = ("Cenderung Naik", "trending_up", "text-green", "bg-green-light")
+        elif trend_diff < -0.05:
+            macro_trend = ("Cenderung Turun", "trending_down", "text-red", "bg-red-light")
+        else:
+            macro_trend = ("Cenderung Stabil", "trending_flat", "text-orange", "bg-orange-light")
+            
+        # Persiapan Data Tabel Proyeksi
+        tabel_data = []
+        last_val = actual[-1] # Bandingkan dengan data aktual terakhir untuk tahun pertama proyeksi
+        
+        for i, (year, val) in enumerate(pred_future.items()):
+            if val > last_val:
+                status, color, icon = "Naik", "#10b981", "trending_up"
+            elif val < last_val:
+                status, color, icon = "Turun", "#ef4444", "trending_down"
+            else:
+                status, color, icon = "Stabil", "#64748b", "trending_flat"
+                
+            tabel_data.append({
+                "tahun": year,
+                "proyeksi": val,
+                "pesimis": conf_int[i][0],
+                "optimis": conf_int[i][1],
+                "status": status,
+                "color": color,
+                "icon": icon
+            })
+            last_val = val
+            
+        # Simpan ke session_state
+        st.session_state.arima_result = {
+            "komoditas": komoditas_terpilih,
+            "min_year": min_year,
+            "max_year": max_year,
+            "hist_x": df_ts.index.tolist(),
+            "hist_y": df_ts['Produktivitas'].tolist(),
+            "pred_x": pred_future.index.tolist(),
+            "pred_y": pred_future.tolist(),
+            "upper_y": [c[1] for c in conf_int],
+            "lower_y": [c[0] for c in conf_int],
+            "order": model_arima.order,
+            "mape": mape_val,
+            "rmse": rmse_val,
+            "macro_trend": macro_trend,
+            "tabel_data": tabel_data
+        }
+        st.session_state.is_arima_processed = True
+        return True
+        
+    except Exception as e:
+        st.error(f"Terjadi kesalahan saat pemrosesan algoritma ARIMA: {e}")
+        return False
 
 # ==========================================
 # BREADCRUMB & WELCOME BANNER SECTION
@@ -80,27 +306,170 @@ st.markdown(f"""
 
 
 # ==========================================
+# PRE-FETCH KOMODITAS VALID (Jika Sudah Diproses)
+# ==========================================
+komoditas_list = ["Semua Komoditas"]
+if st.session_state.is_arima_processed:
+    try:
+        conn = st.connection("mysql", type="sql")
+        with conn.session as s:
+            jml_kec_temp = s.execute(text("SELECT COUNT(id) FROM tb_kecamatan WHERE is_banned=0")).scalar() or 0
+            kom_rows = s.execute(text("SELECT id, nama FROM tb_komoditas WHERE is_banned=0")).fetchall()
+            all_pub_years_temp = [r[0] for r in s.execute(text("SELECT tahun FROM tb_periode_publikasi WHERE is_banned=0 ORDER BY tahun ASC")).fetchall()]
+            
+            for k_id, k_nama in kom_rows:
+                valid_k_years = []
+                for thn in all_pub_years_temp:
+                    panen_count = s.execute(text("""
+                        SELECT COUNT(id) FROM tb_data_panen 
+                        WHERE tahun = :thn AND is_banned = 0
+                        AND luas_panen IS NOT NULL AND jumlah_produksi IS NOT NULL
+                        AND kecamatan_id IN (SELECT id FROM tb_kecamatan WHERE is_banned = 0)
+                        AND komoditas_id = :k_id
+                    """), {"thn": thn, "k_id": k_id}).scalar() or 0
+                    
+                    if panen_count == jml_kec_temp and jml_kec_temp > 0:
+                        valid_k_years.append(thn)
+                
+                # Cek apakah komoditas ini punya rentang >= 5 tahun
+                if valid_k_years:
+                    valid_k_years.sort()
+                    latest_segment = [valid_k_years[0]]
+                    for i in range(1, len(valid_k_years)):
+                        if valid_k_years[i] - valid_k_years[i-1] >= 4:
+                            latest_segment = [valid_k_years[i]]
+                        else:
+                            latest_segment.append(valid_k_years[i])
+                    
+                    if (latest_segment[-1] - latest_segment[0] + 1) >= 5:
+                        komoditas_list.append(k_nama)
+    except Exception:
+        pass
+        
+    if len(komoditas_list) == 1:
+        komoditas_list = ["Semua Komoditas", "(Tidak Ada Komoditas Individu Valid)"]
+
+# Tentukan komoditas terpilih saat ini untuk dievaluasi di Kartu Status
+selected_kom = "Semua Komoditas"
+if st.session_state.is_arima_processed:
+    if "k_komoditas" in st.session_state:
+        selected_kom = st.session_state.k_komoditas
+
+
+# ==========================================
 # SECTION 0: STATUS KESIAPAN DERET WAKTU
 # ==========================================
-# KONDISI: SEMPURNA (TEMA HIJAU)
-card_bg = "#f0fdf4"        # Background luar Card
-card_border = "#a7f3d0"    # Border luar Card
-divider_color = "#a7f3d0"  # Garis pembatas
-title_color = "#065f46"    # Warna judul teks
+jml_kec = 0
+jml_kom = 0
+valid_years = []
 
-icon_name = "check"
-icon_bg = "#059669" 
-icon_border = "#d1fae5"
+try:
+    conn = st.connection("mysql", type="sql")
+    with conn.session as s:
+        jml_kec = s.execute(text("SELECT COUNT(id) FROM tb_kecamatan WHERE is_banned=0")).scalar() or 0
+        
+        if selected_kom == "Semua Komoditas":
+            jml_kom = s.execute(text("SELECT COUNT(id) FROM tb_komoditas WHERE is_banned=0")).scalar() or 0
+            kom_filter = "AND komoditas_id IN (SELECT id FROM tb_komoditas WHERE is_banned = 0)"
+            params_sql = {}
+        else:
+            jml_kom = 1
+            kom_filter = "AND komoditas_id = (SELECT id FROM tb_komoditas WHERE nama = :selected_kom AND is_banned = 0 LIMIT 1)"
+            params_sql = {"selected_kom": selected_kom}
+            
+        target_panen = jml_kec * jml_kom
+        
+        if target_panen > 0:
+            all_years_rows = s.execute(text("""
+                SELECT tahun FROM tb_periode_publikasi WHERE is_banned=0 ORDER BY tahun ASC
+            """)).fetchall()
+            all_pub_years = [r[0] for r in all_years_rows]
+            
+            for thn in all_pub_years:
+                params_sql["thn"] = thn
+                panen_count = s.execute(text(f"""
+                    SELECT COUNT(id) FROM tb_data_panen 
+                    WHERE tahun = :thn 
+                    AND is_banned = 0
+                    AND luas_panen IS NOT NULL 
+                    AND jumlah_produksi IS NOT NULL
+                    AND kecamatan_id IN (SELECT id FROM tb_kecamatan WHERE is_banned = 0)
+                    {kom_filter}
+                """), params_sql).scalar() or 0
+                
+                if panen_count == target_panen:
+                    valid_years.append(thn)
+except Exception as e:
+    pass
 
-status_title = "Status Kesiapan Deret Waktu"
-status_desc = "Sistem mendeteksi riwayat data berurutan tanpa jeda. Model ARIMA membutuhkan minimal 5 tahun data historis berurutan untuk dapat mengenali pola tren peramalan secara akurat."
+# --- LOGIKA PENENTUAN KONDISI DERET WAKTU ---
+condition = 3
+min_year = 0
+max_year = 0
+rentang = 0
+jeda_count = 0
+is_valid_for_arima = False
 
-stat1_val = "2018 - 2025"
-stat1_sub = "(8 Tahun)"
-stat2_val = "Tidak Ada Jeda"
-stat2_sub = "(Valid)"
-stat3_val = "Layak Diproses"
-stat3_sub = "(Optimal)"
+if valid_years:
+    valid_years.sort()
+    latest_segment = [valid_years[0]]
+    
+    for i in range(1, len(valid_years)):
+        diff = valid_years[i] - valid_years[i-1]
+        if diff >= 4: 
+            latest_segment = [valid_years[i]]
+        else:
+            latest_segment.append(valid_years[i])
+            
+    min_year = latest_segment[0]
+    max_year = latest_segment[-1]
+    rentang = (max_year - min_year) + 1
+    jumlah_baris = len(latest_segment)
+    
+    if rentang >= 5:
+        is_valid_for_arima = True
+        if jumlah_baris == rentang:
+            condition = 1 # Berurutan Sempurna
+        else:
+            condition = 2 # Diinterpolasi (bolong 1 atau 2)
+            jeda_count = rentang - jumlah_baris
+    else:
+        condition = 3 # Rentang data terlalu singkat (< 5 tahun)
+else:
+    condition = 3 # Tidak ada data
+
+# --- SETUP TEMA & TEKS KARTU ---
+if condition == 1:
+    card_bg = "#f0fdf4"; card_border = "#a7f3d0"; divider_color = "#a7f3d0"; title_color = "#065f46"    
+    icon_bg = "#059669"; icon_border = "#d1fae5"; icon_name = "check"
+    status_title = "Status Kesiapan Deret Waktu"
+    status_desc = "Sistem mendeteksi riwayat data berurutan tanpa jeda. Model memiliki titik waktu historis yang memadai untuk mengenali pola tren peramalan secara akurat."
+    stat1_val = f"{min_year} - {max_year}"; stat1_sub = f"({rentang} Tahun)"
+    stat2_val = "Tidak Ada Jeda"; stat2_sub = "(Valid)"
+    
+elif condition == 2:
+    card_bg = "#fffbeb"; card_border = "#fde68a"; divider_color = "#fde68a"; title_color = "#92400e"    
+    icon_bg = "#d97706"; icon_border = "#fef3c7"; icon_name = "warning"
+    status_title = "Status Kesiapan Deret Waktu"
+    status_desc = "Sistem melakukan penyesuaian otomatis. Ditemukan jeda pada rentang historis. Sistem menerapkan metode Interpolasi Linear untuk menambal kekosongan agar keutuhan deret waktu tetap terjaga."
+    stat1_val = f"{min_year} - {max_year}"; stat1_sub = f"({rentang} Tahun)"
+    stat2_val = f"Terdeteksi {jeda_count} Jeda"; stat2_sub = "(Diinterpolasi)"
+    
+else:
+    card_bg = "#fef2f2"; card_border = "#fecaca"; divider_color = "#fecaca"; title_color = "#991b1b"    
+    icon_bg = "#dc2626"; icon_border = "#fee2e2"; icon_name = "error"
+    status_title = "Status Kesiapan Deret Waktu"
+    status_desc = "Data historis terlalu singkat. Model peramalan deret waktu membutuhkan minimal 5 tahun data berurutan untuk dapat diproses."
+    if valid_years:
+        stat1_val = f"{min_year} - {max_year}" if rentang > 0 else "-"
+        stat1_sub = f"(Hanya {rentang} Tahun)" if rentang > 0 else "(0 Tahun)"
+        stat2_val = "Jeda Melebihi Batas" if (rentang > 0 and rentang != jumlah_baris) else "Terlalu Singkat"
+    else:
+        stat1_val = "-"; stat1_sub = "(0 Tahun)"; stat2_val = "Belum Ada Data"
+    stat2_sub = "(Invalid)"
+
+teks_komoditas_val = f"{jml_kom} Komoditas" if selected_kom == "Semua Komoditas" else "1 Komoditas"
+teks_komoditas_sub = "(Semua Aktif)" if selected_kom == "Semua Komoditas" else "(Terpilih)"
 
 st.markdown(f"""
 <div class="status-card-container" style="background-color: {card_bg}; border-color: {card_border};">
@@ -117,7 +486,7 @@ st.markdown(f"""
     <div class="status-right">
         <div class="status-stat">
             <span class="material-symbols-rounded stat-icon" style="color: {icon_bg};">calendar_month</span>
-            <div class="stat-title">Tahun Tersedia</div>
+            <div class="stat-title">Periode Historis</div>
             <div class="stat-value">{stat1_val}</div>
             <div class="stat-sub">{stat1_sub}</div>
         </div>
@@ -128,10 +497,10 @@ st.markdown(f"""
             <div class="stat-sub">{stat2_sub}</div>
         </div>
         <div class="status-stat">
-            <span class="material-symbols-rounded stat-icon" style="color: {icon_bg};">verified</span>
-            <div class="stat-title">Kelayakan Model</div>
-            <div class="stat-value">{stat3_val}</div>
-            <div class="stat-sub">{stat3_sub}</div>
+            <span class="material-symbols-rounded stat-icon" style="color: {icon_bg};">eco</span>
+            <div class="stat-title">Dievaluasi Untuk</div>
+            <div class="stat-value">{teks_komoditas_val}</div>
+            <div class="stat-sub">{teks_komoditas_sub}</div>
         </div>
     </div>
 </div>
@@ -145,13 +514,27 @@ with st.container():
     st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
     st.markdown('<div class="section-title"><span class="material-symbols-rounded">settings</span>Konfigurasi Parameter</div>', unsafe_allow_html=True)
     
-    # Grid 5 Kolom sejajar (seperti halaman zonasi)
     c1, c2, c_spacer, c3, c4 = st.columns([2, 2, 0.4, 1.2, 2.0], vertical_alignment="bottom")
     
     with c1:
-        komoditas = st.selectbox("Pilih Komoditas", ["Padi Sawah", "Jagung", "Kedelai", "Kacang Tanah", "Ubi Kayu", "Ubi Jalar"])
+        if not st.session_state.is_arima_processed:
+            komoditas = st.selectbox("Pilih Komoditas", ["Semua Komoditas"], disabled=True, key="k_komoditas_disabled")
+            active_komoditas = "Semua Komoditas"
+        else:
+            komoditas = st.selectbox("Pilih Komoditas", komoditas_list, key="k_komoditas")
+            active_komoditas = komoditas
+            
     with c2:
-        durasi = st.selectbox("Durasi Prediksi", ["1 Tahun ke depan", "3 Tahun ke depan (2026 - 2028)", "5 Tahun ke depan"])
+        if not st.session_state.is_arima_processed:
+            durasi = st.selectbox("Durasi Prediksi", ["3 Tahun ke depan"], disabled=True, key="k_durasi_disabled")
+            active_durasi = "3 Tahun ke depan"
+        else:
+            durasi = st.selectbox("Durasi Prediksi", [
+                "1 Tahun ke depan", 
+                "2 Tahun ke depan", 
+                "3 Tahun ke depan"
+            ], key="k_durasi")
+            active_durasi = durasi
     
     with c_spacer:
         st.markdown('<span class="spacer-marker"></span>', unsafe_allow_html=True)
@@ -162,7 +545,8 @@ with st.container():
         
     with c4:
         st.markdown('<span class="btn-run-marker"></span>', unsafe_allow_html=True)
-        st.button("Jalankan Prediksi ARIMA", type="primary", icon=":material/play_arrow:", use_container_width=True, on_click=run_arima_process)
+        st.button("Jalankan Prediksi ARIMA", type="primary", icon=":material/play_arrow:", use_container_width=True, 
+                  on_click=run_arima_calculation, args=(active_komoditas, active_durasi, min_year, max_year), disabled=not is_valid_for_arima)
         
     st.markdown("""
     <div class="info-box-arima">
@@ -177,8 +561,15 @@ with st.container():
 # ==========================================
 # CONDITIONAL RENDERING (Hasil & Evaluasi)
 # ==========================================
-if st.session_state.is_arima_processed:
+if st.session_state.is_arima_processed and st.session_state.arima_result is not None:
+    res = st.session_state.arima_result
     
+    # Penentuan Badge MAPE
+    if res['mape'] < 10: mape_badge, mape_class = "Sangat Baik", "badge-green"
+    elif res['mape'] < 20: mape_badge, mape_class = "Baik", "badge-green"
+    elif res['mape'] < 50: mape_badge, mape_class = "Cukup", "badge-orange"
+    else: mape_badge, mape_class = "Buruk", "badge-red"
+
     # --- 2. RINGKASAN EVALUASI ---
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
@@ -186,50 +577,47 @@ if st.session_state.is_arima_processed:
         
         m1, m2, m3, m4 = st.columns(4)
         
-        # Kotak 1: MODEL TERBAIK
-        m1.markdown("""
+        m1.markdown(f"""
         <div class="metric-card">
             <div class="metric-icon bg-blue-light text-blue"><span class="material-symbols-rounded">workspace_premium</span></div>
             <div class="metric-content">
                 <div class="metric-title">Model Terbaik</div>
-                <div class="metric-value">ARIMA (1,1,1)</div>
+                <div class="metric-value">ARIMA {res['order']}</div>
                 <div class="metric-desc">Orde parameter paling optimal</div>
             </div>
         </div>
         """, unsafe_allow_html=True)
         
-        # Kotak 2: TINGKAT ERROR (MAPE)
-        m2.markdown("""
+        m2.markdown(f"""
         <div class="metric-card">
             <div class="metric-icon bg-green-light text-green"><span class="material-symbols-rounded">track_changes</span></div>
             <div class="metric-content">
                 <div class="metric-title">Tingkat Error (MAPE)</div>
-                <div class="metric-value">4.2% <span class="badge badge-green">Sangat Baik</span></div>
+                <div class="metric-value">{res['mape']:.2f}% <span class="badge {mape_class}">{mape_badge}</span></div>
                 <div class="metric-desc">Rata-rata persentase penyimpangan</div>
             </div>
         </div>
         """, unsafe_allow_html=True)
         
-        # Kotak 3: EVALUASI TEKNIS (RMSE) - Kotak Tambahan
-        m3.markdown("""
+        m3.markdown(f"""
         <div class="metric-card">
             <div class="metric-icon bg-green-light text-green"><span class="material-symbols-rounded">query_stats</span></div>
             <div class="metric-content">
                 <div class="metric-title">Evaluasi Teknis (RMSE)</div>
-                <div class="metric-value">0.38 <span style="font-size: 14px; color: #64748b; font-weight: normal; margin-left: 4px;">Ton/Ha</span></div>
+                <div class="metric-value">{res['rmse']:.3f} <span style="font-size: 14px; color: #64748b; font-weight: normal; margin-left: 4px;">Ton/Ha</span></div>
                 <div class="metric-desc">Penyimpangan absolut data latih</div>
             </div>
         </div>
         """, unsafe_allow_html=True)
 
-        # Kotak 4: PROYEKSI TREN
-        m4.markdown("""
+        mt = res['macro_trend']
+        m4.markdown(f"""
         <div class="metric-card">
-            <div class="metric-icon bg-orange-light text-orange"><span class="material-symbols-rounded">trending_up</span></div>
+            <div class="metric-icon {mt[3]} {mt[2]}"><span class="material-symbols-rounded">{mt[1]}</span></div>
             <div class="metric-content">
-                <div class="metric-title">Proyeksi Tren</div>
-                <div class="metric-value">Cenderung Naik</div>
-                <div class="metric-desc">Pola 5 tahun ke depan</div>
+                <div class="metric-title">Proyeksi Tren Makro</div>
+                <div class="metric-value">{mt[0]}</div>
+                <div class="metric-desc">Secara agregat ke masa depan</div>
             </div>
         </div>
         """, unsafe_allow_html=True)
@@ -251,36 +639,36 @@ if st.session_state.is_arima_processed:
                 <div class="step-item">
                     <div class="step-circle">2</div>
                     <div class="step-content">
-                        <div class="step-title">Uji Stasioneritas</div>
-                        <div class="step-desc">ADF Test untuk stasioneritas data</div>
+                        <div class="step-title">Interpolasi</div>
+                        <div class="step-desc">Linear method diterapkan</div>
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-circle">3</div>
                     <div class="step-content">
-                        <div class="step-title">Diferensiasi Data (d)</div>
-                        <div class="step-desc">Menentukan tingkat diferensiasi optimal</div>
+                        <div class="step-title">Uji Stasioneritas</div>
+                        <div class="step-desc">Menentukan tingkat (d)</div>
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-circle">4</div>
                     <div class="step-content">
                         <div class="step-title">Pencarian Orde (p,q)</div>
-                        <div class="step-desc">Grid search untuk mencari orde terbaik</div>
+                        <div class="step-desc">Grid search model terbaik</div>
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-circle">5</div>
                     <div class="step-content">
                         <div class="step-title">Evaluasi Model</div>
-                        <div class="step-desc">Hitung AIC, MAPE dan validasi model</div>
+                        <div class="step-desc">Hitung metrik MAPE/RMSE</div>
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-circle">6</div>
                     <div class="step-content">
                         <div class="step-title">Peramalan Selesai</div>
-                        <div class="step-desc">Model siap untuk digunakan</div>
+                        <div class="step-desc">Prediksi sukses dihitung</div>
                     </div>
                 </div>
             </div>
@@ -290,134 +678,234 @@ if st.session_state.is_arima_processed:
     # --- 4. VISUALISASI PERAMALAN ---
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
-        st.markdown(f'<div class="section-title"><span class="material-symbols-rounded">insights</span>Visualisasi Peramalan (Produktivitas {komoditas})</div>', unsafe_allow_html=True)
         
-        # MOCKUP DATA UNTUK PLOTLY
-        hist_x = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
-        hist_y = [4.5, 4.8, 5.1, 5.3, 5.6, 5.7, 5.9, 6.1]
-        
-        pred_x = [2025, 2026, 2027, 2028]
-        pred_y = [6.1, 6.3, 6.6, 6.8]
-        upper_y = [6.1, 6.8, 7.2, 7.5]
-        lower_y = [6.1, 5.8, 6.0, 6.2]
+        # Penyesuaian Teks Subtitle Grafik
+        if res['komoditas'] == "Semua Komoditas":
+            teks_grafik = "Agregat Keseluruhan Komoditas"
+        else:
+            teks_grafik = f"Komoditas {res['komoditas']}"
+            
+        st.markdown(f'<div class="section-title"><span class="material-symbols-rounded">insights</span>Visualisasi Peramalan ({teks_grafik})</div>', unsafe_allow_html=True)
         
         fig = go.Figure()
         
-        # Confidence Interval (Batas Kepercayaan 95%)
+        # Boundary / Confidence Interval
+        pred_x_ci = res['pred_x'] + res['pred_x'][::-1]
+        pred_y_ci = res['upper_y'] + res['lower_y'][::-1]
+        
+        # Tambahkan titik sambungan dari tahun aktual terakhir
+        sambungan_x = [res['hist_x'][-1]] + res['pred_x']
+        sambungan_y = [res['hist_y'][-1]] + res['pred_y']
+        
         fig.add_trace(go.Scatter(
-            x=pred_x + pred_x[::-1],
-            y=upper_y + lower_y[::-1],
-            fill='toself',
-            fillcolor='rgba(239, 68, 68, 0.15)',
+            x=pred_x_ci, y=pred_y_ci,
+            fill='toself', fillcolor='rgba(239, 68, 68, 0.15)',
             line=dict(color='rgba(255,255,255,0)'),
-            name='Batas Kepercayaan (95%)',
-            hoverinfo="skip"
+            name='Rentang Keyakinan (95%)', hoverinfo="skip"
         ))
         
-        # Garis Data Historis
+        # Garis Historis
         fig.add_trace(go.Scatter(
-            x=hist_x, y=hist_y,
+            x=res['hist_x'], y=res['hist_y'],
             mode='lines+markers+text',
             name='Data Historis (Aktual)',
             line=dict(color='#2563eb', width=3),
             marker=dict(size=8),
-            text=[f"{val:.1f}" for val in hist_y],
+            text=[f"{val:.2f}" for val in res['hist_y']],
             textposition="top center",
             textfont=dict(color="#1e293b", size=11)
         ))
         
-        # Garis Prediksi ARIMA
+        # Garis Prediksi
         fig.add_trace(go.Scatter(
-            x=pred_x, y=pred_y,
+            x=sambungan_x, y=sambungan_y,
             mode='lines+markers+text',
-            name='Prediksi (ARIMA)',
+            name='Proyeksi (ARIMA)',
             line=dict(color='#dc2626', width=3, dash='dash'),
             marker=dict(size=8),
-            text=["", "6.3", "6.6", "6.8"],
+            text=[""] + [f"{val:.2f}" for val in res['pred_y']],
             textposition="top center",
             textfont=dict(color="#1e293b", size=11)
         ))
+
+        # Kalkulasi range Y dinamis
+        min_y_axis = min(min(res['hist_y']), min(res['lower_y'])) * 0.95
+        max_y_axis = max(max(res['hist_y']), max(res['upper_y'])) * 1.05
 
         fig.update_layout(
             margin=dict(l=20, r=20, t=40, b=20),
             plot_bgcolor='white',
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
             xaxis=dict(title="Tahun", showgrid=True, gridcolor="#f1f5f9", tickmode='linear', dtick=1),
-            yaxis=dict(title="Produktivitas (Ton/Ha)", showgrid=True, gridcolor="#f1f5f9", range=[4.0, 7.5]),
+            yaxis=dict(title="Produktivitas (Ton/Ha)", showgrid=True, gridcolor="#f1f5f9", range=[min_y_axis, max_y_axis]),
             height=380
         )
         
         st.plotly_chart(fig, use_container_width=True, config={'displayModeBar': False})
         
-        # Custom Legend Bawah Chart
         st.markdown("""
         <div style="display:flex; justify-content:center; gap: 20px; margin-top: -10px; margin-bottom: 10px;">
             <div style="background-color: #eff6ff; color: #1d4ed8; padding: 4px 20px; border-radius: 4px; font-size: 13px; font-weight: 500;">Data Historis</div>
-            <div style="background-color: #fef2f2; color: #b91c1c; padding: 4px 20px; border-radius: 4px; font-size: 13px; font-weight: 500;">Data Prediksi</div>
+            <div style="background-color: #fef2f2; color: #b91c1c; padding: 4px 20px; border-radius: 4px; font-size: 13px; font-weight: 500;">Data Proyeksi</div>
         </div>
         """, unsafe_allow_html=True)
 
     # --- 5. HASIL PROYEKSI TAHUNAN ---
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title"><span class="material-symbols-rounded">table_chart</span>Hasil Proyeksi Tahunan</div>', unsafe_allow_html=True)
         
-        # Toolbar Tabel (Menyamakan dengan zonasi)
-        c_title, c_spacer, c_save, c_export = st.columns([3.5, 0.5, 1.6, 1.2], vertical_alignment="bottom")
+        # Toolbar Tabel
+        c_filter, c_spacer, c_save, c_export = st.columns([2.5, 2.0, 1.6, 1.2], vertical_alignment="bottom")
         
-        with c_title:
-            st.markdown('<div class="section-title mb-2"><span class="material-symbols-rounded">table_chart</span>Hasil Proyeksi Tahunan</div>', unsafe_allow_html=True)
+        with c_filter:
+            filter_tahun = st.selectbox("Urutan Tahun", ["Tahun Terlama ke Terbaru", "Tahun Terbaru ke Terlama"], label_visibility="collapsed")
             
         with c_spacer:
             st.markdown('<span class="spacer-marker"></span>', unsafe_allow_html=True)
             
+        # Logika Pengurutan
+        tabel_data = res['tabel_data'].copy()
+        if filter_tahun == "Tahun Terbaru ke Terlama":
+            tabel_data.reverse()
+            
+        # Persiapan Data Export
+        df_export = pd.DataFrame({
+            "Tahun": [row["tahun"] for row in tabel_data],
+            "Proyeksi Produktivitas (Ton/Ha)": [row["proyeksi"] for row in tabel_data],
+            "Estimasi Pesimis (Batas Bawah)": [row["pesimis"] for row in tabel_data],
+            "Estimasi Optimis (Batas Atas)": [row["optimis"] for row in tabel_data],
+            "Tren Pertumbuhan": [row["status"] for row in tabel_data]
+        })
+            
         with c_save:
             st.markdown('<span class="btn-save-marker"></span>', unsafe_allow_html=True)
-            st.button("Simpan Simulasi", type="primary", icon=":material/save:", use_container_width=True, key="save_pred")
+            st.button("Simpan Prediksi", type="primary", icon=":material/save:", use_container_width=True)
             
         with c_export:
             st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
-            st.button("Export Excel", icon=":material/download:", use_container_width=True, key="export_pred")
+            if not df_export.empty:
+                with st.popover("Export", icon=":material/download:", use_container_width=True):
+                    st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
+                    
+                    excel_data = generate_arima_excel(df_export, res['komoditas'], res['min_year'], res['max_year'])
+                    st.download_button(
+                        label="📄 Excel (.xlsx)", 
+                        data=excel_data, 
+                        file_name=f"Hasil_Prediksi_ARIMA.xlsx", 
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        use_container_width=True
+                    )
+                    
+                    pdf_data = generate_arima_pdf(df_export, res['komoditas'], res['min_year'], res['max_year'])
+                    if pdf_data:
+                        st.download_button(
+                            label="📄 PDF (.pdf)", 
+                            data=pdf_data, 
+                            file_name=f"Hasil_Prediksi_ARIMA.pdf", 
+                            mime="application/pdf",
+                            use_container_width=True
+                        )
+                    else:
+                        st.caption("PDF gagal dimuat (Library FPDF belum diinstal).")
+            else:
+                st.button("Export", disabled=True, icon=":material/download:", use_container_width=True)
 
         # TABEL CUSTOM HTML
-        st.markdown('<span class="table-wrapper-marker" style="display:none;"></span>', unsafe_allow_html=True)
-        hc_ratios = [1, 2, 2, 2, 1.5]
-        hc = st.columns(hc_ratios)
-        
-        hc[0].markdown("<div class='header-text center table-header-marker'>Tahun</div>", unsafe_allow_html=True)        
-        hc[1].markdown("<div class='header-text center'>Proyeksi Produktivitas (Ton/Ha)</div>", unsafe_allow_html=True)
-        hc[2].markdown("<div class='header-text center'>Estimasi Pesimis<br><span style='font-weight:normal; font-size:11px;'>(Batas Bawah)</span></div>", unsafe_allow_html=True)
-        hc[3].markdown("<div class='header-text center'>Estimasi Optimis<br><span style='font-weight:normal; font-size:11px;'>(Batas Atas)</span></div>", unsafe_allow_html=True)
-        hc[4].markdown("<div class='header-text center'>Status (Proyeksi)</div>", unsafe_allow_html=True)
-        
-        # MOCK DATA TABEL
-        data_tabel = [
-            {"tahun": 2026, "proyeksi": "6.30", "pesimis": "5.80", "optimis": "6.80"},
-            {"tahun": 2027, "proyeksi": "6.60", "pesimis": "6.00", "optimis": "7.20"},
-            {"tahun": 2028, "proyeksi": "6.80", "pesimis": "6.20", "optimis": "7.50"}
-        ]
-        
-        for idx, row in enumerate(data_tabel):
-            c = st.columns(hc_ratios)
-            kelas_akhir = "baris-terakhir" if idx == len(data_tabel)-1 else ""
+        if "expanded_row_arima" not in st.session_state:
+            st.session_state.expanded_row_arima = None
+
+        # [PERBAIKAN]: Tambahkan st.container() khusus untuk membungkus tabel agar border tidak menabrak toolbar & pagination
+        with st.container():
+            st.markdown('<span class="table-wrapper-marker" style="display:none;"></span>', unsafe_allow_html=True)
+            # Menambah ruang 0.4 untuk tombol aksi expand di mobile
+            hc_ratios = [0.8, 1.5, 1.5, 1.5, 1.5, 0.4]
+            hc = st.columns(hc_ratios)
             
-            c[0].markdown(f"<div class='row-text center table-row-marker {kelas_akhir}'>{row['tahun']}</div>", unsafe_allow_html=True)                
-            c[1].markdown(f"<div class='row-text center'>{row['proyeksi']}</div>", unsafe_allow_html=True)
-            c[2].markdown(f"<div class='row-text center'>{row['pesimis']}</div>", unsafe_allow_html=True)
-            c[3].markdown(f"<div class='row-text center'>{row['optimis']}</div>", unsafe_allow_html=True)
-            c[4].markdown(f"<div class='row-text center' style='color:#10b981; font-weight:500;'><span class='material-symbols-rounded' style='font-size:16px; margin-right:4px;'>trending_up</span> Proyeksi</div>", unsafe_allow_html=True)
+            hc[0].markdown("<div class='header-text center table-header-marker'>Tahun</div>", unsafe_allow_html=True)        
+            hc[1].markdown("<div class='header-text center'>Proyeksi Produktivitas<br><span style='font-weight:normal; font-size:11px;'>(Ton/Ha)</span></div>", unsafe_allow_html=True)
+            hc[2].markdown("<div class='header-text center'>Estimasi Pesimis<br><span style='font-weight:normal; font-size:11px;'>(Batas Bawah)</span></div>", unsafe_allow_html=True)
+            hc[3].markdown("<div class='header-text center'>Estimasi Optimis<br><span style='font-weight:normal; font-size:11px;'>(Batas Atas)</span></div>", unsafe_allow_html=True)
+            hc[4].markdown("<div class='header-text center'>Tren Pertumbuhan<br><span style='font-weight:normal; font-size:11px;'>(YoY)</span></div>", unsafe_allow_html=True)
+            hc[5].markdown("<div class='header-text center'></div>", unsafe_allow_html=True)
             
-        # Pagination Mock (Menyamakan struktur dengan zonasi)
+            # Setup Pagination
+            pageSize = 2
+            total_data_tampil = len(tabel_data)
+            
+            if total_data_tampil > 0:
+                import math
+                total_pages = math.ceil(total_data_tampil / pageSize)
+                
+                if "page_arima" not in st.session_state:
+                    st.session_state.page_arima = 1
+                if st.session_state.page_arima > total_pages:
+                    st.session_state.page_arima = 1
+                    
+                start_idx = (st.session_state.page_arima - 1) * pageSize
+                end_idx = min(start_idx + pageSize, total_data_tampil)
+                
+                tabel_paged = tabel_data[start_idx:end_idx]
+            else:
+                tabel_paged = []
+                total_pages = 1
+            
+            for idx, row in enumerate(tabel_paged):
+                is_expanded = (st.session_state.expanded_row_arima == str(row['tahun']))
+                c = st.columns(hc_ratios)
+                kelas_akhir = "baris-terakhir" if idx == len(tabel_paged)-1 else ""
+                kelas_expanded = "row-expanded" if is_expanded else ""
+                
+                c[0].markdown(f"<div class='row-text center table-row-marker {kelas_akhir} {kelas_expanded}' style='font-weight: 500;'>{row['tahun']}</div>", unsafe_allow_html=True)                
+                c[1].markdown(f"<div class='row-text center'>{row['proyeksi']:.2f}</div>", unsafe_allow_html=True)
+                c[2].markdown(f"<div class='row-text center'>{row['pesimis']:.2f}</div>", unsafe_allow_html=True)
+                c[3].markdown(f"<div class='row-text center'>{row['optimis']:.2f}</div>", unsafe_allow_html=True)
+                c[4].markdown(f"<div class='row-text center' style='color:{row['color']}; font-weight:500;'><span class='material-symbols-rounded' style='font-size:16px; margin-right:4px;'>{row['icon']}</span> {row['status']}</div>", unsafe_allow_html=True)
+                
+                # Kolom aksi expand khusus mobile
+                with c[5]:
+                    st.markdown('<span class="btn-expand-marker"></span>', unsafe_allow_html=True)
+                    icon_arah = ":material/keyboard_arrow_up:" if is_expanded else ":material/keyboard_arrow_down:"
+                    if st.button("", icon=icon_arah, key=f"exp_arima_{row['tahun']}"):
+                        st.session_state.expanded_row_arima = None if is_expanded else str(row['tahun'])
+                        st.rerun()
+
+                # Panel Expand Mobile
+                if is_expanded:
+                    with st.container():
+                        st.markdown('<span class="mobile-action-marker"></span>', unsafe_allow_html=True)
+                        st.markdown(f'''
+                        <div style="padding: 12px 16px 20px 16px; font-size: 13px; color: #475569;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Tahun:</span> <strong>{row['tahun']}</strong></div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Proyeksi Produktivitas:</span> <strong>{row['proyeksi']:.2f} Ton/Ha</strong></div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Estimasi Pesimis:</span> <strong>{row['pesimis']:.2f} Ton/Ha</strong></div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Estimasi Optimis:</span> <strong>{row['optimis']:.2f} Ton/Ha</strong></div>
+                            <div style="display:flex; justify-content:space-between;"><span>Tren Pertumbuhan:</span> <strong style="color:{row['color']};"><span class="material-symbols-rounded" style="font-size:16px; vertical-align:middle; margin-right:4px;">{row['icon']}</span>{row['status']}</strong></div>
+                        </div>
+                        ''', unsafe_allow_html=True)
+        
+        # Pagination Control (Kini berada di luar wadah tabel)
         col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
         
         with col_info:
-            st.markdown(f'<div class="footer-info-text">Menampilkan 1 - 3 dari 3 data</div>', unsafe_allow_html=True)
-            
+            if total_data_tampil > 0:
+                st.markdown(f'<div class="footer-info-text">Menampilkan {start_idx + 1} - {end_idx} dari {total_data_tampil} tahun</div>', unsafe_allow_html=True)
+        
         with col_pag:
-            st.markdown('<span class="pagination-marker"></span>', unsafe_allow_html=True)
-            p_cols = st.columns(3)
-            with p_cols[0]: st.button("❮", disabled=True, key="prev_mock")
-            with p_cols[1]: st.button("1", type="primary", key="pg1_mock")
-            with p_cols[2]: st.button("❯", disabled=True, key="next_mock")
+            if total_pages > 1:
+                st.markdown('<span class="pagination-marker"></span>', unsafe_allow_html=True)
+                p_cols = st.columns(3)
+                
+                with p_cols[0]: 
+                    if st.button("❮", key="prev_arima", disabled=(st.session_state.page_arima == 1)):
+                        st.session_state.page_arima -= 1
+                        st.rerun()
+                with p_cols[1]: 
+                    st.button(str(st.session_state.page_arima), type="primary", key=f"pg_arima_{st.session_state.page_arima}")
+                with p_cols[2]: 
+                    if st.button("❯", key="next_arima", disabled=(st.session_state.page_arima == total_pages)):
+                        st.session_state.page_arima += 1
+                        st.rerun()
 
 else:
     # ==========================================
@@ -429,6 +917,6 @@ else:
             <span class="material-symbols-rounded">insights</span>
         </div>
         <div class="empty-state-title">Belum Ada Prediksi yang Dijalankan</div>
-        <div class="empty-state-desc">Silakan pilih komoditas, durasi, lalu klik tombol <strong>Jalankan Prediksi ARIMA</strong>. Setelah itu hasil proyeksi, grafik tren, dan evaluasi model akan ditampilkan di sini.</div>
+        <div class="empty-state-desc">Klik tombol <strong>Jalankan Prediksi ARIMA</strong> terlebih dahulu untuk mengevaluasi data secara agregat makro, dan membuka opsi komoditas spesifik.</div>
     </div>
     """, unsafe_allow_html=True)
