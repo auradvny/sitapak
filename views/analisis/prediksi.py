@@ -89,10 +89,11 @@ def generate_arima_pdf(df_export, komoditas_name, min_year, max_year):
     pdf.add_page()
     pdf.set_fill_color(248, 250, 252) 
     pdf.set_text_color(0, 0, 0)
-    pdf.set_font("Arial", 'B', 9)
+    pdf.set_font("Arial", 'B', 8)
     
-    columns = ['No', 'Tahun', 'Proyeksi (Ton/Ha)', 'Batas Bawah', 'Batas Atas', 'Tren Pertumbuhan']
-    col_widths = [10, 25, 40, 35, 35, 45]
+    # Kolom dan Lebar PDF diubah untuk 7 kolom (Total 190)
+    columns = ['No', 'Tahun', 'Produktivitas', 'Batas Bawah', 'Batas Atas', 'Tren YoY', 'Keterangan']
+    col_widths = [10, 15, 30, 28, 28, 35, 44]
     
     total_width = sum(col_widths)
     margin_left = (210 - total_width) / 2
@@ -102,15 +103,22 @@ def generate_arima_pdf(df_export, komoditas_name, min_year, max_year):
         pdf.cell(col_widths[i], 8, col, border=1, fill=True, align='C')
     pdf.ln()
     
-    pdf.set_font("Arial", '', 9)
+    pdf.set_font("Arial", '', 8)
+    
+    def format_val(val):
+        if isinstance(val, (int, float)):
+            return f"{val:.2f}".replace('.',',')
+        return str(val)
+        
     for i, row in df_export.reset_index(drop=True).iterrows():
         pdf.set_x(margin_left) 
         pdf.cell(col_widths[0], 8, str(i+1), border=1, align='C')
         pdf.cell(col_widths[1], 8, str(row['Tahun']), border=1, align='C')
-        pdf.cell(col_widths[2], 8, f"{row['Proyeksi Produktivitas (Ton/Ha)']:.2f}".replace('.',','), border=1, align='C')
-        pdf.cell(col_widths[3], 8, f"{row['Estimasi Pesimis (Batas Bawah)']:.2f}".replace('.',','), border=1, align='C')
-        pdf.cell(col_widths[4], 8, f"{row['Estimasi Optimis (Batas Atas)']:.2f}".replace('.',','), border=1, align='C')
+        pdf.cell(col_widths[2], 8, format_val(row['Produktivitas (Ton/Ha)']), border=1, align='C')
+        pdf.cell(col_widths[3], 8, format_val(row['Estimasi Pesimis (Batas Bawah)']), border=1, align='C')
+        pdf.cell(col_widths[4], 8, format_val(row['Estimasi Optimis (Batas Atas)']), border=1, align='C')
         pdf.cell(col_widths[5], 8, str(row['Tren Pertumbuhan']), border=1, align='C')
+        pdf.cell(col_widths[6], 8, str(row['Keterangan']), border=1, align='C')
         pdf.ln()
         
     pdf_out = pdf.output(dest='S')
@@ -203,10 +211,35 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
         else:
             macro_trend = ("Cenderung Stabil", "trending_flat", "text-orange", "bg-orange-light")
             
-        # Persiapan Data Tabel Proyeksi
+        # Persiapan Data Tabel (Historis + Proyeksi)
         tabel_data = []
-        last_val = actual[-1] # Bandingkan dengan data aktual terakhir untuk tahun pertama proyeksi
+        last_val = None 
         
+        # 1. Loop Data Historis
+        for year, val in df_ts['Produktivitas'].items():
+            # Jika tahun pertama tidak ada data pembanding tahun lalunya, set jadi strip (-)
+            if last_val is None:
+                status, color, icon = "-", "#64748b", "remove"
+            elif val > last_val:
+                status, color, icon = "Naik", "#10b981", "trending_up"
+            elif val < last_val:
+                status, color, icon = "Turun", "#ef4444", "trending_down"
+            else:
+                status, color, icon = "Stabil", "#64748b", "trending_flat"
+                
+            tabel_data.append({
+                "tahun": int(year),
+                "produktivitas": val,
+                "pesimis": "-",
+                "optimis": "-",
+                "status": status,
+                "color": color,
+                "icon": icon,
+                "keterangan": "Data Aktual"
+            })
+            last_val = val
+            
+        # 2. Loop Data Proyeksi
         for i, (year, val) in enumerate(pred_future.items()):
             if val > last_val:
                 status, color, icon = "Naik", "#10b981", "trending_up"
@@ -216,13 +249,14 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
                 status, color, icon = "Stabil", "#64748b", "trending_flat"
                 
             tabel_data.append({
-                "tahun": year,
-                "proyeksi": val,
+                "tahun": int(year),
+                "produktivitas": val,
                 "pesimis": conf_int[i][0],
                 "optimis": conf_int[i][1],
                 "status": status,
                 "color": color,
-                "icon": icon
+                "icon": icon,
+                "keterangan": "Proyeksi ARIMA"
             })
             last_val = val
             
@@ -769,13 +803,14 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
         if filter_tahun == "Tahun Terbaru ke Terlama":
             tabel_data.reverse()
             
-        # Persiapan Data Export
+        # Persiapan Data Export Dasar
         df_export = pd.DataFrame({
             "Tahun": [row["tahun"] for row in tabel_data],
-            "Proyeksi Produktivitas (Ton/Ha)": [row["proyeksi"] for row in tabel_data],
+            "Produktivitas (Ton/Ha)": [row["produktivitas"] for row in tabel_data],
             "Estimasi Pesimis (Batas Bawah)": [row["pesimis"] for row in tabel_data],
             "Estimasi Optimis (Batas Atas)": [row["optimis"] for row in tabel_data],
-            "Tren Pertumbuhan": [row["status"] for row in tabel_data]
+            "Tren Pertumbuhan": [row["status"] for row in tabel_data],
+            "Keterangan": [row["keterangan"] for row in tabel_data]
         })
             
         with c_save:
@@ -811,101 +846,177 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
             else:
                 st.button("Export", disabled=True, icon=":material/download:", use_container_width=True)
 
-        # TABEL CUSTOM HTML
-        if "expanded_row_arima" not in st.session_state:
-            st.session_state.expanded_row_arima = None
+        # --- PEMBAGIAN TAMPILAN KE DALAM 3 TAB ---
+        st.markdown("<div style='margin-top: 16px;'></div>", unsafe_allow_html=True)
+        tab1, tab2, tab3 = st.tabs(["Khusus Hasil Proyeksi", "Riwayat Aktual", "Gabungan Keseluruhan"])
+        
+        # TAB 1: KHUSUS PROYEKSI
+        with tab1:
+            st.markdown("<div style='margin-bottom: 8px;'></div>", unsafe_allow_html=True)
+            df_proyeksi = df_export[df_export['Keterangan'] == 'Proyeksi ARIMA'].copy()
+            df_proyeksi = df_proyeksi.drop(columns=['Keterangan']).reset_index(drop=True)
+            df_proyeksi['Tahun'] = df_proyeksi['Tahun'].astype(str) # Agar tidak muncul pemisah ribuan 2,026
+            
+            st.dataframe(
+                df_proyeksi, 
+                use_container_width=True, 
+                hide_index=True,
+                column_config={
+                    "Produktivitas (Ton/Ha)": st.column_config.NumberColumn(format="%.2f"),
+                    "Estimasi Pesimis (Batas Bawah)": st.column_config.NumberColumn(format="%.2f"),
+                    "Estimasi Optimis (Batas Atas)": st.column_config.NumberColumn(format="%.2f")
+                }
+            )
 
-        # [PERBAIKAN]: Tambahkan st.container() khusus untuk membungkus tabel agar border tidak menabrak toolbar & pagination
-        with st.container():
-            st.markdown('<span class="table-wrapper-marker" style="display:none;"></span>', unsafe_allow_html=True)
-            # Menambah ruang 0.4 untuk tombol aksi expand di mobile
-            hc_ratios = [0.8, 1.5, 1.5, 1.5, 1.5, 0.4]
-            hc = st.columns(hc_ratios)
+        # TAB 2: KHUSUS AKTUAL
+        with tab2:
+            st.markdown("<div style='margin-bottom: 8px;'></div>", unsafe_allow_html=True)
+            df_aktual = df_export[df_export['Keterangan'] == 'Data Aktual'].copy()
+            # Drop kolom yang berisi strip (-) agar bersih
+            df_aktual = df_aktual.drop(columns=['Estimasi Pesimis (Batas Bawah)', 'Estimasi Optimis (Batas Atas)', 'Keterangan']).reset_index(drop=True)
+            df_aktual['Tahun'] = df_aktual['Tahun'].astype(str)
             
-            hc[0].markdown("<div class='header-text center table-header-marker'>Tahun</div>", unsafe_allow_html=True)        
-            hc[1].markdown("<div class='header-text center'>Proyeksi Produktivitas<br><span style='font-weight:normal; font-size:11px;'>(Ton/Ha)</span></div>", unsafe_allow_html=True)
-            hc[2].markdown("<div class='header-text center'>Estimasi Pesimis<br><span style='font-weight:normal; font-size:11px;'>(Batas Bawah)</span></div>", unsafe_allow_html=True)
-            hc[3].markdown("<div class='header-text center'>Estimasi Optimis<br><span style='font-weight:normal; font-size:11px;'>(Batas Atas)</span></div>", unsafe_allow_html=True)
-            hc[4].markdown("<div class='header-text center'>Tren Pertumbuhan<br><span style='font-weight:normal; font-size:11px;'>(YoY)</span></div>", unsafe_allow_html=True)
-            hc[5].markdown("<div class='header-text center'></div>", unsafe_allow_html=True)
-            
-            # Setup Pagination
-            pageSize = 2
-            total_data_tampil = len(tabel_data)
-            
-            if total_data_tampil > 0:
-                import math
-                total_pages = math.ceil(total_data_tampil / pageSize)
+            st.dataframe(
+                df_aktual, 
+                use_container_width=True, 
+                hide_index=True,
+                column_config={
+                    "Produktivitas (Ton/Ha)": st.column_config.NumberColumn(format="%.2f")
+                }
+            )
+
+        # TAB 3: GABUNGAN (Custom HTML)
+        with tab3:
+            if "expanded_row_arima" not in st.session_state:
+                st.session_state.expanded_row_arima = None
+
+            with st.container():
+                st.markdown('<span class="table-wrapper-marker" style="display:none;"></span>', unsafe_allow_html=True)
+                hc_ratios = [0.7, 1.3, 1.4, 1.4, 1.4, 1.5, 0.4] 
+                hc = st.columns(hc_ratios)
                 
-                if "page_arima" not in st.session_state:
-                    st.session_state.page_arima = 1
-                if st.session_state.page_arima > total_pages:
-                    st.session_state.page_arima = 1
+                hc[0].markdown("<div class='header-text center table-header-marker'>Tahun</div>", unsafe_allow_html=True)        
+                hc[1].markdown("<div class='header-text center'><div style='line-height:1.2;'>Produktivitas<br><span style='font-weight:normal; font-size:11px;'>(Ton/Ha)</span></div></div>", unsafe_allow_html=True)
+                hc[2].markdown("<div class='header-text center'><div style='line-height:1.2;'>Estimasi Pesimis<br><span style='font-weight:normal; font-size:11px;'>(Batas Bawah)</span></div></div>", unsafe_allow_html=True)
+                hc[3].markdown("<div class='header-text center'><div style='line-height:1.2;'>Estimasi Optimis<br><span style='font-weight:normal; font-size:11px;'>(Batas Atas)</span></div></div>", unsafe_allow_html=True)
+                hc[4].markdown("<div class='header-text center'><div style='line-height:1.2;'>Tren Pertumbuhan<br><span style='font-weight:normal; font-size:11px;'>(YoY)</span></div></div>", unsafe_allow_html=True)
+                hc[5].markdown("<div class='header-text center'>Keterangan</div>", unsafe_allow_html=True)
+                hc[6].markdown("<div class='header-text center'></div>", unsafe_allow_html=True)
+                
+                # Setup Pagination
+                pageSize = 4 
+                total_data_tampil = len(tabel_data)
+                
+                if total_data_tampil > 0:
+                    import math
+                    total_pages = math.ceil(total_data_tampil / pageSize)
                     
-                start_idx = (st.session_state.page_arima - 1) * pageSize
-                end_idx = min(start_idx + pageSize, total_data_tampil)
+                    if "page_arima" not in st.session_state:
+                        st.session_state.page_arima = 1
+                    if st.session_state.page_arima > total_pages:
+                        st.session_state.page_arima = 1
+                        
+                    start_idx = (st.session_state.page_arima - 1) * pageSize
+                    end_idx = min(start_idx + pageSize, total_data_tampil)
+                    
+                    tabel_paged = tabel_data[start_idx:end_idx]
+                else:
+                    tabel_paged = []
+                    total_pages = 1
                 
-                tabel_paged = tabel_data[start_idx:end_idx]
-            else:
-                tabel_paged = []
-                total_pages = 1
-            
-            for idx, row in enumerate(tabel_paged):
-                is_expanded = (st.session_state.expanded_row_arima == str(row['tahun']))
-                c = st.columns(hc_ratios)
-                kelas_akhir = "baris-terakhir" if idx == len(tabel_paged)-1 else ""
-                kelas_expanded = "row-expanded" if is_expanded else ""
-                
-                c[0].markdown(f"<div class='row-text center table-row-marker {kelas_akhir} {kelas_expanded}' style='font-weight: 500;'>{row['tahun']}</div>", unsafe_allow_html=True)                
-                c[1].markdown(f"<div class='row-text center'>{row['proyeksi']:.2f}</div>", unsafe_allow_html=True)
-                c[2].markdown(f"<div class='row-text center'>{row['pesimis']:.2f}</div>", unsafe_allow_html=True)
-                c[3].markdown(f"<div class='row-text center'>{row['optimis']:.2f}</div>", unsafe_allow_html=True)
-                c[4].markdown(f"<div class='row-text center' style='color:{row['color']}; font-weight:500;'><span class='material-symbols-rounded' style='font-size:16px; margin-right:4px;'>{row['icon']}</span> {row['status']}</div>", unsafe_allow_html=True)
-                
-                # Kolom aksi expand khusus mobile
-                with c[5]:
-                    st.markdown('<span class="btn-expand-marker"></span>', unsafe_allow_html=True)
-                    icon_arah = ":material/keyboard_arrow_up:" if is_expanded else ":material/keyboard_arrow_down:"
-                    if st.button("", icon=icon_arah, key=f"exp_arima_{row['tahun']}"):
-                        st.session_state.expanded_row_arima = None if is_expanded else str(row['tahun'])
-                        st.rerun()
+                for idx, row in enumerate(tabel_paged):
+                    is_expanded = (st.session_state.expanded_row_arima == str(row['tahun']))
+                    c = st.columns(hc_ratios)
+                    kelas_akhir = "baris-terakhir" if idx == len(tabel_paged)-1 else ""
+                    kelas_expanded = "row-expanded" if is_expanded else ""
+                    
+                    val_pesimis = f"{row['pesimis']:.2f}" if isinstance(row['pesimis'], (int, float)) else str(row['pesimis'])
+                    val_optimis = f"{row['optimis']:.2f}" if isinstance(row['optimis'], (int, float)) else str(row['optimis'])
+                    
+                    if row['keterangan'] == "Data Aktual":
+                        ket_html = "<span style='background-color:#eff6ff; color:#1d4ed8; padding:4px 10px; border-radius:12px; font-size:11px; font-weight:600;'>Data Aktual</span>"
+                    else:
+                        ket_html = "<span style='background-color:#fef2f2; color:#b91c1c; padding:4px 10px; border-radius:12px; font-size:11px; font-weight:600;'>Proyeksi ARIMA</span>"
 
-                # Panel Expand Mobile
-                if is_expanded:
-                    with st.container():
-                        st.markdown('<span class="mobile-action-marker"></span>', unsafe_allow_html=True)
-                        st.markdown(f'''
-                        <div style="padding: 12px 16px 20px 16px; font-size: 13px; color: #475569;">
-                            <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Tahun:</span> <strong>{row['tahun']}</strong></div>
-                            <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Proyeksi Produktivitas:</span> <strong>{row['proyeksi']:.2f} Ton/Ha</strong></div>
-                            <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Estimasi Pesimis:</span> <strong>{row['pesimis']:.2f} Ton/Ha</strong></div>
-                            <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Estimasi Optimis:</span> <strong>{row['optimis']:.2f} Ton/Ha</strong></div>
-                            <div style="display:flex; justify-content:space-between;"><span>Tren Pertumbuhan:</span> <strong style="color:{row['color']};"><span class="material-symbols-rounded" style="font-size:16px; vertical-align:middle; margin-right:4px;">{row['icon']}</span>{row['status']}</strong></div>
-                        </div>
-                        ''', unsafe_allow_html=True)
-        
-        # Pagination Control (Kini berada di luar wadah tabel)
-        col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
-        
-        with col_info:
-            if total_data_tampil > 0:
-                st.markdown(f'<div class="footer-info-text">Menampilkan {start_idx + 1} - {end_idx} dari {total_data_tampil} tahun</div>', unsafe_allow_html=True)
-        
-        with col_pag:
-            if total_pages > 1:
-                st.markdown('<span class="pagination-marker"></span>', unsafe_allow_html=True)
-                p_cols = st.columns(3)
-                
-                with p_cols[0]: 
-                    if st.button("❮", key="prev_arima", disabled=(st.session_state.page_arima == 1)):
-                        st.session_state.page_arima -= 1
-                        st.rerun()
-                with p_cols[1]: 
-                    st.button(str(st.session_state.page_arima), type="primary", key=f"pg_arima_{st.session_state.page_arima}")
-                with p_cols[2]: 
-                    if st.button("❯", key="next_arima", disabled=(st.session_state.page_arima == total_pages)):
-                        st.session_state.page_arima += 1
-                        st.rerun()
+                    if row['status'] == "-":
+                        tren_html = "<div class='row-text center' style='color:#64748b; font-weight:500;'>-</div>"
+                    else:
+                        tren_html = f"<div class='row-text center' style='color:{row['color']}; font-weight:500;'><span class='material-symbols-rounded' style='font-size:16px; margin-right:4px;'>{row['icon']}</span> {row['status']}</div>"
+                    
+                    c[0].markdown(f"<div class='row-text center table-row-marker {kelas_akhir} {kelas_expanded}' style='font-weight: 500;'>{row['tahun']}</div>", unsafe_allow_html=True)                
+                    c[1].markdown(f"<div class='row-text center'>{row['produktivitas']:.2f}</div>", unsafe_allow_html=True)
+                    c[2].markdown(f"<div class='row-text center'>{val_pesimis}</div>", unsafe_allow_html=True)
+                    c[3].markdown(f"<div class='row-text center'>{val_optimis}</div>", unsafe_allow_html=True)
+                    c[4].markdown(tren_html, unsafe_allow_html=True)
+                    c[5].markdown(f"<div class='row-text center'>{ket_html}</div>", unsafe_allow_html=True)
+                    
+                    with c[6]:
+                        st.markdown('<span class="btn-expand-marker"></span>', unsafe_allow_html=True)
+                        icon_arah = ":material/keyboard_arrow_up:" if is_expanded else ":material/keyboard_arrow_down:"
+                        if st.button("", icon=icon_arah, key=f"exp_arima_{row['tahun']}"):
+                            st.session_state.expanded_row_arima = None if is_expanded else str(row['tahun'])
+                            st.rerun()
+
+                    if is_expanded:
+                        with st.container():
+                            st.markdown('<span class="mobile-action-marker"></span>', unsafe_allow_html=True)
+                            st.markdown(f'''
+                            <div style="padding: 12px 16px 20px 16px; font-size: 13px; color: #475569;">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Tahun:</span> <strong>{row['tahun']}</strong></div>
+                                <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Produktivitas:</span> <strong>{row['produktivitas']:.2f} Ton/Ha</strong></div>
+                                <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Estimasi Pesimis:</span> <strong>{val_pesimis} {'' if val_pesimis=='-' else 'Ton/Ha'}</strong></div>
+                                <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Estimasi Optimis:</span> <strong>{val_optimis} {'' if val_optimis=='-' else 'Ton/Ha'}</strong></div>
+                                <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Tren Pertumbuhan:</span> <strong style="color:{row['color']};">{'' if row['status']=='-' else f'<span class="material-symbols-rounded" style="font-size:16px; vertical-align:middle; margin-right:4px;">{row["icon"]}</span>'}{row['status']}</strong></div>
+                                <div style="display:flex; justify-content:space-between;"><span>Keterangan:</span> <strong>{row['keterangan']}</strong></div>
+                            </div>
+                            ''', unsafe_allow_html=True)
+            
+            col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
+            
+            with col_info:
+                if total_data_tampil > 0:
+                    st.markdown(f'<div class="footer-info-text">Menampilkan {start_idx + 1} - {end_idx} dari {total_data_tampil} tahun</div>', unsafe_allow_html=True)
+            
+            with col_pag:
+                if total_pages > 1:
+                    st.markdown('<span class="pagination-marker"></span>', unsafe_allow_html=True)
+                    
+                    max_visible = 3
+                    if total_pages <= max_visible:
+                        start_page = 1
+                        end_page = total_pages
+                    else:
+                        if st.session_state.page_arima <= 2:
+                            start_page = 1
+                            end_page = 3
+                        elif st.session_state.page_arima >= total_pages - 1:
+                            start_page = total_pages - 2
+                            end_page = total_pages
+                        else:
+                            start_page = st.session_state.page_arima - 1
+                            end_page = st.session_state.page_arima + 1
+                    
+                    visible_pages = list(range(start_page, end_page + 1))
+                    total_columns = len(visible_pages) + 2
+                    p_cols = st.columns(total_columns)
+                    
+                    with p_cols[0]: 
+                        if st.button("❮", key="prev_arima", disabled=(st.session_state.page_arima == 1)):
+                            st.session_state.page_arima -= 1
+                            st.rerun()
+                    
+                    for idx, i in enumerate(visible_pages):
+                        with p_cols[idx + 1]:
+                            is_active = (i == st.session_state.page_arima)
+                            btn_type = "primary" if is_active else "secondary"
+                            if st.button(str(i), key=f"pg_arima_{i}", type=btn_type):
+                                st.session_state.page_arima = i
+                                st.rerun()
+                    
+                    with p_cols[-1]: 
+                        if st.button("❯", key="next_arima", disabled=(st.session_state.page_arima == total_pages)):
+                            st.session_state.page_arima += 1
+                            st.rerun()
 
 else:
     # ==========================================

@@ -683,10 +683,10 @@ div[data-testid="stHorizontalBlock"]:has(.metric-card) {
     div[data-testid="stColumn"]:has(.btn-save-marker) button > div, div[data-testid="stColumn"]:has(.btn-export-marker) button > div, div[data-testid="stColumn"]:has(.btn-save-marker) button span, div[data-testid="stColumn"]:has(.btn-export-marker) button span { gap: 0 !important; margin: 0 !important; justify-content: center !important; }
 }
 
-/* DESKTOP (Sembunyikan Panah Expand Mobile) */
+/* DESKTOP (Sembunyikan Panah Expand Mobile kolom ke-7) */
 @media screen and (min-width: 769px) {
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(6),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(6),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(7),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(7),
     div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) {
         display: none !important;
     }
@@ -715,7 +715,7 @@ div[data-testid="stHorizontalBlock"]:has(.metric-card) {
         flex: 0 0 100% !important; 
     }
 
-    /* TABEL HASIL PERAMALAN (Mode Mobile 6 Kolom) */
+    /* TABEL HASIL PERAMALAN (Mode Mobile 7 Kolom) */
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker),
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) { flex-wrap: nowrap !important; flex-direction: row !important; }
     
@@ -729,20 +729,23 @@ div[data-testid="stHorizontalBlock"]:has(.metric-card) {
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(1),
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(1) { width: 25% !important; flex: 0 0 25% !important; }
 
-    /* Proyeksi */
+    /* Produktivitas */
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2),
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) { width: 65% !important; flex: 0 0 65% !important; border-right: none !important; }
 
-    /* Sembunyikan Pesimis, Optimis, dan Tren di mode ringkas */
+    /* Sembunyikan Pesimis, Optimis, Tren, Keterangan di mode ringkas */
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3),
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4),
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4),
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5) { display: none !important; } 
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(6),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(6) { display: none !important; } 
 
-    /* Tombol Expand */
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(6) { width: 10% !important; flex: 0 0 10% !important; padding: 0 !important; display: flex !important; }
+    /* Tombol Expand (Kolom ke-7) */
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(7) { width: 10% !important; flex: 0 0 10% !important; padding: 0 !important; display: flex !important; }
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(7) { display: none !important; }
 
     div[data-testid="stColumn"]:has(.btn-expand-marker) button { background-color: transparent !important; border: none !important; box-shadow: none !important; height: 40px !important; width: 100% !important; padding: 0 !important; }
     div[data-testid="stColumn"]:has(.btn-expand-marker) button span { color: #1e293b !important; font-size: 22px !important; }
