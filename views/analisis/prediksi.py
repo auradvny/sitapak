@@ -904,7 +904,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                 hc[6].markdown("<div class='header-text center'></div>", unsafe_allow_html=True)
                 
                 # Setup Pagination
-                pageSize = 4 
+                pageSize = 2 
                 total_data_tampil = len(tabel_data)
                 
                 if total_data_tampil > 0:
