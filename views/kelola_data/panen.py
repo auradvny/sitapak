@@ -238,8 +238,7 @@ def modal_hapus(id_panen):
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
 
-@st.dialog("Pilih Format Export")
-def modal_export(df_export_data, page_title_val):
+def generate_excel_panen(df_export_data, page_title_val):
     def bersihkan_null(val):
         if pd.isna(val) or val is None or str(val).strip().lower() == 'nan' or str(val).strip() == "":
             return "-"
@@ -247,17 +246,15 @@ def modal_export(df_export_data, page_title_val):
         
     for col in df_export_data.columns:
         df_export_data[col] = df_export_data[col].apply(bersihkan_null)
-    # --------------------------------------------------------
 
     waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
-    st.write("Pilih format file untuk mengunduh data:")
-    c1, c2 = st.columns(2)
-    
     excel_buffer = io.BytesIO()
+    
     with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
         df_export_data.to_excel(writer, index_label="No", startrow=3, sheet_name='Data')
         workbook = writer.book
         worksheet = writer.sheets['Data']
+        
         title_format = workbook.add_format({'bold': True, 'font_size': 14})
         date_format = workbook.add_format({'italic': True, 'font_size': 11, 'color': '#64748b'})
         header_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#f8fafc', 'align': 'center'})
@@ -265,16 +262,31 @@ def modal_export(df_export_data, page_title_val):
         
         worksheet.write('A1', f'DATA {page_title_val.upper()}', title_format)
         worksheet.write('A2', f'Tanggal Tarikan: {waktu_sekarang}', date_format)
+        
         for col_num, value in enumerate(df_export_data.columns.insert(0, 'No')):
             worksheet.write(3, col_num, value, header_format)
+            
         for row_num in range(len(df_export_data)):
             worksheet.write(row_num + 4, 0, df_export_data.index[row_num], cell_format)
             for c in range(len(df_export_data.columns)):
                 worksheet.write(row_num + 4, c + 1, str(df_export_data.iloc[row_num, c]), cell_format)
                 
-    with c1:
-        st.download_button("Unduh Excel", data=excel_buffer, file_name="Data_Panen.xlsx", use_container_width=True, icon=":material/table_view:")
+    return excel_buffer.getvalue()
+
+def generate_pdf_panen(df_export_data, page_title_val):
+    if FPDF is None:
+        return None
+
+    def bersihkan_null(val):
+        if pd.isna(val) or val is None or str(val).strip().lower() == 'nan' or str(val).strip() == "":
+            return "-"
+        return val
         
+    for col in df_export_data.columns:
+        df_export_data[col] = df_export_data[col].apply(bersihkan_null)
+
+    waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
+    
     class PDF(FPDF):
         def header(self):
             self.set_font('Arial', 'B', 14)
@@ -308,9 +320,7 @@ def modal_export(df_export_data, page_title_val):
         
     pdf_out = pdf.output(dest='S')
     pdf_bytes = pdf_out.encode('latin-1') if isinstance(pdf_out, str) else bytes(pdf_out)
-    
-    with c2:
-        st.download_button("Unduh PDF", data=pdf_bytes, file_name="Data_Panen.pdf", mime="application/pdf", use_container_width=True, icon=":material/picture_as_pdf:")
+    return pdf_bytes
 
 # ==========================================
 # CSS
@@ -594,15 +604,39 @@ with st.container():
     with c_exp:
         st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
         if not df_filtered_year.empty:
-            if st.button("Export", use_container_width=True, icon=":material/download:"):
-                df_export = df_filtered_year[['nama_kecamatan', 'nama_komoditas', 'label_tahun', 'luas_panen', 'jumlah_produksi']].copy()
+            with st.popover("Export", icon=":material/download:", use_container_width=True):
+                st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
                 
+                # Menyiapkan DataFrame Export
+                df_export = df_filtered_year[['nama_kecamatan', 'nama_komoditas', 'label_tahun', 'luas_panen', 'jumlah_produksi']].copy()
                 df_export['nama_kecamatan'] = df_export['nama_kecamatan'].astype(str).str.title()
                 df_export['nama_komoditas'] = df_export['nama_komoditas'].astype(str).str.title()
                 
                 df_export.columns = ['Kecamatan', 'Komoditas', 'Tahun', 'Luas Panen (Ha)', 'Produksi (Ton)']
                 df_export.index = range(1, len(df_export) + 1)
-                modal_export(df_export, page_title)
+                
+                # 1. EXCEL EXPORT
+                excel_data = generate_excel_panen(df_export, page_title)
+                st.download_button(
+                    label="📄 Excel (.xlsx)", 
+                    data=excel_data, 
+                    file_name="Data_Panen.xlsx", 
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    use_container_width=True
+                )
+                
+                # 2. PDF EXPORT
+                pdf_data = generate_pdf_panen(df_export, page_title)
+                if pdf_data:
+                    st.download_button(
+                        label="📄 PDF (.pdf)", 
+                        data=pdf_data, 
+                        file_name="Data_Panen.pdf", 
+                        mime="application/pdf",
+                        use_container_width=True
+                    )
+                else:
+                    st.caption("PDF gagal dimuat (Library Fुलिस belum diinstal).")
         else:
             st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
 

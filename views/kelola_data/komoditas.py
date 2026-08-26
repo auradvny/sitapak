@@ -149,15 +149,10 @@ def modal_hapus(id_kom, nama_kom):
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
 
-@st.dialog("Pilih Format Export")
-def modal_export(df_export_data, page_title_val):
+def generate_excel_komoditas(df_export_data, page_title_val):
     waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
-    st.write("Pilih format file untuk mengunduh data:")
-    
-    c1, c2 = st.columns(2)
-    
-    # EXCEL
     excel_buffer = io.BytesIO()
+    
     with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
         df_export_data.to_excel(writer, index_label="No", startrow=3, sheet_name='Data')
         workbook = writer.book
@@ -188,10 +183,14 @@ def modal_export(df_export_data, page_title_val):
         worksheet.set_column('B:B', 30)
         worksheet.set_column('C:C', 50)
         
-    with c1:
-        st.download_button("Unduh Excel", data=excel_buffer, file_name="Data_Komoditas.xlsx", use_container_width=True, icon=":material/table_view:")
+    return excel_buffer.getvalue()
+
+def generate_pdf_komoditas(df_export_data, page_title_val):
+    if FPDF is None:
+        return None
         
-    # PDF
+    waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
+    
     class PDF(FPDF):
         def header(self):
             self.set_font('Arial', 'B', 14)
@@ -277,9 +276,7 @@ def modal_export(df_export_data, page_title_val):
         
     pdf_out = pdf.output(dest='S')
     pdf_bytes = pdf_out.encode('latin-1') if isinstance(pdf_out, str) else bytes(pdf_out)
-    
-    with c2:
-        st.download_button("Unduh PDF", data=pdf_bytes, file_name="Data_Komoditas.pdf", mime="application/pdf", use_container_width=True, icon=":material/picture_as_pdf:")
+    return pdf_bytes
 
 # ==========================================
 # CSS
@@ -423,12 +420,35 @@ with st.container():
     with c_exp:
         st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
         if not df_filtered.empty:
-            if st.button("Export", use_container_width=True, icon=":material/download:"):
+            with st.popover("Export", icon=":material/download:", use_container_width=True):
+                st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
+                
                 df_export = df_filtered[['nama', 'deskripsi']].copy()
                 df_export.columns = ['Nama Komoditas', 'Deskripsi']
                 df_export.index = range(1, len(df_export) + 1)
                 
-                modal_export(df_export, page_title)
+                # 1. EXCEL EXPORT
+                excel_data = generate_excel_komoditas(df_export, page_title)
+                st.download_button(
+                    label="📄 Excel (.xlsx)", 
+                    data=excel_data, 
+                    file_name="Data_Komoditas.xlsx", 
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    use_container_width=True
+                )
+                
+                # 2. PDF EXPORT
+                pdf_data = generate_pdf_komoditas(df_export, page_title)
+                if pdf_data:
+                    st.download_button(
+                        label="📄 PDF (.pdf)", 
+                        data=pdf_data, 
+                        file_name="Data_Komoditas.pdf", 
+                        mime="application/pdf",
+                        use_container_width=True
+                    )
+                else:
+                    st.caption("PDF gagal dimuat (Library FPDF belum diinstal).")
         else:
             st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
 
