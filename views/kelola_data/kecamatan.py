@@ -561,7 +561,18 @@ with st.container():
                 # --- PANEL EXPANDED KHUSUS MOBILE ---
                 if is_expanded:
                     with st.container():
-                        st.markdown('<span class="mobile-action-marker" style="display:none;"></span>', unsafe_allow_html=True)
+                        kelas_panel = " panel-terakhir" if iterasi == (jumlah_baris - 1) else ""
+                        st.markdown(f'<span class="mobile-action-marker{kelas_panel}" style="display:none;"></span>', unsafe_allow_html=True)
+                        
+                        st.markdown(f"""
+                        <div class="mobile-expanded-panel">
+                            <div class="me-row">
+                                <span class="me-label">Ketinggian (mdpl):</span>
+                                <span class="me-value">{format_ketinggian_ui(row['ketinggian_mdpl'])}</span>
+                            </div>
+                        </div>
+                        """, unsafe_allow_html=True)
+
                         m1, m2 = st.columns(2)
                         with m1:
                             st.markdown('<span class="btn-edit-marker-mobile" style="display:none;"></span>', unsafe_allow_html=True)

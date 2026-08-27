@@ -723,7 +723,7 @@ with st.container():
                 is_expanded = (st.session_state.expanded_row_panen == row['id'])
                 c = st.columns(hc_ratios)
                 
-                kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) else ""
+                kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) and not is_expanded else ""
                 kelas_expanded = "row-expanded" if is_expanded else ""
                 
                 status_val = str(row['status_data']).lower()
@@ -762,7 +762,8 @@ with st.container():
                 # --- PANEL EXPANDED KHUSUS MOBILE ---
                 if is_expanded:
                     with st.container():
-                        st.markdown('<span class="mobile-action-marker"></span>', unsafe_allow_html=True)
+                        marker_class = "mobile-action-marker expanded-terakhir" if iterasi == (jumlah_baris - 1) else "mobile-action-marker"
+                        st.markdown(f'<span class="{marker_class}"></span>', unsafe_allow_html=True)
                         
                         luas_val = format_angka(row['luas_panen'])
                         luas_label = f"{luas_val} Ha" if "Belum diisi" not in luas_val else luas_val
@@ -771,7 +772,8 @@ with st.container():
                         prod_label = f"{prod_val} Ton" if "Belum diisi" not in prod_val else prod_val
                         
                         st.markdown(f"""
-                        <div style="padding: 0 16px 12px 16px; font-size: 13px; color: #475569; border-bottom: 1px solid #e2e8f0; margin-bottom: 8px;">
+                        <div style="padding: 0 0 12px 0; font-size: 13px; color: #475569; border-bottom: 1px solid #e2e8f0; margin-bottom: 12px;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Komoditas:</span> <strong>{str(row['nama_komoditas']).title()}</strong></div>
                             <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Tahun:</span> <strong>{row['label_tahun']}</strong></div>
                             <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Luas Panen:</span> <strong>{luas_label}</strong></div>
                             <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Produksi:</span> <strong>{prod_label}</strong></div>

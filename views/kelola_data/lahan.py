@@ -581,7 +581,7 @@ with st.container():
                 is_expanded = (st.session_state.expanded_row_lahan == row['id'])
                 c = st.columns(hc_ratios)
                 
-                kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) else ""
+                kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) and not is_expanded else ""
                 kelas_expanded = "row-expanded" if is_expanded else ""
                 
                 status_val = str(row['status_data']).lower()
@@ -619,7 +619,8 @@ with st.container():
                 # --- PANEL EXPANDED KHUSUS MOBILE ---
                 if is_expanded:
                     with st.container():
-                        st.markdown('<span class="mobile-action-marker"></span>', unsafe_allow_html=True)
+                        marker_class = "mobile-action-marker expanded-terakhir" if iterasi == (jumlah_baris - 1) else "mobile-action-marker"
+                        st.markdown(f'<span class="{marker_class}"></span>', unsafe_allow_html=True)
                         
                         st.markdown(f"""
                         <div class="mobile-expanded-panel">

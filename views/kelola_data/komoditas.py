@@ -504,7 +504,7 @@ with st.container():
                 
                 c1, c2, c3, c4 = st.columns([0.35, 1.5, 2.9, 1.45])
                 
-                kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) else ""
+                kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) and not is_expanded else ""
                 kelas_expanded = "row-expanded" if is_expanded else ""
                 
                 desc_val = format_deskripsi_ui(row['deskripsi'])
@@ -533,7 +533,18 @@ with st.container():
                 # --- PANEL EXPANDED KHUSUS MOBILE ---
                 if is_expanded:
                     with st.container():
-                        st.markdown('<span class="mobile-action-marker"></span>', unsafe_allow_html=True)
+                        marker_class = "mobile-action-marker expanded-terakhir" if iterasi == (jumlah_baris - 1) else "mobile-action-marker"
+                        st.markdown(f'<span class="{marker_class}"></span>', unsafe_allow_html=True)
+                        
+                        st.markdown(f"""
+                        <div style="padding: 0 0 12px 0; font-size: 13px; color: #475569; border-bottom: 1px solid #e2e8f0; margin-bottom: 12px;">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:4px;">
+                                <span style="flex-shrink: 0; margin-right: 12px;">Deskripsi:</span> 
+                                <strong style="text-align: right; word-break: break-word;">{desc_val}</strong>
+                            </div>
+                        </div>
+                        """, unsafe_allow_html=True)
+
                         m1, m2 = st.columns(2)
                         with m1:
                             st.markdown('<span class="btn-edit-marker-mobile"></span>', unsafe_allow_html=True)
