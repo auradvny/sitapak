@@ -6,13 +6,10 @@ import pandas as pd
 from components.styles import load_admin_beranda_css
 
 # ==========================================
-# 1. LOAD CSS KHUSUS HALAMAN INI SAJA
+# CSS
 # ==========================================
 load_admin_beranda_css()
 
-# ==========================================
-# FUNGSI BANTUAN UNTUK GAMBAR
-# ==========================================
 def get_image_base64(image_path):
     try:
         with open(image_path, "rb") as img_file:
@@ -21,12 +18,11 @@ def get_image_base64(image_path):
         return ""
 
 # ==========================================
-# 2. BREADCRUMB & WELCOME BANNER (DINAMIS DARI DB)
+# BREADCRUMB & WELCOME BANNER
 # ==========================================
 import os
 from sqlalchemy import text
 
-# --- 1. Dapatkan Path URL untuk Breadcrumb ---
 current_filepath = os.path.abspath(__file__)
 
 if "views" in current_filepath:
@@ -69,31 +65,25 @@ try:
 except Exception as e:
     pass 
 
-# --- 2. Tentukan Icon (Dari DB atau Default SVG) ---
 if page_icon and str(page_icon).strip() != "":
     icon_clean = str(page_icon).replace(":material/", "").replace(":", "").strip()
     logo_html = f'<span class="material-symbols-rounded banner-icon">{icon_clean}</span>'
 else:
     logo_html = '<svg xmlns="http://www.w3.org/2000/svg" class="welcome-img" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8"/><path d="M12 12c-2 0-3-1-3-3"/><path d="M12 16c-2.5 0-4-1.5-4-3"/></svg>'
 
-# --- 3. Ambil Nama Admin dari Session State ---
 nama_lengkap = st.session_state.get('user_nama', "Admin Utama")
 name_parts = nama_lengkap.split()
 display_name = " ".join(name_parts[:2]).title() if name_parts else "Admin Utama"
 
-# --- 4. Render HTML ---
 st.markdown(f"""
-<!-- Memuat Font Material Symbols dari Google untuk Icon Database -->
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet" />
 
-<!-- Render Breadcrumb -->
 <div class="breadcrumb-container">
     <span class="bc-menu">{menu_category.title()}</span>
     <span class="bc-separator"><i class="fa-solid fa-chevron-right"></i></span>
     <span class="bc-submenu">{page_title}</span>
 </div>
 
-<!-- Render Welcome Banner (Teks Tetap Dipertahankan) -->
 <div class="welcome-banner">
     <div class="welcome-logo-container">
         {logo_html}
@@ -119,7 +109,6 @@ if not df_periode.empty:
     tahun_aktif = df_periode.iloc[0]['tahun']
     status_data_raw = str(df_periode.iloc[0]['status_data']).upper()
     
-    # --- TRANSLASI BAHASA INDONESIA & PENYESUAIAN WARNA ---
     if status_data_raw == 'PUBLISHED':
         status_display = "PUBLIK"
         badge_class = "badge-publik"
@@ -482,57 +471,95 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 # ==========================================
-# 7. BOTTOM SECTIONS
+# BOTTOM SECTIONS
 # ==========================================
+
+# --- AMBIL DATA SIMULASI ZONASI TERBARU (YANG DISETUJUI) ---
+query_zonasi = """
+    SELECT jumlah_k, updated_at 
+    FROM tb_simulasi_zonasi 
+    WHERE status_persetujuan = 'Disetujui' AND is_banned = 0 
+    ORDER BY updated_at DESC 
+    LIMIT 1
+"""
+df_zonasi = conn.query(query_zonasi, ttl=0)
+
+if not df_zonasi.empty:
+    jumlah_k = df_zonasi.iloc[0]['jumlah_k']
+    tgl_update = df_zonasi.iloc[0]['updated_at']
+    
+    try:
+        bulan_indo = {1: 'Januari', 2: 'Februari', 3: 'Maret', 4: 'April', 5: 'Mei', 6: 'Juni', 
+                      7: 'Juli', 8: 'Agustus', 9: 'September', 10: 'Oktober', 11: 'November', 12: 'Desember'}
+        tgl_update_str = f"{tgl_update.day} {bulan_indo[tgl_update.month]} {tgl_update.year}, {tgl_update.strftime('%H:%M')} WIB"
+    except:
+        tgl_update_str = str(tgl_update)
+        
+    zonasi_title_html = '<span class="analysis-title">Zonasi K-Medoids</span>'
+    zonasi_desc_html = f'<div class="analysis-desc">{jumlah_k} Klaster Zona Potensi</div>'
+    zonasi_date_html = f'<div class="analysis-date">Diperbarui: {tgl_update_str}</div>'
+    
+    # Gunakan tombol "Lihat Hasil" yang sudah dibuat berdasarkan hak akses di atas
+    zonasi_btn_html = action_zonasi_html 
+else:
+    # Tampilan jika kosong / belum ada yang disetujui
+    zonasi_title_html = '<span class="analysis-title">Zonasi K-Medoids</span>'
+    zonasi_desc_html = '<div class="analysis-desc mt-1"><span class="text-muted"><strong>Belum Ada Data Simulasi</strong><br>Sistem belum menemukan riwayat analisis klasterisasi yang disetujui.</span></div>'
+    zonasi_date_html = ''
+    zonasi_btn_html = '<div class="analysis-action mt-2"><a href="/zonasi-simulasi" target="_self" class="btn-small-outline">Simulasi K-Medoids</a></div>'
+
+col_bottom1, col_bottom2 = st.columns([1.7, 1])
+
 col_bottom1, col_bottom2 = st.columns([1.7, 1])
 
 with col_bottom1:
-    # PERHATIKAN: {action_zonasi_html} dan {action_prediksi_html} 
-    # ditempel langsung di ujung div sebelumnya tanpa indentasi baru
     st.markdown(f"""
-    <div class="dashboard-card h-100">
-        <div class="card-title">Hasil Analisis Terakhir <span class="{badge_class} badge-title-margin">({tahun_aktif if tahun_aktif != 0 else "-"} - {status_display})</span></div>        <div class="analysis-grid mt-3">
-            <div class="analysis-card flex-1">
-                <div class="analysis-icon"><i class="fa-solid fa-circle-nodes"></i></div>
-                <div class="analysis-content flex-1">
-                    <div class="analysis-header flex-between">
-                        <span class="analysis-title">Zonasi K-Medoids</span>
-                    </div>
-                    <div class="analysis-desc">2 Klaster Zona Potensi</div>
-                    <div class="analysis-date">Diperbarui: 18 Juni 2025, 10:15 WIB</div>{action_zonasi_html}
-                </div>
-            </div>
-            <div class="analysis-card flex-1">
-                <div class="analysis-icon"><i class="fa-solid fa-chart-line"></i></div>
-                <div class="analysis-content flex-1">
-                    <div class="analysis-header flex-between">
-                        <span class="analysis-title">Prediksi ARIMA</span>
-                    </div>
-                    <div class="analysis-desc">Periode Prediksi: 2025 - 2027</div>
-                    <div class="analysis-date">Diperbarui: 18 Juni 2025, 11:20 WIB</div>{action_prediksi_html}
-                </div>
-            </div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+<div class="dashboard-card h-100">
+<div class="card-title">Hasil Analisis Terakhir</div>
+<div class="analysis-grid mt-3">
+<div class="analysis-card flex-1">
+<div class="analysis-icon"><i class="fa-solid fa-circle-nodes"></i></div>
+<div class="analysis-content flex-1">
+<div class="analysis-header flex-between">
+{zonasi_title_html}
+</div>
+{zonasi_desc_html}
+{zonasi_date_html}
+{zonasi_btn_html}
+</div>
+</div>
+<div class="analysis-card flex-1">
+<div class="analysis-icon"><i class="fa-solid fa-chart-line"></i></div>
+<div class="analysis-content flex-1">
+<div class="analysis-header flex-between">
+<span class="analysis-title">Prediksi ARIMA</span>
+</div>
+<div class="analysis-desc">Periode Prediksi: 2025 - 2027</div>
+<div class="analysis-date">Diperbarui: 18 Juni 2025, 11:20 WIB</div>
+{action_prediksi_html}
+</div>
+</div>
+</div>
+</div>
+""", unsafe_allow_html=True)
 
 with col_bottom2:
     st.markdown("""
-    <div class="dashboard-card tips-card h-100">
-        <div class="card-title">Tips & Peringatan</div>
-        <ul class="tips-list mt-3">
-            <li>
-                <div class="tips-icon text-green"><i class="fa-solid fa-circle-info"></i></div> 
-                <div class="tips-text">Pastikan semua data kecamatan terisi dengan lengkap sebelum publikasi.</div>
-            </li>
-            <li>
-                <div class="tips-icon text-orange"><i class="fa-solid fa-triangle-exclamation"></i></div> 
-                <div class="tips-text">Data dengan status "Draft" tidak akan ditampilkan di website publik.</div>
-            </li>
-            <li>
-                <div class="tips-icon text-green-dark"><i class="fa-solid fa-circle-check"></i></div> 
-                <div class="tips-text">Lakukan simulasi secara berkala untuk mendapatkan hasil analisis terbaru.</div>
-            </li>
-        </ul>
-    </div>
-    """, unsafe_allow_html=True)
+<div class="dashboard-card tips-card h-100">
+<div class="card-title">Tips & Peringatan</div>
+<ul class="tips-list mt-3">
+<li>
+<div class="tips-icon text-green"><i class="fa-solid fa-circle-info"></i></div> 
+<div class="tips-text">Pastikan semua data kecamatan terisi dengan lengkap sebelum publikasi.</div>
+</li>
+<li>
+<div class="tips-icon text-orange"><i class="fa-solid fa-triangle-exclamation"></i></div> 
+<div class="tips-text">Data dengan status "Draft" tidak akan ditampilkan di website publik.</div>
+</li>
+<li>
+<div class="tips-icon text-green-dark"><i class="fa-solid fa-circle-check"></i></div> 
+<div class="tips-text">Lakukan simulasi secara berkala untuk mendapatkan hasil analisis terbaru.</div>
+</li>
+</ul>
+</div>
+""", unsafe_allow_html=True)

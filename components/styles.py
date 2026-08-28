@@ -1,6 +1,7 @@
 # styles.py
 import streamlit as st
 
+# LANDING PAGE
 def load_navbar_css():
     try:
         with open("assets/navbar.css", encoding="utf-8") as f:
@@ -63,6 +64,7 @@ def load_user_sidebar_css():
     except FileNotFoundError:
         pass
 
+# USER:ADMIN
 def load_admin_beranda_css():
     try:
         with open("assets/admin_beranda.css", encoding="utf-8") as f:

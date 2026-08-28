@@ -482,7 +482,7 @@ with st.container():
         else:
             st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
 
-    # --- SETUP PAGINATION ---
+    # --- PAGINATION ---
     pageSize = 10  
     total_data_tampil = len(df_filtered)
     total_data_sebenarnya = len(df_kecamatan)
@@ -508,7 +508,7 @@ with st.container():
         nomor_urut = 1
 
     # ==========================================
-    # STRUKTUR TABEL (HEADER & ISI)
+    # STRUKTUR TABEL
     # ==========================================
     if "expanded_row" not in st.session_state:
         st.session_state.expanded_row = None
@@ -558,7 +558,7 @@ with st.container():
                             st.session_state.expanded_row = None if is_expanded else row['id']
                             st.rerun()
 
-                # --- PANEL EXPANDED KHUSUS MOBILE ---
+                # --- PANEL KHUSUS MOBILE ---
                 if is_expanded:
                     with st.container():
                         kelas_panel = " panel-terakhir" if iterasi == (jumlah_baris - 1) else ""
@@ -593,7 +593,7 @@ with st.container():
                 st.info('Belum ada data kecamatan aktif.')
             st.markdown("</div>", unsafe_allow_html=True)
             
-    # --- FOOTER & KONTROL PAGINATION ---
+    # --- FOOTER & PAGINATION ---
     col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
     
     with col_info:
@@ -610,15 +610,12 @@ with st.container():
                 start_page = 1
                 end_page = total_pages
             else:
-                # Jika halaman sedang di awal
                 if st.session_state.page_kecamatan <= 2:
                     start_page = 1
                     end_page = 3
-                # Jika halaman sedang di akhir
                 elif st.session_state.page_kecamatan >= total_pages - 1:
                     start_page = total_pages - 2
                     end_page = total_pages
-                # Jika halaman sedang di tengah-tengah
                 else:
                     start_page = st.session_state.page_kecamatan - 1
                     end_page = st.session_state.page_kecamatan + 1

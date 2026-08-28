@@ -33,6 +33,7 @@ def format_deskripsi_value(teks):
 # ==========================================
 # MODAL
 # ==========================================
+
 @st.dialog("Tambah Data Komoditas")
 def modal_tambah():
     nama_baru = st.text_input("Nama Komoditas")
@@ -368,7 +369,6 @@ try:
     query_table = "SELECT id, nama, deskripsi FROM tb_komoditas WHERE is_banned = 0"
     df_komoditas = conn.query(query_table, ttl=0)
     
-    # FORMATTING TEKS
     if not df_komoditas.empty:
         df_komoditas['nama'] = df_komoditas['nama'].str.title()
         
@@ -530,7 +530,7 @@ with st.container():
                             st.session_state.expanded_row = None if is_expanded else row['id']
                             st.rerun()
 
-                # --- PANEL EXPANDED KHUSUS MOBILE ---
+                # --- PANEL KHUSUS MOBILE ---
                 if is_expanded:
                     with st.container():
                         marker_class = "mobile-action-marker expanded-terakhir" if iterasi == (jumlah_baris - 1) else "mobile-action-marker"
@@ -565,7 +565,7 @@ with st.container():
                 st.info('Belum ada data komoditas aktif.')
             st.markdown("</div>", unsafe_allow_html=True)
             
-    # --- FOOTER & KONTROL PAGINATION ---
+    # --- FOOTER & PAGINATION ---
     col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
     
     with col_info:

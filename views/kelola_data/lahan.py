@@ -144,7 +144,6 @@ def modal_edit(id_lahan, kec_awal, tahun_awal, iri_awal, tdh_awal, bks_awal):
 
     idx_kec = df_kec.index[df_kec['id'] == kec_awal].tolist()[0] if kec_awal in df_kec['id'].values else 0
     
-    # Generate list tahun
     tahun_sekarang = datetime.now().year
     batas_atas = tahun_sekarang + 3
     list_tahun = list(range(batas_atas, 1989, -1))
@@ -178,7 +177,6 @@ def modal_edit(id_lahan, kec_awal, tahun_awal, iri_awal, tdh_awal, bks_awal):
     c1, c2 = st.columns(2)
     with c1:
         if st.button("Update Data", use_container_width=True, type="primary", icon=":material/update:"):
-            # Membersihkan spasi pada input
             iri_str_bersih = val_swh_iri_str.strip()
             tdh_str_bersih = val_swh_tdh_str.strip()
             bks_str_bersih = val_bks_tgl_str.strip()
@@ -468,7 +466,6 @@ with st.container():
             with st.popover("Export", icon=":material/download:", use_container_width=True):
                 st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
                 
-                # Menyiapkan DataFrame Export
                 df_export = df_lahan[['nama_kecamatan', 'label_tahun', 'sawah_irigasi', 'sawah_tadah_hujan', 'bksawah_tegalan_ladang']].copy()
                 df_export['nama_kecamatan'] = df_export['nama_kecamatan'].astype(str).str.title()
                 df_export.columns = ['Kecamatan', 'Tahun', 'Sawah Irigasi (Ha)', 'Sawah Tadah Hujan (Ha)', 'Tegalan / Ladang (Ha)']
@@ -616,7 +613,7 @@ with st.container():
                             st.session_state.expanded_row_lahan = None if is_expanded else row['id']
                             st.rerun()
 
-                # --- PANEL EXPANDED KHUSUS MOBILE ---
+                # --- PANEL KHUSUS MOBILE ---
                 if is_expanded:
                     with st.container():
                         marker_class = "mobile-action-marker expanded-terakhir" if iterasi == (jumlah_baris - 1) else "mobile-action-marker"
@@ -651,7 +648,7 @@ with st.container():
             st.info('Belum ada data lahan atau data tidak ditemukan.')
             st.markdown("</div>", unsafe_allow_html=True)
             
-    # --- FOOTER & KONTROL PAGINATION ---
+    # --- FOOTER & PAGINATION ---
     col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
     
     with col_info:

@@ -239,7 +239,9 @@ div[data-testid="stColumn"]:has(.btn-export-marker) button {
 div[data-testid="stColumn"]:has(.btn-export-marker) button p,
 div[data-testid="stColumn"]:has(.btn-export-marker) button span,
 div[data-testid="stColumn"]:has(.btn-export-marker) button div,
-div[data-testid="stColumn"]:has(.btn-export-marker) button i { color: #166534 !important; }
+div[data-testid="stColumn"]:has(.btn-export-marker) button i { 
+    color: #166534 !important;
+}
 
 div[data-testid="stColumn"]:has(.btn-export-marker) button:hover { 
     background-color: #f0fdf4 !important; border-color: #166534 !important; 
@@ -397,6 +399,7 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) {
     padding-bottom: 0 !important;
 }
+
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) > div[data-testid="stElementContainer"]:last-child {
     margin-bottom: 0 !important;
 }
@@ -658,7 +661,7 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
 
     div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-edit-marker-desktop) { gap: 8px !important; justify-content: center !important; flex-wrap: nowrap !important; }
 
-    /* Tema Warna Edit/Hapus */
+    /* Warna Edit/Hapus */
     div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button { color: #10b981 !important; border: 1px solid #a7f3d0 !important; background-color: #ecfdf5 !important; }
     div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button:hover { background-color: #d1fae5 !important; }
     div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button { color: #ef4444 !important; border: 1px solid #fecaca !important; background-color: #fef2f2 !important; }
@@ -684,7 +687,7 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(1),
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(1) { width: 12% !important; flex: 0 0 12% !important; }
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2),
-        div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) { 
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) { 
             width: 78% !important; 
             flex: 0 0 78% !important; 
             border-right: none !important;
@@ -716,18 +719,18 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
         padding: 16px !important; 
     }
 
-div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] { 
-    display: flex !important; 
-    flex-direction: row !important; 
-    flex-wrap: nowrap !important; 
-    justify-content: center !important; 
-    align-items: center !important; 
-    gap: 8px !important; 
-    background-color: transparent !important; 
-    border-top: none !important; 
-    margin-top: 0px !important; 
-    box-shadow: none !important; 
-}
+    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] { 
+        display: flex !important; 
+        flex-direction: row !important; 
+        flex-wrap: nowrap !important; 
+        justify-content: center !important; 
+        align-items: center !important; 
+        gap: 8px !important; 
+        background-color: transparent !important; 
+        border-top: none !important; 
+        margin-top: 0px !important; 
+        box-shadow: none !important; 
+    }
 
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3) { width: 40% !important; flex: 0 0 40% !important; border-right: none !important; }
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4) { width: 10% !important; flex: 0 0 10% !important; padding: 0 !important; }
@@ -741,25 +744,26 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
         border-bottom: none !important; 
     }
 
-div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) { 
-    display: block !important; 
-    background-color: #f8fafc !important; 
-    border-bottom: 1px solid #cbd5e1 !important; 
-    padding: 16px !important; 
-}
+    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) { 
+        display: block !important; 
+        background-color: #f8fafc !important; 
+        border-bottom: 1px solid #cbd5e1 !important; 
+        padding: 16px !important; 
+    }
 
-div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] { 
-    display: flex !important; 
-    flex-direction: row !important; 
-    flex-wrap: nowrap !important; 
-    justify-content: center !important; 
-    align-items: center !important; 
-    gap: 8px !important; 
-    background-color: transparent !important; 
-    border-top: none !important; 
-    margin-top: 0px !important; 
-    box-shadow: none !important; 
-}
+    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] { 
+        display: flex !important; 
+        flex-direction: row !important; 
+        flex-wrap: nowrap !important; 
+        justify-content: center !important; 
+        align-items: center !important; 
+        gap: 8px !important; 
+        background-color: transparent !important; 
+        border-top: none !important; 
+        margin-top: 0px !important; 
+        box-shadow: none !important; 
+    }
+    
     div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] div[data-testid="stColumn"] { width: auto !important; flex: 0 1 auto !important; min-width: 0 !important; padding: 0 !important; border: none !important; }
     div[data-testid="stVerticalBlock"]:has(.unified-card-marker) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) .stButton > button { height: 28px !important; min-height: 28px !important; max-height: 28px !important; padding: 0 12px !important; border-radius: 6px !important; box-shadow: none !important; width: auto !important; line-height: 1 !important; }
     div[data-testid="stVerticalBlock"]:has(.unified-card-marker) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) .stButton > button p { display: block !important; font-size: 13px !important; margin: 0 !important; padding: 0 !important; line-height: 1 !important; white-space: nowrap !important; }

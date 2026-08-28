@@ -504,15 +504,18 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
     border-bottom: 1px solid #e2e8f0;
     margin-bottom: 12px; 
 }
+
 .me-row { 
     display: flex; 
     justify-content: space-between; 
     align-items: center; 
     margin-bottom: 4px;
 }
+
 .me-label {
     color: #64748b;
 }
+
 .me-value {
     color: #0f172a;
     font-weight: 500;
@@ -520,7 +523,6 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
 }
 
 /* BUTTON */
-/* Sembunyikan marker pembantu aksi */
 div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop),
 div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop),
 div[data-testid="stElementContainer"]:has(.btn-expand-marker),
@@ -735,8 +737,7 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] { 
         padding: 12px 6px 8px 6px !important; 
     }
-
-    
+ 
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(1),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(1) { 
         width: 12% !important; 
@@ -775,7 +776,6 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
         flex: 0 0 10% !important; 
         padding: 0 !important;
     }
-
 
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-expand-marker) button { 
         background-color: transparent !important; 
@@ -859,23 +859,23 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-delete-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] > span:first-child {
         margin: 0 !important;
     }
-    
+
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-edit-marker-mobile) button { 
         color: #10b981 !important; 
         background-color: #ecfdf5 !important; 
         border: 1px solid #a7f3d0 !important; 
-    }
+    } 
     
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-edit-marker-mobile) button:active { 
         background-color: #d1fae5 !important; 
     }
-    
+
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-delete-marker-mobile) button { 
         color: #ef4444 !important; 
         background-color: #fef2f2 !important; 
         border: 1px solid #fecaca !important; 
     }
-    
+
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-delete-marker-mobile) button:active { 
         background-color: #fee2e2 !important; 
     }
@@ -911,7 +911,6 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
 /* ------------------------------------------
    TABLE SECTION
    ------------------------------------------ */  
-    /* Sembunyikan Panah dan Panel Mobile di Desktop */
     div[data-testid="stColumn"]:has(.btn-expand-marker),
     div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) {
         display: none !important;
@@ -964,7 +963,7 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
         flex-wrap: nowrap !important; 
     }
 
-    /* Tema Warna Edit (Hijau) */
+    /* Warna Edit (Hijau) */
     div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button {
         color: #10b981 !important; 
         border: 1px solid #a7f3d0 !important; 
@@ -975,7 +974,7 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
         background-color: #d1fae5 !important; 
     }
     
-    /* Tema Warna Hapus (Merah) */
+    /* Warna Hapus (Merah) */
     div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button {
         color: #ef4444 !important; 
         border: 1px solid #fecaca !important; 

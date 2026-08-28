@@ -464,7 +464,7 @@ with st.container():
         st.markdown('<div class="top-filter-info"></div>', unsafe_allow_html=True)
 
 # ==========================================
-# DATABASE FETCH & PROSES DATA
+# DATABASE
 # ==========================================
 df_panen = pd.DataFrame()
 try:
@@ -607,7 +607,6 @@ with st.container():
             with st.popover("Export", icon=":material/download:", use_container_width=True):
                 st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
                 
-                # Menyiapkan DataFrame Export
                 df_export = df_filtered_year[['nama_kecamatan', 'nama_komoditas', 'label_tahun', 'luas_panen', 'jumlah_produksi']].copy()
                 df_export['nama_kecamatan'] = df_export['nama_kecamatan'].astype(str).str.title()
                 df_export['nama_komoditas'] = df_export['nama_komoditas'].astype(str).str.title()
@@ -759,7 +758,7 @@ with st.container():
                             st.session_state.expanded_row_panen = None if is_expanded else row['id']
                             st.rerun()
 
-                # --- PANEL EXPANDED KHUSUS MOBILE ---
+                # --- PANEL KHUSUS MOBILE ---
                 if is_expanded:
                     with st.container():
                         marker_class = "mobile-action-marker expanded-terakhir" if iterasi == (jumlah_baris - 1) else "mobile-action-marker"
@@ -797,7 +796,7 @@ with st.container():
             st.info('Belum ada data panen atau data tidak ditemukan.')
             st.markdown("</div>", unsafe_allow_html=True)
             
-    # --- FOOTER & KONTROL PAGINATION ---
+    # --- FOOTER & PAGINATION ---
     col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
     
     with col_info:
