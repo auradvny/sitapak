@@ -20,7 +20,7 @@ except:
     pass
 
 # ==========================================
-# BREADCRUMB & WELCOME BANNER SECTION (Sama dengan panen.py)
+# BREADCRUMB & WELCOME BANNER SECTION
 # ==========================================
 current_filepath = os.path.abspath(__file__)
 if "views" in current_filepath:
@@ -31,9 +31,9 @@ else:
     url_db_slash = os.path.basename(__file__).replace('.py', '')
     url_db_dash = url_db_slash
 
-menu_category = "Analisis"
-page_title = "Riwayat Zonasi"
-page_icon = ":material/history:"
+menu_category = "Menu"
+page_title = "Sub Menu"
+page_icon = ""
 
 try:
     conn = st.connection("mysql", type="sql")
@@ -55,7 +55,7 @@ if page_icon and str(page_icon).strip() != "":
     icon_clean = str(page_icon).replace(":material/", "").replace(":", "").strip()
     logo_html = f'<span class="material-symbols-rounded banner-icon">{icon_clean}</span>'
 else:
-    logo_html = '<span class="material-symbols-rounded banner-icon">history</span>'
+    logo_html = '<svg xmlns="http://www.w3.org/2000/svg" class="welcome-img" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8"/><path d="M12 12c-2 0-3-1-3-3"/><path d="M12 16c-2.5 0-4-1.5-4-3"/></svg>'
 
 st.markdown(f"""
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet" />
@@ -67,8 +67,8 @@ st.markdown(f"""
 <div class="welcome-banner">
     <div class="welcome-logo-container">{logo_html}</div>
     <div class="welcome-text">
-        <div class="welcome-title">Riwayat Simulasi Zonasi</div>
-        <div class="welcome-subtitle">Daftar simulasi K-Medoids yang telah dijalankan beserta status persetujuannya.</div>
+        <div class="welcome-title">{page_title}</div>
+<div class="welcome-subtitle">Daftar simulasi K-Medoids yang telah dijalankan beserta status persetujuannya.</div>
     </div>
 </div>
 """, unsafe_allow_html=True)

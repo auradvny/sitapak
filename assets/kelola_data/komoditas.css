@@ -151,30 +151,30 @@ div[data-testid="stElementContainer"]:has(.spacer-marker) {
 /* ==========================================
    TABLE SECTION
    ========================================== */
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) {
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) {
     background-color: #ffffff; 
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     padding: 16px 24px 24px 24px; 
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    /* box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02); <- Dihapus untuk menghilangkan bayangan */
 }
 
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) > div {
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) > div {
     gap: 0.4rem;
 }
 
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="input"] {
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) div[data-baseweb="input"] {
     border-radius: 8px !important;
     border-color: #cbd5e1 !important;
     background-color: #ffffff !important;
 }
 
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="input"]:focus-within {
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) div[data-baseweb="input"]:focus-within {
     border-color: #10b981 !important;
     box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2) !important;
 }
 
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) input[type="text"] {
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) input[type="text"] {
     padding-left: 36px !important;
     background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%2394a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>') no-repeat 12px center !important;
     background-size: 16px !important;
@@ -183,8 +183,8 @@ div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-t
 /* ------------------------------------------
    TOOLBAR
    ------------------------------------------ */
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="input"],
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="select"] {
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) div[data-baseweb="input"],
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) div[data-baseweb="select"] {
     min-height: 42px !important;
     height: 42px !important;
 }
@@ -312,6 +312,7 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
     background-color: #ffffff !important; 
     margin-top: 0px !important; 
     margin-bottom: 0px !important;
+    padding: 0 !important;
     overflow: hidden !important; 
     gap: 0 !important; 
 }
@@ -322,13 +323,29 @@ div[data-testid="stHorizontalBlock"]:has(.table-header-marker) {
     align-items: stretch !important; 
 }
 
-div[data-testid="stLayoutWrapper"]:has(.table-header-marker) {
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) {
     background-color: #f4f5f7 !important; 
     border-bottom: 2px solid #cbd5e1 !important; 
 }
 
-div[data-testid="stLayoutWrapper"]:has(.table-row-marker) { border-bottom: 1px solid #cbd5e1 !important; }
-div[data-testid="stLayoutWrapper"]:has(.baris-terakhir) { border-bottom: none !important; }
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) { 
+    border-bottom: 1px solid #cbd5e1 !important; 
+}
+
+html body div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir) { 
+    border-bottom: 0px solid transparent !important; 
+}
+
+div[data-testid="stLayoutWrapper"]:has(.table-header-marker),
+div[data-testid="stLayoutWrapper"]:has(.table-row-marker) {
+    background-color: transparent !important;
+    border-bottom: none !important;
+}
+
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) > div[data-testid="stElementContainer"] {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+}
 
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
     background-color: transparent !important;
@@ -371,12 +388,6 @@ div[data-testid="stHorizontalBlock"]:has(.table-header-marker) .stMarkdown {
     text-align: center; 
     color: #64748b; 
 }
-
-.mobile-expanded-panel { padding: 0 0 12px 0; font-size: 13px; color: #475569; border-bottom: 1px solid #e2e8f0; margin-bottom: 12px; }
-.me-row { display: flex; justify-content: space-between; }
-.me-section-title { color: #0f172a; font-weight: 600; margin-bottom: 4px; }
-.mb-8 { margin-bottom: 8px; }
-.deskripsi-mobile { display: block; white-space: normal; line-height: 1.4; color: #334155; }
 
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker.expanded-terakhir),
 :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker.expanded-terakhir) {
@@ -581,27 +592,27 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
 
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stLayoutWrapper"]:has(.row-expanded) { 
     background-color: #ffffff !important; 
-    border-bottom: 1px solid #e2e8f0 !important; 
-}
+    border-bottom: none !important;
+    }
 
-:is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) { 
-    background-color: #f8fafc !important; 
-    border-bottom: 1px solid #cbd5e1 !important; 
-    padding: 16px !important; 
-}
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) { 
+        background-color: #f8fafc !important; 
+        border-bottom: 1px solid #cbd5e1 !important; 
+        padding: 16px !important; 
+    }
 
-:is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] { 
-    display: flex !important; 
-    flex-direction: row !important; 
-    flex-wrap: nowrap !important; 
-    justify-content: center !important; 
-    align-items: center !important; 
-    gap: 8px !important; 
-    background-color: transparent !important; 
-    border-top: none !important; 
-    margin-top: 0px !important; 
-    box-shadow: none !important; 
-}
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] { 
+        display: flex !important; 
+        flex-direction: row !important; 
+        flex-wrap: nowrap !important; 
+        justify-content: center !important; 
+        align-items: center !important; 
+        gap: 8px !important; 
+        background-color: transparent !important; 
+        border-top: none !important; 
+        margin-top: 0px !important; 
+        box-shadow: none !important; 
+    }
 
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] div[data-testid="stColumn"] { width: auto !important; flex: 0 1 auto !important; min-width: 0 !important; padding: 0 !important; border: none !important; }
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) button { height: 26px !important; min-height: 26px !important; padding: 0 10px !important; border-radius: 6px !important; box-shadow: none !important; width: auto !important; line-height: 1 !important; }
@@ -698,17 +709,12 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
         color: transparent !important; 
     }
 
-    div[data-testid="stLayoutWrapper"]:has(.row-expanded) { 
-    background-color: #ffffff !important; 
-    border-bottom: 1px solid #e2e8f0 !important; 
-}
-
-div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) { 
-    display: block !important; 
-    background-color: #f8fafc !important; 
-    border-bottom: 1px solid #cbd5e1 !important; 
-    padding: 16px !important; 
-}
+    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) { 
+        display: block !important; 
+        background-color: #f8fafc !important; 
+        border-bottom: 1px solid #cbd5e1 !important; 
+        padding: 16px !important; 
+    }
 
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] { 
     display: flex !important; 
@@ -731,8 +737,8 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
     div[data-testid="stColumn"]:has(.btn-expand-marker) button { background-color: transparent !important; border: none !important; box-shadow: none !important; height: 40px !important; width: 100% !important; padding: 0 !important; }
     div[data-testid="stColumn"]:has(.btn-expand-marker) button span { color: #1e293b !important; font-size: 22px !important; }
     div[data-testid="stLayoutWrapper"]:has(.row-expanded) { 
-        background-color: #f8fafc !important; 
-        border-bottom: 1px solid #e2e8f0 !important; 
+        background-color: #ffffff !important; 
+        border-bottom: none !important; 
     }
 
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) { 

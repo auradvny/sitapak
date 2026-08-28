@@ -100,7 +100,7 @@ def load_lahan_css():
 
 def load_kmedoids_css():
     try:
-        with open("assets/analisis/zonasi.css", encoding="utf-8") as f:
+        with open("assets/analisis/zonasi-simulasi.css", encoding="utf-8") as f:
             st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
     except FileNotFoundError:
         pass
@@ -114,7 +114,7 @@ def load_zonasi_riwayat_css():
 
 def load_arima_css():
     try:
-        with open("assets/analisis/prediksi.css", encoding="utf-8") as f:
+        with open("assets/analisis/prediksi-simulasi.css", encoding="utf-8") as f:
             st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
     except FileNotFoundError:
         pass
