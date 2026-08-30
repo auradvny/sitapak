@@ -25,16 +25,14 @@
 .icon-komoditas { width: 22px; text-align: center; margin-right: 4px; }
 
 /* Shadow yang lebih lembut dan elegan */
-/* Shadow yang lebih lembut dan elegan */
 .dashboard-card {
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    padding: clamp(16px, 2.5vw, 24px); /* Ubah padding agar lebih dinamis di layar kecil */
+    padding: clamp(16px, 2.5vw, 24px); 
     margin-bottom: 20px;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
     
-    /* [BARU] Kunci ukuran agar tidak meluber */
     box-sizing: border-box !important;
     max-width: 100%;
     overflow: hidden; 
@@ -229,7 +227,6 @@
     letter-spacing: 0.5px;
 }
 
-/* Utility tambahan untuk tabel */
 .badge-title-margin {
     margin-left: 8px;
     vertical-align: middle;
@@ -244,7 +241,7 @@
 /* ==========================================
    BUTTON STYLES
    ========================================== */
-.btn-outline, .btn-solid {
+.btn-solid {
     padding: clamp(6px, 0.7vw, 8px) clamp(10px, 1vw, 16px);
     border-radius: 8px;
     font-weight: 600;
@@ -254,21 +251,6 @@
     align-items: center;
     gap: clamp(4px, 0.6vw, 8px);
     transition: all 0.2s;
-}
-
-.btn-outline {
-    border: 1px solid #10b981;
-    color: #10b981 !important;
-    background: transparent;
-}
-.btn-outline i { color: #10b981; }
-.btn-outline:hover {
-    background: #10b981;
-    color: #ffffff !important;
-}
-.btn-outline:hover i { color: #ffffff; }
-
-.btn-solid {
     background: #10b981;
     color: #ffffff !important;
     border: 1px solid #10b981;
@@ -315,8 +297,6 @@
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 15px;
-    
-    /* [BARU] */
     box-sizing: border-box !important;
     width: 100%;
     max-width: 100%;
@@ -331,19 +311,15 @@
     align-items: center;
     gap: clamp(8px, 1vw, 12px); 
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-    
-    /* [BARU] Izinkan kotak melipat ke dalam */
     box-sizing: border-box !important;
     min-width: 0 !important; 
     max-width: 100%;
 }
 
-/* [BARU] Tambahkan kode ini persis di bawah .stat-box-inner */
-/* [Ubah bagian ini] */
 .stat-box-inner > div:not(.stat-icon) {
     min-width: 0;
     flex: 1;
-    word-wrap: break-word; /* Paksa teks turun ke bawah jika tidak muat */
+    word-wrap: break-word; 
 }
 .stat-icon {
     width: 42px; height: 42px; min-width: 42px;
@@ -388,7 +364,6 @@
 .data-card .mt-auto { margin-top: auto; padding-top: 15px; }
 
 .card-title {
-    /* Fluid size: Memastikan tidak melebihi welcome-banner (24px) */
     font-size: clamp(16px, 1.8vw, 19px); 
     font-weight: 700;
     color: #0f172a;
@@ -452,7 +427,6 @@
 .custom-table {
     width: 100%;
     border-collapse: collapse;
-    /* Font size fluid agar responsive di semua layar */
     font-size: clamp(11.5px, 1.1vw, 13.5px); 
 }
 
@@ -466,7 +440,7 @@
 }
 
 .col-no {
-    width: 45px; /* Menjaga kolom nomor tetap kecil */
+    width: 45px;
 }
 
 .custom-table td {
@@ -477,20 +451,16 @@
 }
 
 .badge-table-green { background: #ecfdf5; color: #059669; padding: 4px 8px; border-radius: 6px; font-size: clamp(9.5px, 1vw, 11px); font-weight: 600;}
-
 .badge-table-yellow { background: #fffbeb; color: #d97706; padding: 4px 8px; border-radius: 6px; font-size: clamp(9.5px, 1vw, 11px); font-weight: 600;}
-
 .badge-table-red { background: #fef2f2; color: #dc2626; padding: 4px 8px; border-radius: 6px; font-size: clamp(9.5px, 1vw, 11px); font-weight: 600;}
 
 /* ==========================================
    BOTTOM SECTIONS (Analisis & Tips)
    ========================================== */
-
-/* --- Layout Card Analisis --- */
 .analysis-grid {
     display: flex;
     gap: 15px;
-    flex-wrap: wrap; /* Memastikan turun ke bawah di layar kecil */
+    flex-wrap: wrap; 
 }
 
 .analysis-card {
@@ -502,7 +472,6 @@
     border-radius: 10px;
     background-color: #ffffff;
     
-    /* [BARU] Izinkan card menyusut dan buang min-width: 240px */
     box-sizing: border-box !important;
     min-width: 0 !important; 
     max-width: 100%;
@@ -511,14 +480,13 @@
 
 .analysis-icon {
     font-size: clamp(24px, 2.5vw, 32px);
-    color: #166534; /* Hijau gelap profesional */
+    color: #166534; 
     margin-top: 2px;
 }
 
 .analysis-content {
     display: flex;
     flex-direction: column;
-    /* [BARU] Cegah teks panjang mendorong lebar card */
     min-width: 0; 
     flex: 1;
 }
@@ -552,7 +520,7 @@
     font-weight: 600;
     font-size: clamp(10.5px, 1vw, 12px);
     text-decoration: none !important;
-    display: inline-flex;  /* Ubah ke inline-flex agar sejajar dengan icon */
+    display: inline-flex;  
     align-items: center;
     gap: 6px;
     transition: all 0.2s;
@@ -562,7 +530,6 @@
     color: #10b981; 
 }
 
-/* Ubah efek hover menjadi hijau solid dengan font putih */
 .btn-small-outline:hover {
     background: #10b981;
     color: #ffffff !important;
@@ -573,53 +540,47 @@
     color: #ffffff;
 }
 
-/* --- Card Tips & Peringatan --- */
-/* --- Card Tips & Peringatan --- */
+/* --- Tips & Peringatan --- */
 .tips-card {
     background-color: #fefce8; 
     border: 1px solid #fef08a;
 }
 
 .tips-list {
-    list-style: none !important;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
     padding: 0 !important;
     margin: 0 !important;
-    margin-left: -4px !important; /* Geser sedikit ke kiri agar visual ikon sejajar lurus dengan judul */
 }
 
-.tips-list li {
+.tips-item {
     display: flex;
-    align-items: center; /* KUNCI: Membuat icon dan teks sejajar rata tengah vertikal */
-    gap: 14px;
-    margin-bottom: 10px;
-}
-
-.tips-list li:last-child {
-    margin-bottom: 0;
+    align-items: center; 
+    gap: 8px;
 }
 
 .tips-icon {
-    font-size: clamp(18px, 1.8vw, 22px); /* Responsif, membesar di layar besar */
+    font-size: clamp(18px, 1.8vw, 22px); 
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0; /* KUNCI: Mencegah icon gepeng saat teksnya panjang/turun baris */
+    flex-shrink: 0; 
 }
 
 .tips-text {
-    font-size: clamp(12px, 1.2vw, 14.5px); /* Font responsif seimbang */
+    font-size: clamp(12px, 1.2vw, 13.5px); 
     color: #334155;
     line-height: 1.5;
     font-weight: 500;
 }
 
-/* Warna khusus icon tips mengikuti contoh gambar */
 .text-green { color: #10b981; }
 .text-orange { color: #f59e0b; }
 .text-green-dark { color: #059669; }
 
 /* ========================================================
-   TOMBOL & STATUS BAR MENYESUAIKAN SAAT SIDEBAR TERBUKA (769px - 1190px)
+   RESPONSIVE DESIGN
    ======================================================== */
 @media screen and (min-width: 769px) and (max-width: 1190px) {
     [data-testid="stSidebar"][aria-expanded="true"] + div .status-bar,
@@ -638,14 +599,10 @@
     [data-testid="stSidebar"][aria-expanded="true"] ~ section .status-action,
     [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-action { width: 100%; margin-left: 0; margin-top: 10px; flex-direction: row; justify-content: space-between; gap: 12px; }
     
-    [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-action .btn-outline,
     [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-action .btn-solid,
-    [data-testid="stSidebar"][aria-expanded="true"] + div .status-action .btn-outline,
     [data-testid="stSidebar"][aria-expanded="true"] + div .status-action .btn-solid { flex: 1; justify-content: center; }
     
-    [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-action .btn-outline i,
     [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-action .btn-solid i,
-    [data-testid="stSidebar"][aria-expanded="true"] + div .status-action .btn-outline i,
     [data-testid="stSidebar"][aria-expanded="true"] + div .status-action .btn-solid i { display: inline-block !important; }
     
     [data-testid="stSidebar"][aria-expanded="true"] ~ * .stats-inner-grid,
@@ -664,27 +621,18 @@
         min-width: 100% !important; 
     }
 
-    /* --- [BARU] MENGECILKAN JARAK LIST TIPS SAAT SIDEBAR TERBUKA --- */
-    [data-testid="stSidebar"][aria-expanded="true"] ~ section .tips-list li,
-    [data-testid="stSidebar"][aria-expanded="true"] ~ * .tips-list li {
-        margin-bottom: 6px !important; /* Jarak lebih rapat saat sidebar terbuka */
-    }
-
-    [data-testid="stSidebar"][aria-expanded="true"] ~ section .tips-list li:last-child,
-    [data-testid="stSidebar"][aria-expanded="true"] ~ * .tips-list li:last-child {
-        margin-bottom: 0 !important;
+    [data-testid="stSidebar"][aria-expanded="true"] ~ section .tips-list,
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * .tips-list {
+        gap: 8px !important; 
     }
 }
 
-/* ========================================================
-   RESPONSIVE: LAPTOP KECIL / TABLET (769px - 1100px)
-   ======================================================== */
 @media screen and (max-width: 992px) {
     .status-bar { gap: 4px; }
     .status-divider { margin: 0 4px; }
     .status-item { gap: 2px; }
     
-    .btn-outline i, .btn-solid i { display: none; }
+    .btn-solid i { display: none; }
 
     .stat-box-inner {
         flex-direction: column;
@@ -693,6 +641,7 @@
         padding: 16px 10px;
         gap: 8px;
     }
+    
     .stat-box-inner > div > div:last-child { display: none; } 
     .stat-icon { margin: 0 auto; width: 36px; height: 36px; min-width: 36px; font-size: 14px; }
     .stat-num { font-size: clamp(18px, 3vw, 26px); margin-right: 0; }
@@ -700,26 +649,50 @@
     .data-tables-grid { grid-template-columns: 1fr; }
     
     .data-card .card-title {
-        /* Di tablet, title card lebih kecil (max 18px), tidak mengalahkan banner */
         font-size: clamp(15px, 2.5vw, 18px); 
     }
 
-    /* BOTTOM */
     .analysis-grid {
-        flex-direction: column; /* Ubah jadi vertikal jika layar tablet */
+        flex-direction: column; 
+    }
+
+    .dashboard-card .card-title {
+        font-size: 17px; 
+    }
+    
+    /* --- Hasil Analisis Terakhir --- */
+    .analysis-title {
+        font-size: 15px; 
+    }
+    .analysis-desc, .analysis-date {
+        font-size: 13px; 
+        line-height: 1.5;
+    }
+    .analysis-icon {
+        font-size: 28px; 
+    }
+    .btn-small-outline {
+        font-size: 12.5px;
+        padding: 6px 14px;
+    }
+
+    /* --- Tips & Peringatan --- */
+    .tips-text {
+        font-size: 12px;
+        line-height: 1.6;
+    }
+    .tips-icon {
+        font-size: 20px;
     }
 }
 
-/* ========================================================
-   RESPONSIVE: HP / TABLET KECIL (Di bawah 768px)
-   ======================================================== */
 @media screen and (max-width: 768px) {
     div[data-testid="stHorizontalBlock"] { flex-direction: column !important; gap: 16px !important; }
     div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; }
 
     .welcome-banner { padding: 20px 20px; gap: 12px; }
     .welcome-logo-container { width: 50px; height: 50px; }
-    .welcome-title { font-size: clamp(17px, 4vw, 19px); } /* Maksimal 19px di HP */
+    .welcome-title { font-size: clamp(17px, 4vw, 19px); }
     .welcome-subtitle { font-size: 12.5px; }
     .welcome-banner::after { display: none; }
 
@@ -728,7 +701,7 @@
     .status-item { gap: 6px; flex: 1; }
     
     .status-action { margin-left: 0; width: 100%; margin-top: 12px; flex-direction: column; gap: 10px; }
-    .status-action .btn-outline, .status-action .btn-solid { width: 100%; justify-content: center; }
+    .status-action .btn-solid { width: 100%; justify-content: center; }
 
     .stats-inner-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .stat-box-inner { flex-direction: row !important; text-align: left; padding: 12px 10px; gap: 8px; justify-content: flex-start; height: 100%; }
@@ -739,16 +712,11 @@
     .stat-desc { font-size: clamp(9px, 1.8vw, 10px); }
 
     .custom-table th, .custom-table td {
-        padding: 8px 6px; /* Padding tabel dikurangi untuk HP */
+        padding: 8px 6px; 
     }
 
-    /* BOTTOM */
-    .tips-list li {
-        margin-bottom: 6px !important;
-    }
-    
-    .tips-list li:last-child {
-        margin-bottom: 0 !important;
+    .tips-list {
+        gap: 8px !important; 
     }
 }
 
@@ -759,7 +727,6 @@
         gap: 12px;
     }
     
-    /* [BARU] Jadikan kolom lurus ke bawah di layar super kecil */
     .stats-inner-grid {
         grid-template-columns: 1fr !important;
     }

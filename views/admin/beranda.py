@@ -212,12 +212,10 @@ df_akses = conn.query(query_cek_akses, params={"role_id": role_id}, ttl=0)
 user_urls = df_akses['url'].tolist() if not df_akses.empty else []
 
 has_kelola_access = 'kelola_data-panen' in user_urls or 'kelola_data/panen' in user_urls
-has_pratinjau_access = 'publikasi-pratinjau' in user_urls or 'publikasi/pratinjau' in user_urls
 has_zonasi_access = 'analisis-zonasi' in user_urls or 'analisis/zonasi' in user_urls
 has_prediksi_access = 'analisis-prediksi' in user_urls or 'analisis/prediksi' in user_urls
 
 btn_kelola_html = '<a href="/kelola_data-panen" target="_self" class="btn-solid"><i class="fa-solid fa-table-list"></i> Kelola Semua Data</a>' if has_kelola_access else ""
-btn_pratinjau_html = '<a href="/publikasi-pratinjau" target="_self" class="btn-outline">Lihat Pratinjau <i class="fa-solid fa-arrow-up-right-from-square"></i></a>' if has_pratinjau_access else ""
 
 if has_zonasi_access:
     action_zonasi_html = '<div class="analysis-action"><a href="/analisis-zonasi" target="_self" class="btn-small-outline">Lihat Hasil <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>'
@@ -229,8 +227,8 @@ if has_prediksi_access:
 else:
     action_prediksi_html = "" 
 
-if btn_kelola_html or btn_pratinjau_html:
-    action_buttons_html = f'<div class="status-action">{btn_kelola_html}{btn_pratinjau_html}</div>'
+if btn_kelola_html:
+    action_buttons_html = f'<div class="status-action">{btn_kelola_html}</div>'
     status_bar_class = "status-bar"
 else:
     action_buttons_html = "<!-- Tidak ada tombol aksi -->"
@@ -433,17 +431,21 @@ st.markdown(f"""
 bulan_indo = {1: 'Januari', 2: 'Februari', 3: 'Maret', 4: 'April', 5: 'Mei', 6: 'Juni', 
               7: 'Juli', 8: 'Agustus', 9: 'September', 10: 'Oktober', 11: 'November', 12: 'Desember'}
 
+# --- 1. AMBIL DATA ZONASI TERAKHIR ---
+# PERBAIKAN: ORDER BY created_at DESC (mencari dokumen termuda)
 query_zonasi = """
-    SELECT jumlah_k, updated_at, status_persetujuan 
+    SELECT tahun_basis_data, jumlah_k, updated_at, status_persetujuan 
     FROM tb_simulasi_zonasi 
-    WHERE is_banned = 0 AND status_persetujuan IN ('Disetujui', 'Diarsipkan') 
-    ORDER BY FIELD(status_persetujuan, 'Disetujui', 'Diarsipkan') ASC, updated_at DESC 
+    WHERE is_banned = 0 
+    ORDER BY created_at DESC 
     LIMIT 1
 """
 df_zonasi = conn.query(query_zonasi, ttl=0)
 
 if not df_zonasi.empty:
+    tahun_basis = df_zonasi.iloc[0]['tahun_basis_data']
     jumlah_k = df_zonasi.iloc[0]['jumlah_k']
+    status_persetujuan_zonasi = df_zonasi.iloc[0]['status_persetujuan']
     tgl_update = df_zonasi.iloc[0]['updated_at']
     
     try:
@@ -452,21 +454,23 @@ if not df_zonasi.empty:
         tgl_update_str = str(tgl_update)
         
     zonasi_title_html = '<span class="analysis-title">Zonasi K-Medoids</span>'
-    zonasi_desc_html = f'<div class="analysis-desc">{jumlah_k} Klaster Zona Potensi</div>'
+    zonasi_desc_html = f'<div class="analysis-desc mt-1">Status: <strong>{status_persetujuan_zonasi.title()}</strong><br>Tahun Basis: {tahun_basis} | {jumlah_k} Klaster Zona Potensi</div>'
     zonasi_date_html = f'<div class="analysis-date">Diperbarui: {tgl_update_str}</div>'
     zonasi_btn_html = action_zonasi_html 
 else:
     zonasi_title_html = '<span class="analysis-title">Zonasi K-Medoids</span>'
-    zonasi_desc_html = '<div class="analysis-desc mt-1"><span class="text-muted"><strong>Belum Ada Data Simulasi</strong><br>Sistem belum menemukan riwayat analisis klasterisasi yang disetujui.</span></div>'
+    zonasi_desc_html = '<div class="analysis-desc mt-1"><span class="text-muted"><strong>Belum Ada Data Simulasi</strong><br>Sistem belum menemukan riwayat analisis klasterisasi yang tersimpan.</span></div>'
     zonasi_date_html = ''
     zonasi_btn_html = '<div class="analysis-action mt-2"><a href="/zonasi-simulasi" target="_self" class="btn-small-outline">Simulasi K-Medoids</a></div>'
 
+# --- 2. AMBIL DATA PREDIKSI TERAKHIR ---
+# PERBAIKAN: ORDER BY p.created_at DESC (mencari dokumen termuda)
 query_prediksi = """
     SELECT p.periode_prediksi, p.proyeksi_tren, p.updated_at, p.status_persetujuan, k.nama as nama_komoditas
     FROM tb_simulasi_prediksi p
-    LEFT JOIN tb_komoditas k ON p.id_komoditas = k.id
-    WHERE p.is_banned = 0 AND p.status_persetujuan IN ('Disetujui', 'Diarsipkan')
-    ORDER BY FIELD(p.status_persetujuan, 'Disetujui', 'Diarsipkan') ASC, p.updated_at DESC
+    LEFT JOIN tb_komoditas k ON p.komoditas_id = k.id
+    WHERE p.is_banned = 0
+    ORDER BY p.created_at DESC
     LIMIT 1
 """
 df_prediksi = conn.query(query_prediksi, ttl=0)
@@ -488,16 +492,17 @@ if not df_prediksi.empty:
         tgl_update_arima_str = str(tgl_update_arima)
         
     arima_title_html = '<span class="analysis-title">Prediksi ARIMA</span>'
-    arima_desc_html = f'<div class="analysis-desc mt-1">Status: <strong>{status_persetujuan_arima}</strong><br>Periode Prediksi: {periode_prediksi} | Komoditas: {nama_komoditas} ({proyeksi_tren})</div>'
+    arima_desc_html = f'<div class="analysis-desc mt-1">Status: <strong>{status_persetujuan_arima.title()}</strong><br>Periode Prediksi: {periode_prediksi} | Komoditas: {nama_komoditas} ({proyeksi_tren})</div>'
     arima_date_html = f'<div class="analysis-date">Diperbarui: {tgl_update_arima_str}</div>'
     arima_btn_html = action_prediksi_html
 else:
     arima_title_html = '<span class="analysis-title">Prediksi ARIMA</span>'
-    arima_desc_html = '<div class="analysis-desc mt-1"><span class="text-muted"><strong>Belum Ada Data Prediksi</strong><br>Sistem belum menemukan riwayat peramalan panen yang disetujui.</span></div>'
+    arima_desc_html = '<div class="analysis-desc mt-1"><span class="text-muted"><strong>Belum Ada Data Simulasi</strong><br>Sistem belum menemukan riwayat peramalan panen yang tersimpan.</span></div>'
     arima_date_html = ''
     arima_btn_html = '<div class="analysis-action mt-2"><a href="/prediksi-simulasi" target="_self" class="btn-small-outline">Simulasi ARIMA</a></div>'
 
 
+# --- RENDER KE UI ---
 col_bottom1, col_bottom2 = st.columns([1.7, 1])
 
 with col_bottom1:
@@ -535,19 +540,19 @@ with col_bottom2:
     st.markdown("""
 <div class="dashboard-card tips-card h-100">
 <div class="card-title">Tips & Peringatan</div>
-<ul class="tips-list mt-3">
-<li>
+<div class="tips-list mt-3">
+<div class="tips-item">
 <div class="tips-icon text-green"><i class="fa-solid fa-circle-info"></i></div> 
-<div class="tips-text">Pastikan semua data kecamatan terisi dengan lengkap sebelum publikasi.</div>
-</li>
-<li>
+<div class="tips-text">Pastikan seluruh data Panen dan Lahan telah diinput lengkap sebelum menjalankan simulasi.</div>
+</div>
+<div class="tips-item">
 <div class="tips-icon text-orange"><i class="fa-solid fa-triangle-exclamation"></i></div> 
-<div class="tips-text">Data dengan status "Draft" tidak akan ditampilkan di website publik.</div>
-</li>
-<li>
+<div class="tips-text">Hasil analisis akan tayang di publik setelah mendapat status "Disetujui" oleh Kepala Bidang.</div>
+</div>
+<div class="tips-item">
 <div class="tips-icon text-green-dark"><i class="fa-solid fa-circle-check"></i></div> 
-<div class="tips-text">Lakukan simulasi secara berkala untuk mendapatkan hasil analisis terbaru.</div>
-</li>
-</ul>
+<div class="tips-text">Lakukan simulasi ulang jika Anda baru saja merevisi angka panen atau lahan agar laporan tetap akurat.</div>
+</div>
+</div>
 </div>
 """, unsafe_allow_html=True)

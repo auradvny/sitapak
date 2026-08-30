@@ -189,8 +189,10 @@ def run_kmedoids_process(k_option, valid_years_list):
         params = {f'y{i}': year for i, year in enumerate(valid_years_list)}
         
         # Query yang hanya mengambil kecamatan aktif, ketinggian ada, dan agregasi khusus di tahun valid
+        # --- PERBAIKAN: Tambahkan k.id AS kecamatan_id untuk keperluan relasi simpannya ---
         query_data = f"""
             SELECT 
+                k.id AS kecamatan_id,
                 k.nama AS Kecamatan,
                 l.avg_luas AS Total_Luas_Lahan,
                 p.avg_produktivitas AS Produktivitas,
@@ -366,6 +368,11 @@ st.markdown(f"""
     </div>
 </div>
 """, unsafe_allow_html=True)
+
+# --- PERBAIKAN: Logic memunculkan Toast Notification ---
+if "notif_toast" in st.session_state:
+    st.toast(st.session_state.notif_toast["pesan"], icon=st.session_state.notif_toast["icon"])
+    del st.session_state.notif_toast
 
 
 # ==========================================
@@ -846,9 +853,61 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         with c_spacer:
             st.markdown('<span class="spacer-marker"></span>', unsafe_allow_html=True)
             
+        # --- PERBAIKAN: Fungsi Simpan Simulasi ---
         with c_save:
             st.markdown('<span class="btn-save-marker"></span>', unsafe_allow_html=True)
-            st.button("Simpan Simulasi", type="primary", icon=":material/save:", use_container_width=True)
+            if st.button("Simpan Simulasi", type="primary", icon=":material/save:", use_container_width=True):
+                try:
+                    conn = st.connection("mysql", type="sql")
+                    with conn.session as s:
+                        # Dilihat dari user yang sedang login, asumsikan disimpan di session_state['user_id']
+                        id_user = st.session_state.get('user_id', 1) 
+                        
+                        # 1. Insert ke tb_simulasi_zonasi
+                        insert_simulasi = text("""
+                            INSERT INTO tb_simulasi_zonasi 
+                            (id_user_pengaju, tahun_basis_data, jumlah_k, silhouette_score, davies_bouldin_index, status_persetujuan, catatan_kabid, created_at, updated_at, is_banned) 
+                            VALUES (:id_user, :thn, :k, :sil, :dbi, 'menunggu', NULL, NOW(), NOW(), 0)
+                        """)
+                        
+                        result_simulasi = s.execute(insert_simulasi, {
+                            "id_user": id_user,
+                            "thn": thn_text,
+                            "k": int(res['best_k']),
+                            "sil": float(res['sil_score']),
+                            "dbi": float(res['dbi_score'])
+                        })
+                        
+                        simulasi_id = result_simulasi.lastrowid
+                        
+                        # 2. Insert detail ke tb_detail_zonasi (looping isi dataframe)
+                        insert_detail = text("""
+                            INSERT INTO tb_detail_zonasi 
+                            (simulasi_id, kecamatan_id, luas_lahan, produktivitas, ketinggian, nama_klaster, is_medoid, created_at, updated_at, is_banned) 
+                            VALUES (:id_sim, :kec_id, :luas, :prod, :ket, :klaster, :is_med, NOW(), NOW(), 0)
+                        """)
+                        
+                        for _, row_hasil in df_hasil.iterrows():
+                            is_med = 1 if row_hasil['Status'] == 'PUSAT KLASTER (MEDOID)' else 0
+                            nama_klaster = f"Klaster {row_hasil['Klaster']}"
+                            
+                            s.execute(insert_detail, {
+                                "id_sim": simulasi_id,
+                                "kec_id": int(row_hasil['kecamatan_id']),
+                                "luas": float(row_hasil['Total_Luas_Lahan']),
+                                "prod": float(row_hasil['Produktivitas']),
+                                "ket": float(row_hasil['Ketinggian_mdpl']),
+                                "klaster": nama_klaster,
+                                "is_med": is_med
+                            })
+                            
+                        s.commit()
+                        
+                    # Berhasil disimpan, buat Notif/Modal pojok kanan atas lewat session dan rerun
+                    st.session_state.notif_toast = {"pesan": "Hasil simulasi zonasi berhasil disimpan ke database!", "icon": ":material/check_circle:"}
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Gagal menyimpan data simulasi: {e}")
             
         # ---------------------------------------------
         # FITUR EXPORT (POPOVER)

@@ -1,4 +1,4 @@
-# prediksi.py
+# prediksi/simulasi.py
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -338,6 +338,10 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
+# --- TAMPILKAN TOAST NOTIFIKASI SIMPAN ---
+if "notif_toast" in st.session_state:
+    st.toast(st.session_state.notif_toast["pesan"], icon=st.session_state.notif_toast["icon"])
+    del st.session_state.notif_toast
 
 # ==========================================
 # PRE-FETCH KOMODITAS VALID (Jika Sudah Diproses)
@@ -567,7 +571,7 @@ with st.container():
                 "1 Tahun ke depan", 
                 "2 Tahun ke depan", 
                 "3 Tahun ke depan"
-            ], key="k_durasi")
+            ], index=2, key="k_durasi")
             active_durasi = durasi
     
     with c_spacer:
@@ -813,9 +817,91 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
             "Keterangan": [row["keterangan"] for row in tabel_data]
         })
             
+        # --- PERBAIKAN: Fungsi Simpan Prediksi ---
         with c_save:
             st.markdown('<span class="btn-save-marker"></span>', unsafe_allow_html=True)
-            st.button("Simpan Prediksi", type="primary", icon=":material/save:", use_container_width=True)
+            if st.button("Simpan Prediksi", type="primary", icon=":material/save:", use_container_width=True):
+                try:
+                    conn = st.connection("mysql", type="sql")
+                    with conn.session as s:
+                        id_user = st.session_state.get('user_id', 1) 
+                        
+                        # 1. Cari komoditas_id jika spesifik (Bukan Semua Komoditas)
+                        kom_id = None
+                        if res['komoditas'] != "Semua Komoditas":
+                            kom_result = s.execute(
+                                text("SELECT id FROM tb_komoditas WHERE nama = :nama LIMIT 1"),
+                                {"nama": res['komoditas']}
+                            ).fetchone()
+                            if kom_result:
+                                kom_id = kom_result[0]
+                                
+                        # 2. Format Periode Historis & Prediksi
+                        periode_historis = f"{res['min_year']} - {res['max_year']}"
+                        
+                        pred_years = res['pred_x']
+                        if len(pred_years) == 1:
+                            periode_prediksi = str(pred_years[0])
+                        elif len(pred_years) > 1:
+                            periode_prediksi = f"{pred_years[0]} - {pred_years[-1]}"
+                        else:
+                            periode_prediksi = "-"
+                            
+                        # Format Orde ARIMA ke bentuk string (contoh: ARIMA(1,0,1))
+                        model_arima_str = f"ARIMA{res['order']}"
+                        
+                        # 3. Insert Tabel Header (tb_simulasi_prediksi)
+                        insert_simulasi = text("""
+                            INSERT INTO tb_simulasi_prediksi 
+                            (id_user_pengaju, komoditas_id, periode_historis, periode_prediksi, model_arima, mape, rmse, proyeksi_tren, status_persetujuan, catatan_kabid, created_at, updated_at, is_banned) 
+                            VALUES (:id_user, :kom_id, :p_hist, :p_pred, :model, :mape, :rmse, :tren, 'menunggu', NULL, NOW(), NOW(), 0)
+                        """)
+                        
+                        result_simulasi = s.execute(insert_simulasi, {
+                            "id_user": id_user,
+                            "kom_id": kom_id,
+                            "p_hist": periode_historis,
+                            "p_pred": periode_prediksi,
+                            "model": model_arima_str,
+                            "mape": float(res['mape']),
+                            "rmse": float(res['rmse']),
+                            "tren": res['macro_trend'][0]
+                        })
+                        
+                        id_simulasi = result_simulasi.lastrowid
+                        
+                        # 4. Insert Tabel Detail (tb_detail_prediksi)
+                        # PERBAIKAN: Menambahkan field produktivitas ke dalam query INSERT
+                        insert_detail = text("""
+                            INSERT INTO tb_detail_prediksi 
+                            (simulasi_id, tahun, produktivitas, batas_bawah, batas_atas, jenis_data, created_at, updated_at, is_banned) 
+                            VALUES (:sim_id, :tahun, :prod, :b_bawah, :b_atas, :jenis, NOW(), NOW(), 0)
+                        """)
+                        
+                        for row_data in res['tabel_data']:
+                            # Handle strip "-" menjadi None untuk MySQL (NULL)
+                            b_bawah = row_data['pesimis'] if row_data['pesimis'] != "-" else None
+                            b_atas = row_data['optimis'] if row_data['optimis'] != "-" else None
+                            
+                            # Ekstrak nilai produktivitas yang ada pada row_data
+                            prod_val = row_data['produktivitas']
+                            
+                            s.execute(insert_detail, {
+                                "sim_id": id_simulasi,
+                                "tahun": int(row_data['tahun']),
+                                "prod": float(prod_val), # Memasukkan nilai produktivitas
+                                "b_bawah": float(b_bawah) if b_bawah is not None else None,
+                                "b_atas": float(b_atas) if b_atas is not None else None,
+                                "jenis": row_data['keterangan']
+                            })
+                            
+                        s.commit()
+                        
+                    # Berhasil disimpan, buat Notif/Modal pojok kanan atas lewat session dan rerun
+                    st.session_state.notif_toast = {"pesan": "Hasil simulasi prediksi berhasil disimpan ke database!", "icon": ":material/check_circle:"}
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Gagal menyimpan data simulasi: {e}")
             
         with c_export:
             st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
