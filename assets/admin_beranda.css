@@ -227,11 +227,6 @@
     letter-spacing: 0.5px;
 }
 
-.badge-title-margin {
-    margin-left: 8px;
-    vertical-align: middle;
-}
-
 .text-muted-italic {
     color: #64748b; 
     font-size: clamp(10px, 1vw, 11px);
@@ -496,13 +491,13 @@
 }
 
 .analysis-title {
-    font-size: clamp(13px, 1.2vw, 15px);
+    font-size: clamp(14px, 1.2vw, 16px);
     font-weight: 700;
     color: #1e293b;
 }
 
 .analysis-desc, .analysis-date {
-    font-size: clamp(10.5px, 1vw, 12px);
+    font-size: clamp(11.5px, 1vw, 13px); 
     color: #64748b;
     line-height: 1.5;
 }
@@ -569,7 +564,7 @@
 }
 
 .tips-text {
-    font-size: clamp(12px, 1.2vw, 13.5px); 
+    font-size: clamp(12px, 1vw, 13.5px);
     color: #334155;
     line-height: 1.5;
     font-weight: 500;
@@ -657,32 +652,32 @@
     }
 
     .dashboard-card .card-title {
-        font-size: 17px; 
+        font-size: clamp(16px, 2.2vw, 18px); /* Maksimal 18px agar selalu di bawah Welcome Banner (22-26px) */
     }
     
     /* --- Hasil Analisis Terakhir --- */
     .analysis-title {
-        font-size: 15px; 
+        font-size: clamp(14px, 1.8vw, 16px); 
     }
     .analysis-desc, .analysis-date {
-        font-size: 13px; 
+        font-size: clamp(12px, 1.6vw, 14px); /* Font dinaikkan sedikit menjadi maks 14px di 992px, lalu menyusut */
         line-height: 1.5;
     }
     .analysis-icon {
-        font-size: 28px; 
+        font-size: clamp(24px, 3.5vw, 28px); 
     }
     .btn-small-outline {
-        font-size: 12.5px;
-        padding: 6px 14px;
+        font-size: clamp(11px, 1.5vw, 13px);
+        padding: clamp(5px, 1vw, 6px) clamp(12px, 1.8vw, 14px);
     }
 
     /* --- Tips & Peringatan --- */
     .tips-text {
-        font-size: 12px;
+        font-size: clamp(12px, 1.6vw, 14px); /* Disesuaikan agar seimbang dengan deskripsi analisis */
         line-height: 1.6;
     }
     .tips-icon {
-        font-size: 20px;
+        font-size: clamp(18px, 2.5vw, 22px);
     }
 }
 

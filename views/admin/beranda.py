@@ -408,7 +408,7 @@ st.markdown(f"""
 </div>
 <div class="dashboard-card data-card">
 <div class="card-title">
-<span>Ringkasan Produksi {tahun_aktif if tahun_aktif != 0 else "-"} <span class="{badge_class} badge-title-margin">{status_display}</span></span>
+<span>Ringkasan Data Panen {tahun_aktif if tahun_aktif != 0 else "-"}</span>
 </div>
 <div class="table-responsive">
 <table class="custom-table mt-3">
@@ -464,9 +464,9 @@ else:
     zonasi_btn_html = '<div class="analysis-action mt-2"><a href="/zonasi-simulasi" target="_self" class="btn-small-outline">Simulasi K-Medoids</a></div>'
 
 # --- 2. AMBIL DATA PREDIKSI TERAKHIR ---
-# PERBAIKAN: ORDER BY p.created_at DESC (mencari dokumen termuda)
 query_prediksi = """
-    SELECT p.periode_prediksi, p.proyeksi_tren, p.updated_at, p.status_persetujuan, k.nama as nama_komoditas
+    SELECT p.periode_prediksi, p.proyeksi_tren, p.updated_at, p.status_persetujuan, 
+           p.komoditas_id, k.nama as nama_komoditas, k.is_banned as kom_banned
     FROM tb_simulasi_prediksi p
     LEFT JOIN tb_komoditas k ON p.komoditas_id = k.id
     WHERE p.is_banned = 0
@@ -480,9 +480,23 @@ if not df_prediksi.empty:
     proyeksi_tren = df_prediksi.iloc[0]['proyeksi_tren']
     status_persetujuan_arima = df_prediksi.iloc[0]['status_persetujuan']
     
-    nama_komoditas = df_prediksi.iloc[0]['nama_komoditas']
-    if pd.isna(nama_komoditas) or str(nama_komoditas).strip() == "":
+    komoditas_id = df_prediksi.iloc[0]['komoditas_id']
+    nama_komoditas_raw = df_prediksi.iloc[0]['nama_komoditas']
+    kom_banned = df_prediksi.iloc[0]['kom_banned']
+    
+    # LOGIKA PENENTUAN NAMA KOMODITAS YANG TAHAN BANTING (BULLETPROOF)
+    if pd.isna(komoditas_id):
+        # Jika ID-nya memang NULL dari awal, maka ini pasti Agregat Total
         nama_komoditas = "Agregat Total"
+    elif pd.isna(nama_komoditas_raw):
+        # ID ada, tapi nama tidak ditemukan sama sekali (Hard Delete)
+        nama_komoditas = "Komoditas Tidak Ditemukan"
+    elif kom_banned == 1:
+        # ID ada, nama ada, tapi statusnya sudah dihapus oleh admin (Soft Delete)
+        nama_komoditas = f"{nama_komoditas_raw} <span style='color: #ef4444; font-size: 11px; font-weight: 600; padding: 2px 6px; background-color: #fee2e2; border-radius: 4px; margin-left: 4px;'>Dihapus</span>"
+    else:
+        # Normal
+        nama_komoditas = nama_komoditas_raw
         
     tgl_update_arima = df_prediksi.iloc[0]['updated_at']
     
