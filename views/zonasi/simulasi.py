@@ -392,7 +392,7 @@ try:
         
         all_years_rows = s.execute(text("""
             SELECT DISTINCT p.tahun 
-            FROM tb_periode_publikasi p
+            FROM tb_periode_panen p
             INNER JOIN tb_luas_lahan l ON p.tahun = l.tahun
             WHERE p.is_banned = 0 AND l.is_banned = 0
             ORDER BY p.tahun ASC

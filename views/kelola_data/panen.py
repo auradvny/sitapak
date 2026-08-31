@@ -91,11 +91,11 @@ def modal_tambah():
             if st.button(f"Generate Data {tahun_dipilih}", use_container_width=True, type="primary"):
                 try:
                     with conn.session as s:
-                        cek_periode = s.execute(text("SELECT id FROM tb_periode_publikasi WHERE tahun=:thn"), {"thn": tahun_dipilih}).fetchone()
+                        cek_periode = s.execute(text("SELECT id FROM tb_periode_panen WHERE tahun=:thn"), {"thn": tahun_dipilih}).fetchone()
                         if not cek_periode:
-                            s.execute(text("INSERT INTO tb_periode_publikasi (tahun, is_banned) VALUES (:thn, 0)"), {"thn": tahun_dipilih})
+                            s.execute(text("INSERT INTO tb_periode_panen (tahun, is_banned) VALUES (:thn, 0)"), {"thn": tahun_dipilih})
                         else:
-                            s.execute(text("UPDATE tb_periode_publikasi SET is_banned=0 WHERE tahun=:thn"), {"thn": tahun_dipilih})
+                            s.execute(text("UPDATE tb_periode_panen SET is_banned=0 WHERE tahun=:thn"), {"thn": tahun_dipilih})
                             
                         existing_data = s.execute(
                             text("SELECT kecamatan_id, komoditas_id FROM tb_data_panen WHERE tahun=:thn"), 
@@ -139,7 +139,7 @@ def modal_edit(id_panen, kec_awal, kom_awal, tahun_awal, luas_awal, prod_awal):
     conn = st.connection("mysql", type="sql")
     df_kec = conn.query("SELECT id, nama FROM tb_kecamatan WHERE is_banned=0", ttl=0)
     df_kom = conn.query("SELECT id, nama FROM tb_komoditas WHERE is_banned=0", ttl=0)
-    df_per = conn.query("SELECT id, tahun FROM tb_periode_publikasi WHERE is_banned=0", ttl=0)
+    df_per = conn.query("SELECT id, tahun FROM tb_periode_panen WHERE is_banned=0", ttl=0)
 
     idx_kec = df_kec.index[df_kec['id'] == kec_awal].tolist()[0] if kec_awal in df_kec['id'].values else 0
     idx_kom = df_kom.index[df_kom['id'] == kom_awal].tolist()[0] if kom_awal in df_kom['id'].values else 0
@@ -394,7 +394,7 @@ st.markdown(f"""
 # FILTER GLOBAL (Tahun)
 # ==========================================
 try:
-    df_thn = conn.query("SELECT id, tahun FROM tb_periode_publikasi WHERE is_banned=0 ORDER BY tahun DESC", ttl=0)
+    df_thn = conn.query("SELECT id, tahun FROM tb_periode_panen WHERE is_banned=0 ORDER BY tahun DESC", ttl=0)
     list_tahun_dd = df_thn['tahun'].astype(str).tolist() if not df_thn.empty else []
 except: list_tahun_dd = []
 
@@ -477,7 +477,7 @@ try:
         FROM tb_data_panen dp
         JOIN tb_kecamatan k ON dp.kecamatan_id = k.id AND k.is_banned = 0
         JOIN tb_komoditas kom ON dp.komoditas_id = kom.id AND kom.is_banned = 0
-        JOIN tb_periode_publikasi p ON dp.tahun = p.tahun AND p.is_banned = 0
+        JOIN tb_periode_panen p ON dp.tahun = p.tahun AND p.is_banned = 0
         WHERE dp.is_banned = 0
         ORDER BY p.tahun DESC, k.nama ASC, kom.nama ASC
     """
@@ -514,7 +514,7 @@ if not df_filtered_year.empty and selected_tahun != "Semua Tahun":
 try:
     total_kec = conn.query("SELECT COUNT(id) as jml FROM tb_kecamatan WHERE is_banned=0", ttl=0).iloc[0]['jml']
     total_kom = conn.query("SELECT COUNT(id) as jml FROM tb_komoditas WHERE is_banned=0", ttl=0).iloc[0]['jml']
-    total_tahun = conn.query("SELECT COUNT(id) as jml FROM tb_periode_publikasi WHERE is_banned=0", ttl=0).iloc[0]['jml']
+    total_tahun = conn.query("SELECT COUNT(id) as jml FROM tb_periode_panen WHERE is_banned=0", ttl=0).iloc[0]['jml']
 except:
     total_kec = 27
     total_kom = 6

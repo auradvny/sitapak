@@ -353,7 +353,7 @@ if st.session_state.is_arima_processed:
         with conn.session as s:
             jml_kec_temp = s.execute(text("SELECT COUNT(id) FROM tb_kecamatan WHERE is_banned=0")).scalar() or 0
             kom_rows = s.execute(text("SELECT id, nama FROM tb_komoditas WHERE is_banned=0")).fetchall()
-            all_pub_years_temp = [r[0] for r in s.execute(text("SELECT tahun FROM tb_periode_publikasi WHERE is_banned=0 ORDER BY tahun ASC")).fetchall()]
+            all_pub_years_temp = [r[0] for r in s.execute(text("SELECT tahun FROM tb_periode_panen WHERE is_banned=0 ORDER BY tahun ASC")).fetchall()]
             
             for k_id, k_nama in kom_rows:
                 valid_k_years = []
@@ -419,7 +419,7 @@ try:
         
         if target_panen > 0:
             all_years_rows = s.execute(text("""
-                SELECT tahun FROM tb_periode_publikasi WHERE is_banned=0 ORDER BY tahun ASC
+                SELECT tahun FROM tb_periode_panen WHERE is_banned=0 ORDER BY tahun ASC
             """)).fetchall()
             all_pub_years = [r[0] for r in all_years_rows]
             

@@ -94,34 +94,46 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 # ==========================================
-# 3 & 4. STATUS BAR & STATS CARDS
+# STATUS BAR
 # ==========================================
 conn = st.connection('mysql', type='sql')
 role_id = st.session_state.get('role_id', 0)
 
-query_periode = "SELECT tahun, status_data, updated_at FROM tb_periode_publikasi WHERE is_banned = 0 ORDER BY tahun DESC LIMIT 1"
-df_periode = conn.query(query_periode, ttl=0)
+# 1. Mendapatkan Tahun Aktif Berdasarkan Input Maksimal
+query_thn_panen = "SELECT MAX(tahun) as max_thn FROM tb_periode_panen WHERE is_banned = 0"
+query_thn_lahan = "SELECT MAX(tahun) as max_thn FROM tb_luas_lahan WHERE is_banned = 0"
 
-if not df_periode.empty:
-    tahun_aktif = df_periode.iloc[0]['tahun']
-    status_data_raw = str(df_periode.iloc[0]['status_data']).upper()
+df_thn_panen = conn.query(query_thn_panen, ttl=0)
+df_thn_lahan = conn.query(query_thn_lahan, ttl=0)
+
+max_panen = int(df_thn_panen.iloc[0]['max_thn']) if not df_thn_panen.empty and pd.notna(df_thn_panen.iloc[0]['max_thn']) else 0
+max_lahan = int(df_thn_lahan.iloc[0]['max_thn']) if not df_thn_lahan.empty and pd.notna(df_thn_lahan.iloc[0]['max_thn']) else 0
+
+tahun_aktif = max(max_panen, max_lahan)
+
+if tahun_aktif > 0:
+    query_update = f"""
+        SELECT MAX(last_update) as max_update
+        FROM (
+            SELECT MAX(updated_at) as last_update FROM tb_data_panen WHERE tahun = {tahun_aktif} AND is_banned = 0
+            UNION ALL
+            SELECT MAX(updated_at) as last_update FROM tb_luas_lahan WHERE tahun = {tahun_aktif} AND is_banned = 0
+        ) as t
+    """
+    df_update = conn.query(query_update, ttl=0)
+    updated_at_raw = df_update.iloc[0]['max_update'] if not df_update.empty and pd.notna(df_update.iloc[0]['max_update']) else None
     
-    if status_data_raw == 'PUBLISHED':
-        status_display = "PUBLIK"
-        badge_class = "badge-publik"
+    if updated_at_raw:
+        try:
+            bulan_indo_dict = {1: 'Jan', 2: 'Feb', 3: 'Mar', 4: 'Apr', 5: 'Mei', 6: 'Jun', 7: 'Jul', 8: 'Agu', 9: 'Sep', 10: 'Okt', 11: 'Nov', 12: 'Des'}
+            updated_at_str = f"{updated_at_raw.day} {bulan_indo_dict[updated_at_raw.month]} {updated_at_raw.year}, {updated_at_raw.strftime('%H:%M')} WIB"
+        except:
+            updated_at_str = str(updated_at_raw)
     else:
-        status_display = "DRAFT"
-        badge_class = "badge-draft"
-        
-    updated_at_raw = df_periode.iloc[0]['updated_at']
-
-    try:
-        bulan_indo_dict = {1: 'Jan', 2: 'Feb', 3: 'Mar', 4: 'Apr', 5: 'Mei', 6: 'Jun', 7: 'Jul', 8: 'Agu', 9: 'Sep', 10: 'Okt', 11: 'Nov', 12: 'Des'}
-        updated_at_str = f"{updated_at_raw.day} {bulan_indo_dict[updated_at_raw.month]} {updated_at_raw.year}, {updated_at_raw.strftime('%H:%M')} WIB"
-    except:
-        updated_at_str = str(updated_at_raw)
+        updated_at_str = "-"
 else:
-    tahun_aktif, status_display, updated_at_str, badge_class = 0, "KOSONG", "-", "badge-draft"
+    tahun_aktif = 0
+    updated_at_str = "-"
 
 query_total_komoditas = "SELECT id FROM tb_komoditas WHERE is_banned = 0 AND kategori_id = 1"
 df_komoditas = conn.query(query_total_komoditas, ttl=0)
@@ -130,30 +142,69 @@ total_komoditas = len(df_komoditas) if not df_komoditas.empty else 6
 df_kecamatan = conn.query("SELECT id, nama FROM tb_kecamatan WHERE is_banned = 0 ORDER BY nama ASC", ttl=0)
 total_kec = len(df_kecamatan)
 
+# 2. Logic Perhitungan Kelengkapan Progress (Paralel 2 LEFT JOIN)
 if tahun_aktif != 0:
-    query_panen = """
-        SELECT p.kecamatan_id, COUNT(DISTINCT p.komoditas_id) as jml_input, MAX(p.updated_at) as last_update
-        FROM tb_data_panen p
-        JOIN tb_komoditas k ON p.komoditas_id = k.id
-        WHERE p.tahun = :tahun 
-          AND p.is_banned = 0 
-          AND k.kategori_id = 1
-          AND p.jumlah_produksi IS NOT NULL 
-          AND p.luas_panen IS NOT NULL
-        GROUP BY p.kecamatan_id
+    query_progress = """
+        SELECT 
+            kec.id, 
+            kec.nama,
+            COALESCE(panen.jml_input, 0) as jml_input,
+            COALESCE(lahan.status_lahan, 0) as status_lahan,
+            panen.panen_update,
+            lahan.lahan_update
+        FROM tb_kecamatan kec
+        LEFT JOIN (
+            SELECT p.kecamatan_id, COUNT(DISTINCT p.komoditas_id) as jml_input, MAX(p.updated_at) as panen_update
+            FROM tb_data_panen p
+            JOIN tb_komoditas k ON p.komoditas_id = k.id
+            JOIN tb_periode_panen pp ON p.tahun = pp.tahun
+            WHERE p.tahun = :tahun 
+              AND p.is_banned = 0 
+              AND pp.is_banned = 0
+              AND k.is_banned = 0
+              AND k.kategori_id = 1
+              AND p.jumlah_produksi IS NOT NULL 
+              AND p.luas_panen IS NOT NULL
+            GROUP BY p.kecamatan_id
+        ) panen ON kec.id = panen.kecamatan_id
+        LEFT JOIN (
+            SELECT kecamatan_id, 1 as status_lahan, MAX(updated_at) as lahan_update
+            FROM tb_luas_lahan
+            WHERE tahun = :tahun 
+              AND is_banned = 0
+              AND sawah_irigasi IS NOT NULL
+              AND sawah_tadah_hujan IS NOT NULL
+              AND bksawah_tegalan_ladang IS NOT NULL
+            GROUP BY kecamatan_id
+        ) lahan ON kec.id = lahan.kecamatan_id
+        WHERE kec.is_banned = 0
     """
-    df_panen_count = conn.query(query_panen, params={"tahun": int(tahun_aktif)}, ttl=0)
+    df_progress = conn.query(query_progress, params={"tahun": int(tahun_aktif)}, ttl=0)
+    
+    if not df_progress.empty:
+        df_progress['panen_update'] = pd.to_datetime(df_progress['panen_update'])
+        df_progress['lahan_update'] = pd.to_datetime(df_progress['lahan_update'])
+        
+        # Mengambil tanggal pembaruan terakhir di antara panen atau lahan untuk sorting
+        df_progress['last_update'] = df_progress[['panen_update', 'lahan_update']].max(axis=1)
+    else:
+        df_progress['last_update'] = pd.NaT
 else:
-    df_panen_count = pd.DataFrame(columns=['kecamatan_id', 'jml_input', 'last_update'])
+    df_progress = df_kecamatan.copy()
+    df_progress['jml_input'] = 0
+    df_progress['status_lahan'] = 0
+    df_progress['last_update'] = pd.NaT
 
-df_progress = pd.merge(df_kecamatan, df_panen_count, left_on='id', right_on='kecamatan_id', how='left')
-df_progress['jml_input'] = df_progress['jml_input'].fillna(0).astype(int)
-
+# Sorting berdasarkan update terbaru staf (jika sama/kosong, urutkan berdasarkan nama A-Z)
 if 'last_update' in df_progress.columns:
-    df_progress = df_progress.sort_values(by='last_update', ascending=False, na_position='last')
+    df_progress = df_progress.sort_values(by=['last_update', 'nama'], ascending=[False, True], na_position='last')
 
-kec_lengkap = len(df_progress[df_progress['jml_input'] >= total_komoditas])
-kec_kosong = len(df_progress[df_progress['jml_input'] == 0])
+# Variabel boolean untuk agregasi statistik
+kondisi_lengkap = (df_progress['jml_input'] >= total_komoditas) & (df_progress['status_lahan'] == 1)
+kondisi_kosong = (df_progress['jml_input'] == 0) & (df_progress['status_lahan'] == 0)
+
+kec_lengkap = len(df_progress[kondisi_lengkap])
+kec_kosong = len(df_progress[kondisi_kosong])
 kec_proses = total_kec - kec_lengkap - kec_kosong
 
 persen_lengkap = (kec_lengkap / total_kec * 100) if total_kec > 0 else 0
@@ -164,38 +215,31 @@ str_persen_lengkap = f"{persen_lengkap:.2f}".replace('.', ',')
 str_persen_proses = f"{persen_proses:.2f}".replace('.', ',')
 str_persen_kosong = f"{persen_kosong:.2f}".replace('.', ',')
 
-list_lengkap = df_progress[df_progress['jml_input'] >= total_komoditas].to_dict('records')
-list_proses = df_progress[(df_progress['jml_input'] > 0) & (df_progress['jml_input'] < total_komoditas)].to_dict('records')
-list_kosong = df_progress[df_progress['jml_input'] == 0].to_dict('records')
-
-final_table_list = []
-final_table_list.extend(list_lengkap[:3])
-
-if list_proses:
-    final_table_list.append(list_proses.pop(0))
-elif list_kosong:
-    final_table_list.append(list_kosong.pop(0))
-
-if list_kosong:
-    final_table_list.append(list_kosong.pop(0))
-
-used_ids = [x['id'] for x in final_table_list]
-remaining = [x for x in (list_lengkap + list_proses + list_kosong) if x['id'] not in used_ids]
-
-while len(final_table_list) < 5 and remaining:
-    final_table_list.append(remaining.pop(0))
+# Mengambil maksimal 5 kecamatan teratas berdasarkan yang paling baru diedit
+final_table_list = df_progress.head(5).to_dict('records')
 
 progress_rows_html = ""
 for idx, row in enumerate(final_table_list, 1):
     jml = row['jml_input']
-    if jml >= total_komoditas:
-        badge = '<span class="badge-table-green"><i class="fa-solid fa-check"></i> Lengkap</span>'
-    elif jml > 0:
-        badge = '<span class="badge-table-yellow"><i class="fa-solid fa-triangle-exclamation"></i> Tidak Lengkap</span>'
-    else:
-        badge = '<span class="badge-table-red"><i class="fa-solid fa-xmark"></i> Belum Input</span>'
+    status_lahan = row['status_lahan']
     
-    progress_rows_html += f"<tr><td class=\"text-center\">{idx}</td><td>{row['nama']}</td><td class=\"text-center\">{badge}</td></tr>"
+    # Indikator teks kecil untuk status lahan
+    if status_lahan == 1:
+        teks_lahan = "<span style='font-size: 12px; color: #10b981; display: block;'>(Lahan Terisi)</span>"
+    else:
+        teks_lahan = "<span style='font-size: 12px; color: #ef4444; display: block;'>(Lahan Kosong)</span>"
+        
+    progress_str = f"{jml}/{total_komoditas} komoditas{teks_lahan}"
+    
+    # 2 kunci harus terpenuhi untuk Data Lengkap
+    if jml >= total_komoditas and status_lahan == 1:
+        badge = '<span class="badge-table-green"><i class="fa-solid fa-check"></i> Data Lengkap</span>'
+    elif jml == 0 and status_lahan == 0:
+        badge = '<span class="badge-table-red"><i class="fa-solid fa-xmark"></i> Belum Input</span>'
+    else:
+        badge = '<span class="badge-table-yellow"><i class="fa-solid fa-triangle-exclamation"></i> Dalam Proses</span>'
+    
+    progress_rows_html += f"<tr><td class=\"text-center\">{idx}</td><td>{row['nama']}</td><td class=\"text-center\">{progress_str}</td><td class=\"text-center\">{badge}</td></tr>"
 
 query_cek_akses = """
     SELECT sm.url 
@@ -242,14 +286,6 @@ st.markdown(f"""
 <div>
 <div class="status-text-label">Tahun Aktif</div>
 <div class="status-text-val">{tahun_aktif if tahun_aktif != 0 else "-"}</div>
-</div>
-</div>
-<div class="status-divider"></div>
-<div class="status-item">
-<div class="status-icon"><i class="fa-regular fa-file-lines"></i></div>
-<div>
-<div class="status-text-label">Status Data</div>
-<div class="status-text-val"><span class="{badge_class}">{status_display}</span></div>
 </div>
 </div>
 <div class="status-divider"></div>
@@ -301,7 +337,7 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 # ==========================================
-# 5. DATA TABLES
+# DATA TABLES
 # ==========================================
 ringkasan_rows_html = ""
 tahun_sebelumnya_teks = "Tahun Sebelumnya"
@@ -310,10 +346,11 @@ if tahun_aktif != 0:
     tahun_sebelumnya = int(tahun_aktif) - 1
     tahun_sebelumnya_teks = str(tahun_sebelumnya)
     
-    query_cek_prev = "SELECT id FROM tb_periode_publikasi WHERE tahun = :prev_year AND is_banned = 0"
+    query_cek_prev = "SELECT id FROM tb_periode_panen WHERE tahun = :prev_year AND is_banned = 0"
     df_prev_check = conn.query(query_cek_prev, params={"prev_year": tahun_sebelumnya}, ttl=0)
     has_prev_year = not df_prev_check.empty
 
+    # Ambil maksimal 6 komoditas dan urutkan A-Z berdasarkan nama komoditas
     query_komoditas_ringkasan = """
         SELECT id, nama FROM tb_komoditas 
         WHERE is_banned = 0 AND kategori_id = 1 
@@ -323,8 +360,9 @@ if tahun_aktif != 0:
 
     query_panen_curr = """
         SELECT komoditas_id, SUM(luas_panen) as total_luas, SUM(jumlah_produksi) as total_produksi
-        FROM tb_data_panen
-        WHERE tahun = :tahun AND is_banned = 0
+        FROM tb_data_panen p
+        JOIN tb_periode_panen pp ON p.tahun = pp.tahun
+        WHERE p.tahun = :tahun AND p.is_banned = 0 AND pp.is_banned = 0
         GROUP BY komoditas_id
     """
     df_curr = conn.query(query_panen_curr, params={"tahun": int(tahun_aktif)}, ttl=0)
@@ -332,8 +370,9 @@ if tahun_aktif != 0:
     if has_prev_year:
         query_panen_prev = """
             SELECT komoditas_id, SUM(jumlah_produksi) as total_produksi_prev
-            FROM tb_data_panen
-            WHERE tahun = :prev_year AND is_banned = 0
+            FROM tb_data_panen p
+            JOIN tb_periode_panen pp ON p.tahun = pp.tahun
+            WHERE p.tahun = :prev_year AND p.is_banned = 0 AND pp.is_banned = 0
             GROUP BY komoditas_id
         """
         df_prev = conn.query(query_panen_prev, params={"prev_year": tahun_sebelumnya}, ttl=0)
@@ -342,8 +381,11 @@ if tahun_aktif != 0:
 
     df_ringkasan = pd.merge(df_kom_ringkasan, df_curr, left_on='id', right_on='komoditas_id', how='left')
     df_ringkasan = pd.merge(df_ringkasan, df_prev, on='komoditas_id', how='left')
+    
+    # Pastikan urutan tetap A-Z
+    df_ringkasan = df_ringkasan.sort_values(by='nama', ascending=True).head(6)
 
-    for idx, row in df_ringkasan.iterrows():
+    for idx, row in df_ringkasan.reset_index(drop=True).iterrows():
         nama_komoditas = row['nama']
         
         if pd.isna(row['total_luas']) or row['total_luas'] == 0:
@@ -364,7 +406,7 @@ if tahun_aktif != 0:
             if prod_prev_val == 0 and prod_curr_val == 0:
                 perubahan_html = '<span class="text-muted fw-bold">-</span>'
             elif prod_prev_val == 0 and prod_curr_val > 0:
-                perubahan_html = '<span class="text-green fw-bold"><i class="fa-solid fa-arrow-up"></i> 100%</span>'
+                perubahan_html = '<span class="text-green fw-bold"><i class="fa-solid fa-arrow-up"></i> Baru</span>'
             else:
                 pct = ((prod_curr_val - prod_prev_val) / prod_prev_val) * 100
                 str_pct = f"{abs(pct):.1f}".replace('.', ',') + "%"
@@ -398,7 +440,7 @@ st.markdown(f"""
 <div class="table-responsive">
 <table class="custom-table mt-3">
 <thead>
-<tr><th class="col-no">No.</th><th>Kecamatan</th><th>Status</th></tr>
+<tr><th class="col-no">No.</th><th>Kecamatan</th><th class="text-center">Progress Pengisian</th><th class="text-center">Status</th></tr>
 </thead>
 <tbody>
 {progress_rows_html}
@@ -408,7 +450,7 @@ st.markdown(f"""
 </div>
 <div class="dashboard-card data-card">
 <div class="card-title">
-<span>Ringkasan Data Panen {tahun_aktif if tahun_aktif != 0 else "-"}</span>
+<span>Ringkasan Data Panen {tahun_aktif if tahun_aktif != 0 else ""}</span>
 </div>
 <div class="table-responsive">
 <table class="custom-table mt-3">
@@ -432,7 +474,6 @@ bulan_indo = {1: 'Januari', 2: 'Februari', 3: 'Maret', 4: 'April', 5: 'Mei', 6: 
               7: 'Juli', 8: 'Agustus', 9: 'September', 10: 'Oktober', 11: 'November', 12: 'Desember'}
 
 # --- 1. AMBIL DATA ZONASI TERAKHIR ---
-# PERBAIKAN: ORDER BY created_at DESC (mencari dokumen termuda)
 query_zonasi = """
     SELECT tahun_basis_data, jumlah_k, updated_at, status_persetujuan 
     FROM tb_simulasi_zonasi 
@@ -484,18 +525,13 @@ if not df_prediksi.empty:
     nama_komoditas_raw = df_prediksi.iloc[0]['nama_komoditas']
     kom_banned = df_prediksi.iloc[0]['kom_banned']
     
-    # LOGIKA PENENTUAN NAMA KOMODITAS YANG TAHAN BANTING (BULLETPROOF)
     if pd.isna(komoditas_id):
-        # Jika ID-nya memang NULL dari awal, maka ini pasti Agregat Total
         nama_komoditas = "Agregat Total"
     elif pd.isna(nama_komoditas_raw):
-        # ID ada, tapi nama tidak ditemukan sama sekali (Hard Delete)
         nama_komoditas = "Komoditas Tidak Ditemukan"
     elif kom_banned == 1:
-        # ID ada, nama ada, tapi statusnya sudah dihapus oleh admin (Soft Delete)
         nama_komoditas = f"{nama_komoditas_raw} <span style='color: #ef4444; font-size: 11px; font-weight: 600; padding: 2px 6px; background-color: #fee2e2; border-radius: 4px; margin-left: 4px;'>Dihapus</span>"
     else:
-        # Normal
         nama_komoditas = nama_komoditas_raw
         
     tgl_update_arima = df_prediksi.iloc[0]['updated_at']
@@ -516,7 +552,6 @@ else:
     arima_btn_html = '<div class="analysis-action mt-2"><a href="/prediksi-simulasi" target="_self" class="btn-small-outline">Simulasi ARIMA</a></div>'
 
 
-# --- RENDER KE UI ---
 col_bottom1, col_bottom2 = st.columns([1.7, 1])
 
 with col_bottom1:
