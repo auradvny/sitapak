@@ -1,4 +1,3 @@
-# admin/beranda.py
 import streamlit as st
 import os
 import base64
@@ -221,9 +220,9 @@ for idx, row in enumerate(final_table_list, 1):
     status_lahan = row['status_lahan']
     
     if status_lahan == 1:
-        teks_lahan = "<span style='font-size: 12px; color: #10b981; display: block;'>(Lahan Terisi)</span>"
+        teks_lahan = "<span class='lahan-terisi'>(Lahan Terisi)</span>"
     else:
-        teks_lahan = "<span style='font-size: 12px; color: #ef4444; display: block;'>(Lahan Kosong)</span>"
+        teks_lahan = "<span class='lahan-kosong'>(Lahan Kosong)</span>"
         
     progress_str = f"{jml}/{total_komoditas} komoditas{teks_lahan}"
     
@@ -538,7 +537,8 @@ if not df_prediksi.empty:
     elif pd.isna(nama_komoditas_raw):
         nama_komoditas = "Komoditas Tidak Ditemukan"
     elif kom_banned == 1:
-        nama_komoditas = f"{nama_komoditas_raw} <span style='color: #ef4444; font-size: 11px; font-weight: 600; padding: 2px 6px; background-color: #fee2e2; border-radius: 4px; margin-left: 4px;'>Dihapus</span>"
+        # Kode inline CSS diganti ke CSS external 'badge-banned'
+        nama_komoditas = f"{nama_komoditas_raw} <span class='badge-banned'>Dihapus</span>"
     else:
         nama_komoditas = nama_komoditas_raw
         
