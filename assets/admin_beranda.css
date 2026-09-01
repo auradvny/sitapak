@@ -1,7 +1,7 @@
 /* assets/admin_beranda.css */
 
 /* ==========================================
-   UTILITY CLASSES (Dipakai di Python)
+   UTILITY CLASSES
    ========================================== */
 .text-center { text-align: center; }
 .text-muted { color: #64748b; }
@@ -23,20 +23,6 @@
 .link-success { color: #10b981; text-decoration: none; font-weight: 600; transition: 0.2s; }
 .link-success:hover { color: #059669; text-decoration: underline; }
 .icon-komoditas { width: 22px; text-align: center; margin-right: 4px; }
-
-/* Shadow yang lebih lembut dan elegan */
-.dashboard-card {
-    background-color: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: clamp(16px, 2.5vw, 24px); 
-    margin-bottom: 20px;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-    
-    box-sizing: border-box !important;
-    max-width: 100%;
-    overflow: hidden; 
-}
 
 /* ==========================================
    BREADCRUMB & WELCOME BANNER
@@ -148,7 +134,7 @@
 }
  
 /* ==========================================
-   STATUS BAR INFO
+   STATUS BAR 
    ========================================== */
 .status-bar {
     display: flex;
@@ -233,9 +219,7 @@
     font-style: italic;
 }
 
-/* ==========================================
-   BUTTON STYLES
-   ========================================== */
+/* --- Button --- */
 .btn-solid {
     padding: clamp(6px, 0.7vw, 8px) clamp(10px, 1vw, 16px);
     border-radius: 8px;
@@ -251,6 +235,7 @@
     border: 1px solid #10b981;
     box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
 }
+
 .btn-solid:hover {
     background: #059669;
     border-color: #059669;
@@ -273,14 +258,13 @@
     transition: all 0.2s;
     white-space: nowrap;
 }
+
 .btn-small:hover {
     background: #10b981;
     color: #ffffff !important;
 }
 
-/* ==========================================
-   STATS CARDS
-   ========================================== */
+/* --- Stats Card --- */
 .status-stats-divider {
     height: 1px;
     background-color: #f1f5f9;
@@ -317,6 +301,18 @@
     word-wrap: break-word; 
 }
 
+.bg-card-dark-green { background-color: #f4fbf7 !important; border-color: #d1fae5 !important; }
+.bg-card-dark-green .icon-dark-green { background-color: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+.bg-card-green { background-color: #f0fdf4 !important; border-color: #bbf7d0 !important; }
+.bg-card-green .icon-green { background-color: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+.bg-card-yellow { background-color: #fffbeb !important; border-color: #fde68a !important; }
+.bg-card-yellow .icon-yellow { background-color: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+.bg-card-red { background-color: #fef2f2 !important; border-color: #fecaca !important; }
+.bg-card-red .icon-red { background-color: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
 .stat-icon {
     width: 42px; height: 42px; min-width: 42px;
     border-radius: 50%;
@@ -324,6 +320,7 @@
     font-size: clamp(18px, 1.5vw, 22px);
     transition: all 0.3s ease;
 }
+
 .stat-label { font-size: clamp(11.5px, 1.1vw, 13px); color: #64748b; font-weight: 500; } 
 .stat-num { font-size: clamp(18px, 2vw, 24px); font-weight: 700; color: #0f172a; margin-right: 5px; line-height: 1.1; } 
 .stat-desc { font-size: clamp(10px, 0.9vw, 11.5px); }
@@ -334,8 +331,20 @@
 .icon-red { background-color: #fef2f2; color: #dc2626; }
 
 /* ==========================================
-   DATA TABLES GRID 
+   DATA TABLES 
    ========================================== */
+.dashboard-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: clamp(16px, 2.5vw, 24px); 
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);   
+    box-sizing: border-box !important;
+    max-width: 100%;
+    overflow: hidden; 
+}
+
 .data-tables-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -418,9 +427,7 @@
 
 .mt-3 { margin-top: 10px; }
 
-/* ==========================================
-   CUSTOM TABLES (Fluid Typography)
-   ========================================== */
+/* --- Tables --- */
 .custom-table {
     width: 100%;
     border-collapse: collapse;
@@ -434,6 +441,8 @@
     font-weight: 800; 
     border-bottom: 2px solid #e2e8f0;
     background: #f1f2f3;
+    white-space: nowrap;
+    padding: 12px 16px;
 }
 
 .col-no {
@@ -445,6 +454,14 @@
     border-bottom: 1px solid #f1f5f9;
     color: #334155;
     font-weight: 500;
+    white-space: nowrap; 
+}
+
+.badge-table-green, 
+.badge-table-yellow, 
+.badge-table-red {
+    display: inline-block;
+    white-space: nowrap;
 }
 
 .badge-table-green { background: #ecfdf5; color: #059669; padding: 4px 8px; border-radius: 6px; font-size: clamp(9.5px, 1vw, 11px); font-weight: 600;}
@@ -452,7 +469,7 @@
 .badge-table-red { background: #fef2f2; color: #dc2626; padding: 4px 8px; border-radius: 6px; font-size: clamp(9.5px, 1vw, 11px); font-weight: 600;}
 
 /* ==========================================
-   BOTTOM SECTIONS (Analisis & Tips)
+   BOTTOM SECTIONS 
    ========================================== */
 .analysis-grid {
     display: flex;
@@ -468,7 +485,6 @@
     border: 1px solid #e2e8f0;
     border-radius: 10px;
     background-color: #ffffff;
-    
     box-sizing: border-box !important;
     min-width: 0 !important; 
     max-width: 100%;
@@ -579,7 +595,7 @@
 /* ========================================================
    RESPONSIVE DESIGN
    ======================================================== */
-@media screen and (min-width: 769px) and (max-width: 1190px) {
+@media screen and (min-width: 769px) and (max-width: 1360px) {
     [data-testid="stSidebar"][aria-expanded="true"] + div .status-bar,
     [data-testid="stSidebar"][aria-expanded="true"] ~ section .status-bar,
     [data-testid="stSidebar"][aria-expanded="true"] ~ * .status-bar { flex-wrap: wrap !important; gap: 12px; }
@@ -605,6 +621,12 @@
     [data-testid="stSidebar"][aria-expanded="true"] ~ * .stats-inner-grid,
     [data-testid="stSidebar"][aria-expanded="true"] + div .stats-inner-grid { grid-template-columns: repeat(2, 1fr); }
 
+    /* --- DATA TABLES --- */
+    [data-testid="stSidebar"][aria-expanded="true"] ~ section .data-tables-grid,
+    [data-testid="stSidebar"][aria-expanded="true"] ~ * .data-tables-grid {
+        grid-template-columns: 1fr !important;
+    }
+
     /* --- BOTTOM --- */
     [data-testid="stSidebar"][aria-expanded="true"] ~ section div[data-testid="stHorizontalBlock"],
     [data-testid="stSidebar"][aria-expanded="true"] ~ * div[data-testid="stHorizontalBlock"] { 
@@ -629,7 +651,7 @@
         font-size: clamp(16px, 2.2vw, 18px);
     }
 
-    /* Status */
+    /* --- STAST --- */
     .status-bar { gap: 4px; }
     .status-divider { margin: 0 4px; }
     .status-item { gap: 2px; }
@@ -659,7 +681,8 @@
     }
     .progress-val { font-size: clamp(18px, 2.5vw, 22px); }
     
-    /* --- Hasil Analisis Terakhir --- */
+    /* --- BOTTOM SECTION --- */
+    /* Hasil Analisis Terakhir */
     .analysis-grid {
         flex-direction: column; 
     }
@@ -678,7 +701,7 @@
         padding: clamp(5px, 1vw, 6px) clamp(12px, 1.8vw, 14px);
     }
 
-    /* --- Tips & Peringatan --- */
+    /* Tips & Peringatan */
     .tips-text {
         font-size: clamp(12px, 1.6vw, 14px); 
         line-height: 1.6;
@@ -692,12 +715,14 @@
     div[data-testid="stHorizontalBlock"] { flex-direction: column !important; gap: 16px !important; }
     div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; }
 
+    /* --- WELCOME BANNER --- */
     .welcome-banner { padding: 20px 20px; gap: 12px; }
     .welcome-logo-container { width: 50px; height: 50px; }
     .welcome-title { font-size: clamp(17px, 4vw, 19px); }
     .welcome-subtitle { font-size: 12.5px; }
     .welcome-banner::after { display: none; }
 
+    /* --- STATS --- */
     .status-bar { flex-wrap: wrap; gap: 8px; }
     .status-divider { display: none; }
     .status-item { gap: 6px; flex: 1; }
@@ -717,6 +742,7 @@
 
     .progress-val { font-size: clamp(16px, 4vw, 19px); } 
 
+    /* --- DATA TABLES --- */
     .custom-table { font-size: clamp(10.5px, 2.5vw, 12px); } 
     .custom-table th, .custom-table td {
         padding: 8px 6px; 
@@ -734,9 +760,12 @@
         gap: 12px;
     }
     
+    /* --- STATS --- */
     .stats-inner-grid {
         grid-template-columns: 1fr !important;
     }
+
+    /* --- BOTTOM SECTION --- */
     .analysis-grid {
         flex-direction: column !important;
     }

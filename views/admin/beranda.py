@@ -99,7 +99,7 @@ st.markdown(f"""
 conn = st.connection('mysql', type='sql')
 role_id = st.session_state.get('role_id', 0)
 
-# 1. Mendapatkan Tahun Aktif Berdasarkan Input Maksimal
+# Mendapatkan Tahun Aktif Berdasarkan Input Maksimal
 query_thn_panen = "SELECT MAX(tahun) as max_thn FROM tb_periode_panen WHERE is_banned = 0"
 query_thn_lahan = "SELECT MAX(tahun) as max_thn FROM tb_luas_lahan WHERE is_banned = 0"
 
@@ -142,7 +142,6 @@ total_komoditas = len(df_komoditas) if not df_komoditas.empty else 6
 df_kecamatan = conn.query("SELECT id, nama FROM tb_kecamatan WHERE is_banned = 0 ORDER BY nama ASC", ttl=0)
 total_kec = len(df_kecamatan)
 
-# 2. Logic Perhitungan Kelengkapan Progress (Paralel 2 LEFT JOIN)
 if tahun_aktif != 0:
     query_progress = """
         SELECT 
@@ -185,7 +184,6 @@ if tahun_aktif != 0:
         df_progress['panen_update'] = pd.to_datetime(df_progress['panen_update'])
         df_progress['lahan_update'] = pd.to_datetime(df_progress['lahan_update'])
         
-        # Mengambil tanggal pembaruan terakhir di antara panen atau lahan untuk sorting
         df_progress['last_update'] = df_progress[['panen_update', 'lahan_update']].max(axis=1)
     else:
         df_progress['last_update'] = pd.NaT
@@ -199,7 +197,6 @@ else:
 if 'last_update' in df_progress.columns:
     df_progress = df_progress.sort_values(by=['last_update', 'nama'], ascending=[False, True], na_position='last')
 
-# Variabel boolean untuk agregasi statistik
 kondisi_lengkap = (df_progress['jml_input'] >= total_komoditas) & (df_progress['status_lahan'] == 1)
 kondisi_kosong = (df_progress['jml_input'] == 0) & (df_progress['status_lahan'] == 0)
 
@@ -223,7 +220,6 @@ for idx, row in enumerate(final_table_list, 1):
     jml = row['jml_input']
     status_lahan = row['status_lahan']
     
-    # Indikator teks kecil untuk status lahan
     if status_lahan == 1:
         teks_lahan = "<span style='font-size: 12px; color: #10b981; display: block;'>(Lahan Terisi)</span>"
     else:
@@ -231,7 +227,6 @@ for idx, row in enumerate(final_table_list, 1):
         
     progress_str = f"{jml}/{total_komoditas} komoditas{teks_lahan}"
     
-    # 2 kunci harus terpenuhi untuk Data Lengkap
     if jml >= total_komoditas and status_lahan == 1:
         badge = '<span class="badge-table-green"><i class="fa-solid fa-check"></i> Data Lengkap</span>'
     elif jml == 0 and status_lahan == 0:
@@ -300,7 +295,7 @@ st.markdown(f"""
 </div>
 <div class="status-stats-divider"></div>
 <div class="stats-inner-grid">
-<div class="stat-box-inner">
+<div class="stat-box-inner bg-card-dark-green">
 <div class="stat-icon icon-dark-green"><i class="fa-solid fa-location-dot"></i></div>
 <div>
 <div class="stat-label">Total Kecamatan</div>
@@ -308,7 +303,7 @@ st.markdown(f"""
 <div class="stat-desc desc-muted">Wilayah Kab. Banyumas</div>
 </div>
 </div>
-<div class="stat-box-inner">
+<div class="stat-box-inner bg-card-green">
 <div class="stat-icon icon-green"><i class="fa-solid fa-check"></i></div>
 <div>
 <div class="stat-label">Data Lengkap</div>
@@ -316,7 +311,7 @@ st.markdown(f"""
 <div class="stat-desc desc-muted"><span class="text-green fw-bold">{str_persen_lengkap}%</span> dari total</div>
 </div>
 </div>
-<div class="stat-box-inner">
+<div class="stat-box-inner bg-card-yellow">
 <div class="stat-icon icon-yellow"><i class="fa-solid fa-hourglass-half"></i></div>
 <div>
 <div class="stat-label">Dalam Proses</div>
@@ -324,7 +319,7 @@ st.markdown(f"""
 <div class="stat-desc desc-muted"><span class="text-yellow fw-bold">{str_persen_proses}%</span> dari total</div>
 </div>
 </div>
-<div class="stat-box-inner">
+<div class="stat-box-inner bg-card-red">
 <div class="stat-icon icon-red"><i class="fa-solid fa-exclamation"></i></div>
 <div>
 <div class="stat-label">Belum Input</div>
@@ -372,17 +367,30 @@ if tahun_aktif != 0:
             SELECT komoditas_id, SUM(jumlah_produksi) as total_produksi_prev
             FROM tb_data_panen p
             JOIN tb_periode_panen pp ON p.tahun = pp.tahun
-            WHERE p.tahun = :prev_year AND p.is_banned = 0 AND pp.is_banned = 0
+            WHERE p.tahun = :prev_year 
+              AND p.is_banned = 0 
+              AND pp.is_banned = 0
+              -- [BARU] Filter Apple-to-Apple: 
+              -- Hanya hitung produksi 2024 dari kecamatan yang SUDAH input data di tahun berjalan
+              AND p.kecamatan_id IN (
+                  SELECT kecamatan_id 
+                  FROM tb_data_panen 
+                  WHERE tahun = :tahun_aktif 
+                    AND is_banned = 0 
+                    AND jumlah_produksi IS NOT NULL
+              )
             GROUP BY komoditas_id
         """
-        df_prev = conn.query(query_panen_prev, params={"prev_year": tahun_sebelumnya}, ttl=0)
+        df_prev = conn.query(query_panen_prev, params={
+            "prev_year": tahun_sebelumnya, 
+            "tahun_aktif": int(tahun_aktif)
+        }, ttl=0)
     else:
         df_prev = pd.DataFrame(columns=['komoditas_id', 'total_produksi_prev'])
 
     df_ringkasan = pd.merge(df_kom_ringkasan, df_curr, left_on='id', right_on='komoditas_id', how='left')
     df_ringkasan = pd.merge(df_ringkasan, df_prev, on='komoditas_id', how='left')
     
-    # Pastikan urutan tetap A-Z
     df_ringkasan = df_ringkasan.sort_values(by='nama', ascending=True).head(6)
 
     for idx, row in df_ringkasan.reset_index(drop=True).iterrows():
@@ -473,7 +481,7 @@ st.markdown(f"""
 bulan_indo = {1: 'Januari', 2: 'Februari', 3: 'Maret', 4: 'April', 5: 'Mei', 6: 'Juni', 
               7: 'Juli', 8: 'Agustus', 9: 'September', 10: 'Oktober', 11: 'November', 12: 'Desember'}
 
-# --- 1. AMBIL DATA ZONASI TERAKHIR ---
+# --- AMBIL DATA ZONASI TERAKHIR ---
 query_zonasi = """
     SELECT tahun_basis_data, jumlah_k, updated_at, status_persetujuan 
     FROM tb_simulasi_zonasi 
@@ -504,7 +512,7 @@ else:
     zonasi_date_html = ''
     zonasi_btn_html = '<div class="analysis-action mt-2"><a href="/zonasi-simulasi" target="_self" class="btn-small-outline">Simulasi K-Medoids</a></div>'
 
-# --- 2. AMBIL DATA PREDIKSI TERAKHIR ---
+# --- AMBIL DATA PREDIKSI TERAKHIR ---
 query_prediksi = """
     SELECT p.periode_prediksi, p.proyeksi_tren, p.updated_at, p.status_persetujuan, 
            p.komoditas_id, k.nama as nama_komoditas, k.is_banned as kom_banned
