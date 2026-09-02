@@ -192,6 +192,19 @@ div[data-testid="stColumn"]:has(.btn-run-marker) button:hover {
     color: #ffffff !important; 
 }
 
+/* --- TAMBAHKAN BLOK KODE DI BAWAH INI UNTUK TOMBOL DISABLED --- */
+div[data-testid="stColumn"]:has(.btn-run-marker) button[disabled] {
+    background-color: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+    color: #94a3b8 !important;
+    cursor: not-allowed !important;
+    box-shadow: none !important;
+}
+
+div[data-testid="stColumn"]:has(.btn-run-marker) button[disabled] * {
+    color: #94a3b8 !important;
+}
+
 div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"]:has(.status-card-container) {
     gap: 0px !important;
 }
@@ -458,12 +471,28 @@ div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stElementContaine
    ========================================== */
 .horizontal-stepper-container { padding: 10px 0; width: 100%; }
 .horizontal-stepper { display: flex; align-items: flex-start; justify-content: space-between; width: 100%; position: relative; }
-.step-item { display: flex; flex-direction: column; align-items: center; text-align: center; width: 16%; z-index: 2; position: relative; }
-.step-circle { width: 34px; height: 34px; border-radius: 50%; background-color: #10b981; color: white; font-weight: 700; display: flex; justify-content: center; align-items: center; margin-bottom: 12px; border: 3px solid #ffffff; box-shadow: 0 0 0 1px #e2e8f0; font-size: 14px; flex-shrink: 0; }
-.step-content { display: flex; flex-direction: column; align-items: center; }
-.step-title { font-weight: 700; font-size: 13px; color: #1e293b; margin-bottom: 6px; }
-.step-desc { font-size: 12px; color: #64748b; line-height: 1.4; }
 
+/* Ubah width menjadi flex: 1 agar presisi menghubungkan garis */
+.step-item { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; z-index: 2; }
+
+/* --- TAMBAHAN: Membuat garis penghubung antar lingkaran --- */
+.step-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 15.5px; /* Menengah kan garis dengan lingkaran (34px / 2 - 1.5px) */
+    left: 50%;
+    width: 100%; /* Membentang ke titik tengah item berikutnya */
+    height: 3px; /* Ketebalan garis */
+    background-color: #a7f3d0; /* Warna hijau muda */
+    z-index: -1; /* Posisi di belakang lingkaran */
+}
+
+/* Tambahkan position: relative dan z-index: 2 agar garis terpotong rapi oleh border putih lingkaran */
+.step-circle { width: 34px; height: 34px; border-radius: 50%; background-color: #10b981; color: white; font-weight: 700; display: flex; justify-content: center; align-items: center; margin-bottom: 12px; border: 3px solid #ffffff; box-shadow: 0 0 0 1px #e2e8f0; font-size: 14px; flex-shrink: 0; position: relative; z-index: 2; }
+
+.step-content { display: flex; flex-direction: column; align-items: center; }
+.step-title { font-weight: 700; font-size: 13px; color: #1e293b; margin-bottom: 2px; }
+.step-desc { font-size: 12px; color: #64748b; line-height: 1.4; }
 /* ==========================================
    CHARTS & VISUALISASI
    ========================================== */
@@ -703,7 +732,6 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
 /* ==========================================
    RESPONSIVE LAYOUT 
    ========================================== */
-/* DESKTOP (Sembunyikan Panah Expand Mobile) */
 @media screen and (min-width: 769px) {
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(8),
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(8),
@@ -712,7 +740,6 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     }
 }
 
-/* KHUSUS 1360px */
 @media screen and (max-width: 1360px) {
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="column"]:has(.spacer-marker),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.spacer-marker) { display: none !important; }
@@ -749,6 +776,17 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button > div,
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-save-marker) button span,
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button span { gap: 0 !important; margin: 0 !important; justify-content: center !important; }
+
+    /* DETAIL PROSES ALGORITMA */
+    /* [NEW] Detail Proses Algoritma Mobile Mode (Sidebar Terbuka -> Turun dari 1024px) */
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .horizontal-stepper { flex-direction: column; align-items: flex-start; gap: 0; padding-left: 10px; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .step-item { width: 100%; margin-bottom: 20px; flex-direction: row; align-items: flex-start; text-align: left; gap: 16px; }
+    
+    /* --- TAMBAHAN: Mengubah garis menjadi vertikal untuk mode sidebar mobile --- */
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .step-item:not(:last-child)::after { top: 15px; left: 15.5px; width: 3px; height: calc(100% + 20px); }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .step-circle { margin-bottom: 0; margin-top: -2px; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .step-content { align-items: flex-start; }
 }
 
 @media screen and (max-width: 1024px) {
@@ -770,6 +808,10 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     
     .horizontal-stepper { flex-direction: column; align-items: flex-start; gap: 0; padding-left: 10px; }
     .step-item { width: 100%; margin-bottom: 20px; flex-direction: row; align-items: flex-start; text-align: left; gap: 16px; }
+    
+    /* --- TAMBAHAN: Mengubah garis menjadi vertikal untuk mode hp --- */
+    .step-item:not(:last-child)::after { top: 15px; left: 15.5px; width: 3px; height: calc(100% + 20px); }
+
     .step-circle { margin-bottom: 0; margin-top: -2px; }
     .step-content { align-items: flex-start; }
 

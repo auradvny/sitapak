@@ -312,6 +312,19 @@ def run_kmedoids_process(k_option, valid_years_list):
     
     st.session_state.is_processed = True
     
+    # --- PERBAIKAN: Menambahkan Logika Notifikasi Toast ---
+    if current_k == "Auto (Cari yang Terbaik)":
+        st.session_state.notif_toast = {
+            "pesan": f"Pencarian otomatis selesai! Sistem menggunakan {best_k} Klaster.", 
+            "icon": ":material/auto_awesome:"
+        }
+    else:
+        st.session_state.notif_toast = {
+            "pesan": "Simulasi K-Medoids berhasil diperbarui!", 
+            "icon": ":material/check_circle:"
+        }
+    # -----------------------------------------------------
+
     # Force set dropdown widget ke k terbaik yang baru ditemukan
     st.session_state.k_selector = str(best_k)
 
@@ -581,13 +594,13 @@ with st.container():
         info_html = """
         <div class="info-box-kmedoids">
             <span class="material-symbols-rounded icon-bulb">info</span>
-            Sumber Data: Agregasi Makro (Total Luas Lahan, Produktivitas, Ketinggian mdpl).
+            Algoritma akan membagi wilayah kecamatan berdasarkan tingkat kemiripan pada 3 faktor: Total Luas Lahan, Produktivitas Panen, dan Ketinggian Wilayah (mdpl).
         </div>
         """
     
     with c1:
         # Gunakan key agar Streamlit melacak state dropdown
-        k_val = st.selectbox("Jumlah Cluster (k)", k_options, disabled=is_disabled, key="k_selector")
+        k_val = st.selectbox("Jumlah Klaster (k)", k_options, disabled=is_disabled, key="k_selector")
         
     with c_spacer:
         st.markdown('<span class="spacer-marker"></span>', unsafe_allow_html=True)
@@ -600,6 +613,7 @@ with st.container():
         st.markdown('<span class="btn-run-marker"></span>', unsafe_allow_html=True)
         # Tombol pemicu yang melemparkan data ke fungsi
         st.button("Jalankan K-Medoids", type="primary", icon=":material/play_arrow:", use_container_width=True, 
+                  disabled=(jml_valid == 0), # <-- Tambahkan baris ini agar disable saat data tidak ada
                   on_click=run_kmedoids_process, args=(st.session_state.get('k_selector', "Auto (Cari yang Terbaik)"), valid_years))
 
     st.markdown(info_html, unsafe_allow_html=True)
@@ -656,7 +670,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             <div class="metric-content">
                 <div class="metric-title">Medoid Terpilih</div>
                 <div class="metric-value text-sm">{res['medoids']}</div>
-                <div class="metric-desc">{res['best_k']} titik pusat cluster</div>
+                <div class="metric-desc">{res['best_k']} titik pusat klaster</div>
             </div>
         </div>
         """, unsafe_allow_html=True)
@@ -712,7 +726,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                     <div class="step-circle">3</div>
                     <div class="step-content">
                         <div class="step-title">Pemilihan Medoid Awal</div>
-                        <div class="step-desc">Menggunakan metode <strong class="text-green">K-Means++ Initializer</strong></div>
+                        <div class="step-desc">Menggunakan metode <strong class="text-green">K-Medoids++ Initializer</strong></div>
                     </div>
                 </div>
                 <div class="step-item">
@@ -725,8 +739,8 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                 <div class="step-item">
                     <div class="step-circle">5</div>
                     <div class="step-content">
-                        <div class="step-title">Evaluasi (Silhouette Score)</div>
-                        <div class="step-desc">Kualitas klaster dihitung</div>
+                        <div class="step-title">Evaluasi Model</div>
+                        <div class="step-desc">Menggunakan Silhouette Score dan Davies-Bouldin Index (DBI)</div>
                     </div>
                 </div>
                 <div class="step-item">
