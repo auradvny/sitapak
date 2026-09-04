@@ -227,7 +227,6 @@ def run_kmedoids_process(k_option, valid_years_list):
         params = {f'y{i}': year for i, year in enumerate(valid_years_list)}
         
         # Query yang hanya mengambil kecamatan aktif, ketinggian ada, dan agregasi khusus di tahun valid
-        # --- PERBAIKAN: Tambahkan k.id AS kecamatan_id untuk keperluan relasi simpannya ---
         query_data = f"""
             SELECT 
                 k.id AS kecamatan_id,
@@ -316,16 +315,35 @@ def run_kmedoids_process(k_option, valid_years_list):
             best_clusters = clusters
             best_medoids_idx = medoids_idx
 
-    # 6. PELABELAN FINAL & PENYIMPANAN KE SESSION STATE
-    labels_final = np.zeros(len(df_agregasi), dtype=int)
+    # 6. PELABELAN FINAL & PENYIMPANAN KE SESSION STATE (DENGAN RANKING ORDINAL & TIE-BREAKER)
+    # A. Beri label sementara dari hasil mesin (masih acak)
+    labels_temp = np.zeros(len(df_agregasi), dtype=int)
     for cluster_id, cluster_indices in enumerate(best_clusters):
         for index in cluster_indices:
-            labels_final[index] = cluster_id + 1
+            labels_temp[index] = cluster_id
 
-    df_agregasi['Klaster'] = labels_final
-    df_agregasi['Status'] = 'Anggota'
+    df_agregasi['Klaster_Temp'] = labels_temp
     
+    # B. PROSES PROFILING: Hitung rata-rata Produktivitas DAN Luas Lahan tiap klaster sementara
+    ranking_df = df_agregasi.groupby('Klaster_Temp')[['Produktivitas', 'Total_Luas_Lahan']].mean().reset_index()
+    
+    # C. Urutkan Prioritas 1: Produktivitas (Tertinggi). Prioritas 2 (Jika Seri): Luas Lahan (Tertinggi)
+    ranking_df = ranking_df.sort_values(by=['Produktivitas', 'Total_Luas_Lahan'], ascending=[False, False]).reset_index(drop=True)
+    
+    # D. Berikan gelar baru: Urutan pertama pasti jadi Klaster 1, dst.
+    ranking_df['Klaster_Final'] = ranking_df.index + 1
+    
+    # Buat kamus pemetaan (misal: klaster lama 2 berubah jadi klaster 1)
+    mapping_dict = dict(zip(ranking_df['Klaster_Temp'], ranking_df['Klaster_Final']))
+    
+    # E. Terapkan nama klaster resmi ke data utama
+    df_agregasi['Klaster'] = df_agregasi['Klaster_Temp'].map(mapping_dict)
+    df_agregasi = df_agregasi.drop(columns=['Klaster_Temp']) # Buang kolom sementara
+    
+    # F. Penentuan Status Medoid (Pusat Klaster)
+    df_agregasi['Status'] = 'Anggota'
     medoid_names = []
+    
     for medoid_idx in best_medoids_idx:
         df_agregasi.loc[medoid_idx, 'Status'] = 'PUSAT KLASTER (MEDOID)'
         medoid_names.append(df_agregasi.loc[medoid_idx, 'Kecamatan'])
@@ -336,6 +354,7 @@ def run_kmedoids_process(k_option, valid_years_list):
     df_agregasi['Ketinggian_Scaled'] = X_scaled[:, 2]
 
     st.session_state.clustering_result = {
+        # Tabel akan diurutkan berdasarkan Klaster (1, 2, 3) lalu Luas Lahan terbesar
         'df': df_agregasi.sort_values(by=['Klaster', 'Total_Luas_Lahan'], ascending=[True, False]).reset_index(drop=True),
         'best_k': best_k,
         'sil_score': best_sil_score,
@@ -734,9 +753,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
     # ==========================================
     # LOG PROSES ALGORITMA (DISEMBUNYIKAN KE DALAM EXPANDER)
     # ==========================================
-    # Hapus emoji, buat label lebih clean
     with st.expander("Klik di sini untuk melihat log detail proses algoritma"):
-        # Sisipkan kembali judul section di dalam expander agar tetap terlihat saat dibuka
         st.markdown('<div class="section-title title-algoritma"><span class="material-symbols-rounded">memory</span>Detail Proses Algoritma</div>', unsafe_allow_html=True)
         
         st.markdown("""
@@ -745,43 +762,43 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                 <div class="step-item">
                     <div class="step-circle">1</div>
                     <div class="step-content">
-                        <div class="step-title">Load Data</div>
-                        <div class="step-desc">Data berhasil dimuat</div>
+                        <div class="step-title">Load & Agregasi</div>
+                        <div class="step-desc">Ekstraksi data lahan & panen</div>
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-circle">2</div>
                     <div class="step-content">
                         <div class="step-title">Standarisasi</div>
-                        <div class="step-desc">Variabel dinormalisasi (Z-score)</div>
+                        <div class="step-desc">Normalisasi data (Z-Score)</div>
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-circle">3</div>
                     <div class="step-content">
-                        <div class="step-title">Pemilihan Medoid Awal</div>
-                        <div class="step-desc">Menggunakan metode <strong class="text-green">K-Medoids++ Initializer</strong></div>
+                        <div class="step-title">Inisialisasi PAM Murni</div>
+                        <div class="step-desc">Penentuan titik awal (Random Init)</div>
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-circle">4</div>
                     <div class="step-content">
-                        <div class="step-title">Iterasi & Update Medoid</div>
-                        <div class="step-desc">Iterasi dilakukan hingga stabil</div>
+                        <div class="step-title">Iterasi Swapping</div>
+                        <div class="step-desc">Pencarian jarak error terendah</div>
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-circle">5</div>
                     <div class="step-content">
-                        <div class="step-title">Evaluasi Model</div>
-                        <div class="step-desc">Menggunakan Silhouette Score dan Davies-Bouldin Index (DBI)</div>
+                        <div class="step-title">Cluster Profiling</div>
+                        <div class="step-desc">Pemeringkatan berdasarkan Produktivitas</div>
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-circle">6</div>
                     <div class="step-content">
-                        <div class="step-title">Selesai</div>
-                        <div class="step-desc">Proses klasterisasi berhasil</div>
+                        <div class="step-title">Evaluasi Final</div>
+                        <div class="step-desc">Perhitungan Silhouette & DBI</div>
                     </div>
                 </div>
             </div>
