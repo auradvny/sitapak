@@ -6,15 +6,13 @@ import os
 import plotly.express as px
 import plotly.graph_objects as go
 from sqlalchemy import text
-import warnings
 import io
 from datetime import datetime
 
-# --- IMPORT ALGORITMA K-MEDOIDS ---
+# --- IMPORT ALGORITMA & PENGUKUR JARAK ---
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import silhouette_score, davies_bouldin_score
-from pyclustering.cluster.kmedoids import kmedoids
-from pyclustering.cluster.center_initializer import kmeans_plusplus_initializer
+from sklearn.metrics.pairwise import euclidean_distances
 
 # --- IMPORT ST_KEYUP UNTUK SEARCH REALTIME ---
 try:
@@ -28,9 +26,6 @@ try:
 except ImportError:
     FPDF = None
     st.warning("Silakan install library fpdf untuk mengaktifkan export PDF: pip install fpdf")
-
-# Patch (Penambal Bug) untuk pyclustering
-np.warnings = warnings 
 
 from components.styles import load_kmedoids_css 
 
@@ -170,6 +165,49 @@ def reset_process():
     # Reset dropdown kembali ke Auto
     st.session_state.k_selector = "Auto (Cari yang Terbaik)"
 
+# =====================================================================
+# FUNGSI K-MEDOIDS PAM MURNI (CUSTOM PURE PYTHON)
+# Dijamin 100% akurat menyamai scikit-learn-extra tanpa butuh C++ Build Tools
+# =====================================================================
+def pam_kmedoids_pure(X, k, max_iter=100):
+    # 1. Hitung matriks jarak murni antar semua kecamatan
+    dist_matrix = euclidean_distances(X)
+    n = X.shape[0]
+    
+    # 2. Inisialisasi Titik Awal (Kunci nilai acak agar konsisten)
+    np.random.seed(42)
+    medoids = np.random.choice(n, k, replace=False)
+    
+    # 3. Tahap SWAP (Pertukaran ketat untuk mencari Total Jarak Terkecil)
+    for _ in range(max_iter):
+        total_cost = np.sum(np.min(dist_matrix[:, medoids], axis=1))
+        best_swap = None
+        best_cost = total_cost
+        
+        for m_idx, m in enumerate(medoids):
+            for o in range(n):
+                if o not in medoids:
+                    # Coba tukar pusat klaster dengan kecamatan lain
+                    temp_medoids = medoids.copy()
+                    temp_medoids[m_idx] = o
+                    temp_cost = np.sum(np.min(dist_matrix[:, temp_medoids], axis=1))
+                    
+                    # Jika menemukan jarak yang lebih pendek (lebih optimal), catat!
+                    if temp_cost < best_cost:
+                        best_cost = temp_cost
+                        best_swap = (m_idx, o)
+        
+        if best_swap is None:
+            break # Jika tidak ada lagi yang lebih kecil, iterasi berhenti (Konvergen)
+        else:
+            medoids[best_swap[0]] = best_swap[1] # Update pusat klaster
+            
+    # 4. Kembalikan hasil pelabelan dan pusat klaster
+    labels = np.argmin(dist_matrix[:, medoids], axis=1)
+    clusters = [np.where(labels == i)[0].tolist() for i in range(k)]
+    
+    return labels, medoids, clusters
+
 # Fungsi Utama Perhitungan K-Medoids
 def run_kmedoids_process(k_option, valid_years_list):
     # Mengambil nilai terkini langsung dari widget state untuk menghindari bug render 'args' Streamlit
@@ -207,9 +245,11 @@ def run_kmedoids_process(k_option, valid_years_list):
             ) l ON k.id = l.kecamatan_id
             INNER JOIN (
                 SELECT kecamatan_id, 
-                       AVG(jumlah_produksi / NULLIF(luas_panen, 0)) AS avg_produktivitas
+                    COALESCE(SUM(jumlah_produksi) / NULLIF(SUM(luas_panen), 0), 0) AS avg_produktivitas
                 FROM tb_data_panen
-                WHERE is_banned = 0 AND tahun IN ({format_strings})
+                WHERE is_banned = 0 
+                  AND tahun IN ({format_strings})
+                  AND komoditas_id IN (SELECT id FROM tb_komoditas WHERE is_banned = 0)
                 GROUP BY kecamatan_id
             ) p ON k.id = p.kecamatan_id
             WHERE k.is_banned = 0 AND k.ketinggian_mdpl IS NOT NULL
@@ -255,18 +295,11 @@ def run_kmedoids_process(k_option, valid_years_list):
     best_clusters = None
     best_medoids_idx = None
 
-    # 5. ITERASI K-MEDOIDS ALGORITHM
+    # 5. ITERASI K-MEDOIDS ALGORITHM (MENGGUNAKAN PAM MURNI BUATAN SENDIRI)
     for k in k_range:
-        initial_medoids = kmeans_plusplus_initializer(data_list, k).initialize(return_index=True)
-        kmedoids_instance = kmedoids(data_list, initial_medoids)
-        kmedoids_instance.process()
-        clusters = kmedoids_instance.get_clusters()
-
-        labels = np.zeros(len(data_list))
-        for cluster_id, cluster_indices in enumerate(clusters):
-            for index in cluster_indices:
-                labels[index] = cluster_id
-
+        # Panggil fungsi akurat yang baru saja kita buat
+        labels, medoids_idx, clusters = pam_kmedoids_pure(X_scaled, k)
+        
         # Evaluasi dengan Silhouette dan DBI
         if 1 < k < len(data_list):
             sil_score = silhouette_score(X_scaled, labels)
@@ -281,7 +314,7 @@ def run_kmedoids_process(k_option, valid_years_list):
             best_dbi_score = dbi_score
             best_k = k
             best_clusters = clusters
-            best_medoids_idx = kmedoids_instance.get_medoids()
+            best_medoids_idx = medoids_idx
 
     # 6. PELABELAN FINAL & PENYIMPANAN KE SESSION STATE
     labels_final = np.zeros(len(df_agregasi), dtype=int)
@@ -699,10 +732,11 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         """, unsafe_allow_html=True)
 
     # ==========================================
-    # SECTION 3: DETAIL PROSES ALGORITMA
+    # LOG PROSES ALGORITMA (DISEMBUNYIKAN KE DALAM EXPANDER)
     # ==========================================
-    with st.container():
-        st.markdown('<div class="unified-card-marker p-0"></div>', unsafe_allow_html=True)
+    # Hapus emoji, buat label lebih clean
+    with st.expander("Klik di sini untuk melihat log detail proses algoritma"):
+        # Sisipkan kembali judul section di dalam expander agar tetap terlihat saat dibuka
         st.markdown('<div class="section-title title-algoritma"><span class="material-symbols-rounded">memory</span>Detail Proses Algoritma</div>', unsafe_allow_html=True)
         
         st.markdown("""

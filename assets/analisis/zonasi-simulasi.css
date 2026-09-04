@@ -493,6 +493,8 @@ div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stElementContaine
 .step-content { display: flex; flex-direction: column; align-items: center; }
 .step-title { font-weight: 700; font-size: 13px; color: #1e293b; margin-bottom: 2px; }
 .step-desc { font-size: 12px; color: #64748b; line-height: 1.4; }
+
+
 /* ==========================================
    CHARTS & VISUALISASI
    ========================================== */
@@ -807,7 +809,7 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     div[data-testid="stHorizontalBlock"]:has(.metric-card) > div[data-testid="stColumn"] { width: calc(50% - 8px) !important; min-width: calc(50% - 8px) !important; flex: 0 0 calc(50% - 8px) !important; margin-bottom: 8px !important; }
     
     .horizontal-stepper { flex-direction: column; align-items: flex-start; gap: 0; padding-left: 10px; }
-    .step-item { width: 100%; margin-bottom: 20px; flex-direction: row; align-items: flex-start; text-align: left; gap: 16px; }
+    .step-item { width: 100%; margin-bottom: 10px; flex-direction: row; align-items: flex-start; text-align: left; gap: 16px; }
     
     /* --- TAMBAHAN: Mengubah garis menjadi vertikal untuk mode hp --- */
     .step-item:not(:last-child)::after { top: 15px; left: 15.5px; width: 3px; height: calc(100% + 20px); }
