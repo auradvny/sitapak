@@ -111,126 +111,234 @@
 }
 
 /* ==========================================
-   STATISTIC CARDS (Top row)
+   STATS SECTION
    ========================================== */
-.r-stats-container {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-    margin-bottom: 24px;
-}
-.r-card {
-    background-color: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 16px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
-}
-.r-card.active {
-    border: 1px solid #10b981;
-    box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.1);
-}
-.r-icon-wrapper {
-    width: 40px; height: 40px;
-    border-radius: 8px;
-    display: flex; justify-content: center; align-items: center;
-}
-.r-icon-wrapper span { font-size: 22px; }
+.new-stats-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 24px; }
+.n-card { border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; background-color: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid #e2e8f0; height: 100%; }
 
-.i-semua { background-color: #ecfdf5; color: #10b981; }
-.r-card.active .r-title { color: #10b981; font-weight: 700;}
+.n-card-semua { background-color: #f8fafc; border-color: #e2e8f0; }
+.n-card-menunggu { background-color: #fff7ed; border-color: #ffedd5; }
+.n-card-disetujui { background-color: #f0fdf4; border-color: #dcfce7; }
+.n-card-ditolak { background-color: #fef2f2; border-color: #fee2e2; }
 
-.i-menunggu { background-color: #fff7ed; color: #f97316; }
-.i-disetujui { background-color: #f0fdf4; color: #22c55e; }
-.i-ditolak { background-color: #fef2f2; color: #ef4444; }
+.n-card-body { padding: 20px; display: flex; gap: clamp(8px, 1.2vw, 16px); align-items: flex-start; flex: 1; }
+.n-icon-wrapper { width: clamp(38px, 3.5vw, 52px); height: clamp(38px, 3.5vw, 52px); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: clamp(16px, 1.5vw, 24px); flex-shrink: 0; color: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
 
-.r-text-wrapper { display: flex; flex-direction: column; }
-.r-title { font-size: 13px; color: #64748b; font-weight: 600; margin-bottom: 2px;}
-.r-value { font-size: 20px; font-weight: 700; color: #0f172a; line-height: 1; }
+.i-semua { background-color: #64748b; }
+.i-menunggu { background-color: #f59e0b; }
+.i-disetujui { background-color: #10b981; }
+.i-ditolak { background-color: #ef4444; }
+
+.n-text-wrapper { flex: 1; display: flex; flex-direction: column; }
+.n-title { font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+.n-value { font-size: 24px; font-weight: 700; color: #0f172a; line-height: 1; }
 
 /* ==========================================
-   FILTERS
+   TABLE SECTION
    ========================================== */
-div[data-testid="stElementContainer"]:has(.btn-filter-tgl) { display: none !important; opacity: 0 !important; }
-div[data-testid="stColumn"]:has(.btn-filter-tgl) button {
-    background-color: #ffffff !important;
-    border: 1px solid #16a34a !important;
-    color: #16a34a !important;
-    font-weight: 500 !important;
+.table-title-container { 
+    font-size: 22px; 
+    font-weight: 700; 
+    color: #1e293b; 
+    display: flex; 
+    align-items: center; 
+    gap: 10px; 
+    transform: translateY(-24px); 
+    white-space: nowrap;
 }
-div[data-testid="stElementContainer"]:has(.btn-reset-filter) { display: none !important; opacity: 0 !important; }
-div[data-testid="stColumn"]:has(.btn-reset-filter) button {
-    background-color: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    color: #475569 !important;
+.table-title-container i { color: #10b981; }
+
+div[data-testid="stElementContainer"]:has(.table-filter-marker),
+div[data-testid="stElementContainer"]:has(.filter-col-marker) { 
+    display: none !important; 
+    position: absolute !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
-/* ==========================================
-   MAIN TABLE
-   ========================================== */
 div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) {
     background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 24px 24px 24px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
+div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) > div { gap: 0.4rem; }
+
+.status-badge { 
+    padding: 3px 6px; 
+    border-radius: 4px; 
+    font-size: 11px; 
+    font-weight: 600; 
+    display: inline-flex; 
+    align-items: center; 
+    justify-content: center;
+    gap: 4px; 
+}
+.badge-lengkap { background-color: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+.badge-belum { background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+.badge-menunggu { background-color: #fff7ed; color: #d97706; border: 1px solid #fde68a; }
+.badge-diarsipkan { background-color: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+
+/* TOOLBAR  */
+div[data-testid="stElementContainer"]:has(.btn-export-marker), div[data-testid="stElementContainer"]:has(.btn-reset-filter) { display: none !important; opacity: 0 !important; }
+
+div[data-testid="stColumn"]:has(.btn-export-marker) button { background-color: #ffffff !important; border-color: #166534 !important; color: #166534 !important; margin-bottom: 0 !important; }
+div[data-testid="stColumn"]:has(.btn-export-marker) button > div { gap: 0.3rem !important; }
+
+div[data-testid="stColumn"]:has(.btn-reset-filter) button { background-color: #ffffff !important; border: 1px solid #e2e8f0 !important; color: #475569 !important; font-weight: 500 !important; margin-top: 28px !important; }
+
+/* TABLE GRID  */
 div[data-testid="stElementContainer"]:has(.table-wrapper-marker) { display: none !important; }
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) { border: 1px solid #e2e8f0 !important; border-radius: 8px !important; background-color: #ffffff !important; margin-bottom: 0px !important; overflow: hidden !important; gap: 0 !important; }
-
-div[data-testid="stHorizontalBlock"]:has(.table-header-marker) { background-color: #f8fafc !important; border-bottom: 2px solid #cbd5e1 !important; }
-div[data-testid="stHorizontalBlock"]:has(.table-row-marker) { border-bottom: 1px solid #e2e8f0 !important; }
-div[data-testid="stHorizontalBlock"]:has(.baris-terakhir) { border-bottom: none !important; }
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker), div[data-testid="stHorizontalBlock"]:has(.table-header-marker) { gap: 0 !important; align-items: stretch !important; }
-
-div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"], div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] { display: flex !important; flex-direction: column !important; }
-div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] { padding: 14px 12px !important; }
-div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] { padding: 12px 12px !important; }
-
-.header-text { color: #1e293b; font-weight: 700; font-size: 13px; display: flex; align-items: center; width: 100%; height: 100%; }
-.row-text { color: #334155; font-size: 13px; font-weight: 500; display: flex; align-items: center; width: 100%; height: 100% !important; }
-.center { justify-content: center; text-align: center; }
-
-/* Status Badges (Table & Modal) */
-.r-badge {
-    padding: 4px 10px;
-    border-radius: 4px;
-    font-size: 12px;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    border: 1px solid;
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) { background-color: #f4f5f7 !important; border-bottom: 2px solid #cbd5e1 !important; }
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) { border-bottom: 1px solid #cbd5e1 !important; }
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir) { 
+    border-bottom: none !important; 
 }
-.r-badge span { font-size: 14px !important; }
 
-.b-menunggu { background-color: #fff7ed; color: #f97316; border-color: #ffedd5; }
-.b-disetujui { background-color: #f0fdf4; color: #22c55e; border-color: #dcfce7; }
-.b-ditolak { background-color: #fef2f2; color: #ef4444; border-color: #fee2e2; }
+div[data-testid="stLayoutWrapper"]:has(.table-header-marker),
+div[data-testid="stLayoutWrapper"]:has(.table-row-marker) { 
+    background-color: transparent !important; 
+    border-bottom: none !important; 
+}
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"], div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] { border-right: 1px solid #e2e8f0 !important; display: flex !important; flex-direction: column !important; }
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] { padding: 14px 8px 22px 8px !important; }
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] { padding: 8px 8px !important; }
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:last-child, div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:last-child { border-right: none !important; }
 
-/* Tombol Aksi "Lihat Detail" */
+.header-text { color: #1e293b; font-weight: 700; font-size: 13px; margin: 0 !important; padding-bottom: 3px !important; display: flex; align-items: center; width: 100%; height: 100%; }
+.row-text { color: #334155; font-size: 13px; margin: 0 !important; padding: 0 !important; display: flex; align-items: center; width: 100%; height: 100% !important; min-height: 28px !important; line-height: 1.2 !important; }
+.row-text.bold { color: #0f172a; font-weight: 500; }
+.center { justify-content: center; text-align: center; }
+.right { justify-content: flex-end; text-align: right; }
+
 div[data-testid="stElementContainer"]:has(.btn-aksi-marker) { display: none !important; opacity: 0 !important; }
-div[data-testid="stColumn"]:has(.btn-aksi-marker) button {
+
+div[data-testid="stColumn"]:has(.btn-aksi-marker) {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 4px !important;
+    justify-content: center !important;
+}
+
+div[data-testid="stColumn"]:has(.btn-aksi-marker) button,
+div[data-testid="stColumn"]:has(.btn-aksi-marker) div[data-testid="stPopover"] > button {
     background-color: #ffffff !important;
     border: 1px solid #10b981 !important;
     color: #10b981 !important;
     font-size: 12px !important;
     font-weight: 600 !important;
-    padding: 2px 12px !important;
+    padding: 4px 8px !important;
     min-height: 32px !important;
-    margin: 0 auto !important;
+    width: 100% !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 !important;
 }
-div[data-testid="stColumn"]:has(.btn-aksi-marker) button:hover { background-color: #f0fdf4 !important; }
 
+div[data-testid="stColumn"]:has(.btn-aksi-marker) button p,
+div[data-testid="stColumn"]:has(.btn-aksi-marker) div[data-testid="stPopover"] > button p {
+    font-size: 12px !important;
+    margin-left: 4px !important;
+}
 
-/* ==========================================
-   PAGINATION (Sama dengan panen.py)
-   ========================================== */
-.pagination-marker { display: none !important; }
-.footer-info-text { font-size: 14px; color: #64748b; margin: 0; display: flex; align-items: center; }
-div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] { justify-content: flex-end !important; gap: 6px !important; }
-div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button { min-height: 36px !important; width: 36px !important; padding: 0 !important; border-radius: 6px !important; font-weight: 600 !important; }
-div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="primary"] { background-color: #064e3b !important; border-color: #064e3b !important; color: #ffffff !important; }
-div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="secondary"] { background-color: #ffffff !important; border-color: #e2e8f0 !important; color: #334155 !important; }
+div[data-testid="stColumn"]:has(.btn-aksi-marker) button:hover,
+div[data-testid="stColumn"]:has(.btn-aksi-marker) div[data-testid="stPopover"] > button:hover {
+    background-color: #f0fdf4 !important;
+}
+
+div[data-testid="stPopoverBody"] {
+    padding: 12px !important;
+}
+div[data-testid="stPopoverBody"] button {
+    margin-bottom: 6px;
+}
+
+/* ------------------------------------------
+   PAGINATION & FOOTER
+   ------------------------------------------ */
+.pagination-marker { 
+    display: none !important;
+    position: absolute !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.footer-info-text), 
+div[data-testid="stHorizontalBlock"]:has(.pagination-marker) { 
+    margin-top: -12px !important; 
+    padding-top: 0 !important;
+}
+
+.footer-info-text { 
+    font-size: 14px; 
+    color: #64748b; 
+    margin: 0; 
+    display: flex; 
+    align-items: center; 
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] { 
+    justify-content: flex-end !important; 
+    gap: 6px !important; 
+    flex-wrap: nowrap !important; 
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] { 
+    width: auto !important; 
+    flex: 0 0 auto !important; 
+    min-width: 0 !important; 
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button {
+    min-height: 40px !important; 
+    height: 40px !important; 
+    width: 40px !important; 
+    padding: 0 !important; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    border-radius: 8px !important; 
+    font-size: 15px !important; 
+    font-weight: 600 !important;
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="primary"] { 
+    background-color: #166534 !important; 
+    border-color: #166534 !important; 
+    color: #ffffff !important; 
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="primary"]:hover { 
+    background-color: #14532d !important; 
+    border-color: #14532d !important; 
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="secondary"] { 
+    background-color: #ffffff !important; 
+    border-color: #cbd5e1 !important; 
+    color: #334155 !important; 
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="secondary"]:hover { 
+    background-color: #f8fafc !important; 
+    border-color: #94a3b8 !important; 
+    color: #0f172a !important; 
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] { 
+    background-color: #f1f5f9 !important; 
+    border-color: #e2e8f0 !important; 
+    cursor: not-allowed !important; 
+    box-shadow: none !important; 
+}
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] * { 
+    color: #94a3b8 !important; 
+}
 
 
 /* ==========================================
@@ -314,9 +422,173 @@ div[data-testid="stColumn"]:has(.btn-tutup-marker) button {
     background-color: #064e3b !important; border: 1px solid #064e3b !important; color: #ffffff !important; font-weight: 600 !important;
 }
 
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+@media screen and (max-width: 1360px) {
+    /* KHUSUS SIDEBAR TERBUKA: Sembunyikan teks Tambah & Export */
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button div[data-testid="stMarkdownContainer"] {
+        display: none !important;
+    }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        padding: 0 !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+    }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"] {
+        display: flex !important; justify-content: center !important; align-items: center !important;
+        width: 100% !important; margin: 0 !important; gap: 0 !important;
+    }
+}
+
+@media screen and (max-width: 992px) {
+    .new-stats-container { grid-template-columns: repeat(2, 1fr); }
+    
+    div[data-testid="stColumn"]:has(.btn-export-marker) button,
+    div[data-testid="stColumn"]:has(.btn-export-marker) button p {
+        white-space: nowrap !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button div[data-testid="stMarkdownContainer"] {
+        display: none !important;
+    }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button {
+        width: 44px !important; height: 44px !important; min-width: 44px !important;
+        padding: 0 !important; display: flex !important; justify-content: center !important; align-items: center !important;
+    }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"] {
+        display: flex !important; justify-content: center !important; align-items: center !important;
+        width: 100% !important; margin: 0 !important; gap: 0 !important;
+    }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(6) { display: none !important; }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(6) { display: none !important; }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(1),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(1) { width: 15% !important; flex: 0 0 15% !important; max-width: 15% !important; }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) { width: 60% !important; flex: 0 0 60% !important; max-width: 60% !important; }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(7) { width: 25% !important; flex: 0 0 25% !important; padding: 0 !important; max-width: 25% !important; }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.table-filter-marker) { display: none !important; }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) { flex-direction: column !important; gap: 12px !important; margin-top: -24px !important; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; }
+}
+
 @media screen and (max-width: 768px) {
     .welcome-banner { padding: 20px; gap: 12px; }
     .welcome-logo-container { width: 50px; height: 50px; }
     .welcome-title { font-size: 18px; }
     .welcome-banner::after { display: none; }
+
+    div[data-testid="stColumn"]:has(.btn-export-marker) button div[data-testid="stMarkdownContainer"] { display: none !important; }
+    div[data-testid="stColumn"]:has(.btn-export-marker) button { width: 44px !important; height: 44px !important; min-width: 44px !important; padding: 0 !important; display: flex !important; justify-content: center !important; align-items: center !important; }
+    div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"] { display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; margin: 0 !important; gap: 0 !important; }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4), 
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5), 
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(6) { display: none !important; }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4), 
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5), 
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(6) { display: none !important; }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(1), 
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(1) { width: 15% !important; flex: 0 0 15% !important; max-width: 15% !important; }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2), 
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) { width: 60% !important; flex: 0 0 60% !important; max-width: 60% !important; }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(7) { width: 25% !important; flex: 0 0 25% !important; max-width: 25% !important; padding: 0 !important; }
+
+    div[data-testid="stElementContainer"]:has(.table-filter-marker) { display: none !important; }
+    div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) { flex-direction: column !important; gap: 12px !important; margin-top: -24px !important; }
+}
+
+@media screen and (max-width: 640px) {
+    .new-stats-container { grid-template-columns: 1fr; }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) {
+        flex-direction: row !important; flex-wrap: nowrap !important; align-items: stretch !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"],
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
+        min-width: 0 !important; width: auto !important; margin-bottom: 0 !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(6),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(6),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(6),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(6) { display: none !important; }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(1),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(1),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(1),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(1) { width: 15% !important; flex: 0 0 15% !important; max-width: 15% !important; }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) { width: 60% !important; flex: 0 0 60% !important; max-width: 60% !important; }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(7),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(7) { width: 25% !important; flex: 0 0 25% !important; max-width: 25% !important; padding: 0 !important; }
+
+    .table-title-container { transform: translateY(0px); justify-content: flex-start; }
+
+    div[data-testid="stColumn"]:has(.btn-export-marker) button div[data-testid="stMarkdownContainer"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button div[data-testid="stMarkdownContainer"] { 
+        display: block !important; 
+    }
+
+    div[data-testid="stColumn"]:has(.btn-export-marker) button,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button {
+        width: 100% !important;
+        height: 42px !important;
+        min-height: 42px !important;
+        padding: 0 16px !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        margin-bottom: 0px !important; 
+    }
+
+    div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"] {
+        gap: 8px !important;
+    }
 }

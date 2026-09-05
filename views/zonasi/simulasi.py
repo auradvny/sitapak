@@ -39,7 +39,9 @@ def generate_excel(df, page_title_val):
     waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
     output = io.BytesIO()
     
-    df_export = df[['Kecamatan', 'Total_Luas_Lahan', 'Produktivitas', 'Ketinggian_mdpl', 'Nama Cluster', 'Status']].copy()
+    # PERBAIKAN: Menggunakan kolom 'Klaster' bawaan dari df_hasil
+    df_export = df[['Kecamatan', 'Total_Luas_Lahan', 'Produktivitas', 'Ketinggian_mdpl', 'Klaster', 'Status']].copy()
+    df_export['Klaster'] = 'Klaster ' + df_export['Klaster'].astype(str) # Format cantik untuk Excel
     df_export['Status'] = df_export['Status'].apply(lambda x: "Pusat Klaster" if x != 'Anggota' else "Anggota")
     df_export.columns = ['Kecamatan', 'Luas Lahan (Ha)', 'Produktivitas (T/Ha)', 'Ketinggian (mdpl)', 'Klaster', 'Status']
     
@@ -89,7 +91,10 @@ def generate_pdf(df, page_title_val):
         return None
         
     waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
-    df_export = df[['Kecamatan', 'Total_Luas_Lahan', 'Produktivitas', 'Ketinggian_mdpl', 'Nama Cluster', 'Status']].copy()
+    
+    # PERBAIKAN: Menggunakan kolom 'Klaster'
+    df_export = df[['Kecamatan', 'Total_Luas_Lahan', 'Produktivitas', 'Ketinggian_mdpl', 'Klaster', 'Status']].copy()
+    df_export['Klaster'] = 'Klaster ' + df_export['Klaster'].astype(str)
     
     class PDF(FPDF):
         def header(self):
@@ -140,7 +145,9 @@ def generate_pdf(df, page_title_val):
         pdf.cell(col_widths[2], 8, get_pdf_val(row['Total_Luas_Lahan'], True), border=1, align='R')
         pdf.cell(col_widths[3], 8, get_pdf_val(row['Produktivitas'], True), border=1, align='R')
         pdf.cell(col_widths[4], 8, get_pdf_val(row['Ketinggian_mdpl'], True), border=1, align='C')
-        pdf.cell(col_widths[5], 8, str(row['Nama Cluster']), border=1, align='C')
+        
+        # PERBAIKAN: Memanggil row['Klaster']
+        pdf.cell(col_widths[5], 8, str(row['Klaster']), border=1, align='C')
         
         status = "Pusat Klaster" if row['Status'] != 'Anggota' else "Anggota"
         pdf.cell(col_widths[6], 8, status, border=1, align='C')
@@ -302,15 +309,15 @@ def run_kmedoids_process(k_option, valid_years_list):
         # Evaluasi dengan Silhouette dan DBI
         if 1 < k < len(data_list):
             sil_score = silhouette_score(X_scaled, labels)
-            dbi_score = davies_bouldin_score(X_scaled, labels)
+            davies_score = davies_bouldin_score(X_scaled, labels)
         else:
             sil_score = 0
-            dbi_score = 0
+            davies_score = 0
 
         # Simpan state terbaik
         if sil_score > best_sil_score or (len(k_range) == 1):
             best_sil_score = sil_score
-            best_dbi_score = dbi_score
+            best_dbi_score = davies_score
             best_k = k
             best_clusters = clusters
             best_medoids_idx = medoids_idx
@@ -354,8 +361,8 @@ def run_kmedoids_process(k_option, valid_years_list):
     df_agregasi['Ketinggian_Scaled'] = X_scaled[:, 2]
 
     st.session_state.clustering_result = {
-        # Tabel akan diurutkan berdasarkan Klaster (1, 2, 3) lalu Luas Lahan terbesar
-        'df': df_agregasi.sort_values(by=['Klaster', 'Total_Luas_Lahan'], ascending=[True, False]).reset_index(drop=True),
+        # Hierarki Sort: Klaster (1->2) -> Status (Pusat->Anggota) -> Produktivitas (Besar->Kecil) -> Lahan (Besar->Kecil)
+        'df': df_agregasi.sort_values(by=['Klaster', 'Status', 'Produktivitas', 'Total_Luas_Lahan'], ascending=[True, False, False, False]).reset_index(drop=True),
         'best_k': best_k,
         'sil_score': best_sil_score,
         'dbi_score': best_dbi_score,
@@ -806,12 +813,12 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         """, unsafe_allow_html=True)
 
 
-   # ==========================================
+    # ==========================================
     # SECTION 4: VISUALISASI HASIL KLASTERISASI
     # ==========================================
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
-        st.markdown('<div class="section-title"><span class="material-symbols-rounded">gps_fixed</span>Visualisasi Hasil Klasterisasi</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title"><span class="material-symbols-rounded">gps_fixed</span>Visualisasi Pemetaan Karakteristik</div>', unsafe_allow_html=True)
         
         # Mapping Data Sumbu X dan Y ke nama kolom DataFrame hasil
         axis_mapping = {
@@ -820,67 +827,103 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             "Ketinggian": ("Ketinggian_mdpl", "Ketinggian_Scaled")
         }
 
-        # [PERBAIKAN] Tambahkan vertical_alignment="bottom" agar sejajar
         t1, t2, t3 = st.columns([1.5, 1.5, 4], vertical_alignment="bottom")
         with t1:
-            x_axis = st.selectbox("Pilih Sumbu X", ["Luas Lahan", "Produktivitas", "Ketinggian"])
-            # Pindahkan marker ke bawah agar tidak menekan input ke bawah
+            x_axis = st.selectbox("Pilih Indikator Sumbu X", ["Luas Lahan", "Produktivitas", "Ketinggian"])
             st.markdown('<span class="vis-row-1-marker" style="display:none;"></span>', unsafe_allow_html=True)
         with t2:
-            y_axis = st.selectbox("Pilih Sumbu Y", ["Produktivitas", "Luas Lahan", "Ketinggian"])
+            y_axis = st.selectbox("Pilih Indikator Sumbu Y", ["Produktivitas", "Luas Lahan", "Ketinggian"])
         with t3:
             # Generate Legend secara dinamis berdasarkan best_k
             legend_html = '<div class="custom-legend-container">'
             colors = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ef4444', '#14b8a6', '#f97316']
             for i in range(1, res['best_k'] + 1):
                 c = colors[(i-1) % len(colors)]
-                legend_html += f'<div class="legend-item"><span class="dot" style="background-color:{c};"></span> Cluster {i}</div>'
-            legend_html += '<div class="legend-item"><span class="material-symbols-rounded icon-star">star</span> Medoid</div></div>'
+                legend_html += f'<div class="legend-item"><span class="dot" style="background-color:{c};"></span> Klaster {i}</div>'
+            legend_html += '<div class="legend-item"><span class="material-symbols-rounded icon-star">star</span> Pusat Klaster</div></div>'
             st.markdown(legend_html, unsafe_allow_html=True)
 
+        # --- PEMBAGIAN KOLOM KIRI & KANAN ---
         v1, v2 = st.columns([1.5, 1])
         
         with v1:
-            st.markdown(f'<div class="chart-title">Scatter Plot: {x_axis} vs {y_axis} (Z-Score)</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="chart-title">Distribusi Wilayah: {x_axis} vs {y_axis}</div>', unsafe_allow_html=True)
             
-            # Menggunakan Data Asli yang sudah dihitung
             x_col = axis_mapping[x_axis][1]
             y_col = axis_mapping[y_axis][1]
             
-            df_hasil['Nama Cluster'] = 'Cluster ' + df_hasil['Klaster'].astype(str)
-            color_discrete_map = {f'Cluster {i+1}': colors[i % len(colors)] for i in range(res['best_k'])}
-
-            fig_scatter = px.scatter(df_hasil, x=x_col, y=y_col, color='Nama Cluster', 
-                                     hover_data=['Kecamatan'], color_discrete_map=color_discrete_map, height=350)
+            # Persiapan Data Plot (Memasukkan data asli untuk di-hover)
+            df_plot = df_hasil.copy()
+            df_plot['Nama Klaster'] = 'Klaster ' + df_plot['Klaster'].astype(str)
+            df_plot['Lahan (Ha)'] = df_plot['Total_Luas_Lahan'].apply(lambda x: f"{x:,.2f}")
+            df_plot['Prod (Ton/Ha)'] = df_plot['Produktivitas'].apply(lambda x: f"{x:,.2f}")
+            df_plot['Tinggi (mdpl)'] = df_plot['Ketinggian_mdpl'].apply(lambda x: f"{x:,.2f}")
             
-            # Menambahkan marker bintang untuk Medoid
-            df_medoids = df_hasil[df_hasil['Status'] == 'PUSAT KLASTER (MEDOID)']
+            color_discrete_map = {f'Klaster {i+1}': colors[i % len(colors)] for i in range(res['best_k'])}
+
+            # Custom Hover Data: Menampilkan Fakta Real, Sembunyikan Z-Score
+            fig_scatter = px.scatter(
+                df_plot, x=x_col, y=y_col, color='Nama Klaster', text='Kecamatan',
+                hover_data={
+                    x_col: False, y_col: False, 'Nama Klaster': False,
+                    'Lahan (Ha)': True, 'Prod (Ton/Ha)': True, 'Tinggi (mdpl)': True
+                },
+                color_discrete_map=color_discrete_map, height=450
+            )
+            
+            # Marker Bintang untuk Medoid
+            df_medoids = df_plot[df_plot['Status'] == 'PUSAT KLASTER (MEDOID)']
             fig_scatter.add_trace(go.Scatter(
                 x=df_medoids[x_col], y=df_medoids[y_col], mode='markers', 
-                marker=dict(symbol='star', size=15, color='black'), 
-                name='Medoid', showlegend=False,
-                hoverinfo='text', text=df_medoids['Kecamatan'] + ' (Medoid)'
+                marker=dict(symbol='star', size=16, color='#0f172a'), 
+                name='Pusat Klaster', showlegend=False,
+                hoverinfo='text', text=df_medoids['Kecamatan'] + ' (Pusat Klaster)'
             ))
 
-            fig_scatter.update_layout(margin=dict(l=20, r=20, t=20, b=20), showlegend=False, plot_bgcolor='white')
-            fig_scatter.update_xaxes(title_text=f"{x_axis} (Z-Score)", showgrid=True, gridwidth=1, gridcolor='#f1f5f9', zeroline=True, zerolinewidth=2, zerolinecolor='#cbd5e1')
-            fig_scatter.update_yaxes(title_text=f"{y_axis} (Z-Score)", showgrid=True, gridwidth=1, gridcolor='#f1f5f9', zeroline=True, zerolinewidth=2, zerolinecolor='#cbd5e1')
+            # Garis Batas Rata-Rata Kabupaten (Z-Score = 0)
+            fig_scatter.add_hline(y=0, line_dash="dash", line_color="#cbd5e1", line_width=2)
+            fig_scatter.add_vline(x=0, line_dash="dash", line_color="#cbd5e1", line_width=2)
+
+            fig_scatter.update_traces(textposition='top center')
+            fig_scatter.update_layout(
+                margin=dict(l=20, r=20, t=20, b=20), 
+                showlegend=False, plot_bgcolor='white',
+                hoverlabel=dict(bgcolor="white", font_size=13, font_family="Arial")
+            )
+            
+            # Label sumbu horizontal & vertikal
+            fig_scatter.update_xaxes(title_text=f"← Di Bawah Rata-rata  |  {x_axis}  |  Di Atas Rata-rata →", showgrid=True, gridwidth=1, gridcolor='#f8fafc', zeroline=False)
+            fig_scatter.update_yaxes(title_text=f"← Di Bawah Rata-rata  |  {y_axis}  |  Di Atas Rata-rata →", showgrid=True, gridwidth=1, gridcolor='#f8fafc', zeroline=False)
+            
             st.plotly_chart(fig_scatter, use_container_width=True, config={'displayModeBar': False})
-            st.markdown('<span class="vis-row-2-marker" style="display:none;"></span>', unsafe_allow_html=True)
             
         with v2:
-            st.markdown('<div class="chart-title">Distribusi Klaster</div>', unsafe_allow_html=True)
+            st.markdown('<div class="chart-title">Populasi per Klaster</div>', unsafe_allow_html=True)
             
-            # Hitung jumlah anggota tiap cluster secara dinamis
-            df_bar = df_hasil['Nama Cluster'].value_counts().reset_index()
-            df_bar.columns = ['Cluster', 'Jumlah']
-            df_bar = df_bar.sort_values(by='Cluster')
+            df_bar = df_plot['Nama Klaster'].value_counts().reset_index()
+            df_bar.columns = ['Klaster', 'Jumlah']
+            df_bar = df_bar.sort_values(by='Klaster')
 
-            fig_bar = px.bar(df_bar, x='Cluster', y='Jumlah', text='Jumlah', height=350, color='Cluster', color_discrete_map=color_discrete_map)
-            fig_bar.update_layout(margin=dict(l=20, r=20, t=30, b=20), plot_bgcolor='white', yaxis_title="Jumlah Kecamatan", xaxis_title="", showlegend=False)
-            fig_bar.update_traces(textposition='outside')
-            fig_bar.update_yaxes(showgrid=True, gridwidth=1, gridcolor='#f1f5f9', range=[0, df_bar['Jumlah'].max() * 1.2])
+            fig_bar = px.bar(df_bar, x='Klaster', y='Jumlah', text='Jumlah', height=450, color='Klaster', color_discrete_map=color_discrete_map)
+            fig_bar.update_layout(margin=dict(l=20, r=20, t=20, b=20), plot_bgcolor='white', yaxis_title="Jumlah Kecamatan", xaxis_title="", showlegend=False)
+            fig_bar.update_traces(textposition='outside', marker_line_width=0)
+            fig_bar.update_yaxes(showgrid=True, gridwidth=1, gridcolor='#f8fafc', range=[0, df_bar['Jumlah'].max() * 1.25])
             st.plotly_chart(fig_bar, use_container_width=True, config={'displayModeBar': False})
+
+        # --- DIPINDAHKAN KE SINI: PANDUAN DITAMPILKAN PENUH MENGISI LEBAR KARTU ---
+        st.markdown("""
+        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-top: 10px; font-size: 13px; color: #475569; line-height: 1.6;">
+            <div style="font-weight: 600; color: #0f172a; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+                <span class="material-symbols-rounded" style="font-size: 18px; color: #64748b;">info</span> 
+                Panduan Interpretasi Pemetaan
+            </div>
+            <ul style="margin: 0; padding-left: 20px;">
+                <li style="margin-bottom: 4px;"><b>Garis Pembatas (Nol):</b> Garis vertikal dan horizontal mewakili <b>nilai rata-rata kabupaten</b>. Posisi titik di atas atau di kanan garis menunjukkan bahwa nilai indikator kecamatan tersebut berada di atas rata-rata.</li>
+                <li style="margin-bottom: 4px;"><b>Titik Bintang (★):</b> Mewakili <b>Pusat Klaster (Medoid)</b>, yakni kecamatan yang secara matematis menjadi representasi atau tolok ukur utama dari kelompok klasternya.</li>
+                <li><b>Analisis Staf/Admin:</b> Grafik ini membantu pemetaan distribusi potensi wilayah (misal: memantau daerah mana yang memiliki lahan di atas rata-rata namun produktivitasnya masih di bawah rata-rata), sebagai acuan penyusunan target kebijakan.</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
 
 
     # ==========================================
@@ -903,7 +946,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                 search_query = st.text_input("", placeholder="Cari kecamatan... (Tekan Enter)", label_visibility="collapsed", key="search_zonasi")
             
         with c_filter:
-            pilihan_cluster = ["Semua Cluster"] + [f"Cluster {i+1}" for i in range(res['best_k'])]
+            pilihan_cluster = ["Semua Cluster"] + [f"Klaster {i+1}" for i in range(res['best_k'])]
             filter_cluster = st.selectbox("Filter Cluster", pilihan_cluster, label_visibility="collapsed")
             
         # Logika Filter Data
@@ -1072,7 +1115,10 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                     c[2].markdown(f"<div class='row-text center'>{row['Total_Luas_Lahan']:,.2f}</div>", unsafe_allow_html=True)
                     c[3].markdown(f"<div class='row-text center'>{row['Produktivitas']:,.2f}</div>", unsafe_allow_html=True)
                     c[4].markdown(f"<div class='row-text center'>{row['Ketinggian_mdpl']}</div>", unsafe_allow_html=True)
-                    c[5].markdown(f"<div class='row-text center'>{row['Nama Cluster']}</div>", unsafe_allow_html=True)
+                    
+                    # PERBAIKAN: Memanggil dari row['Klaster']
+                    c[5].markdown(f"<div class='row-text center'>Klaster {row['Klaster']}</div>", unsafe_allow_html=True)
+                    
                     c[6].markdown(f"<div class='row-text center'>{s_text_plain}</div>", unsafe_allow_html=True)
                     
                     # Kolom aksi expand khusus mobile
@@ -1092,7 +1138,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                                 <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Luas Lahan:</span> <strong>{row['Total_Luas_Lahan']:,.2f} Ha</strong></div>
                                 <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Produktivitas:</span> <strong>{row['Produktivitas']:,.2f} T/Ha</strong></div>
                                 <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Ketinggian:</span> <strong>{row['Ketinggian_mdpl']} mdpl</strong></div>
-                                <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Cluster:</span> <strong>{row['Nama Cluster']}</strong></div>
+                                <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Klaster:</span> <strong>Klaster {row['Klaster']}</strong></div>
                                 <div style="display:flex; justify-content:space-between;"><span>Status:</span> <strong>{s_text_plain}</strong></div>
                             </div>
                             """, unsafe_allow_html=True)
