@@ -847,6 +847,9 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         v1, v2 = st.columns([1.5, 1])
         
         with v1:
+            # TAMBAHKAN BARIS INI: Marker untuk deteksi CSS Border & Responsif
+            st.markdown('<span class="vis-row-2-marker" style="display:none;"></span>', unsafe_allow_html=True)
+            
             st.markdown(f'<div class="chart-title">Distribusi Wilayah: {x_axis} vs {y_axis}</div>', unsafe_allow_html=True)
             
             x_col = axis_mapping[x_axis][1]
@@ -910,18 +913,11 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             fig_bar.update_yaxes(showgrid=True, gridwidth=1, gridcolor='#f8fafc', range=[0, df_bar['Jumlah'].max() * 1.25])
             st.plotly_chart(fig_bar, use_container_width=True, config={'displayModeBar': False})
 
-        # --- DIPINDAHKAN KE SINI: PANDUAN DITAMPILKAN PENUH MENGISI LEBAR KARTU ---
+        # --- KETERANGAN SINGKAT MINIMALIS ---
         st.markdown("""
-        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-top: 10px; font-size: 13px; color: #475569; line-height: 1.6;">
-            <div style="font-weight: 600; color: #0f172a; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
-                <span class="material-symbols-rounded" style="font-size: 18px; color: #64748b;">info</span> 
-                Panduan Interpretasi Pemetaan
-            </div>
-            <ul style="margin: 0; padding-left: 20px;">
-                <li style="margin-bottom: 4px;"><b>Garis Pembatas (Nol):</b> Garis vertikal dan horizontal mewakili <b>nilai rata-rata kabupaten</b>. Posisi titik di atas atau di kanan garis menunjukkan bahwa nilai indikator kecamatan tersebut berada di atas rata-rata.</li>
-                <li style="margin-bottom: 4px;"><b>Titik Bintang (★):</b> Mewakili <b>Pusat Klaster (Medoid)</b>, yakni kecamatan yang secara matematis menjadi representasi atau tolok ukur utama dari kelompok klasternya.</li>
-                <li><b>Analisis Staf/Admin:</b> Grafik ini membantu pemetaan distribusi potensi wilayah (misal: memantau daerah mana yang memiliki lahan di atas rata-rata namun produktivitasnya masih di bawah rata-rata), sebagai acuan penyusunan target kebijakan.</li>
-            </ul>
+        <div style="margin-top: 15px; font-size: 13px; color: #64748b; display: flex; justify-content: center; flex-wrap: wrap; gap: 24px; border-top: 1px dashed #e2e8f0; padding-top: 12px;">
+            <span><b style="color:#0f172a;">Garis Putus (0):</b> Batas rata-rata kabupaten</span>
+            <span><b style="color:#0f172a;">Titik Bintang (★):</b> Pusat Klaster (Kecamatan Acuan)</span>
         </div>
         """, unsafe_allow_html=True)
 
@@ -961,59 +957,96 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         with c_spacer:
             st.markdown('<span class="spacer-marker"></span>', unsafe_allow_html=True)
             
-        # --- PERBAIKAN: Fungsi Simpan Simulasi ---
+        # --- PERBAIKAN: Fungsi Simpan Simulasi dengan Validasi Duplikasi (Double Guard) ---
         with c_save:
             st.markdown('<span class="btn-save-marker"></span>', unsafe_allow_html=True)
-            if st.button("Simpan Simulasi", type="primary", icon=":material/save:", use_container_width=True):
+            
+            # 1. VALIDASI UI: Buat "Sidik Jari" unik untuk simulasi yang sedang tampil di layar
+            sim_signature = f"{thn_text}_{res['best_k']}_{res['sil_score']:.4f}"
+            
+            # Cek apakah sidik jari ini sudah ditandai 'tersimpan' di sesi komputer staf saat ini
+            is_already_saved_in_ui = (st.session_state.get('saved_sim_signature') == sim_signature)
+            
+            # Tombol akan otomatis redup/mati (disabled=True) jika UI mendeteksi data sudah disimpan
+            if st.button("Simpan Simulasi", type="primary", icon=":material/save:", use_container_width=True, disabled=is_already_saved_in_ui):
                 try:
                     conn = st.connection("mysql", type="sql")
                     with conn.session as s:
-                        # Dilihat dari user yang sedang login, asumsikan disimpan di session_state['user_id']
-                        id_user = st.session_state.get('user_id', 1) 
                         
-                        # 1. Insert ke tb_simulasi_zonasi
-                        insert_simulasi = text("""
-                            INSERT INTO tb_simulasi_zonasi 
-                            (id_user_pengaju, tahun_basis_data, jumlah_k, silhouette_score, davies_bouldin_index, status_persetujuan, catatan_kabid, created_at, updated_at, is_banned) 
-                            VALUES (:id_user, :thn, :k, :sil, :dbi, 'menunggu', NULL, NOW(), NOW(), 0)
+                        # 2. VALIDASI DATABASE: Cek apakah data yang persis sama sudah pernah masuk ke riwayat
+                        cek_duplikat = text("""
+                            SELECT id FROM tb_simulasi_zonasi 
+                            WHERE tahun_basis_data = :thn 
+                              AND jumlah_k = :k 
+                              AND ROUND(silhouette_score, 4) = ROUND(:sil, 4)
+                              AND is_banned = 0
+                            LIMIT 1
                         """)
-                        
-                        result_simulasi = s.execute(insert_simulasi, {
-                            "id_user": id_user,
+                        ada_duplikat = s.execute(cek_duplikat, {
                             "thn": thn_text,
                             "k": int(res['best_k']),
-                            "sil": float(res['sil_score']),
-                            "dbi": float(res['dbi_score'])
-                        })
-                        
-                        simulasi_id = result_simulasi.lastrowid
-                        
-                        # 2. Insert detail ke tb_detail_zonasi (looping isi dataframe)
-                        insert_detail = text("""
-                            INSERT INTO tb_detail_zonasi 
-                            (simulasi_id, kecamatan_id, luas_lahan, produktivitas, ketinggian, nama_klaster, is_medoid, created_at, updated_at, is_banned) 
-                            VALUES (:id_sim, :kec_id, :luas, :prod, :ket, :klaster, :is_med, NOW(), NOW(), 0)
-                        """)
-                        
-                        for _, row_hasil in df_hasil.iterrows():
-                            is_med = 1 if row_hasil['Status'] == 'PUSAT KLASTER (MEDOID)' else 0
-                            nama_klaster = f"Klaster {row_hasil['Klaster']}"
+                            "sil": float(res['sil_score'])
+                        }).fetchone()
+
+                        if ada_duplikat:
+                            # Blokir eksekusi: Kunci tombol UI dan beri notifikasi peringatan
+                            st.session_state.saved_sim_signature = sim_signature
+                            st.session_state.notif_toast = {
+                                "pesan": "Dibatalkan: Simulasi identik sudah pernah disimpan di riwayat!", 
+                                "icon": ":material/warning:"  # <-- PERBAIKAN: Menggunakan Material Icon
+                            }
+                            st.rerun()
+                        else:
+                            # 3. PROSES SIMPAN NORMAL (Jika terbukti belum pernah ada)
+                            id_user = st.session_state.get('user_id', 1) 
                             
-                            s.execute(insert_detail, {
-                                "id_sim": simulasi_id,
-                                "kec_id": int(row_hasil['kecamatan_id']),
-                                "luas": float(row_hasil['Total_Luas_Lahan']),
-                                "prod": float(row_hasil['Produktivitas']),
-                                "ket": float(row_hasil['Ketinggian_mdpl']),
-                                "klaster": nama_klaster,
-                                "is_med": is_med
+                            # Insert ke tb_simulasi_zonasi (Status ENUM: 'Menunggu')
+                            insert_simulasi = text("""
+                                INSERT INTO tb_simulasi_zonasi 
+                                (id_user_pengaju, tahun_basis_data, jumlah_k, silhouette_score, davies_bouldin_index, status_persetujuan, catatan_kabid, created_at, updated_at, is_banned) 
+                                VALUES (:id_user, :thn, :k, :sil, :dbi, 'Menunggu', NULL, NOW(), NOW(), 0)
+                            """)
+                            
+                            result_simulasi = s.execute(insert_simulasi, {
+                                "id_user": id_user,
+                                "thn": thn_text,
+                                "k": int(res['best_k']),
+                                "sil": float(res['sil_score']),
+                                "dbi": float(res['dbi_score'])
                             })
                             
-                        s.commit()
-                        
-                    # Berhasil disimpan, buat Notif/Modal pojok kanan atas lewat session dan rerun
-                    st.session_state.notif_toast = {"pesan": "Hasil simulasi zonasi berhasil disimpan ke database!", "icon": ":material/check_circle:"}
-                    st.rerun()
+                            simulasi_id = result_simulasi.lastrowid
+                            
+                            # Insert detail ke tb_detail_zonasi (Looping isi dataframe)
+                            insert_detail = text("""
+                                INSERT INTO tb_detail_zonasi 
+                                (simulasi_id, kecamatan_id, luas_lahan, produktivitas, ketinggian, nama_klaster, is_medoid, created_at, updated_at, is_banned) 
+                                VALUES (:id_sim, :kec_id, :luas, :prod, :ket, :klaster, :is_med, NOW(), NOW(), 0)
+                            """)
+                            
+                            for _, row_hasil in df_hasil.iterrows():
+                                is_med = 1 if row_hasil['Status'] == 'PUSAT KLASTER (MEDOID)' else 0
+                                nama_klaster = f"Klaster {row_hasil['Klaster']}"
+                                
+                                s.execute(insert_detail, {
+                                    "id_sim": simulasi_id,
+                                    "kec_id": int(row_hasil['kecamatan_id']),
+                                    "luas": float(row_hasil['Total_Luas_Lahan']),
+                                    "prod": float(row_hasil['Produktivitas']),
+                                    "ket": float(row_hasil['Ketinggian_mdpl']),
+                                    "klaster": nama_klaster,
+                                    "is_med": is_med
+                                })
+                                
+                            s.commit()
+                            
+                            # Berhasil: Kunci tombol UI dan beri notifikasi sukses
+                            st.session_state.saved_sim_signature = sim_signature
+                            st.session_state.notif_toast = {
+                                "pesan": "Hasil simulasi zonasi berhasil disimpan ke database!", 
+                                "icon": ":material/check_circle:"
+                            }
+                            st.rerun()
                 except Exception as e:
                     st.error(f"Gagal menyimpan data simulasi: {e}")
             

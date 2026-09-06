@@ -40,7 +40,6 @@ def modal_tambah():
                 try:
                     conn = st.connection("mysql", type="sql")
                     with conn.session as s:
-                        # PERBAIKAN: Ambil id dan is_banned untuk mengecek status data
                         cek_duplikat = s.execute(
                             text("SELECT id, is_banned FROM tb_kecamatan WHERE LOWER(nama) = LOWER(:nama) LIMIT 1"),
                             {"nama": nama_bersih}

@@ -97,6 +97,7 @@ except AttributeError:
 cookie_logged_in = instan_cookies.get("logged_in")
 cookie_role = instan_cookies.get("role")
 cookie_role_id = instan_cookies.get("role_id")
+cookie_user_id = instan_cookies.get("user_id")
 
 # AMBIL DAN DECODE NAMA & FOTO DARI COOKIE
 cookie_user_nama = instan_cookies.get("user_nama") 
@@ -115,6 +116,7 @@ if 'logged_in' not in st.session_state:
     if st.session_state['logged_in']:
         st.session_state['role'] = cookie_role
         st.session_state['role_id'] = int(cookie_role_id) if cookie_role_id else 0
+        st.session_state['user_id'] = int(cookie_user_id) if cookie_user_id else None
         # TAMBAHAN: Kembalikan nama dan foto dari cookie ke session state saat refresh
         st.session_state['user_nama'] = cookie_user_nama if cookie_user_nama else "User"
         st.session_state['user_foto'] = cookie_user_foto if cookie_user_foto else ""
@@ -126,6 +128,7 @@ if st.session_state['logged_in'] and cookie_logged_in != "true":
     cookie_manager.set("logged_in", "true", key="set_cookie_login")
     cookie_manager.set("role", st.session_state.get('role', ''), key="set_cookie_role")
     cookie_manager.set("role_id", str(st.session_state.get('role_id', 0)), key="set_cookie_role_id")
+    cookie_manager.set("user_id", str(st.session_state.get('user_id', '')), key="set_cookie_user_id")
     # TAMBAHAN: Simpan nama dan foto ke cookie saat pertama kali login
     cookie_manager.set("user_nama", st.session_state.get('user_nama', 'User'), key="set_cookie_nama")
     cookie_manager.set("user_foto", st.session_state.get('user_foto', ''), key="set_cookie_foto")
@@ -137,7 +140,8 @@ elif not st.session_state['logged_in'] and cookie_logged_in == "true":
     except KeyError: pass
     try: cookie_manager.delete("role_id", key="del_cookie_role_id")
     except KeyError: pass
-    # TAMBAHAN: Hapus nama dan foto dari cookie
+    try: cookie_manager.delete("user_id", key="del_cookie_user_id") 
+    except KeyError: pass
     try: cookie_manager.delete("user_nama", key="del_cookie_nama")
     except KeyError: pass
     try: cookie_manager.delete("user_foto", key="del_cookie_foto")

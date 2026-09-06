@@ -792,8 +792,13 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
 }
 
 @media screen and (max-width: 1024px) {
+   /* TAMBAHAN BARU: Memaksa grafik susun vertikal saat sidebar ditutup di layar 1024px */
+    div[data-testid="stHorizontalBlock"]:has(.vis-row-2-marker) { flex-direction: column !important; gap: 16px !important; }
+    div[data-testid="stHorizontalBlock"]:has(.vis-row-2-marker) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; flex: 0 0 100% !important; }
+    
     .status-card-container { padding: 16px; }
     .status-left { padding-right: 12px; }
+    
     .status-right { padding-left: 12px; gap: 16px; min-width: unset; }
     .status-icon-large { width: 45px; height: 45px; border-width: 4px; }
     .status-icon-large .material-symbols-rounded { font-size: 26px !important; }

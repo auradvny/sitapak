@@ -43,7 +43,8 @@ def modal_tambah():
     
     is_exists = False
     try:
-        df_exist = conn.query(f"SELECT id FROM tb_data_panen WHERE tahun={tahun_dipilih} AND is_banned=0 LIMIT 1", ttl=0)
+        # Pengecekan pada tb_periode_panen agar tahun yang is_banned=1 dianggap belum eksis
+        df_exist = conn.query(f"SELECT id FROM tb_periode_panen WHERE tahun={tahun_dipilih} AND is_banned=0 LIMIT 1", ttl=0)
         is_exists = not df_exist.empty
     except:
         pass
@@ -635,7 +636,7 @@ with st.container():
                         use_container_width=True
                     )
                 else:
-                    st.caption("PDF gagal dimuat (Library Fुलिस belum diinstal).")
+                    st.caption("PDF gagal dimuat (Library FPDF belum diinstal).")
         else:
             st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
 

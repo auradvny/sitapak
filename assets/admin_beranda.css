@@ -257,16 +257,16 @@
 }
 
 .bg-card-dark-green { background-color: #f4fbf7 !important; border-color: #d1fae5 !important; }
-.bg-card-dark-green .icon-dark-green { background-color: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.bg-card-dark-green .icon-dark-green { background-color: #e6f4ea; box-shadow: 0 2px 4px rgba(0,0,0,0.03); }
 
 .bg-card-green { background-color: #f0fdf4 !important; border-color: #bbf7d0 !important; }
-.bg-card-green .icon-green { background-color: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.bg-card-green .icon-green { background-color: #d1fae5; box-shadow: 0 2px 4px rgba(0,0,0,0.03); }
 
 .bg-card-yellow { background-color: #fffbeb !important; border-color: #fde68a !important; }
-.bg-card-yellow .icon-yellow { background-color: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.bg-card-yellow .icon-yellow { background-color: #fef3c7; box-shadow: 0 2px 4px rgba(0,0,0,0.03); }
 
 .bg-card-red { background-color: #fef2f2 !important; border-color: #fecaca !important; }
-.bg-card-red .icon-red { background-color: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.bg-card-red .icon-red { background-color: #fee2e2; box-shadow: 0 2px 4px rgba(0,0,0,0.03); }
 
 .stat-icon {
     width: 42px; height: 42px; min-width: 42px;
