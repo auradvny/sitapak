@@ -1,3 +1,4 @@
+# zonasi/riwayat.py
 import streamlit as st
 import pandas as pd
 import os
@@ -503,9 +504,35 @@ with st.container():
     
     df_table = df_riwayat.copy()
 
-    c_title, c_space, c_exp = st.columns([4, 1.2, 1.2], vertical_alignment="bottom")
-    with c_title:
-        st.markdown('<div class="table-title-container"><i class="fa-solid fa-table-list"></i> Data Riwayat Zonasi</div>', unsafe_allow_html=True)
+    # 1. Baris Judul (Tetap di atas)
+    st.markdown('<div class="table-title-container"><i class="fa-solid fa-table-list"></i> Data Riwayat Zonasi</div>', unsafe_allow_html=True)
+    
+    # 2. Baris Filter & Export (Sejajar di bawah judul)
+    st.markdown('<div class="table-filter-marker"></div>', unsafe_allow_html=True)
+    c_f1, c_f2, c_f3, c_space, c_exp = st.columns([1.5, 1.5, 1.2, 1.5, 1.2], vertical_alignment="bottom")
+    
+    with c_f1: 
+        if "filter_status" not in st.session_state:
+            st.session_state.filter_status = "Semua Status"
+        status_opts = ["Semua Status", "Menunggu", "Disetujui", "Ditolak", "Diarsipkan"]
+        st.selectbox("Status Persetujuan", status_opts, key="filter_status")
+        st.markdown('<span class="filter-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
+        
+    with c_f2:
+        if "filter_tgl" not in st.session_state:
+            st.session_state.filter_tgl = None
+        st.date_input("Filter Tanggal", key="filter_tgl", value=st.session_state.filter_tgl)
+        
+    with c_f3:
+        st.markdown('<span class="btn-reset-filter"></span>', unsafe_allow_html=True)
+        def reset_filter():
+            st.session_state.filter_status = "Semua Status"
+            st.session_state.filter_tgl = None
+        st.button("Reset Filter", on_click=reset_filter, use_container_width=True)
+
+    with c_space:
+        pass # Placeholder untuk jarak kosong di tengah agar export tetap di kanan
+
     with c_exp:
         st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
         if not df_table.empty:
@@ -542,36 +569,11 @@ with st.container():
         else:
             st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
 
-
-    # Table Filters
-    st.markdown('<div class="table-filter-marker"></div>', unsafe_allow_html=True)
-    cf1, cf2, cf3, cf4 = st.columns([1.5, 1.5, 1.5, 2])
-    
-    with cf1: 
-        if "filter_status" not in st.session_state:
-            st.session_state.filter_status = "Semua Status"
-        status_opts = ["Semua Status", "Menunggu", "Disetujui", "Ditolak", "Diarsipkan"]
-        st.selectbox("Status Persetujuan", status_opts, key="filter_status")
-        st.markdown('<span class="filter-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
-    with cf2:
-        if "filter_tgl" not in st.session_state:
-            st.session_state.filter_tgl = None
-        st.date_input("Filter Tanggal", key="filter_tgl", value=st.session_state.filter_tgl)
-    with cf3:
-        st.markdown('<span class="btn-reset-filter"></span>', unsafe_allow_html=True)
-        def reset_filter():
-            st.session_state.filter_status = "Semua Status"
-            st.session_state.filter_tgl = None
-        st.button("Reset Filter", on_click=reset_filter, use_container_width=True)
-    with cf4:
-        pass # placeholder untuk spasi 
-
+    # Logika Filter Tanggal & Status (Tetap sama)
     if not df_table.empty:
-        # Filter Status
         if st.session_state.filter_status != "Semua Status":
             df_table = df_table[df_table['status_persetujuan'] == st.session_state.filter_status]
             
-        # Filter Tanggal
         if st.session_state.filter_tgl:
             tgl_filter = st.session_state.filter_tgl
             if isinstance(tgl_filter, tuple) and len(tgl_filter) == 2:
@@ -582,7 +584,7 @@ with st.container():
                  s_date = tgl_filter[0]
                  df_table['date_only'] = pd.to_datetime(df_table['created_at']).dt.date
                  df_table = df_table[df_table['date_only'] == s_date]
-            elif hasattr(tgl_filter, 'year'): # Single date object
+            elif hasattr(tgl_filter, 'year'): 
                 df_table['date_only'] = pd.to_datetime(df_table['created_at']).dt.date
                 df_table = df_table[df_table['date_only'] == tgl_filter]
 
@@ -658,11 +660,11 @@ with st.container():
             with c[6]:
                 b1, b2 = st.columns([1, 1])
                 with b1:
-                    st.markdown('<span class="btn-aksi-marker"></span>', unsafe_allow_html=True)
+                    st.markdown('<span class="btn-detail-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
                     if st.button("Detail", icon=":material/visibility:", key=f"det_{row['id']}", help="Lihat Detail"):
                         modal_detail(row_data_dict)
                 with b2:
-                    st.markdown('<span class="btn-aksi-marker"></span>', unsafe_allow_html=True)
+                    st.markdown('<span class="btn-unduh-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
                     with st.popover("Unduh", icon=":material/download:", use_container_width=True):
                         st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
                         
@@ -691,16 +693,35 @@ with st.container():
             
     with col_pag:
         if total_pages > 1:
-            st.markdown('<span class="pagination-marker"></span>', unsafe_allow_html=True)
+            st.markdown('<span class="pagination-marker" style="display:none;"></span>', unsafe_allow_html=True)
             
-            p_cols = st.columns([1] + [1]*total_pages + [1])
+            max_visible = 3
+            
+            if total_pages <= max_visible:
+                start_page = 1
+                end_page = total_pages
+            else:
+                if st.session_state.page_r_zonasi <= 2:
+                    start_page = 1
+                    end_page = 3
+                elif st.session_state.page_r_zonasi >= total_pages - 1:
+                    start_page = total_pages - 2
+                    end_page = total_pages
+                else:
+                    start_page = st.session_state.page_r_zonasi - 1
+                    end_page = st.session_state.page_r_zonasi + 1
+            
+            visible_pages = list(range(start_page, end_page + 1))
+            total_columns = len(visible_pages) + 2
+            
+            p_cols = st.columns(total_columns)
             
             with p_cols[0]:
                 if st.button("❮", key="prev_page", disabled=(st.session_state.page_r_zonasi == 1)):
                     st.session_state.page_r_zonasi -= 1
                     st.rerun()
             
-            for idx, i in enumerate(range(1, total_pages + 1)):
+            for idx, i in enumerate(visible_pages):
                 with p_cols[idx + 1]:
                     is_active = (i == st.session_state.page_r_zonasi)
                     btn_type = "primary" if is_active else "secondary"

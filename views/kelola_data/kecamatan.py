@@ -1,4 +1,3 @@
-# kecamatan.py
 import streamlit as st
 import pandas as pd
 import os
@@ -41,14 +40,30 @@ def modal_tambah():
                 try:
                     conn = st.connection("mysql", type="sql")
                     with conn.session as s:
+                        # PERBAIKAN: Ambil id dan is_banned untuk mengecek status data
                         cek_duplikat = s.execute(
-                            text("SELECT id FROM tb_kecamatan WHERE LOWER(nama) = LOWER(:nama) LIMIT 1"),
+                            text("SELECT id, is_banned FROM tb_kecamatan WHERE LOWER(nama) = LOWER(:nama) LIMIT 1"),
                             {"nama": nama_bersih}
                         ).fetchone()
                         
                         if cek_duplikat:
-                            pesan_notif.warning(f"Kecamatan '{nama_bersih}' sudah terdaftar di database!", icon=":material/warning:")
+                            # Jika is_banned = 1 (data pernah dihapus)
+                            if cek_duplikat[1] == 1:
+                                s.execute(
+                                    text("UPDATE tb_kecamatan SET nama=:nama, ketinggian_mdpl=:ket, is_banned=0 WHERE id=:id"),
+                                    {
+                                        "nama": nama_bersih, 
+                                        "ket": ketinggian_baru,
+                                        "id": cek_duplikat[0]
+                                    }
+                                )
+                                s.commit()
+                                st.session_state.notif_toast = {"pesan": "Data kecamatan berhasil ditambahkan!", "icon": ":material/check_circle:"}
+                                st.rerun()
+                            else:
+                                pesan_notif.warning(f"Kecamatan '{nama_bersih}' sudah terdaftar di database!", icon=":material/warning:")
                         else:
+                            # Jika data benar-benar baru
                             s.execute(
                                 text("INSERT INTO tb_kecamatan (nama, ketinggian_mdpl, is_banned) VALUES (:nama, :ket, 0)"),
                                 {"nama": nama_bersih, "ket": ketinggian_baru}
@@ -70,19 +85,19 @@ def modal_tambah():
 def modal_edit(id_kec, nama_lama, ket_lama):
     nama_key = f"edit_nama_{id_kec}"
     ket_key = f"edit_ket_{id_kec}"
-   
+    
     if nama_key not in st.session_state:
         st.session_state[nama_key] = nama_lama
-       
+        
     if ket_key not in st.session_state:
         st.session_state[ket_key] = str(ket_lama) if pd.notna(ket_lama) else ""
 
     nama_edit = st.text_input("Nama Kecamatan", key=nama_key)
     
     ket_edit_str = st.text_input("Ketinggian (mdpl)", key=ket_key, placeholder="Kosongkan jika belum tahu")
-   
+    
     pesan_notif = st.empty()
-   
+    
     c1, c2 = st.columns(2)
     with c1:
         if st.button("Update Data", use_container_width=True, type="primary", icon=":material/update:"):
@@ -97,7 +112,7 @@ def modal_edit(id_kec, nama_lama, ket_lama):
                     ketinggian_update = float(ket_str_bersih.replace(",", "."))
                 except ValueError:
                     is_valid_ket = False
-           
+            
             if nama_bersih == "":
                 pesan_notif.error("Nama kecamatan tidak boleh kosong!", icon=":material/error:")
             elif not is_valid_ket:
@@ -112,7 +127,7 @@ def modal_edit(id_kec, nama_lama, ket_lama):
                             text("SELECT id FROM tb_kecamatan WHERE LOWER(nama) = LOWER(:nama) AND id != :id LIMIT 1"),
                             {"nama": nama_bersih, "id": int(id_kec)}
                         ).fetchone()
-                       
+                        
                         if cek_duplikat:
                             pesan_notif.warning(f"Kecamatan '{nama_bersih}' sudah terdaftar pada data lain!", icon=":material/warning:")
                         else:
@@ -121,9 +136,9 @@ def modal_edit(id_kec, nama_lama, ket_lama):
                                 {"nama": nama_bersih, "ket": ketinggian_update, "id": int(id_kec)}
                             )
                             s.commit()
-                           
+                            
                             st.session_state.notif_toast = {"pesan": "Data kecamatan berhasil diupdate!", "icon": ":material/check_circle:"}
-                           
+                            
                             del st.session_state[nama_key]
                             del st.session_state[ket_key]
                             st.rerun()

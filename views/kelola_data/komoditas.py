@@ -1,4 +1,3 @@
-# komoditas.py
 import streamlit as st
 import pandas as pd
 import os
@@ -53,13 +52,28 @@ def modal_tambah():
                     conn = st.connection("mysql", type="sql")
                     with conn.session as s:
                         cek_duplikat = s.execute(
-                            text("SELECT id FROM tb_komoditas WHERE LOWER(nama) = LOWER(:nama) LIMIT 1"),
+                            text("SELECT id, is_banned FROM tb_komoditas WHERE LOWER(nama) = LOWER(:nama) LIMIT 1"),
                             {"nama": nama_bersih}
                         ).fetchone()
                         
                         if cek_duplikat:
-                            pesan_notif.warning(f"Komoditas '{nama_bersih}' sudah terdaftar di database!", icon=":material/warning:")
+                            # Jika is_banned = 1 (data pernah dihapus)
+                            if cek_duplikat[1] == 1:
+                                s.execute(
+                                    text("UPDATE tb_komoditas SET nama=:nama, deskripsi=:desc, is_banned=0 WHERE id=:id"),
+                                    {
+                                        "nama": nama_bersih, 
+                                        "desc": deskripsi_baru if deskripsi_baru.strip() != "" else None,
+                                        "id": cek_duplikat[0]
+                                    }
+                                )
+                                s.commit()
+                                st.session_state.notif_toast = {"pesan": "Data komoditas berhasil ditambahkan!", "icon": ":material/check_circle:"}
+                                st.rerun()
+                            else:
+                                pesan_notif.warning(f"Komoditas '{nama_bersih}' sudah terdaftar di database!", icon=":material/warning:")
                         else:
+                            # Jika data benar-benar baru
                             s.execute(
                                 text("INSERT INTO tb_komoditas (kategori_id, nama, deskripsi, is_banned) VALUES (1, :nama, :desc, 0)"),
                                 {"nama": nama_bersih, "desc": deskripsi_baru if deskripsi_baru.strip() != "" else None}
