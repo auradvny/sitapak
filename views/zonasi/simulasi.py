@@ -1004,7 +1004,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                             st.session_state.saved_sim_signature = sim_signature
                             st.session_state.notif_toast = {
                                 "pesan": "Dibatalkan: Simulasi identik sudah pernah disimpan di riwayat!", 
-                                "icon": ":material/warning:"  # <-- PERBAIKAN: Menggunakan Material Icon
+                                "icon": ":material/warning:"  
                             }
                             st.rerun()
                         else:
@@ -1169,7 +1169,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                     c[3].markdown(f"<div class='row-text center'>{row['Produktivitas']:,.2f}</div>", unsafe_allow_html=True)
                     c[4].markdown(f"<div class='row-text center'>{row['Ketinggian_mdpl']}</div>", unsafe_allow_html=True)
                     
-                    # PERBAIKAN: Memanggil dari row['Klaster']
                     c[5].markdown(f"<div class='row-text center'>Klaster {row['Klaster']}</div>", unsafe_allow_html=True)
                     
                     c[6].markdown(f"<div class='row-text center'>{s_text_plain}</div>", unsafe_allow_html=True)
