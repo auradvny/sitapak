@@ -687,11 +687,15 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
     res = st.session_state.clustering_result
     df_hasil = res['df']
 
-    # Penentuan klasifikasi Silhouette Score
-    if res['sil_score'] > 0.7: sil_badge, sil_class = "Sangat Baik", "badge-green"
-    elif res['sil_score'] > 0.5: sil_badge, sil_class = "Baik", "badge-green"
-    elif res['sil_score'] > 0.25: sil_badge, sil_class = "Cukup", "badge-orange"
-    else: sil_badge, sil_class = "Buruk", "badge-red"
+    # Penentuan klasifikasi Silhouette Score beserta warna background Card-nya
+    if res['sil_score'] >= 0.71: 
+        sil_badge, sil_class, sil_bg = "Sangat Baik", "badge-green", "card-green"
+    elif res['sil_score'] >= 0.51: 
+        sil_badge, sil_class, sil_bg = "Cukup Baik", "badge-green", "card-green"
+    elif res['sil_score'] >= 0.26: 
+        sil_badge, sil_class, sil_bg = "Lemah", "badge-orange", "card-orange"
+    else: 
+        sil_badge, sil_class, sil_bg = "Buruk", "badge-red", "card-red"
 
     # ==========================================
     # SECTION 2: RINGKASAN EVALUASI
@@ -701,9 +705,10 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         st.markdown('<div class="section-title title-evaluasi"><span class="material-symbols-rounded">science</span>Ringkasan Evaluasi</div>', unsafe_allow_html=True)
         m1, m2, m3, m4 = st.columns(4)
 
+        # Card 1: Silhouette (Warna Dinamis berdasarkan hasil)
         m1.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-icon bg-green-light text-green"><span class="material-symbols-rounded">pie_chart</span></div>
+        <div class="metric-card {sil_bg}">
+            <div class="metric-icon"><span class="material-symbols-rounded">pie_chart</span></div>
             <div class="metric-content">
                 <div class="metric-title">Silhouette Score</div>
                 <div class="metric-value">{res['sil_score']:.3f} <span class="badge {sil_class}">{sil_badge}</span></div>
@@ -712,9 +717,10 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         </div>
         """, unsafe_allow_html=True)
 
+        # Card 2: DBI (Tema Biru)
         m2.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-icon bg-blue-light text-blue"><span class="material-symbols-rounded">analytics</span></div>
+        <div class="metric-card card-blue">
+            <div class="metric-icon"><span class="material-symbols-rounded">analytics</span></div>
             <div class="metric-content">
                 <div class="metric-title">Davies-Bouldin Index</div>
                 <div class="metric-value">{res['dbi_score']:.3f}</div>
@@ -723,9 +729,10 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         </div>
         """, unsafe_allow_html=True)
 
+        # Card 3: Medoid (Tema Oranye)
         m3.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-icon bg-orange-light text-orange"><span class="material-symbols-rounded">star</span></div>
+        <div class="metric-card card-orange">
+            <div class="metric-icon"><span class="material-symbols-rounded">star</span></div>
             <div class="metric-content">
                 <div class="metric-title">Medoid Terpilih</div>
                 <div class="metric-value text-sm">{res['medoids']}</div>
@@ -735,20 +742,16 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         """, unsafe_allow_html=True)
 
         # --- MENGHITUNG KLASTER DOMINAN UNTUK METRIK KE-4 ---
-        # 1. Hitung jumlah anggota tiap klaster
         cluster_counts = df_hasil['Klaster'].value_counts()
-        
-        # 2. Ambil klaster dengan anggota terbanyak
         dominant_cluster_id = cluster_counts.idxmax()
         dominant_count = cluster_counts.max()
-        
-        # 3. Hitung persentase
         total_kecamatan = len(df_hasil)
         dominant_percentage = (dominant_count / total_kecamatan) * 100
 
+        # Card 4: Distribusi (Tema Hijau Teal)
         m4.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-icon bg-green-light text-green"><span class="material-symbols-rounded">donut_large</span></div>
+        <div class="metric-card card-teal">
+            <div class="metric-icon"><span class="material-symbols-rounded">donut_large</span></div>
             <div class="metric-content">
                 <div class="metric-title">Distribusi Dominan</div>
                 <div class="metric-value">Klaster {dominant_cluster_id} <span style="font-size: 14px; color: #64748b; font-weight: normal; margin-left: 4px;">({dominant_count} Kec)</span></div>
@@ -977,9 +980,10 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                         cek_duplikat = text("""
                             SELECT id FROM tb_simulasi_zonasi 
                             WHERE tahun_basis_data = :thn 
-                              AND jumlah_k = :k 
-                              AND ROUND(silhouette_score, 4) = ROUND(:sil, 4)
-                              AND is_banned = 0
+                                AND jumlah_k = :k 
+                                AND ROUND(silhouette_score, 4) = ROUND(:sil, 4)
+                                AND status_persetujuan IN ('Draft', 'Menunggu', 'Disetujui') -- Hanya mengecek data yang masih "hidup"
+                                AND is_banned = 0
                             LIMIT 1
                         """)
                         ada_duplikat = s.execute(cek_duplikat, {
@@ -1004,7 +1008,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                             insert_simulasi = text("""
                                 INSERT INTO tb_simulasi_zonasi 
                                 (id_user_pengaju, tahun_basis_data, jumlah_k, silhouette_score, davies_bouldin_index, status_persetujuan, catatan_kabid, created_at, updated_at, is_banned) 
-                                VALUES (:id_user, :thn, :k, :sil, :dbi, 'Menunggu', NULL, NOW(), NOW(), 0)
+                                VALUES (:id_user, :thn, :k, :sil, :dbi, 'Draft', NULL, NOW(), NOW(), 0)
                             """)
                             
                             result_simulasi = s.execute(insert_simulasi, {
