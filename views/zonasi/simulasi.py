@@ -35,45 +35,58 @@ load_kmedoids_css()
 # ==========================================
 # FUNGSI EXPORT (PDF & EXCEL)
 # ==========================================
-def generate_excel(df, page_title_val):
+def generate_excel(df, page_title_val, thn_text, k_val, sil_score, filter_teks):
     waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
     output = io.BytesIO()
     
-    # PERBAIKAN: Menggunakan kolom 'Klaster' bawaan dari df_hasil
     df_export = df[['Kecamatan', 'Total_Luas_Lahan', 'Produktivitas', 'Ketinggian_mdpl', 'Klaster', 'Status']].copy()
-    df_export['Klaster'] = 'Klaster ' + df_export['Klaster'].astype(str) # Format cantik untuk Excel
+    df_export['Klaster'] = 'Klaster ' + df_export['Klaster'].astype(str)
     df_export['Status'] = df_export['Status'].apply(lambda x: "Pusat Klaster" if x != 'Anggota' else "Anggota")
     df_export.columns = ['Kecamatan', 'Luas Lahan (Ha)', 'Produktivitas (T/Ha)', 'Ketinggian (mdpl)', 'Klaster', 'Status']
     
     with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
-        df_export.to_excel(writer, index_label="No", startrow=3, sheet_name='Hasil Zonasi')
-        workbook = writer.book
-        worksheet = writer.sheets['Hasil Zonasi']
+        offset = 1 if filter_teks != "" else 0
         
-        # Format Style Excel
-        title_format = workbook.add_format({'bold': True, 'font_size': 14})
-        date_format = workbook.add_format({'italic': True, 'font_size': 11, 'color': '#64748b'})
+        df_export.to_excel(writer, index_label="No", startrow=5 + offset, sheet_name='Draft Simulasi')
+        workbook = writer.book
+        worksheet = writer.sheets['Draft Simulasi']
+        
+        title_format = workbook.add_format({'bold': True, 'font_size': 13})
+        filter_format = workbook.add_format({'font_size': 11, 'color': '#0369a1', 'italic': True}) # Biru elegan
+        param_format = workbook.add_format({'font_size': 11, 'color': '#0f172a', 'bold': True})
+        date_format = workbook.add_format({'italic': True, 'font_size': 10, 'color': '#64748b'})
+        warning_format = workbook.add_format({'italic': True, 'font_size': 10, 'color': '#dc2626'})
         header_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#f8fafc', 'align': 'center'})
         cell_format = workbook.add_format({'border': 1})
         
-        # Tulis Judul & Tanggal
-        worksheet.write('A1', f'DATA HASIL ZONASI KECAMATAN', title_format)
-        worksheet.write('A2', f'Tanggal Tarikan: {waktu_sekarang}', date_format)
+        worksheet.write('A1', 'DRAFT SEMENTARA: HASIL SIMULASI ZONASI KECAMATAN', title_format)
         
-        # Tulis Header Tabel
-        for col_num, value in enumerate(df_export.columns.insert(0, 'No')):
-            worksheet.write(3, col_num, value, header_format)
+        row_idx = 1
+        if filter_teks:
+            worksheet.write(row_idx, 0, filter_teks, filter_format)
+            row_idx += 1
             
-        # Tulis Isi Data beserta Border
+        worksheet.write(row_idx, 0, f'Parameter: Basis Data {thn_text} | Model k={k_val} | Silhouette: {sil_score:.3f}', param_format)
+        row_idx += 1
+        worksheet.write(row_idx, 0, f'Ditarik pada: {waktu_sekarang}', date_format)
+        row_idx += 1
+        worksheet.write(row_idx, 0, '* CATATAN: Dokumen ini adalah hasil percobaan (draft) dan belum disimpan ke sistem resmi.', warning_format)
+        
+        worksheet.set_column('B:B', 20)
+        worksheet.set_column('C:E', 18)
+        worksheet.set_column('F:G', 15)
+        
+        for col_num, value in enumerate(df_export.columns.insert(0, 'No')):
+            worksheet.write(5 + offset, col_num, value, header_format)
+            
         for row_num in range(len(df_export)):
-            worksheet.write(row_num + 4, 0, row_num + 1, cell_format)
+            worksheet.write(row_num + 6 + offset, 0, row_num + 1, cell_format)
             for c in range(len(df_export.columns)):
                 val = df_export.iloc[row_num, c]
-                
                 if pd.isna(val) or val is None or str(val).strip() == "" or str(val).strip().lower() == "nan":
                     val_export = "-"
                 else:
-                    if c in [1, 2, 3]: # Kolom Angka Numerik
+                    if c in [1, 2, 3]: 
                         try:
                             vf = float(val)
                             val_export = int(vf) if vf.is_integer() else vf
@@ -81,29 +94,43 @@ def generate_excel(df, page_title_val):
                             val_export = str(val)
                     else:
                         val_export = str(val)
-                        
-                worksheet.write(row_num + 4, c + 1, val_export, cell_format)
+                worksheet.write(row_num + 6 + offset, c + 1, val_export, cell_format)
                 
     return output.getvalue()
 
-def generate_pdf(df, page_title_val):
+def generate_pdf(df, page_title_val, thn_text, k_val, sil_score, filter_teks):
     if FPDF is None:
         return None
         
     waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
     
-    # PERBAIKAN: Menggunakan kolom 'Klaster'
     df_export = df[['Kecamatan', 'Total_Luas_Lahan', 'Produktivitas', 'Ketinggian_mdpl', 'Klaster', 'Status']].copy()
     df_export['Klaster'] = 'Klaster ' + df_export['Klaster'].astype(str)
     
     class PDF(FPDF):
         def header(self):
-            self.set_font('Arial', 'B', 14)
-            self.cell(0, 8, f'DATA HASIL ZONASI KECAMATAN', ln=1, align='L')
-            self.set_font('Arial', 'I', 11)
+            self.set_font('Arial', 'B', 13)
+            self.set_text_color(15, 23, 42)
+            self.cell(0, 6, 'DRAFT SEMENTARA: HASIL SIMULASI ZONASI KECAMATAN', ln=1, align='L')
+            
+            if filter_teks:
+                self.set_font('Arial', 'I', 11)
+                self.set_text_color(3, 105, 161) # Biru elegan
+                self.cell(0, 6, filter_teks, ln=1, align='L')
+                self.ln(2) # Spasi kecil
+            else:
+                self.ln(1)
+            
+            self.set_font('Arial', 'B', 10)
+            self.set_text_color(15, 23, 42)
+            self.cell(0, 6, f'Parameter: Basis Data {thn_text}   |   Model k={k_val}   |   Silhouette Score: {sil_score:.3f}', ln=1, align='L')
+            
+            self.set_font('Arial', 'I', 9)
             self.set_text_color(100, 116, 139) 
-            self.cell(0, 8, f'Tanggal Tarikan: {waktu_sekarang}', ln=1, align='L')
-            self.ln(4)
+            self.cell(0, 5, f'Ditarik pada: {waktu_sekarang}', ln=1, align='L')
+            self.set_text_color(220, 38, 38) # Merah
+            self.cell(0, 5, '* CATATAN: Dokumen ini adalah hasil percobaan (draft) dan belum disimpan ke sistem resmi.', ln=1, align='L')
+            self.ln(6)
             
     pdf = PDF(orientation='L', unit='mm', format='A4')
     pdf.add_page()
@@ -112,9 +139,8 @@ def generate_pdf(df, page_title_val):
     pdf.set_font("Arial", 'B', 9)
     
     columns = ['No', 'Kecamatan', 'Luas Lahan (Ha)', 'Produktivitas (T/Ha)', 'Ketinggian (mdpl)', 'Klaster', 'Status']
-    col_widths = [10, 50, 40, 45, 35, 30, 45] # Total lebar ~255mm
+    col_widths = [10, 50, 40, 45, 35, 30, 45] 
     
-    # Hitung margin agar tabel berada di tengah
     total_width = sum(col_widths)
     margin_left = (297 - total_width) / 2
     pdf.set_x(margin_left)
@@ -126,18 +152,15 @@ def generate_pdf(df, page_title_val):
     pdf.set_font("Arial", '', 9)
     
     def get_pdf_val(val, is_numeric=False):
-        if pd.isna(val) or val is None or str(val).strip() == "" or str(val).strip().lower() == "nan":
-            return "-"
+        if pd.isna(val) or str(val).strip() in ["", "nan"]: return "-"
         if is_numeric:
             try:
                 vf = float(val)
                 if vf.is_integer(): return f"{int(vf):,}".replace(",", ".")
                 else: return f"{vf:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
-            except:
-                return str(val)
+            except: return str(val)
         return str(val)
 
-    # Isi Data Tabel
     for i, row in df_export.reset_index(drop=True).iterrows():
         pdf.set_x(margin_left) 
         pdf.cell(col_widths[0], 8, str(i+1), border=1, align='C')
@@ -145,17 +168,13 @@ def generate_pdf(df, page_title_val):
         pdf.cell(col_widths[2], 8, get_pdf_val(row['Total_Luas_Lahan'], True), border=1, align='R')
         pdf.cell(col_widths[3], 8, get_pdf_val(row['Produktivitas'], True), border=1, align='R')
         pdf.cell(col_widths[4], 8, get_pdf_val(row['Ketinggian_mdpl'], True), border=1, align='C')
-        
-        # PERBAIKAN: Memanggil row['Klaster']
         pdf.cell(col_widths[5], 8, str(row['Klaster']), border=1, align='C')
-        
         status = "Pusat Klaster" if row['Status'] != 'Anggota' else "Anggota"
         pdf.cell(col_widths[6], 8, status, border=1, align='C')
         pdf.ln()
         
     pdf_out = pdf.output(dest='S')
-    pdf_bytes = pdf_out.encode('latin-1') if isinstance(pdf_out, str) else bytes(pdf_out)
-    return pdf_bytes
+    return pdf_out.encode('latin-1') if isinstance(pdf_out, str) else bytes(pdf_out)
 
 
 # ==========================================
@@ -173,19 +192,18 @@ def reset_process():
     st.session_state.k_selector = "Auto (Cari yang Terbaik)"
 
 # =====================================================================
-# FUNGSI K-MEDOIDS PAM MURNI (CUSTOM PURE PYTHON)
-# Dijamin 100% akurat menyamai scikit-learn-extra tanpa butuh C++ Build Tools
+# FUNGSI K-MEDOIDS PAM
 # =====================================================================
 def pam_kmedoids_pure(X, k, max_iter=100):
     # 1. Hitung matriks jarak murni antar semua kecamatan
     dist_matrix = euclidean_distances(X)
     n = X.shape[0]
     
-    # 2. Inisialisasi Titik Awal (Kunci nilai acak agar konsisten)
+    # 2. Inisialisasi Titik Awal
     np.random.seed(42)
     medoids = np.random.choice(n, k, replace=False)
     
-    # 3. Tahap SWAP (Pertukaran ketat untuk mencari Total Jarak Terkecil)
+    # 3. Tahap SWAP (Pertukaran untuk mencari Total Jarak Terkecil)
     for _ in range(max_iter):
         total_cost = np.sum(np.min(dist_matrix[:, medoids], axis=1))
         best_swap = None
@@ -194,18 +212,18 @@ def pam_kmedoids_pure(X, k, max_iter=100):
         for m_idx, m in enumerate(medoids):
             for o in range(n):
                 if o not in medoids:
-                    # Coba tukar pusat klaster dengan kecamatan lain
+                    # Tukar pusat klaster dengan kecamatan lain
                     temp_medoids = medoids.copy()
                     temp_medoids[m_idx] = o
                     temp_cost = np.sum(np.min(dist_matrix[:, temp_medoids], axis=1))
                     
-                    # Jika menemukan jarak yang lebih pendek (lebih optimal), catat!
+                    # Jika menemukan jarak yang lebih pendek (lebih optimal)
                     if temp_cost < best_cost:
                         best_cost = temp_cost
                         best_swap = (m_idx, o)
         
         if best_swap is None:
-            break # Jika tidak ada lagi yang lebih kecil, iterasi berhenti (Konvergen)
+            break # Jika tidak ada lagi yang lebih kecil, iterasi berhenti 
         else:
             medoids[best_swap[0]] = best_swap[1] # Update pusat klaster
             
@@ -217,7 +235,6 @@ def pam_kmedoids_pure(X, k, max_iter=100):
 
 # Fungsi Utama Perhitungan K-Medoids
 def run_kmedoids_process(k_option, valid_years_list):
-    # Mengambil nilai terkini langsung dari widget state untuk menghindari bug render 'args' Streamlit
     current_k = st.session_state.get('k_selector', k_option)
 
     # 1. VALIDASI TAHUN
@@ -225,15 +242,13 @@ def run_kmedoids_process(k_option, valid_years_list):
         st.error("Tidak ada data tahun yang valid untuk diproses! Lengkapi data terlebih dahulu.")
         return
 
-    # 2. AMBIL DAN AGREGASI DATA DARI DATABASE SECARA REALTIME
+    # 2. AMBIL DAN AGREGASI DATA DARI DATABASE
     try:
         conn = st.connection("mysql", type="sql")
         
-        # Buat format parameter dinamis untuk klausa IN () di SQL
         format_strings = ', '.join([f':y{i}' for i in range(len(valid_years_list))])
         params = {f'y{i}': year for i, year in enumerate(valid_years_list)}
         
-        # Query yang hanya mengambil kecamatan aktif, ketinggian ada, dan agregasi khusus di tahun valid
         query_data = f"""
             SELECT 
                 k.id AS kecamatan_id,
@@ -261,14 +276,12 @@ def run_kmedoids_process(k_option, valid_years_list):
             WHERE k.is_banned = 0 AND k.ketinggian_mdpl IS NOT NULL
         """
         
-        # Eksekusi query ke pandas DataFrame
         df_agregasi = conn.query(query_data, params=params, ttl=0)
         
         if df_agregasi.empty:
             st.error("Data kosong setelah diagregasi. Pastikan tabel lahan dan panen terisi dengan benar.")
             return
             
-        # Memastikan tidak ada nilai yang kosong/NaN masuk ke algoritma
         df_agregasi = df_agregasi.dropna().reset_index(drop=True)
 
     except Exception as e:
@@ -289,7 +302,7 @@ def run_kmedoids_process(k_option, valid_years_list):
     else:
         k_manual = int(current_k)
         
-        # Safeguard: Paksa turunkan nilai K jika K ternyata melebihi / sama dengan jumlah baris data
+        # Turunkan nilai K jika K ternyata melebihi / sama dengan jumlah baris data
         if k_manual >= len(df_agregasi):
             k_manual = max(2, len(df_agregasi) - 1)
             
@@ -301,9 +314,8 @@ def run_kmedoids_process(k_option, valid_years_list):
     best_clusters = None
     best_medoids_idx = None
 
-    # 5. ITERASI K-MEDOIDS ALGORITHM (MENGGUNAKAN PAM MURNI BUATAN SENDIRI)
+    # 5. ITERASI K-MEDOIDS ALGORITHM (MENGGUNAKAN PAM)
     for k in k_range:
-        # Panggil fungsi akurat yang baru saja kita buat
         labels, medoids_idx, clusters = pam_kmedoids_pure(X_scaled, k)
         
         # Evaluasi dengan Silhouette dan DBI
@@ -314,7 +326,6 @@ def run_kmedoids_process(k_option, valid_years_list):
             sil_score = 0
             davies_score = 0
 
-        # Simpan state terbaik
         if sil_score > best_sil_score or (len(k_range) == 1):
             best_sil_score = sil_score
             best_dbi_score = davies_score
@@ -322,8 +333,7 @@ def run_kmedoids_process(k_option, valid_years_list):
             best_clusters = clusters
             best_medoids_idx = medoids_idx
 
-    # 6. PELABELAN FINAL & PENYIMPANAN KE SESSION STATE (DENGAN RANKING ORDINAL & TIE-BREAKER)
-    # A. Beri label sementara dari hasil mesin (masih acak)
+    # 6. PELABELAN & PENYIMPANAN KE SESSION STATE 
     labels_temp = np.zeros(len(df_agregasi), dtype=int)
     for cluster_id, cluster_indices in enumerate(best_clusters):
         for index in cluster_indices:
@@ -337,13 +347,12 @@ def run_kmedoids_process(k_option, valid_years_list):
     # C. Urutkan Prioritas 1: Produktivitas (Tertinggi). Prioritas 2 (Jika Seri): Luas Lahan (Tertinggi)
     ranking_df = ranking_df.sort_values(by=['Produktivitas', 'Total_Luas_Lahan'], ascending=[False, False]).reset_index(drop=True)
     
-    # D. Berikan gelar baru: Urutan pertama pasti jadi Klaster 1, dst.
+    # D. Gelar baru: Urutan pertama pasti jadi Klaster 1, dst.
     ranking_df['Klaster_Final'] = ranking_df.index + 1
     
-    # Buat kamus pemetaan (misal: klaster lama 2 berubah jadi klaster 1)
     mapping_dict = dict(zip(ranking_df['Klaster_Temp'], ranking_df['Klaster_Final']))
     
-    # E. Terapkan nama klaster resmi ke data utama
+    # E. Terapkan nama klaster ke data utama
     df_agregasi['Klaster'] = df_agregasi['Klaster_Temp'].map(mapping_dict)
     df_agregasi = df_agregasi.drop(columns=['Klaster_Temp']) # Buang kolom sementara
     
@@ -355,7 +364,6 @@ def run_kmedoids_process(k_option, valid_years_list):
         df_agregasi.loc[medoid_idx, 'Status'] = 'PUSAT KLASTER (MEDOID)'
         medoid_names.append(df_agregasi.loc[medoid_idx, 'Kecamatan'])
 
-    # Simpan scaled data untuk keperluan plotting Scatter visualisasi
     df_agregasi['Luas_Lahan_Scaled'] = X_scaled[:, 0]
     df_agregasi['Produktivitas_Scaled'] = X_scaled[:, 1]
     df_agregasi['Ketinggian_Scaled'] = X_scaled[:, 2]
@@ -371,7 +379,7 @@ def run_kmedoids_process(k_option, valid_years_list):
     
     st.session_state.is_processed = True
     
-    # --- PERBAIKAN: Menambahkan Logika Notifikasi Toast ---
+    # --- Notifikasi ---
     if current_k == "Auto (Cari yang Terbaik)":
         st.session_state.notif_toast = {
             "pesan": f"Pencarian otomatis selesai! Sistem menggunakan {best_k} Klaster.", 
@@ -384,7 +392,6 @@ def run_kmedoids_process(k_option, valid_years_list):
         }
     # -----------------------------------------------------
 
-    # Force set dropdown widget ke k terbaik yang baru ditemukan
     st.session_state.k_selector = str(best_k)
 
 # ==========================================
@@ -441,7 +448,7 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-# --- PERBAIKAN: Logic memunculkan Toast Notification ---
+# --- Notification ---
 if "notif_toast" in st.session_state:
     st.toast(st.session_state.notif_toast["pesan"], icon=st.session_state.notif_toast["icon"])
     del st.session_state.notif_toast
@@ -772,43 +779,43 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                 <div class="step-item">
                     <div class="step-circle">1</div>
                     <div class="step-content">
-                        <div class="step-title">Load & Agregasi</div>
-                        <div class="step-desc">Ekstraksi data lahan & panen</div>
+                        <div class="step-title">Agregasi Data</div>
+                        <div class="step-desc">Ekstraksi & penggabungan dataset</div>
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-circle">2</div>
                     <div class="step-content">
                         <div class="step-title">Standarisasi</div>
-                        <div class="step-desc">Normalisasi data (Z-Score)</div>
+                        <div class="step-desc">Normalisasi skala data (Z-Score)</div>
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-circle">3</div>
                     <div class="step-content">
-                        <div class="step-title">Inisialisasi PAM Murni</div>
-                        <div class="step-desc">Penentuan titik awal (Random Init)</div>
+                        <div class="step-title">Inisialisasi Medoid</div>
+                        <div class="step-desc">Penentuan titik pusat awal</div>
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-circle">4</div>
                     <div class="step-content">
-                        <div class="step-title">Iterasi Swapping</div>
-                        <div class="step-desc">Pencarian jarak error terendah</div>
+                        <div class="step-title">Iterasi K-Medoids</div>
+                        <div class="step-desc">Optimasi jarak ke pusat klaster</div>
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-circle">5</div>
                     <div class="step-content">
-                        <div class="step-title">Cluster Profiling</div>
-                        <div class="step-desc">Pemeringkatan berdasarkan Produktivitas</div>
+                        <div class="step-title">Pemeringkatan Klaster</div>
+                        <div class="step-desc">Pengurutan klaster dari tertinggi</div>
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-circle">6</div>
                     <div class="step-content">
-                        <div class="step-title">Evaluasi Final</div>
-                        <div class="step-desc">Perhitungan Silhouette & DBI</div>
+                        <div class="step-title">Evaluasi Model</div>
+                        <div class="step-desc">Pengujian Silhouette & DBI</div>
                     </div>
                 </div>
             </div>
@@ -898,8 +905,8 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             )
             
             # Label sumbu horizontal & vertikal
-            fig_scatter.update_xaxes(title_text=f"← Di Bawah Rata-rata  |  {x_axis}  |  Di Atas Rata-rata →", showgrid=True, gridwidth=1, gridcolor='#f8fafc', zeroline=False)
-            fig_scatter.update_yaxes(title_text=f"← Di Bawah Rata-rata  |  {y_axis}  |  Di Atas Rata-rata →", showgrid=True, gridwidth=1, gridcolor='#f8fafc', zeroline=False)
+            fig_scatter.update_xaxes(title_text=f"← Di Bawah Rata-rata   |   {x_axis}   |   Di Atas Rata-rata →", showgrid=True, gridwidth=1, gridcolor='#f8fafc', zeroline=False)
+            fig_scatter.update_yaxes(title_text=f"← Di Bawah Rata-rata   |   {y_axis}   |   Di Atas Rata-rata →", showgrid=True, gridwidth=1, gridcolor='#f8fafc', zeroline=False)
             
             st.plotly_chart(fig_scatter, use_container_width=True, config={'displayModeBar': False})
             
@@ -1063,23 +1070,32 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                 with st.popover("Export", icon=":material/download:", use_container_width=True):
                     st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
                     
+                    # --- PERAKITAN TEKS FILTER (BAHASA MANUSIA) ---
+                    filter_teks = ""
+                    if filter_cluster != "Semua Cluster" and search_query:
+                        filter_teks = f"(Menampilkan khusus {filter_cluster} dengan kata pencarian '{search_query}')"
+                    elif filter_cluster != "Semua Cluster":
+                        filter_teks = f"(Menampilkan khusus {filter_cluster})"
+                    elif search_query:
+                        filter_teks = f"(Menampilkan hasil pencarian untuk '{search_query}')"
+                    
                     # 1. EXCEL EXPORT
-                    excel_data = generate_excel(df_filtered, page_title)
+                    excel_data = generate_excel(df_filtered, page_title, thn_text, res['best_k'], res['sil_score'], filter_teks)
                     st.download_button(
-                        label="📄 Excel (.xlsx)", 
+                        label="Excel (.xlsx)", 
                         data=excel_data, 
-                        file_name="Hasil_Zonasi_Kecamatan.xlsx", 
+                        file_name="Draft_Simulasi_Zonasi.xlsx", 
                         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                         use_container_width=True
                     )
                     
                     # 2. PDF EXPORT
-                    pdf_data = generate_pdf(df_filtered, page_title)
+                    pdf_data = generate_pdf(df_filtered, page_title, thn_text, res['best_k'], res['sil_score'], filter_teks)
                     if pdf_data:
                         st.download_button(
-                            label="📄 PDF (.pdf)", 
+                            label="PDF (.pdf)", 
                             data=pdf_data, 
-                            file_name="Hasil_Zonasi_Kecamatan.pdf", 
+                            file_name="Draft_Simulasi_Zonasi.pdf", 
                             mime="application/pdf",
                             use_container_width=True
                         )

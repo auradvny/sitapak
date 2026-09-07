@@ -127,9 +127,6 @@ div[data-testid="stElementContainer"]:has(.section-title) {
     margin-top: 0px !important; 
 }
 
-.mt-4 { margin-top: 32px !important; }
-.mb-2 { margin-bottom: 8px !important; }
-
 div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) { 
     background-color: #ffffff; 
     border: 1px solid #e2e8f0; 
@@ -765,6 +762,14 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(8),
     div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) {
         display: none !important;
+    }
+
+    /* --- PERBAIKAN BUG BAYANGAN & DOUBLE BORDER (DESKTOP) --- */
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(7),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(7) {
+        border-right: none !important; /* Menghilangkan garis vertikal ganda */
+        flex-grow: 1 !important;       /* Memaksa kolom status mengisi sisa ruang kosong dari kolom 8 */
+        max-width: none !important;
     }
 }
 
