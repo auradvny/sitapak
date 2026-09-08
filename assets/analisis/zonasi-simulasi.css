@@ -130,16 +130,20 @@ div[data-testid="stElementContainer"]:has(.section-title) {
 .mt-4 { margin-top: 32px !important; }
 .mb-2 { margin-bottom: 8px !important; }
 
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) { 
-    background-color: #ffffff; 
-    border: 1px solid #e2e8f0; 
-    border-radius: 12px; 
-    padding: 16px 24px 24px 24px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02); 
+/* PERBAIKAN: Memperbaiki kliping border radius agar tidak ada shadow kotak di sudut-sudut tabel (Safari & Chrome issue) */
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) { 
+    background-color: #ffffff !important; 
+    border: 1px solid #e2e8f0 !important; 
+    border-radius: 12px !important; 
+    padding: 16px 24px 24px 24px !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important; 
     margin-bottom: 0px !important;
+    overflow: hidden !important; 
+    transform: translateZ(0) !important; 
+    -webkit-transform: translateZ(0) !important;
 }
 
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) > div {
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) > div {
     gap: 0.4rem !important; 
 }
 
@@ -540,21 +544,36 @@ div[data-testid="stHorizontalBlock"]:has(.vis-row-2-marker) > div[data-testid="s
 }
 
 /* ==========================================
-   TABLE SECTION (Struktur Baru)
+   TABLE SECTION (Struktur Baru Bebas Bug)
    ========================================== */
+/* PERBAIKAN: Penyesuaian container tabel untuk merender shadow dengan mulus dan mengaktifkan isolasi perenderan (mencegah border dalam bocor/double) */
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) {
     border: 1px solid #e2e8f0 !important;
-    border-radius: 8px !important;
+    border-radius: 12px !important;
     background-color: #ffffff !important; 
     margin-top: 0px !important; 
     margin-bottom: 0px !important;
+    padding: 0 !important;
     overflow: hidden !important; 
     gap: 0 !important; 
-    
-    /* --- FIX: Mencegah background abu-abu bocor dari sudut melengkung --- */
-    clip-path: inset(0 round 8px) !important;
-    -webkit-mask-image: -webkit-radial-gradient(white, black);
-    transform: translateZ(0);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important;
+    transform: translateZ(0) !important;
+    -webkit-transform: translateZ(0) !important;
+}
+
+/* Mencegah jarak kosong berlebih (gap/margin) dari stElementContainer milik Streamlit */
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) > div[data-testid="stElementContainer"] {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+/* PERBAIKAN KHUSUS DOUBLE BORDER: Reset pembungkus stLayoutWrapper di dalam tabel. 
+   Streamlit versi baru sering menambahkan border otomatis di elemen ini yang membuat tabel tumpang tindih. */
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) div[data-testid="stLayoutWrapper"] {
+    border: none !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
 }
 
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker),
@@ -563,42 +582,55 @@ div[data-testid="stHorizontalBlock"]:has(.table-header-marker) {
     align-items: stretch !important; 
 }
 
-div[data-testid="stLayoutWrapper"]:has(.table-header-marker) {
+/* Header Tabel */
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) {
     background-color: #f4f5f7 !important; 
     border-bottom: 2px solid #cbd5e1 !important; 
-    
-    /* --- FIX: Membulatkan ujung header bagian dalam --- */
-    border-top-left-radius: 7px !important;
-    border-top-right-radius: 7px !important;
-}
-
-div[data-testid="stHorizontalBlock"]:has(.table-header-marker) {
-    border-top-left-radius: 7px !important;
-    border-top-right-radius: 7px !important;
+    border-top-left-radius: 11px !important;
+    border-top-right-radius: 11px !important;
 }
 
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:first-child {
-    border-top-left-radius: 7px !important;
+    border-top-left-radius: 11px !important;
 }
 
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:last-child {
-    border-top-right-radius: 7px !important;
+    border-top-right-radius: 11px !important;
 }
 
-div[data-testid="stLayoutWrapper"]:has(.table-row-marker) {
+/* Baris Normal Tabel */
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) {
     border-bottom: 1px solid #cbd5e1 !important; 
+    background-color: #ffffff !important;
 }
 
-/* MENGHILANGKAN GARIS GANDA DI BAWAH */
-div[data-testid="stHorizontalBlock"]:has(.baris-terakhir),
-div[data-testid="stLayoutWrapper"]:has(.baris-terakhir) {
+/* Baris Terakhir (menghilangkan border bawah & melengkungkan sudut) */
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded)) {
     border-bottom: none !important;
+    border-bottom-left-radius: 11px !important;
+    border-bottom-right-radius: 11px !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded)) > div[data-testid="stColumn"]:first-child {
+    border-bottom-left-radius: 11px !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded)) > div[data-testid="stColumn"]:last-child {
+    border-bottom-right-radius: 11px !important;
+}
+
+/* Penyesuaian panel expanded di mobile */
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker.baris-terakhir) {
+    border-bottom: none !important;
+    border-bottom-left-radius: 11px !important;
+    border-bottom-right-radius: 11px !important;
 }
 
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
     background-color: transparent !important;
 }
 
+/* Pemisah antar kolom (Vertical Line) */
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"],
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
     border-right: 1px solid #e2e8f0 !important;
@@ -671,24 +703,23 @@ div[data-testid="stHorizontalBlock"]:has(.table-header-marker) .stMarkdown {
 /* ==========================================
    INPUT BOX & TOOLBAR BUTTONS 
    ========================================== */
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="input"],
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="select"] {
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) div[data-baseweb="input"],
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) div[data-baseweb="select"] {
     min-height: 42px !important; height: 42px !important;
     border-radius: 8px !important;
 }
 
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) input[type="text"] {
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) input[type="text"] {
     padding-left: 36px !important;
     background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%2394a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>') no-repeat 12px center !important;
     background-size: 16px !important;
 }
 
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) .stButton > button {
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) .stButton > button {
     min-height: 42px !important; height: 42px !important;
     display: flex; align-items: center; justify-content: center;
 }
 
-/* FIX: TINGGI & POSISI ST_KEYUP SEARCH AGAR SEJAJAR */
 div[data-testid="stElementContainer"]:has(iframe[title="st_keyup.st_keyup"]) {
     height: 42px !important;
     min-height: 42px !important;
@@ -771,6 +802,7 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="sec
 div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] { background-color: #f1f5f9 !important; border-color: #e2e8f0 !important; cursor: not-allowed !important; box-shadow: none !important; }
 div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] * { color: #94a3b8 !important; }
 
+
 /* ==========================================
    RESPONSIVE LAYOUT 
    ========================================== */
@@ -781,7 +813,6 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
         display: none !important;
     }
 
-    /* --- PERBAIKAN BUG BAYANGAN & DOUBLE BORDER (DESKTOP) --- */
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(7),
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(7) {
         border-right: none !important; 
@@ -790,7 +821,11 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     }
     
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(7) {
-        border-top-right-radius: 7px !important;
+        border-top-right-radius: 11px !important;
+    }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded)) > div[data-testid="stColumn"]:nth-child(7) {
+        border-bottom-right-radius: 11px !important;
     }
 }
 

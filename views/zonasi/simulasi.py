@@ -383,12 +383,12 @@ def run_kmedoids_process(k_option, valid_years_list):
     if current_k == "Auto (Cari yang Terbaik)":
         st.session_state.notif_toast = {
             "pesan": f"Pencarian otomatis selesai! Sistem menggunakan {best_k} Klaster.", 
-            "icon": ":material/auto_awesome:"
+            "icon": "✨"
         }
     else:
         st.session_state.notif_toast = {
             "pesan": "Simulasi K-Medoids berhasil diperbarui!", 
-            "icon": ":material/check_circle:"
+            "icon": "✅"
         }
     # -----------------------------------------------------
 
@@ -527,63 +527,50 @@ else:
 
 # Penentuan Variabel Kondisi Tema Berdasarkan Validitas Data
 if jml_valid > 0 and len(skipped_years) == 0:
-    # KONDISI 1: SEMPURNA (TEMA HIJAU)
-    card_bg = "#f0fdf4"        # Background luar Card
-    card_border = "#a7f3d0"    # Border luar Card
-    divider_color = "#a7f3d0"  # Garis pembatas
-    title_color = "#065f46"    # Warna judul teks
-    
+    card_bg = "#f0fdf4" 
+    card_border = "#a7f3d0" 
+    divider_color = "#a7f3d0" 
+    title_color = "#065f46" 
     icon_name = "check"
     icon_bg = "#059669" 
     icon_border = "#d1fae5"
-    
     status_title = "Status Kesiapan Data"
     status_desc = "Data siap digunakan. Seluruh catatan pada periode ini sudah terisi penuh. Sistem siap memproses pengelompokan wilayah dengan hasil yang optimal."
-    
     stat1_val = thn_text
     stat1_sub = f"({jml_valid} Tahun)"
     stat3_val = "0 Tahun"
     stat3_sub = "(Status: Optimal)"
 
 elif jml_valid > 0 and len(skipped_years) > 0:
-    # KONDISI 2: ADA TAHUN DILEWATI (TEMA KUNING/ORANYE)
-    card_bg = "#fffbeb"        # Background luar Card
-    card_border = "#fde68a"    # Border luar Card
-    divider_color = "#fde68a"  # Garis pembatas
-    title_color = "#92400e"    # Warna judul teks
-    
+    card_bg = "#fffbeb" 
+    card_border = "#fde68a" 
+    divider_color = "#fde68a" 
+    title_color = "#92400e" 
     icon_name = "warning"
     icon_bg = "#d97706" 
     icon_border = "#fef3c7"
-    
     status_title = "Status Kesiapan Data"
     status_desc = "Sistem melakukan penyesuaian. Terdapat data yang belum terisi penuh di antara rentang tahun tersebut. Sistem hanya akan memproses tahun yang datanya sudah lengkap."
-    
     stat1_val = thn_text
     stat1_sub = f"(Hanya {jml_valid} Tahun Valid)"
     stat3_val = f"{len(skipped_years)} Tahun"
     stat3_sub = "(Status: Disaring)"
 
 else:
-    # KONDISI 3: BELUM ADA DATA VALID SAMA SEKALI (TEMA MERAH)
-    card_bg = "#fef2f2"        # Background luar Card
-    card_border = "#fecaca"    # Border luar Card
-    divider_color = "#fecaca"  # Garis pembatas
-    title_color = "#991b1b"    # Warna judul teks
-    
+    card_bg = "#fef2f2" 
+    card_border = "#fecaca" 
+    divider_color = "#fecaca" 
+    title_color = "#991b1b" 
     icon_name = "error"
     icon_bg = "#dc2626" 
     icon_border = "#fee2e2"
-    
     status_title = "Data Belum Siap"
     status_desc = "Sistem belum mendeteksi satupun tahun yang datanya terisi lengkap. Silakan lengkapi data lahan dan panen terlebih dahulu agar dapat diproses."
-    
     stat1_val = "-"
     stat1_sub = "(0 Tahun Valid)"
     stat3_val = "-"
     stat3_sub = "(Tidak Diproses)"
 
-# Rendering HTML dengan penyesuaian Style Card 
 st.markdown(f"""
 <div class="status-card-container" style="background-color: {card_bg}; border-color: {card_border};">
     <div class="status-left">
@@ -642,16 +629,13 @@ with st.container():
         </div>
         """
     else:
-        # Mengambil jumlah data yang berhasil diklasterisasi
         if st.session_state.clustering_result is not None:
             jumlah_baris_data = len(st.session_state.clustering_result['df'])
         else:
-            jumlah_baris_data = jml_kec # Fallback menggunakan jumlah kecamatan
+            jumlah_baris_data = jml_kec 
             
-        # Batasi K maksimal adalah 10, atau (jumlah_data - 1) jika datanya sangat sedikit
         max_k = min(10, jumlah_baris_data - 1) if jumlah_baris_data > 2 else 2
         
-        # Bangun dropdown opsi K secara dinamis
         k_options = ["Auto (Cari yang Terbaik)"]
         if max_k >= 2:
             k_options.extend([str(i) for i in range(2, max_k + 1)])
@@ -665,7 +649,6 @@ with st.container():
         """
     
     with c1:
-        # Gunakan key agar Streamlit melacak state dropdown
         k_val = st.selectbox("Jumlah Klaster (k)", k_options, disabled=is_disabled, key="k_selector")
         
     with c_spacer:
@@ -677,9 +660,8 @@ with st.container():
         
     with c3:
         st.markdown('<span class="btn-run-marker"></span>', unsafe_allow_html=True)
-        # Tombol pemicu yang melemparkan data ke fungsi
         st.button("Jalankan K-Medoids", type="primary", icon=":material/play_arrow:", use_container_width=True, 
-                  disabled=(jml_valid == 0), # <-- Tambahkan baris ini agar disable saat data tidak ada
+                  disabled=(jml_valid == 0), 
                   on_click=run_kmedoids_process, args=(st.session_state.get('k_selector', "Auto (Cari yang Terbaik)"), valid_years))
 
     st.markdown(info_html, unsafe_allow_html=True)
@@ -690,11 +672,9 @@ with st.container():
 # ==========================================
 if st.session_state.is_processed and st.session_state.clustering_result is not None:
     
-    # Ekstrak data hasil clustering dari session state
     res = st.session_state.clustering_result
     df_hasil = res['df']
 
-    # Penentuan klasifikasi Silhouette Score beserta warna background Card-nya
     if res['sil_score'] >= 0.71: 
         sil_badge, sil_class, sil_bg = "Sangat Baik", "badge-green", "card-green"
     elif res['sil_score'] >= 0.51: 
@@ -712,7 +692,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         st.markdown('<div class="section-title title-evaluasi"><span class="material-symbols-rounded">science</span>Ringkasan Evaluasi</div>', unsafe_allow_html=True)
         m1, m2, m3, m4 = st.columns(4)
 
-        # Card 1: Silhouette (Warna Dinamis berdasarkan hasil)
         m1.markdown(f"""
         <div class="metric-card {sil_bg}">
             <div class="metric-icon"><span class="material-symbols-rounded">pie_chart</span></div>
@@ -724,7 +703,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         </div>
         """, unsafe_allow_html=True)
 
-        # Card 2: DBI (Tema Biru)
         m2.markdown(f"""
         <div class="metric-card card-blue">
             <div class="metric-icon"><span class="material-symbols-rounded">analytics</span></div>
@@ -736,7 +714,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         </div>
         """, unsafe_allow_html=True)
 
-        # Card 3: Medoid (Tema Oranye)
         m3.markdown(f"""
         <div class="metric-card card-orange">
             <div class="metric-icon"><span class="material-symbols-rounded">star</span></div>
@@ -748,14 +725,12 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         </div>
         """, unsafe_allow_html=True)
 
-        # --- MENGHITUNG KLASTER DOMINAN UNTUK METRIK KE-4 ---
         cluster_counts = df_hasil['Klaster'].value_counts()
         dominant_cluster_id = cluster_counts.idxmax()
         dominant_count = cluster_counts.max()
         total_kecamatan = len(df_hasil)
         dominant_percentage = (dominant_count / total_kecamatan) * 100
 
-        # Card 4: Distribusi (Tema Hijau Teal)
         m4.markdown(f"""
         <div class="metric-card card-teal">
             <div class="metric-icon"><span class="material-symbols-rounded">donut_large</span></div>
@@ -768,7 +743,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         """, unsafe_allow_html=True)
 
     # ==========================================
-    # LOG PROSES ALGORITMA (DISEMBUNYIKAN KE DALAM EXPANDER)
+    # LOG PROSES ALGORITMA
     # ==========================================
     with st.expander("Klik di sini untuk melihat log detail proses algoritma"):
         st.markdown('<div class="section-title title-algoritma"><span class="material-symbols-rounded">memory</span>Detail Proses Algoritma</div>', unsafe_allow_html=True)
@@ -830,7 +805,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
         st.markdown('<div class="section-title"><span class="material-symbols-rounded">gps_fixed</span>Visualisasi Pemetaan Karakteristik</div>', unsafe_allow_html=True)
         
-        # Mapping Data Sumbu X dan Y ke nama kolom DataFrame hasil
         axis_mapping = {
             "Luas Lahan": ("Total_Luas_Lahan", "Luas_Lahan_Scaled"),
             "Produktivitas": ("Produktivitas", "Produktivitas_Scaled"),
@@ -844,7 +818,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         with t2:
             y_axis = st.selectbox("Pilih Indikator Sumbu Y", ["Produktivitas", "Luas Lahan", "Ketinggian"])
         with t3:
-            # Generate Legend secara dinamis berdasarkan best_k
             legend_html = '<div class="custom-legend-container">'
             colors = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ef4444', '#14b8a6', '#f97316']
             for i in range(1, res['best_k'] + 1):
@@ -853,19 +826,15 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             legend_html += '<div class="legend-item"><span class="material-symbols-rounded icon-star">star</span> Pusat Klaster</div></div>'
             st.markdown(legend_html, unsafe_allow_html=True)
 
-        # --- PEMBAGIAN KOLOM KIRI & KANAN ---
         v1, v2 = st.columns([1.5, 1])
         
         with v1:
-            # TAMBAHKAN BARIS INI: Marker untuk deteksi CSS Border & Responsif
             st.markdown('<span class="vis-row-2-marker" style="display:none;"></span>', unsafe_allow_html=True)
-            
             st.markdown(f'<div class="chart-title">Distribusi Wilayah: {x_axis} vs {y_axis}</div>', unsafe_allow_html=True)
             
             x_col = axis_mapping[x_axis][1]
             y_col = axis_mapping[y_axis][1]
             
-            # Persiapan Data Plot (Memasukkan data asli untuk di-hover)
             df_plot = df_hasil.copy()
             df_plot['Nama Klaster'] = 'Klaster ' + df_plot['Klaster'].astype(str)
             df_plot['Lahan (Ha)'] = df_plot['Total_Luas_Lahan'].apply(lambda x: f"{x:,.2f}")
@@ -874,7 +843,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             
             color_discrete_map = {f'Klaster {i+1}': colors[i % len(colors)] for i in range(res['best_k'])}
 
-            # Custom Hover Data: Menampilkan Fakta Real, Sembunyikan Z-Score
             fig_scatter = px.scatter(
                 df_plot, x=x_col, y=y_col, color='Nama Klaster', text='Kecamatan',
                 hover_data={
@@ -884,7 +852,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                 color_discrete_map=color_discrete_map, height=450
             )
             
-            # Marker Bintang untuk Medoid
             df_medoids = df_plot[df_plot['Status'] == 'PUSAT KLASTER (MEDOID)']
             fig_scatter.add_trace(go.Scatter(
                 x=df_medoids[x_col], y=df_medoids[y_col], mode='markers', 
@@ -893,7 +860,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                 hoverinfo='text', text=df_medoids['Kecamatan'] + ' (Pusat Klaster)'
             ))
 
-            # Garis Batas Rata-Rata Kabupaten (Z-Score = 0)
             fig_scatter.add_hline(y=0, line_dash="dash", line_color="#cbd5e1", line_width=2)
             fig_scatter.add_vline(x=0, line_dash="dash", line_color="#cbd5e1", line_width=2)
 
@@ -904,7 +870,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                 hoverlabel=dict(bgcolor="white", font_size=13, font_family="Arial")
             )
             
-            # Label sumbu horizontal & vertikal
             fig_scatter.update_xaxes(title_text=f"← Di Bawah Rata-rata   |   {x_axis}   |   Di Atas Rata-rata →", showgrid=True, gridwidth=1, gridcolor='#f8fafc', zeroline=False)
             fig_scatter.update_yaxes(title_text=f"← Di Bawah Rata-rata   |   {y_axis}   |   Di Atas Rata-rata →", showgrid=True, gridwidth=1, gridcolor='#f8fafc', zeroline=False)
             
@@ -923,7 +888,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             fig_bar.update_yaxes(showgrid=True, gridwidth=1, gridcolor='#f8fafc', range=[0, df_bar['Jumlah'].max() * 1.25])
             st.plotly_chart(fig_bar, use_container_width=True, config={'displayModeBar': False})
 
-        # --- KETERANGAN SINGKAT MINIMALIS ---
         st.markdown("""
         <div style="margin-top: 15px; font-size: 13px; color: #64748b; display: flex; justify-content: center; flex-wrap: wrap; gap: 24px; border-top: 1px dashed #e2e8f0; padding-top: 12px;">
             <span><b style="color:#0f172a;">Garis Putus (0):</b> Batas rata-rata kabupaten</span>
@@ -942,7 +906,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
         st.markdown('<div class="section-title"><span class="material-symbols-rounded">grid_on</span>Hasil Zonasi Kecamatan</div>', unsafe_allow_html=True)
         
-        # Toolbar Tabel
         c_search, c_filter, c_spacer, c_save, c_exp = st.columns([2.5, 1.5, 0.5, 1.6, 1.2], vertical_alignment="bottom")
         
         with c_search:
@@ -955,7 +918,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             pilihan_cluster = ["Semua Cluster"] + [f"Klaster {i+1}" for i in range(res['best_k'])]
             filter_cluster = st.selectbox("Filter Cluster", pilihan_cluster, label_visibility="collapsed")
             
-        # Logika Filter Data
         df_filtered = df_hasil.copy()
         if filter_cluster != "Semua Cluster":
             c_num = int(filter_cluster.split(" ")[1])
@@ -967,29 +929,22 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         with c_spacer:
             st.markdown('<span class="spacer-marker"></span>', unsafe_allow_html=True)
             
-        # --- PERBAIKAN: Fungsi Simpan Simulasi dengan Validasi Duplikasi (Double Guard) ---
         with c_save:
             st.markdown('<span class="btn-save-marker"></span>', unsafe_allow_html=True)
             
-            # 1. VALIDASI UI: Buat "Sidik Jari" unik untuk simulasi yang sedang tampil di layar
             sim_signature = f"{thn_text}_{res['best_k']}_{res['sil_score']:.4f}"
-            
-            # Cek apakah sidik jari ini sudah ditandai 'tersimpan' di sesi komputer staf saat ini
             is_already_saved_in_ui = (st.session_state.get('saved_sim_signature') == sim_signature)
             
-            # Tombol akan otomatis redup/mati (disabled=True) jika UI mendeteksi data sudah disimpan
             if st.button("Simpan Simulasi", type="primary", icon=":material/save:", use_container_width=True, disabled=is_already_saved_in_ui):
                 try:
                     conn = st.connection("mysql", type="sql")
                     with conn.session as s:
-                        
-                        # 2. VALIDASI DATABASE: Cek apakah data yang persis sama sudah pernah masuk ke riwayat
                         cek_duplikat = text("""
                             SELECT id FROM tb_simulasi_zonasi 
                             WHERE tahun_basis_data = :thn 
                                 AND jumlah_k = :k 
                                 AND ROUND(silhouette_score, 4) = ROUND(:sil, 4)
-                                AND status_persetujuan IN ('Draft', 'Menunggu', 'Disetujui') -- Hanya mengecek data yang masih "hidup"
+                                AND status_persetujuan IN ('Draft', 'Menunggu', 'Disetujui')
                                 AND is_banned = 0
                             LIMIT 1
                         """)
@@ -1000,18 +955,15 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                         }).fetchone()
 
                         if ada_duplikat:
-                            # Blokir eksekusi: Kunci tombol UI dan beri notifikasi peringatan
                             st.session_state.saved_sim_signature = sim_signature
                             st.session_state.notif_toast = {
                                 "pesan": "Dibatalkan: Simulasi identik sudah pernah disimpan di riwayat!", 
-                                "icon": ":material/warning:"  
+                                "icon": "⚠️"  
                             }
                             st.rerun()
                         else:
-                            # 3. PROSES SIMPAN NORMAL (Jika terbukti belum pernah ada)
                             id_user = st.session_state.get('user_id', 1) 
                             
-                            # Insert ke tb_simulasi_zonasi (Status ENUM: 'Menunggu')
                             insert_simulasi = text("""
                                 INSERT INTO tb_simulasi_zonasi 
                                 (id_user_pengaju, tahun_basis_data, jumlah_k, silhouette_score, davies_bouldin_index, status_persetujuan, catatan_kabid, created_at, updated_at, is_banned) 
@@ -1028,7 +980,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                             
                             simulasi_id = result_simulasi.lastrowid
                             
-                            # Insert detail ke tb_detail_zonasi (Looping isi dataframe)
                             insert_detail = text("""
                                 INSERT INTO tb_detail_zonasi 
                                 (simulasi_id, kecamatan_id, luas_lahan, produktivitas, ketinggian, nama_klaster, is_medoid, created_at, updated_at, is_banned) 
@@ -1051,26 +1002,21 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                                 
                             s.commit()
                             
-                            # Berhasil: Kunci tombol UI dan beri notifikasi sukses
                             st.session_state.saved_sim_signature = sim_signature
                             st.session_state.notif_toast = {
                                 "pesan": "Hasil simulasi zonasi berhasil disimpan ke database!", 
-                                "icon": ":material/check_circle:"
+                                "icon": "✅"
                             }
                             st.rerun()
                 except Exception as e:
                     st.error(f"Gagal menyimpan data simulasi: {e}")
             
-        # ---------------------------------------------
-        # FITUR EXPORT (POPOVER)
-        # ---------------------------------------------
         with c_exp:
             st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
             if not df_filtered.empty:
                 with st.popover("Export", icon=":material/download:", use_container_width=True):
                     st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
                     
-                    # --- PERAKITAN TEKS FILTER (BAHASA MANUSIA) ---
                     filter_teks = ""
                     if filter_cluster != "Semua Cluster" and search_query:
                         filter_teks = f"(Menampilkan khusus {filter_cluster} dengan kata pencarian '{search_query}')"
@@ -1079,7 +1025,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                     elif search_query:
                         filter_teks = f"(Menampilkan hasil pencarian untuk '{search_query}')"
                     
-                    # 1. EXCEL EXPORT
                     excel_data = generate_excel(df_filtered, page_title, thn_text, res['best_k'], res['sil_score'], filter_teks)
                     st.download_button(
                         label="Excel (.xlsx)", 
@@ -1089,7 +1034,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                         use_container_width=True
                     )
                     
-                    # 2. PDF EXPORT
                     pdf_data = generate_pdf(df_filtered, page_title, thn_text, res['best_k'], res['sil_score'], filter_teks)
                     if pdf_data:
                         st.download_button(
@@ -1134,7 +1078,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         with st.container():
             st.markdown('<span class="table-wrapper-marker" style="display:none;"></span>', unsafe_allow_html=True)
             
-            # Header Ratios
             hc_ratios = [0.4, 1.6, 1.2, 1.2, 1.2, 1.2, 1.5, 0.4]
             hc = st.columns(hc_ratios)
             
@@ -1147,19 +1090,15 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             hc[6].markdown("<div class='header-text center'>Status</div>", unsafe_allow_html=True)
             hc[7].markdown("<div class='header-text center'></div>", unsafe_allow_html=True) 
             
-            # --- ISI TABEL ---
             if not df_paged.empty:
                 jumlah_baris = len(df_paged)
                 iterasi = 0 
                 
                 for i, row in df_paged.iterrows():
                     is_expanded = (st.session_state.expanded_row == row['Kecamatan'])
-                    
-                    # Konversi Teks Status Menjadi Biasa
                     s_text_plain = "Pusat Klaster" if row['Status'] != 'Anggota' else "Anggota"
 
                     c = st.columns(hc_ratios)
-                    
                     kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) else ""
                     kelas_expanded = "row-expanded" if is_expanded else ""
                     
@@ -1168,12 +1107,9 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                     c[2].markdown(f"<div class='row-text center'>{row['Total_Luas_Lahan']:,.2f}</div>", unsafe_allow_html=True)
                     c[3].markdown(f"<div class='row-text center'>{row['Produktivitas']:,.2f}</div>", unsafe_allow_html=True)
                     c[4].markdown(f"<div class='row-text center'>{row['Ketinggian_mdpl']}</div>", unsafe_allow_html=True)
-                    
                     c[5].markdown(f"<div class='row-text center'>Klaster {row['Klaster']}</div>", unsafe_allow_html=True)
-                    
                     c[6].markdown(f"<div class='row-text center'>{s_text_plain}</div>", unsafe_allow_html=True)
                     
-                    # Kolom aksi expand khusus mobile
                     with c[7]:
                         st.markdown('<span class="btn-expand-marker"></span>', unsafe_allow_html=True)
                         icon_arah = ":material/keyboard_arrow_up:" if is_expanded else ":material/keyboard_arrow_down:"
@@ -1181,10 +1117,9 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                             st.session_state.expanded_row = None if is_expanded else row['Kecamatan']
                             st.rerun()
 
-                    # PANEL EXPANDED KHUSUS MOBILE (Disesuaikan agar lebih minimalis)
                     if is_expanded:
                         with st.container():
-                            st.markdown('<span class="mobile-action-marker"></span>', unsafe_allow_html=True)
+                            st.markdown(f'<span class="mobile-action-marker {kelas_akhir}"></span>', unsafe_allow_html=True)
                             st.markdown(f"""
                             <div style="padding: 12px 16px 20px 16px; font-size: 13px; color: #475569;">
                                 <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Luas Lahan:</span> <strong>{row['Total_Luas_Lahan']:,.2f} Ha</strong></div>
@@ -1236,13 +1171,11 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                 
                 p_cols = st.columns(total_columns)
                 
-                # Tombol Previous
                 with p_cols[0]:
                     if st.button("❮", key="prev_page", disabled=(st.session_state.page_zonasi == 1)):
                         st.session_state.page_zonasi -= 1
                         st.rerun()
                 
-                # Nomor Halaman
                 for idx, i in enumerate(visible_pages):
                     with p_cols[idx + 1]:
                         is_active = (i == st.session_state.page_zonasi)
@@ -1251,7 +1184,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                             st.session_state.page_zonasi = i
                             st.rerun()
                             
-                # Tombol Next
                 with p_cols[-1]:
                     if st.button("❯", key="next_page", disabled=(st.session_state.page_zonasi == total_pages)):
                         st.session_state.page_zonasi += 1
@@ -1259,7 +1191,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
 
 else:
     # ==========================================
-    # TAMPILAN EMPTY STATE (Saat halaman baru diload / di-reset)
+    # TAMPILAN EMPTY STATE
     # ==========================================
     st.markdown("""
     <div class="empty-state-container">
