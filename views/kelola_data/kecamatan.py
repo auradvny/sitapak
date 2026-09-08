@@ -179,30 +179,38 @@ def modal_hapus(id_kec, nama_kec):
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
 
-def generate_excel_kecamatan(df_export_data, page_title_val):
+def generate_excel_kecamatan(df_export_data, page_title_val, filter_teks=""):
     waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
     excel_buffer = io.BytesIO()
     
     with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
-        df_export_data.to_excel(writer, index_label="No", startrow=3, sheet_name='Data')
+        offset = 1 if filter_teks != "" else 0
+        df_export_data.to_excel(writer, index_label="No", startrow=3 + offset, sheet_name='Data')
         workbook = writer.book
         worksheet = writer.sheets['Data']
         
         title_format = workbook.add_format({'bold': True, 'font_size': 14})
+        filter_format = workbook.add_format({'font_size': 11, 'color': '#0369a1', 'italic': True})
         date_format = workbook.add_format({'italic': True, 'font_size': 11, 'color': '#64748b'})
         header_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#f8fafc', 'align': 'center'})
         cell_format = workbook.add_format({'border': 1})
         
         worksheet.write('A1', f'DATA {page_title_val.upper()}', title_format)
-        worksheet.write('A2', f'Tanggal Tarikan: {waktu_sekarang}', date_format)
+        
+        row_idx = 1
+        if filter_teks:
+            worksheet.write(row_idx, 0, filter_teks, filter_format)
+            row_idx += 1
+            
+        worksheet.write(row_idx, 0, f'Tanggal Tarikan: {waktu_sekarang}', date_format)
         
         for col_num, value in enumerate(df_export_data.columns.insert(0, 'No')):
-            worksheet.write(3, col_num, value, header_format)
+            worksheet.write(3 + offset, col_num, value, header_format)
             
         for row_num in range(len(df_export_data)):
-            worksheet.write(row_num + 4, 0, df_export_data.index[row_num], cell_format)
-            worksheet.write(row_num + 4, 1, str(df_export_data.iloc[row_num, 0]), cell_format)
-            worksheet.write(row_num + 4, 2, str(df_export_data.iloc[row_num, 1]), cell_format)
+            worksheet.write(row_num + 4 + offset, 0, df_export_data.index[row_num], cell_format)
+            worksheet.write(row_num + 4 + offset, 1, str(df_export_data.iloc[row_num, 0]), cell_format)
+            worksheet.write(row_num + 4 + offset, 2, str(df_export_data.iloc[row_num, 1]), cell_format)
             
         worksheet.set_column('A:A', 6)
         worksheet.set_column('B:B', 35)
@@ -210,7 +218,7 @@ def generate_excel_kecamatan(df_export_data, page_title_val):
         
     return excel_buffer.getvalue()
 
-def generate_pdf_kecamatan(df_export_data, page_title_val):
+def generate_pdf_kecamatan(df_export_data, page_title_val, filter_teks=""):
     if FPDF is None:
         return None
         
@@ -219,7 +227,15 @@ def generate_pdf_kecamatan(df_export_data, page_title_val):
     class PDF(FPDF):
         def header(self):
             self.set_font('Arial', 'B', 14)
+            self.set_text_color(15, 23, 42)
             self.cell(0, 8, f'DATA {page_title_val.upper()}', ln=1, align='L')
+            
+            if filter_teks:
+                self.set_font('Arial', 'I', 11)
+                self.set_text_color(3, 105, 161)
+                self.cell(0, 6, filter_teks, ln=1, align='L')
+                self.ln(2)
+                
             self.set_font('Arial', 'I', 11)
             self.set_text_color(100, 116, 139) 
             self.cell(0, 8, f'Tanggal Tarikan: {waktu_sekarang}', ln=1, align='L')
@@ -471,10 +487,16 @@ with st.container():
                 df_export['Ketinggian (mdpl)'] = df_export['Ketinggian (mdpl)'].fillna('-')
                 df_export.index = range(1, len(df_export) + 1)
                 
+                # Identifikasi string filter aktif
+                filter_teks = ""
+                if search_query:
+                    filter_teks = f"(Menampilkan hasil pencarian untuk '{search_query}')"
+                
                 # 1. EXCEL EXPORT
-                excel_data = generate_excel_kecamatan(df_export, page_title)
+                excel_data = generate_excel_kecamatan(df_export, page_title, filter_teks)
                 st.download_button(
-                    label="📄 Excel (.xlsx)", 
+                    label="Excel (.xlsx)", 
+                    icon=":material/table:",
                     data=excel_data, 
                     file_name="Data_Kecamatan.xlsx", 
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -482,10 +504,11 @@ with st.container():
                 )
                 
                 # 2. PDF EXPORT
-                pdf_data = generate_pdf_kecamatan(df_export, page_title)
+                pdf_data = generate_pdf_kecamatan(df_export, page_title, filter_teks)
                 if pdf_data:
                     st.download_button(
-                        label="📄 PDF (.pdf)", 
+                        label="PDF (.pdf)", 
+                        icon=":material/picture_as_pdf:",
                         data=pdf_data, 
                         file_name="Data_Kecamatan.pdf", 
                         mime="application/pdf",
@@ -641,7 +664,7 @@ with st.container():
             
             # Tombol Previous (❮)
             with p_cols[0]:
-                if st.button("❮", key="prev_page", disabled=(st.session_state.page_kecamatan == 1)):
+                if st.button("", icon=":material/chevron_left:", key="prev_page", disabled=(st.session_state.page_kecamatan == 1)):
                     st.session_state.page_kecamatan -= 1
                     st.rerun()
             
@@ -655,6 +678,6 @@ with st.container():
                         
             # Tombol Next (❯)
             with p_cols[-1]:
-                if st.button("❯", key="next_page", disabled=(st.session_state.page_kecamatan == total_pages)):
+                if st.button("", icon=":material/chevron_right:", key="next_page", disabled=(st.session_state.page_kecamatan == total_pages)):
                     st.session_state.page_kecamatan += 1
                     st.rerun()

@@ -167,25 +167,10 @@
     flex-shrink: 0;
 }
 
-.icon-total { 
-    background-color: #218838; 
-    color: #ffffff; 
-} 
-
-.icon-rata  { 
-    background-color: #dbeafe; 
-    color: #3b82f6; 
-} 
-
-.icon-min   { 
-    background-color: #fef3c7; 
-    color: #d97706; 
-} 
-
-.icon-max   { 
-    background-color: #f3e8ff; 
-    color: #7e22ce; 
-} 
+.icon-total { background-color: #218838; color: #ffffff; } 
+.icon-rata  { background-color: #dbeafe; color: #3b82f6; } 
+.icon-min   { background-color: #fef3c7; color: #d97706; } 
+.icon-max   { background-color: #f3e8ff; color: #7e22ce; } 
 
 .stat-info { 
     display: flex; 
@@ -326,8 +311,7 @@ div[data-testid="stColumn"]:has(.btn-export-marker) button {
 
 div[data-testid="stColumn"]:has(.btn-export-marker) button p,
 div[data-testid="stColumn"]:has(.btn-export-marker) button span,
-div[data-testid="stColumn"]:has(.btn-export-marker) button div,
-div[data-testid="stColumn"]:has(.btn-export-marker) button i { 
+div[data-testid="stColumn"]:has(.btn-export-marker) button div { 
     color: #166534 !important; 
 }
 
@@ -345,8 +329,7 @@ div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] {
 
 div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] p,
 div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] span,
-div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] div,
-div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] i { 
+div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] div { 
     color: #94a3b8 !important; 
 }
 
@@ -522,7 +505,7 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
     text-align: right;
 }
 
-/* BUTTON */
+/* BUTTON AKSI & MODAL */
 div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop),
 div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop),
 div[data-testid="stElementContainer"]:has(.btn-expand-marker),
@@ -531,7 +514,7 @@ div[data-testid="stElementContainer"]:has(.mobile-action-marker) {
     position: absolute !important;
 }
 
-/* Tombol Primary */
+/* Tombol Primary (Modal) */
 div[data-testid="stDialog"] .stButton > button[kind="primary"] {
     background-color: #166534 !important;
     border-color: #166534 !important;
@@ -544,7 +527,7 @@ div[data-testid="stDialog"] .stButton > button[kind="primary"]:hover {
     border-color: #14532d !important;
 }
 
-/* Tombol Secondary */
+/* Tombol Secondary (Modal) */
 div[data-testid="stDialog"] .stButton > button[kind="secondary"] {
     background-color: #ffffff !important;
     border-color: #166534 !important;
@@ -556,7 +539,7 @@ div[data-testid="stDialog"] .stButton > button[kind="secondary"]:hover {
     background-color: #f0fdf4 !important;
 }
 
-/* Tombol Hapus */
+/* Tombol Hapus Khusus (Modal) */
 div[data-testid="stDialog"]:has(.modal-hapus-marker) .stButton > button[kind="primary"] {
     background-color: #dc2626 !important; 
     border-color: #dc2626 !important;

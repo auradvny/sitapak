@@ -595,7 +595,8 @@ with st.container():
                 # 1. EXCEL EXPORT
                 excel_data_main = generate_excel_riwayat(df_export_main, page_title)
                 st.download_button(
-                    label="📄 Excel (.xlsx)", 
+                    label="Excel (.xlsx)", 
+                    icon=":material/table:",
                     data=excel_data_main, 
                     file_name="Data_Riwayat_Zonasi.xlsx", 
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -607,6 +608,7 @@ with st.container():
                 if pdf_data_main:
                     st.download_button(
                         label="📄 PDF (.pdf)", 
+                        icon=":material/picture_as_pdf:",
                         data=pdf_data_main, 
                         file_name="Data_Riwayat_Zonasi.pdf", 
                         mime="application/pdf",

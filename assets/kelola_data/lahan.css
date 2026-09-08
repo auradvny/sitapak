@@ -1,4 +1,3 @@
-/* lahan.css */
 /* ==========================================
    BREADCRUMB & WELCOME BANNER SECTION
    ========================================== */
@@ -153,9 +152,7 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker), div[data-testid="stHorizontalBlock"]:has(.table-header-marker) { gap: 0 !important; align-items: stretch !important; }
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) { background-color: #f4f5f7 !important; border-bottom: 2px solid #cbd5e1 !important; }
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker) { border-bottom: 1px solid #cbd5e1 !important; }
-div[data-testid="stHorizontalBlock"]:has(.table-row-marker):has(.baris-terakhir) { 
-    border-bottom: none !important; 
-}
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker):has(.baris-terakhir) { border-bottom: none !important; }
 
 div[data-testid="stLayoutWrapper"]:has(.table-header-marker),
 div[data-testid="stLayoutWrapper"]:has(.table-row-marker) { background-color: transparent !important; border-bottom: none !important; }
@@ -536,4 +533,3 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
     .footer-info-text { justify-content: center !important; text-align: center !important; margin-bottom: 3px !important; }
     div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] { justify-content: center !important; }
 }
-

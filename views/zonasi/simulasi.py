@@ -176,7 +176,6 @@ def generate_pdf(df, page_title_val, thn_text, k_val, sil_score, filter_teks):
     pdf_out = pdf.output(dest='S')
     return pdf_out.encode('latin-1') if isinstance(pdf_out, str) else bytes(pdf_out)
 
-
 # ==========================================
 # INISIALISASI SESSION STATE
 # ==========================================
@@ -188,7 +187,6 @@ if 'clustering_result' not in st.session_state:
 def reset_process():
     st.session_state.is_processed = False
     st.session_state.clustering_result = None
-    # Reset dropdown kembali ke Auto
     st.session_state.k_selector = "Auto (Cari yang Terbaik)"
 
 # =====================================================================
@@ -233,7 +231,7 @@ def pam_kmedoids_pure(X, k, max_iter=100):
     
     return labels, medoids, clusters
 
-# Fungsi Utama Perhitungan K-Medoids
+# Perhitungan K-Medoids
 def run_kmedoids_process(k_option, valid_years_list):
     current_k = st.session_state.get('k_selector', k_option)
 
@@ -383,12 +381,12 @@ def run_kmedoids_process(k_option, valid_years_list):
     if current_k == "Auto (Cari yang Terbaik)":
         st.session_state.notif_toast = {
             "pesan": f"Pencarian otomatis selesai! Sistem menggunakan {best_k} Klaster.", 
-            "icon": "✨"
+            "icon": ":material/auto_awesome:"
         }
     else:
         st.session_state.notif_toast = {
             "pesan": "Simulasi K-Medoids berhasil diperbarui!", 
-            "icon": "✅"
+            "icon": ":material/check_circle:"
         }
     # -----------------------------------------------------
 
@@ -455,7 +453,7 @@ if "notif_toast" in st.session_state:
 
 
 # ==========================================
-# SECTION 0: STATUS DATA
+# STATUS DATA
 # ==========================================
 jml_kec = 0
 jml_kom = 0
@@ -525,7 +523,7 @@ else:
     jml_valid = 0
     skipped_years = []
 
-# Penentuan Variabel Kondisi Tema Berdasarkan Validitas Data
+# Penentuan Variabel Kondisi Berdasarkan Validitas Data
 if jml_valid > 0 and len(skipped_years) == 0:
     card_bg = "#f0fdf4" 
     card_border = "#a7f3d0" 
@@ -608,7 +606,7 @@ st.markdown(f"""
 
 
 # ==========================================
-# SECTION 1: KONFIGURASI PARAMETER
+# KONFIGURASI PARAMETER
 # ==========================================
 with st.container():
     st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
@@ -667,9 +665,9 @@ with st.container():
     st.markdown(info_html, unsafe_allow_html=True)
 
 
-# ==========================================
+# ------------------------------------------
 # CONDITIONAL RENDERING (Tampil jika sudah diproses)
-# ==========================================
+# ------------------------------------------
 if st.session_state.is_processed and st.session_state.clustering_result is not None:
     
     res = st.session_state.clustering_result
@@ -685,7 +683,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         sil_badge, sil_class, sil_bg = "Buruk", "badge-red", "card-red"
 
     # ==========================================
-    # SECTION 2: RINGKASAN EVALUASI
+    # RINGKASAN EVALUASI
     # ==========================================
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
@@ -742,9 +740,9 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         </div>
         """, unsafe_allow_html=True)
 
-    # ==========================================
+    # ------------------------------------------
     # LOG PROSES ALGORITMA
-    # ==========================================
+    # ------------------------------------------
     with st.expander("Klik di sini untuk melihat log detail proses algoritma"):
         st.markdown('<div class="section-title title-algoritma"><span class="material-symbols-rounded">memory</span>Detail Proses Algoritma</div>', unsafe_allow_html=True)
         
@@ -799,7 +797,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
 
 
     # ==========================================
-    # SECTION 4: VISUALISASI HASIL KLASTERISASI
+    # VISUALISASI HASIL KLASTERISASI
     # ==========================================
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
@@ -897,7 +895,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
 
 
     # ==========================================
-    # SECTION 5: HASIL ZONASI KECAMATAN
+    # HASIL ZONASI KECAMATAN
     # ==========================================
     if "expanded_row" not in st.session_state:
         st.session_state.expanded_row = None
@@ -958,7 +956,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                             st.session_state.saved_sim_signature = sim_signature
                             st.session_state.notif_toast = {
                                 "pesan": "Dibatalkan: Simulasi identik sudah pernah disimpan di riwayat!", 
-                                "icon": "⚠️"  
+                                "icon": ":material/warning:"  
                             }
                             st.rerun()
                         else:
@@ -1005,7 +1003,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                             st.session_state.saved_sim_signature = sim_signature
                             st.session_state.notif_toast = {
                                 "pesan": "Hasil simulasi zonasi berhasil disimpan ke database!", 
-                                "icon": "✅"
+                                "icon": ":material/check_circle:"
                             }
                             st.rerun()
                 except Exception as e:
@@ -1028,6 +1026,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                     excel_data = generate_excel(df_filtered, page_title, thn_text, res['best_k'], res['sil_score'], filter_teks)
                     st.download_button(
                         label="Excel (.xlsx)", 
+                        icon=":material/table:",
                         data=excel_data, 
                         file_name="Draft_Simulasi_Zonasi.xlsx", 
                         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -1038,6 +1037,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                     if pdf_data:
                         st.download_button(
                             label="PDF (.pdf)", 
+                            icon=":material/picture_as_pdf:",
                             data=pdf_data, 
                             file_name="Draft_Simulasi_Zonasi.pdf", 
                             mime="application/pdf",
@@ -1048,7 +1048,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             else:
                 st.button("Export", disabled=True, icon=":material/download:", use_container_width=True)
         
-        # --- SETUP PAGINATION ---
+        # --- PAGINATION ---
         pageSize = 10  
         total_data_tampil = len(df_filtered)
         
@@ -1072,9 +1072,9 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             total_pages = 1
             nomor_urut = 1
 
-        # ==========================================
+        # ------------------------------------------
         # STRUKTUR TABEL (HEADER & ISI)
-        # ==========================================
+        # ------------------------------------------
         with st.container():
             st.markdown('<span class="table-wrapper-marker" style="display:none;"></span>', unsafe_allow_html=True)
             
@@ -1140,7 +1140,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                     st.info('Tidak ada data pada filter cluster ini.')
                 st.markdown("</div>", unsafe_allow_html=True)
                 
-        # --- FOOTER & KONTROL PAGINATION ---
+        # --- FOOTER & PAGINATION ---
         col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
         
         with col_info:
@@ -1172,7 +1172,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                 p_cols = st.columns(total_columns)
                 
                 with p_cols[0]:
-                    if st.button("❮", key="prev_page", disabled=(st.session_state.page_zonasi == 1)):
+                    if st.button("", icon=":material/chevron_left:", key="prev_page", disabled=(st.session_state.page_zonasi == 1)):
                         st.session_state.page_zonasi -= 1
                         st.rerun()
                 
@@ -1185,14 +1185,14 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                             st.rerun()
                             
                 with p_cols[-1]:
-                    if st.button("❯", key="next_page", disabled=(st.session_state.page_zonasi == total_pages)):
+                    if st.button("", icon=":material/chevron_right:", key="next_page", disabled=(st.session_state.page_zonasi == total_pages)):
                         st.session_state.page_zonasi += 1
                         st.rerun()
 
 else:
-    # ==========================================
+    # ------------------------------------------
     # TAMPILAN EMPTY STATE
-    # ==========================================
+    # ------------------------------------------
     st.markdown("""
     <div class="empty-state-container">
         <div class="empty-state-icon">

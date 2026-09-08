@@ -164,35 +164,48 @@ def modal_hapus(id_kom, nama_kom):
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
 
-def generate_excel_komoditas(df_export_data, page_title_val):
+def generate_excel_komoditas(df_export_data, page_title_val, filter_teks=""):
     waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
     excel_buffer = io.BytesIO()
     
     with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
-        df_export_data.to_excel(writer, index_label="No", startrow=3, sheet_name='Data')
         workbook = writer.book
-        worksheet = writer.sheets['Data']
         
         title_format = workbook.add_format({'bold': True, 'font_size': 14})
+        filter_format = workbook.add_format({'font_size': 11, 'color': '#0369a1', 'italic': True})
         date_format = workbook.add_format({'italic': True, 'font_size': 11, 'color': '#64748b'})
         header_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#f8fafc', 'align': 'center'})
         cell_format = workbook.add_format({'border': 1, 'text_wrap': True, 'valign': 'top'})
         
-        worksheet.write('A1', f'DATA {page_title_val.upper()}', title_format)
-        worksheet.write('A2', f'Tanggal Tarikan: {waktu_sekarang}', date_format)
+        row_idx = 1
+        offset = 0
         
-        for col_num, value in enumerate(df_export_data.columns.insert(0, 'No')):
-            worksheet.write(3, col_num, value, header_format)
+        # Header Info
+        worksheet = workbook.add_worksheet('Data')
+        worksheet.write('A1', f'DATA {page_title_val.upper()}', title_format)
+        
+        if filter_teks:
+            worksheet.write(row_idx, 0, filter_teks, filter_format)
+            row_idx += 1
+            offset += 1
             
+        worksheet.write(row_idx, 0, f'Tanggal Tarikan: {waktu_sekarang}', date_format)
+        
+        # Table Headers
+        header_row = 3 + offset
+        for col_num, value in enumerate(df_export_data.columns.insert(0, 'No')):
+            worksheet.write(header_row, col_num, value, header_format)
+            
+        # Table Data
         for row_num in range(len(df_export_data)):
-            worksheet.write(row_num + 4, 0, df_export_data.index[row_num], cell_format)
-            worksheet.write(row_num + 4, 1, str(df_export_data.iloc[row_num, 0]), cell_format)
+            worksheet.write(row_num + header_row + 1, 0, df_export_data.index[row_num], cell_format)
+            worksheet.write(row_num + header_row + 1, 1, str(df_export_data.iloc[row_num, 0]), cell_format)
             
             desc_excel = str(df_export_data.iloc[row_num, 1])
             if pd.isna(df_export_data.iloc[row_num, 1]) or desc_excel.lower() == 'nan' or desc_excel.strip() == "":
                 desc_excel = "-"
                 
-            worksheet.write(row_num + 4, 2, desc_excel, cell_format)
+            worksheet.write(row_num + header_row + 1, 2, desc_excel, cell_format)
             
         worksheet.set_column('A:A', 6)
         worksheet.set_column('B:B', 30)
@@ -200,7 +213,7 @@ def generate_excel_komoditas(df_export_data, page_title_val):
         
     return excel_buffer.getvalue()
 
-def generate_pdf_komoditas(df_export_data, page_title_val):
+def generate_pdf_komoditas(df_export_data, page_title_val, filter_teks=""):
     if FPDF is None:
         return None
         
@@ -210,6 +223,10 @@ def generate_pdf_komoditas(df_export_data, page_title_val):
         def header(self):
             self.set_font('Arial', 'B', 14)
             self.cell(0, 8, f'DATA {page_title_val.upper()}', ln=1, align='L')
+            if filter_teks:
+                self.set_font('Arial', 'I', 11)
+                self.set_text_color(3, 105, 161) 
+                self.cell(0, 6, filter_teks, ln=1, align='L')
             self.set_font('Arial', 'I', 11)
             self.set_text_color(100, 116, 139) 
             self.cell(0, 8, f'Tanggal Tarikan: {waktu_sekarang}', ln=1, align='L')
@@ -414,14 +431,21 @@ with st.container():
                                  label_visibility="collapsed")
             
     df_filtered = df_komoditas.copy()
+    filter_list = []
+    
     if not df_filtered.empty:
         if sort_mode == "Nama (A-Z)":
             df_filtered = df_filtered.sort_values('nama', ascending=True)
+            filter_list.append("Urutan A-Z")
         elif sort_mode == "Nama (Z-A)":
             df_filtered = df_filtered.sort_values('nama', ascending=False)
+            filter_list.append("Urutan Z-A")
 
     if search_query:
         df_filtered = df_filtered[df_filtered['nama'].str.contains(search_query, case=False, na=False)]
+        filter_list.append(f"Pencarian '{search_query}'")
+
+    filter_teks = f"(Filter aktif: {', '.join(filter_list)})" if filter_list else ""
 
     with c_spacer:
         st.markdown('<span class="spacer-marker"></span>', unsafe_allow_html=True)
@@ -431,8 +455,12 @@ with st.container():
         if st.button("Tambah", use_container_width=True, type="primary", icon=":material/add:"):
             modal_tambah()
             
+    # MENGGUNAKAN PLACEHOLDER UNTUK TOMBOL EXPORT AGAR BISA MENGAMBIL DATA FILTER TERAKHIR
     with c_exp:
         st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
+        export_placeholder = st.empty()
+
+    with export_placeholder.container():
         if not df_filtered.empty:
             with st.popover("Export", icon=":material/download:", use_container_width=True):
                 st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
@@ -442,9 +470,10 @@ with st.container():
                 df_export.index = range(1, len(df_export) + 1)
                 
                 # 1. EXCEL EXPORT
-                excel_data = generate_excel_komoditas(df_export, page_title)
+                excel_data = generate_excel_komoditas(df_export, page_title, filter_teks)
                 st.download_button(
-                    label="📄 Excel (.xlsx)", 
+                    label="Excel (.xlsx)", 
+                    icon=":material/table:",
                     data=excel_data, 
                     file_name="Data_Komoditas.xlsx", 
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -452,10 +481,11 @@ with st.container():
                 )
                 
                 # 2. PDF EXPORT
-                pdf_data = generate_pdf_komoditas(df_export, page_title)
+                pdf_data = generate_pdf_komoditas(df_export, page_title, filter_teks)
                 if pdf_data:
                     st.download_button(
-                        label="📄 PDF (.pdf)", 
+                        label="PDF (.pdf)", 
+                        icon=":material/picture_as_pdf:",
                         data=pdf_data, 
                         file_name="Data_Komoditas.pdf", 
                         mime="application/pdf",

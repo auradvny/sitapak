@@ -1,11 +1,8 @@
-/* assets/admin_beranda.css */
-
 /* ==========================================
    UTILITY CLASSES
    ========================================== */
 .text-center { text-align: center; }
 .text-muted { color: #64748b; }
-.fw-normal { font-weight: 400; }
 .fw-bold { font-weight: 700; }
 .mt-1 { margin-top: 4px; }
 .mt-2 { margin-top: 8px; }
@@ -321,8 +318,6 @@
     -webkit-overflow-scrolling: touch;
     margin-bottom: 10px;
 }
-
-.data-card .mt-auto { margin-top: auto; padding-top: 15px; }
 
 .card-title {
     font-size: clamp(15px, 1.6vw, 18px);

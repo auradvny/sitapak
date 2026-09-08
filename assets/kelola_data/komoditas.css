@@ -1,4 +1,3 @@
-/* komoditas.css */
 /* ==========================================
    BREADCRUMB & WELCOME BANNER SECTION
    ========================================== */
@@ -149,14 +148,13 @@ div[data-testid="stElementContainer"]:has(.spacer-marker) {
 }
 
 /* ==========================================
-   TABLE SECTION
+   TABLE SECTION & TOOLBAR
    ========================================== */
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) {
     background-color: #ffffff; 
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     padding: 16px 24px 24px 24px; 
-    /* box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02); <- Dihapus untuk menghilangkan bayangan */
 }
 
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) > div {
@@ -180,9 +178,6 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
     background-size: 16px !important;
 }
 
-/* ------------------------------------------
-   TOOLBAR
-   ------------------------------------------ */
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) div[data-baseweb="input"],
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) div[data-baseweb="select"] {
     min-height: 42px !important;
@@ -217,7 +212,7 @@ div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-t
     justify-content: center;
 }
 
-/* BUTTON */
+/* BUTTONS */
 div[data-testid="stColumn"]:has(.btn-tambah-marker) button { 
     background-color: #166534 !important; 
     border-color: #166534 !important; 
@@ -260,7 +255,7 @@ div[data-testid="stColumn"]:has(.btn-export-marker) button span { gap: 4px !impo
 div[data-testid="stColumn"]:has(.btn-tambah-marker) button p,
 div[data-testid="stColumn"]:has(.btn-export-marker) button p { white-space: nowrap !important; }
 
-/* Tombol Primary */
+/* Tombol Modal */
 div[data-testid="stDialog"] .stButton > button[kind="primary"] {
     background-color: #166534 !important;
     border-color: #166534 !important;
@@ -273,7 +268,6 @@ div[data-testid="stDialog"] .stButton > button[kind="primary"]:hover {
     border-color: #14532d !important;
 }
 
-/* Tombol Secondary */
 div[data-testid="stDialog"] .stButton > button[kind="secondary"] {
     background-color: #ffffff !important;
     border-color: #166534 !important;
@@ -285,7 +279,6 @@ div[data-testid="stDialog"] .stButton > button[kind="secondary"]:hover {
     background-color: #f0fdf4 !important;
 }
 
-/* Tombol Hapus */
 div[data-testid="stDialog"]:has(.modal-hapus-marker) .stButton > button[kind="primary"] {
     background-color: #dc2626 !important; 
     border-color: #dc2626 !important;

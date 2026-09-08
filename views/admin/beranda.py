@@ -537,7 +537,6 @@ if not df_prediksi.empty:
     elif pd.isna(nama_komoditas_raw):
         nama_komoditas = "Komoditas Tidak Ditemukan"
     elif kom_banned == 1:
-        # Kode inline CSS diganti ke CSS external 'badge-banned'
         nama_komoditas = f"{nama_komoditas_raw} <span class='badge-banned'>Dihapus</span>"
     else:
         nama_komoditas = nama_komoditas_raw

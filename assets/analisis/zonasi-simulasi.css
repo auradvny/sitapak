@@ -127,10 +127,6 @@ div[data-testid="stElementContainer"]:has(.section-title) {
     margin-top: 0px !important; 
 }
 
-.mt-4 { margin-top: 32px !important; }
-.mb-2 { margin-bottom: 8px !important; }
-
-/* PERBAIKAN: Memperbaiki kliping border radius agar tidak ada shadow kotak di sudut-sudut tabel (Safari & Chrome issue) */
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) { 
     background-color: #ffffff !important; 
     border: 1px solid #e2e8f0 !important; 
@@ -156,27 +152,14 @@ div[data-testid="stElementContainer"]:has(.spacer-marker) {
     display: none !important;
 }
 
-.unified-card-marker.p-0 { margin: -24px; padding: 24px; } 
-
-/* Utility */
-.text-green { color: #10b981 !important; }
-.bg-green-light { background-color: #ecfdf5; }
-.text-blue { color: #3b82f6; }
-.bg-blue-light { background-color: #eff6ff; }
-.text-orange { color: #f59e0b; }
-.bg-orange-light { background-color: #fffbeb; }
 .text-sm { font-size: 14px !important; }
-.text-md { font-size: 18px !important; }
-.mr-1 { margin-right: 4px; }
-.flex-center { display: flex; align-items: center; justify-content: center; }
 
-/* Buttons & Inputs */
+/* TOMBOL */
 div[data-testid="stColumn"]:has(.btn-outline-marker) button { background-color: #ffffff !important; border-color: #cbd5e1 !important; color: #475569 !important; }
 div[data-testid="stColumn"]:has(.btn-outline-marker) button:hover { border-color: #94a3b8 !important; color: #1e293b !important; }
 div[data-testid="stColumn"]:has(.btn-export-marker) button { background-color: #ffffff !important; border-color: #10b981 !important; color: #10b981 !important; }
 div[data-testid="stColumn"]:has(.btn-export-marker) button:hover { background-color: #ecfdf5 !important; }
 
-/* TOMBOL */
 div[data-testid="stColumn"]:has(.btn-outline-marker) button p,
 div[data-testid="stColumn"]:has(.btn-outline-marker) button span,
 div[data-testid="stColumn"]:has(.btn-run-marker) button p,
@@ -381,7 +364,7 @@ div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"]:has(.
 }
 
 /* ==========================================
-   METRIC CARDS (Ringkasan Evaluasi)
+   RINGKASAN EVALUASI
    ========================================== */
 div[data-testid="stHorizontalBlock"]:has(.metric-card) {
     align-items: stretch !important;
@@ -475,9 +458,7 @@ div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stMarkdownContain
 .badge-orange { background-color: #ffedd5; color: #9a3412; }
 .badge-red { background-color: #fee2e2; color: #991b1b; }
 
-/* ==========================================
-   TEMA WARNA BACKGROUND METRIC CARDS
-   ========================================== */
+/* Metric Cards */
 .metric-card.card-green { background-color: #f0fdf4; border-color: #bbf7d0; }
 .metric-card.card-green .metric-icon { background-color: #d1fae5; color: #059669; }
 
@@ -520,15 +501,12 @@ div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stMarkdownContain
 
 
 /* ==========================================
-   CHARTS & VISUALISASI
+   VISUALISASI HASIL KLASTERISASI
    ========================================== */
 .chart-title { font-size: 15px; font-weight: 600; color: #1e293b; margin-bottom: 10px; }
 .custom-legend-container { display: flex; justify-content: flex-end; align-items: center; gap: 20px; height: 100%; font-size: 13px; font-weight: 600; color: #1e293b; padding-bottom: 30px; }
 .legend-item { display: flex; align-items: center; gap: 6px; }
 .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.dot.cluster-1 { background-color: #10b981; }
-.dot.cluster-2 { background-color: #3b82f6; }
-.dot.cluster-3 { background-color: #f59e0b; }
 .icon-star { font-size: 18px !important; color: #1e293b; }
 
 div[data-testid="stHorizontalBlock"]:has(.vis-row-2-marker) {
@@ -544,9 +522,8 @@ div[data-testid="stHorizontalBlock"]:has(.vis-row-2-marker) > div[data-testid="s
 }
 
 /* ==========================================
-   TABLE SECTION (Struktur Baru Bebas Bug)
+   HASIL ZONASI
    ========================================== */
-/* PERBAIKAN: Penyesuaian container tabel untuk merender shadow dengan mulus dan mengaktifkan isolasi perenderan (mencegah border dalam bocor/double) */
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) {
     border: 1px solid #e2e8f0 !important;
     border-radius: 12px !important;
@@ -561,14 +538,11 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
     -webkit-transform: translateZ(0) !important;
 }
 
-/* Mencegah jarak kosong berlebih (gap/margin) dari stElementContainer milik Streamlit */
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) > div[data-testid="stElementContainer"] {
     margin-bottom: 0 !important;
     padding-bottom: 0 !important;
 }
 
-/* PERBAIKAN KHUSUS DOUBLE BORDER: Reset pembungkus stLayoutWrapper di dalam tabel. 
-   Streamlit versi baru sering menambahkan border otomatis di elemen ini yang membuat tabel tumpang tindih. */
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) div[data-testid="stLayoutWrapper"] {
     border: none !important;
     background-color: transparent !important;
@@ -619,7 +593,6 @@ div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.r
     border-bottom-right-radius: 11px !important;
 }
 
-/* Penyesuaian panel expanded di mobile */
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker.baris-terakhir) {
     border-bottom: none !important;
     border-bottom-left-radius: 11px !important;
@@ -700,9 +673,9 @@ div[data-testid="stHorizontalBlock"]:has(.table-header-marker) .stMarkdown {
 .row-text.bold { color: #0f172a; font-weight: 500; }
 .center { justify-content: center; text-align: center; }
 
-/* ==========================================
+/* ------------------------------------------
    INPUT BOX & TOOLBAR BUTTONS 
-   ========================================== */
+   ------------------------------------------ */
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) div[data-baseweb="input"],
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .unified-card-marker) div[data-baseweb="select"] {
     min-height: 42px !important; height: 42px !important;
@@ -737,7 +710,6 @@ iframe[title="st_keyup.st_keyup"] {
     padding: 0 !important;
 }
 
-/* Sembunyikan Marker */
 div[data-testid="stElementContainer"]:has(.table-wrapper-marker),
 div[data-testid="stElementContainer"]:has(.btn-save-marker),
 div[data-testid="stElementContainer"]:has(.btn-export-marker),
@@ -755,21 +727,21 @@ div[data-testid="stElementContainer"]:has(.vis-row-2-marker) {
     padding: 0 !important;
 }
 
-/* Tombol Save (Hijau) */
+/* Tombol Save */
 div[data-testid="stColumn"]:has(.btn-save-marker) button { background-color: #166534 !important; border-color: #166534 !important; color: #ffffff !important; }
 div[data-testid="stColumn"]:has(.btn-save-marker) button:hover { background-color: #14532d !important; border-color: #14532d !important; color: #ffffff !important; }
 div[data-testid="stColumn"]:has(.btn-save-marker) button span { white-space: nowrap !important; }
 
-/* Tombol Export (Outline Hijau) */
+/* Tombol Export */
 div[data-testid="stColumn"]:has(.btn-export-marker) button { background-color: #ffffff !important; border-color: #166534 !important; color: #166534 !important; }
 div[data-testid="stColumn"]:has(.btn-export-marker) button:hover { background-color: #f0fdf4 !important; border-color: #166534 !important; }
 div[data-testid="stColumn"]:has(.btn-export-marker) button * { color: #166534 !important; }
 div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] { background-color: #f8fafc !important; border-color: #cbd5e1 !important; cursor: not-allowed !important; }
 div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] * { color: #94a3b8 !important; }
 
-/* ==========================================
+/* ------------------------------------------
    PAGINATION
-   ========================================== */
+   ------------------------------------------ */
 .pagination-marker { 
     display: none !important;
     position: absolute !important;
@@ -806,28 +778,6 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
 /* ==========================================
    RESPONSIVE LAYOUT 
    ========================================== */
-@media screen and (min-width: 769px) {
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(8),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(8),
-    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) {
-        display: none !important;
-    }
-
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(7),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(7) {
-        border-right: none !important; 
-        flex-grow: 1 !important;       
-        max-width: none !important;
-    }
-    
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(7) {
-        border-top-right-radius: 11px !important;
-    }
-    
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded)) > div[data-testid="stColumn"]:nth-child(7) {
-        border-bottom-right-radius: 11px !important;
-    }
-}
 
 @media screen and (max-width: 1360px) {
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="column"]:has(.spacer-marker),
@@ -952,6 +902,32 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .footer-info-text { justify-content: center !important; text-align: center !important; margin-bottom: 6px !important; }
     
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] { justify-content: center !important; }
+}
+
+@media screen and (min-width: 769px) {
+/* ------------------------------------------
+   HASIL ZONASI
+   ------------------------------------------ */
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(8),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(8),
+    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) {
+        display: none !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(7),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(7) {
+        border-right: none !important; 
+        flex-grow: 1 !important;       
+        max-width: none !important;
+    }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(7) {
+        border-top-right-radius: 11px !important;
+    }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded)) > div[data-testid="stColumn"]:nth-child(7) {
+        border-bottom-right-radius: 11px !important;
+    }
 }
 
 @media screen and (max-width: 768px) {

@@ -239,7 +239,7 @@ def modal_hapus(id_panen):
         if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
             st.rerun()
 
-def generate_excel_panen(df_export_data, page_title_val):
+def generate_excel_panen(df_export_data, page_title_val, filter_teks=""):
     def bersihkan_null(val):
         if pd.isna(val) or val is None or str(val).strip().lower() == 'nan' or str(val).strip() == "":
             return "-"
@@ -252,29 +252,37 @@ def generate_excel_panen(df_export_data, page_title_val):
     excel_buffer = io.BytesIO()
     
     with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
-        df_export_data.to_excel(writer, index_label="No", startrow=3, sheet_name='Data')
+        offset = 1 if filter_teks != "" else 0
+        df_export_data.to_excel(writer, index_label="No", startrow=3 + offset, sheet_name='Data')
         workbook = writer.book
         worksheet = writer.sheets['Data']
         
         title_format = workbook.add_format({'bold': True, 'font_size': 14})
+        filter_format = workbook.add_format({'font_size': 11, 'color': '#0369a1', 'italic': True})
         date_format = workbook.add_format({'italic': True, 'font_size': 11, 'color': '#64748b'})
         header_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#f8fafc', 'align': 'center'})
         cell_format = workbook.add_format({'border': 1})
         
         worksheet.write('A1', f'DATA {page_title_val.upper()}', title_format)
-        worksheet.write('A2', f'Tanggal Tarikan: {waktu_sekarang}', date_format)
+        
+        row_idx = 1
+        if filter_teks:
+            worksheet.write(row_idx, 0, filter_teks, filter_format)
+            row_idx += 1
+            
+        worksheet.write(row_idx, 0, f'Tanggal Tarikan: {waktu_sekarang}', date_format)
         
         for col_num, value in enumerate(df_export_data.columns.insert(0, 'No')):
-            worksheet.write(3, col_num, value, header_format)
+            worksheet.write(3 + offset, col_num, value, header_format)
             
         for row_num in range(len(df_export_data)):
-            worksheet.write(row_num + 4, 0, df_export_data.index[row_num], cell_format)
+            worksheet.write(row_num + 4 + offset, 0, df_export_data.index[row_num], cell_format)
             for c in range(len(df_export_data.columns)):
-                worksheet.write(row_num + 4, c + 1, str(df_export_data.iloc[row_num, c]), cell_format)
+                worksheet.write(row_num + 4 + offset, c + 1, str(df_export_data.iloc[row_num, c]), cell_format)
                 
     return excel_buffer.getvalue()
 
-def generate_pdf_panen(df_export_data, page_title_val):
+def generate_pdf_panen(df_export_data, page_title_val, filter_teks=""):
     if FPDF is None:
         return None
 
@@ -292,6 +300,13 @@ def generate_pdf_panen(df_export_data, page_title_val):
         def header(self):
             self.set_font('Arial', 'B', 14)
             self.cell(0, 8, f'DATA {page_title_val.upper()}', ln=1, align='L')
+            
+            if filter_teks:
+                self.set_font('Arial', 'I', 11)
+                self.set_text_color(3, 105, 161)
+                self.cell(0, 6, filter_teks, ln=1, align='L')
+                self.ln(2)
+                
             self.set_font('Arial', 'I', 11)
             self.set_text_color(100, 116, 139) 
             self.cell(0, 8, f'Tanggal Tarikan: {waktu_sekarang}', ln=1, align='L')
@@ -589,58 +604,17 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
+
 # ==========================================
 # CARD UTAMA (Tabel Data)
 # ==========================================
 with st.container():
     st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
     
+    # 1. PREPARE COLUMNS SEBELUM FILTER DIPROSES AGAR LAYOUT TETAP KONSISTEN
     c_title, c_space, c_add, c_exp = st.columns([4, 1, 1.2, 1.2], vertical_alignment="bottom")
-    with c_title:
-        st.markdown('<div class="table-title-container"><i class="fa-solid fa-table-list"></i> Data Hasil Panen</div>', unsafe_allow_html=True)
-    with c_add:
-        st.markdown('<span class="btn-tambah-marker"></span>', unsafe_allow_html=True)
-        if st.button("Tambah", use_container_width=True, type="primary", icon=":material/add:"):
-            modal_tambah()
-    with c_exp:
-        st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
-        if not df_filtered_year.empty:
-            with st.popover("Export", icon=":material/download:", use_container_width=True):
-                st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
-                
-                df_export = df_filtered_year[['nama_kecamatan', 'nama_komoditas', 'label_tahun', 'luas_panen', 'jumlah_produksi']].copy()
-                df_export['nama_kecamatan'] = df_export['nama_kecamatan'].astype(str).str.title()
-                df_export['nama_komoditas'] = df_export['nama_komoditas'].astype(str).str.title()
-                
-                df_export.columns = ['Kecamatan', 'Komoditas', 'Tahun', 'Luas Panen (Ha)', 'Produksi (Ton)']
-                df_export.index = range(1, len(df_export) + 1)
-                
-                # 1. EXCEL EXPORT
-                excel_data = generate_excel_panen(df_export, page_title)
-                st.download_button(
-                    label="📄 Excel (.xlsx)", 
-                    data=excel_data, 
-                    file_name="Data_Panen.xlsx", 
-                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    use_container_width=True
-                )
-                
-                # 2. PDF EXPORT
-                pdf_data = generate_pdf_panen(df_export, page_title)
-                if pdf_data:
-                    st.download_button(
-                        label="📄 PDF (.pdf)", 
-                        data=pdf_data, 
-                        file_name="Data_Panen.pdf", 
-                        mime="application/pdf",
-                        use_container_width=True
-                    )
-                else:
-                    st.caption("PDF gagal dimuat (Library FPDF belum diinstal).")
-        else:
-            st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
-
-    # Table Filters
+    
+    # 2. PROSES TABLE FILTERS
     st.markdown('<div class="table-filter-marker"></div>', unsafe_allow_html=True)
     cf1, cf2, cf3, cf4 = st.columns(4)
     
@@ -666,19 +640,80 @@ with st.container():
         try: search_query = st_keyup("Cari Data", placeholder="Ketik kata kunci...", label_visibility="visible", key="search_panen")
         except NameError: search_query = st.text_input("Cari Data", placeholder="Ketik lalu Enter...", label_visibility="visible")
 
+    # 3. TERAPKAN FILTER KE DATA
     df_table = df_filtered_year.copy()
+    active_filters = []
+    
     if not df_table.empty:
-        if filter_kecamatan != "Semua Kecamatan": df_table = df_table[df_table['nama_kecamatan'] == filter_kecamatan]
-        if filter_komoditas != "Semua Komoditas": df_table = df_table[df_table['nama_komoditas'] == filter_komoditas]
+        if filter_kecamatan != "Semua Kecamatan": 
+            df_table = df_table[df_table['nama_kecamatan'] == filter_kecamatan]
+            active_filters.append(f"Kecamatan: {filter_kecamatan}")
+        if filter_komoditas != "Semua Komoditas": 
+            df_table = df_table[df_table['nama_komoditas'] == filter_komoditas]
+            active_filters.append(f"Komoditas: {filter_komoditas}")
         if filter_status != "Semua Status": 
             status_series = df_table['status_data'].astype(str).str.lower()
             df_table = df_table[status_series == filter_status.lower()]
+            active_filters.append(f"Status: {filter_status}")
         if search_query:
             mask = (
                 df_table['nama_kecamatan'].str.contains(search_query, case=False, na=False) |
                 df_table['nama_komoditas'].str.contains(search_query, case=False, na=False)
             )
             df_table = df_table[mask]
+            active_filters.append(f"Pencarian: '{search_query}'")
+
+    filter_teks = ""
+    if active_filters:
+        filter_teks = f"(Filter Aktif: {', '.join(active_filters)})"
+
+    # 4. ISI KOLOM ATAS (Title, Tambah, Export) SETELAH FILTER BERJALAN
+    with c_title:
+        st.markdown('<div class="table-title-container"><i class="fa-solid fa-table-list"></i> Data Hasil Panen</div>', unsafe_allow_html=True)
+    with c_add:
+        st.markdown('<span class="btn-tambah-marker"></span>', unsafe_allow_html=True)
+        if st.button("Tambah", use_container_width=True, type="primary", icon=":material/add:"):
+            modal_tambah()
+    with c_exp:
+        st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
+        if not df_table.empty:
+            with st.popover("Export", icon=":material/download:", use_container_width=True):
+                st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
+                
+                df_export = df_table[['nama_kecamatan', 'nama_komoditas', 'label_tahun', 'luas_panen', 'jumlah_produksi']].copy()
+                df_export['nama_kecamatan'] = df_export['nama_kecamatan'].astype(str).str.title()
+                df_export['nama_komoditas'] = df_export['nama_komoditas'].astype(str).str.title()
+                
+                df_export.columns = ['Kecamatan', 'Komoditas', 'Tahun', 'Luas Panen (Ha)', 'Produksi (Ton)']
+                df_export.index = range(1, len(df_export) + 1)
+                
+                # 1. EXCEL EXPORT
+                excel_data = generate_excel_panen(df_export, page_title, filter_teks)
+                st.download_button(
+                    label="Excel (.xlsx)", 
+                    icon=":material/table:",
+                    data=excel_data, 
+                    file_name="Data_Panen.xlsx", 
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    use_container_width=True
+                )
+                
+                # 2. PDF EXPORT
+                pdf_data = generate_pdf_panen(df_export, page_title, filter_teks)
+                if pdf_data:
+                    st.download_button(
+                        label="PDF (.pdf)", 
+                        icon=":material/picture_as_pdf:",
+                        data=pdf_data, 
+                        file_name="Data_Panen.pdf", 
+                        mime="application/pdf",
+                        use_container_width=True
+                    )
+                else:
+                    st.caption("PDF gagal dimuat (Library FPDF belum diinstal).")
+        else:
+            st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
+
 
     # Pagination
     pageSize = 10  
@@ -830,7 +865,7 @@ with st.container():
             p_cols = st.columns(total_columns)
             
             with p_cols[0]:
-                if st.button("❮", key="prev_page", disabled=(st.session_state.page_panen == 1)):
+                if st.button("", icon=":material/chevron_left:", key="prev_page", disabled=(st.session_state.page_panen == 1)):
                     st.session_state.page_panen -= 1
                     st.rerun()
             
@@ -843,6 +878,6 @@ with st.container():
                         st.rerun()
                         
             with p_cols[-1]:
-                if st.button("❯", key="next_page", disabled=(st.session_state.page_panen == total_pages)):
+                if st.button("", icon=":material/chevron_right:", key="next_page", disabled=(st.session_state.page_panen == total_pages)):
                     st.session_state.page_panen += 1
                     st.rerun()
