@@ -88,25 +88,72 @@ div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-t
 div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) > div { gap: 0.4rem; }
 
 .status-badge { padding: 3px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
-.badge-lengkap { background-color: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
-.badge-belum { background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
-.badge-menunggu { background-color: #fff7ed; color: #d97706; border: 1px solid #fde68a; }
-.badge-diarsipkan { background-color: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
-.badge-draft { background-color: #f8fafc; color: #475569; border: 1px solid #cbd5e1; }
+.badge-lengkap { background-color: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; } 
+.badge-belum { background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; } 
+.badge-menunggu { background-color: #fffbeb; color: #d97706; border: 1px solid #fde68a; } 
+.badge-diarsipkan { background-color: #eef2ff; color: #4f46e5; border: 1px solid #c7d2fe; } 
+.badge-draft { background-color: #f8fafc; color: #475569; border: 1px solid #cbd5e1; } 
 .badge-aktif-publik { background-color: #fef9c3; color: #ca8a04; border: 1px solid #fde047; }
 
 /* TOOLBAR  */
 div[data-testid="stElementContainer"]:has(.btn-export-marker), div[data-testid="stElementContainer"]:has(.btn-reset-filter) { display: none !important; opacity: 0 !important; }
-div[data-testid="stColumn"]:has(.btn-export-marker) button { background-color: #ffffff !important; border: 1px solid #166534 !important; color: #166534 !important; margin-bottom: 0 !important; }
-div[data-testid="stColumn"]:has(.btn-export-marker) button > div { gap: 0.3rem !important; }
-div[data-testid="stColumn"]:has(.btn-reset-filter) button { background-color: #ffffff !important; border: 1px solid #cbd5e1 !important; color: #475569 !important; font-weight: 500 !important; margin-top: 0px !important; }
-div[data-testid="stColumn"]:has(.btn-reset-filter) button:hover { border-color: #94a3b8 !important; color: #1e293b !important; }
 
-/* TABLE GRID - DENGAN MARGIN TOP 0 AGAR RAPAT KE FILTER */
+/* --- PERBAIKAN LAYOUT BARIS FILTER --- */
+div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-end !important;
+}
+
+/* Biarkan 3 kolom Filter melar seimbang mengisi area kosong */
+div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"]:nth-child(1),
+div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"]:nth-child(2),
+div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"]:nth-child(3) {
+    flex: 1 1 0% !important;
+    width: auto !important;
+}
+
+/* Biarkan 2 tombol ikon tetap memeluk kontennya (shrink to fit) */
+div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"]:nth-child(4),
+div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"]:nth-child(5) {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+}
+
+/* Paksa tombol menepi ke kanan mentok */
+div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"]:nth-child(4) {
+    margin-left: auto !important;
+}
+/* ------------------------------------- */
+
+/* Styling Dasar Tombol Export */
+div[data-testid="stColumn"]:has(.btn-export-marker) button { 
+    background-color: #ffffff !important; 
+    border: 1px solid #166534 !important; 
+    color: #166534 !important; 
+    margin-bottom: 0 !important; 
+}
+div[data-testid="stColumn"]:has(.btn-export-marker) button > div { gap: 0.3rem !important; }
+
+/* Styling Dasar Tombol Reset Filter */
+div[data-testid="stColumn"]:has(.btn-reset-filter) button { 
+    background-color: #ffffff !important; 
+    border: 1px solid #cbd5e1 !important; 
+    color: #475569 !important; 
+    font-weight: 500 !important; 
+    margin-top: 0px !important; 
+}
+div[data-testid="stColumn"]:has(.btn-reset-filter) button:hover { 
+    border-color: #94a3b8 !important; 
+    color: #1e293b !important; 
+}
+
+/* TABLE GRID */
 div[data-testid="stElementContainer"]:has(.table-wrapper-marker) { display: none !important; }
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) { 
     border: 1px solid #e2e8f0 !important; border-radius: 8px !important; background-color: #ffffff !important; 
-    margin-top: 0px !important; /* DIBUAT 0 AGAR RAPAT SEPERTI PANEN.PY */
+    margin-top: 0px !important; 
     margin-bottom: 0px !important; overflow: hidden !important; gap: 0 !important; 
 }
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker), div[data-testid="stHorizontalBlock"]:has(.table-header-marker) { gap: 0 !important; align-items: stretch !important; }
@@ -126,7 +173,7 @@ div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="s
 .right { justify-content: flex-end; text-align: right; }
 
 /* ==========================================
-   TOMBOL AKSI DI TABEL UTAMA (DETAIL & AJUKAN) - FORMAT KOTAK
+   TOMBOL AKSI DI TABEL UTAMA (DETAIL & AJUKAN) 
    ========================================== */
 div[data-testid="stElementContainer"]:has(.btn-detail-col-marker),
 div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) { 
@@ -142,7 +189,7 @@ div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] > div[dat
     gap: 4px !important; justify-content: center !important; flex-wrap: nowrap !important; 
 }
 
-/* Ukuran Kotak yang Persis dengan halaman lahan */
+/* Ukuran Kotak Default (Dengan Teks) */
 div[data-testid="stElementContainer"]:has(.btn-detail-col-marker) + div[data-testid="stElementContainer"] button,
 div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-testid="stElementContainer"] button {
     height: 28px !important; 
@@ -158,7 +205,6 @@ div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-tes
     box-shadow: none !important;
 }
 
-/* Tampilkan Teks Secara Default */
 div[data-testid="stElementContainer"]:has(.btn-detail-col-marker) + div[data-testid="stElementContainer"] button p,
 div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-testid="stElementContainer"] button p { 
     display: block !important; 
@@ -183,7 +229,7 @@ div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-tes
     margin: 0 !important; 
 }
 
-/* Warna Detail (Biru) */
+/* Warna Detail (Biru Terang / Light Blue) */
 div[data-testid="stElementContainer"]:has(.btn-detail-col-marker) + div[data-testid="stElementContainer"] button { 
     color: #3b82f6 !important; 
     background-color: #eff6ff !important; 
@@ -193,19 +239,22 @@ div[data-testid="stElementContainer"]:has(.btn-detail-col-marker) + div[data-tes
     background-color: #dbeafe !important; 
 }
 
-/* Warna Ajukan (Ungu) */
+/* Warna Ajukan - Biru Solid */
 div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-testid="stElementContainer"] button { 
-    color: #8b5cf6 !important; 
-    background-color: #f5f3ff !important; 
-    border: 1px solid #ddd6fe !important; 
+    color: #ffffff !important; 
+    background-color: #2563eb !important; 
+    border: 1px solid #2563eb !important; 
+}
+div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-testid="stElementContainer"] button p,
+div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-testid="stElementContainer"] button span {
+    color: #ffffff !important;
 }
 div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-testid="stElementContainer"] button:hover { 
-    background-color: #ede9fe !important; 
+    background-color: #1d4ed8 !important; 
+    border-color: #1d4ed8 !important;
 }
 
-/* ------------------------------------------
-   PAGINATION & FOOTER
-   ------------------------------------------ */
+/* PAGINATION & FOOTER */
 .pagination-marker { display: none !important; position: absolute !important; width: 0 !important; height: 0 !important; margin: 0 !important; padding: 0 !important; opacity: 0 !important; }
 div[data-testid="stHorizontalBlock"]:has(.footer-info-text), div[data-testid="stHorizontalBlock"]:has(.pagination-marker) { margin-top: -12px !important; padding-top: 0 !important; }
 .footer-info-text { font-size: 14px; color: #64748b; margin: 0; display: flex; align-items: center; }
@@ -235,10 +284,10 @@ div[data-testid="stDialog"] div[data-testid="stVerticalBlock"] { gap: 1rem !impo
 
 .status-pill { padding: 6px 12px; border-radius: 24px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
 .status-pill span { font-size: 14px; }
-.p-menunggu { background-color: #fef3c7; color: #d97706; }
-.p-disetujui { background-color: #dcfce7; color: #15803d; }
-.p-ditolak { background-color: #fee2e2; color: #b91c1c; }
-.p-diarsipkan { background-color: #f1f5f9; color: #475569; }
+.p-menunggu { background-color: #fffbeb; color: #d97706; } 
+.p-disetujui { background-color: #ecfdf5; color: #059669; } 
+.p-ditolak { background-color: #fef2f2; color: #dc2626; } 
+.p-diarsipkan { background-color: #eef2ff; color: #4f46e5; } 
 .p-draft { background-color: #f8fafc; color: #475569; border: 1px solid #cbd5e1; }
 
 .alert-box-reject { background-color: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; padding: 16px 20px; display: flex; gap: 16px; margin-bottom: 24px; align-items: flex-start; }
@@ -299,18 +348,56 @@ div[data-testid="stColumn"]:has(.btn-tutup-marker) button:hover { background-col
    RESPONSIVE
    ========================================== */
 @media screen and (max-width: 1360px) {
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button div[data-testid="stMarkdownContainer"] { display: none !important; }
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button { width: 44px !important; height: 44px !important; min-width: 44px !important; padding: 0 !important; display: flex !important; justify-content: center !important; align-items: center !important; }
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"] { display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; margin: 0 !important; gap: 0 !important; }
+    /* --- Perbaikan Tombol Reset & Export --- */
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button div[data-testid="stMarkdownContainer"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-reset-filter) button p { display: none !important; }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-reset-filter) button { 
+        width: 44px !important; height: 44px !important; min-width: 44px !important; padding: 0 !important; display: flex !important; justify-content: center !important; align-items: center !important; 
+    }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-reset-filter) button span[data-has-shortcut="false"] { 
+        display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; margin: 0 !important; gap: 0 !important; 
+    }
+
+    /* --- Perbaikan Tombol Aksi Tabel (Detail & Ajukan) di layar 1360 --- */
+    div[data-testid="stElementContainer"]:has(.btn-detail-col-marker) + div[data-testid="stElementContainer"] button p,
+    div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-testid="stElementContainer"] button p { 
+        display: none !important; /* Sembunyikan teks detail/ajukan di semua kondisi <= 1360 */
+    }
+
+    div[data-testid="stElementContainer"]:has(.btn-detail-col-marker) + div[data-testid="stElementContainer"] button,
+    div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-testid="stElementContainer"] button {
+        width: 28px !important; /* Ubah menjadi bentuk kotak square/ikon saja */
+        padding: 0 !important; 
+    }
+
+    div[data-testid="stElementContainer"]:has(.btn-detail-col-marker) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
+    div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] { 
+        gap: 0 !important; 
+    }
 }
 
 @media screen and (max-width: 992px) {
     .new-stats-container { grid-template-columns: repeat(2, 1fr); }
-    div[data-testid="stColumn"]:has(.btn-export-marker) button, div[data-testid="stColumn"]:has(.btn-export-marker) button p { white-space: nowrap !important; }
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button div[data-testid="stMarkdownContainer"] { display: none !important; }
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button { width: 44px !important; height: 44px !important; min-width: 44px !important; padding: 0 !important; display: flex !important; justify-content: center !important; align-items: center !important; }
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"] { display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; margin: 0 !important; gap: 0 !important; }
     
+    /* Tombol Reset & Export jadi Ikon Saja meskipun Sidebar Tertutup */
+    div[data-testid="stColumn"]:has(.btn-export-marker) button div[data-testid="stMarkdownContainer"],
+    div[data-testid="stColumn"]:has(.btn-reset-filter) button p { display: none !important; }
+    
+    div[data-testid="stColumn"]:has(.btn-export-marker) button,
+    div[data-testid="stColumn"]:has(.btn-reset-filter) button { 
+        width: 44px !important; height: 44px !important; min-width: 44px !important; padding: 0 !important; display: flex !important; justify-content: center !important; align-items: center !important; 
+    }
+    
+    div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"],
+    div[data-testid="stColumn"]:has(.btn-reset-filter) button span[data-has-shortcut="false"] { 
+        display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; margin: 0 !important; gap: 0 !important; 
+    }
+    
+    /* Menyembunyikan kolom tabel */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5),
@@ -329,8 +416,22 @@ div[data-testid="stColumn"]:has(.btn-tutup-marker) button:hover { background-col
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) { width: 60% !important; flex: 0 0 60% !important; max-width: 60% !important; }
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(8) { width: 25% !important; flex: 0 0 25% !important; padding: 0 !important; max-width: 25% !important; }
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.table-filter-marker) { display: none !important; }
+    
+    /* Layout Mobile: override filter marker margin agar tidak mepet kanan saat vertikal */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) { flex-direction: column !important; gap: 12px !important; margin-top: -24px !important; }
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; margin-left: 0 !important; }
+
+    /* --- TAMBAHAN: Kembalikan tombol Export & Reset jadi penuh saat vertikal di <992 (sidebar open) --- */
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button div[data-testid="stMarkdownContainer"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-reset-filter) button p { display: block !important; }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-reset-filter) button { 
+        width: 100% !important; height: 42px !important; min-height: 42px !important; padding: 0 16px !important; display: flex !important; justify-content: center !important; align-items: center !important; margin-bottom: 0px !important; 
+    }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-reset-filter) button span[data-has-shortcut="false"] { gap: 8px !important; }
 }
 
 @media screen and (max-width: 768px) {
@@ -338,10 +439,6 @@ div[data-testid="stColumn"]:has(.btn-tutup-marker) button:hover { background-col
     .welcome-logo-container { width: 50px; height: 50px; }
     .welcome-title { font-size: 18px; }
     .welcome-banner::after { display: none; }
-
-    div[data-testid="stColumn"]:has(.btn-export-marker) button div[data-testid="stMarkdownContainer"] { display: none !important; }
-    div[data-testid="stColumn"]:has(.btn-export-marker) button { width: 44px !important; height: 44px !important; min-width: 44px !important; padding: 0 !important; display: flex !important; justify-content: center !important; align-items: center !important; }
-    div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"] { display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; margin: 0 !important; gap: 0 !important; }
 
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4), 
@@ -360,7 +457,22 @@ div[data-testid="stColumn"]:has(.btn-tutup-marker) button:hover { background-col
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(8) { width: 25% !important; flex: 0 0 25% !important; max-width: 25% !important; padding: 0 !important; }
 
     div[data-testid="stElementContainer"]:has(.table-filter-marker) { display: none !important; }
+    
+    /* Layout Mobile: override filter marker margin agar tidak mepet kanan saat vertikal */
     div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) { flex-direction: column !important; gap: 12px !important; margin-top: -24px !important; }
+    div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; margin-left: 0 !important; }
+
+    /* --- TAMBAHAN: Kembalikan tombol Export & Reset jadi penuh saat vertikal di <768 --- */
+    div[data-testid="stColumn"]:has(.btn-export-marker) button div[data-testid="stMarkdownContainer"],
+    div[data-testid="stColumn"]:has(.btn-reset-filter) button p { display: block !important; }
+
+    div[data-testid="stColumn"]:has(.btn-export-marker) button,
+    div[data-testid="stColumn"]:has(.btn-reset-filter) button { 
+        width: 100% !important; height: 42px !important; min-height: 42px !important; padding: 0 16px !important; display: flex !important; justify-content: center !important; align-items: center !important; margin-bottom: 0px !important; 
+    }
+    
+    div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"],
+    div[data-testid="stColumn"]:has(.btn-reset-filter) button span[data-has-shortcut="false"] { gap: 8px !important; }
 }
 
 @media screen and (max-width: 640px) {
@@ -402,13 +514,4 @@ div[data-testid="stColumn"]:has(.btn-tutup-marker) button:hover { background-col
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(8) { width: 25% !important; flex: 0 0 25% !important; max-width: 25% !important; padding: 0 !important; }
 
     .table-title-container { transform: translateY(0px); justify-content: flex-start; }
-
-    div[data-testid="stColumn"]:has(.btn-export-marker) button div[data-testid="stMarkdownContainer"],
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button div[data-testid="stMarkdownContainer"] { display: block !important; }
-
-    div[data-testid="stColumn"]:has(.btn-export-marker) button,
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button { width: 100% !important; height: 42px !important; min-height: 42px !important; padding: 0 16px !important; display: flex !important; justify-content: center !important; align-items: center !important; margin-bottom: 0px !important; }
-    
-    div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"],
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"] { gap: 8px !important; }
 }

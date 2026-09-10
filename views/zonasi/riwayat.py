@@ -215,7 +215,7 @@ def generate_pdf_riwayat(df_export_data, page_title_val, filter_teks=""):
     for i in range(len(df_export_data)):
         pdf.cell(col_widths[0], 8, str(i + 1), border=1, align='C')
         pdf.cell(col_widths[1], 8, str(df_export_data.iloc[i, 0]), border=1, align='C')
-        pdf.cell(col_widths[2], 8, str(df_export_data.iloc[i, 1]), border=1, align='L') # Pengaju
+        pdf.cell(col_widths[2], 8, str(df_export_data.iloc[i, 1]), border=1, align='L') 
         pdf.cell(col_widths[3], 8, str(df_export_data.iloc[i, 2]), border=1, align='C')
         pdf.cell(col_widths[4], 8, str(df_export_data.iloc[i, 3]), border=1, align='C')
         pdf.cell(col_widths[5], 8, str(df_export_data.iloc[i, 4]), border=1, align='C')
@@ -298,7 +298,6 @@ st.markdown(f"""
 df_riwayat = pd.DataFrame()
 try:
     conn = st.connection("mysql", type="sql")
-    # Ditambahkan 'is_published' dalam query SQL
     query = """
         SELECT s.id, s.id_user_pengaju, u.nama AS pengaju, s.tahun_basis_data, 
                s.jumlah_k, s.silhouette_score, s.davies_bouldin_index, 
@@ -312,7 +311,6 @@ try:
 except Exception as e:
     st.error(f"Gagal memuat data simulasi: {e}")
 
-# Hitung statistik berdasarkan data (Filter: tidak menghitung 'Diarsipkan' untuk 'Semua Riwayat')
 jml_semua = len(df_riwayat[df_riwayat['status_persetujuan'] != 'Diarsipkan']) if not df_riwayat.empty else 0
 jml_menunggu = len(df_riwayat[df_riwayat['status_persetujuan'] == 'Menunggu']) if not df_riwayat.empty else 0
 jml_disetujui = len(df_riwayat[df_riwayat['status_persetujuan'] == 'Disetujui']) if not df_riwayat.empty else 0
@@ -345,7 +343,7 @@ st.markdown(f"""
         <div class="n-card-body">
             <div class="n-icon-wrapper i-disetujui"><i class="fa-solid fa-check-circle"></i></div>
             <div class="n-text-wrapper">
-                <div class="n-title">Disetujui (Aktif)</div>
+                <div class="n-title">Disetujui</div>
                 <div class="n-value">{jml_disetujui}</div>
             </div>
         </div>
@@ -370,7 +368,6 @@ st.markdown(f"""
 def modal_detail(row_data):
     st.markdown('<span class="hide-dialog-header"></span>', unsafe_allow_html=True)
     
-    # Header Status Badge
     status_val = row_data['status_persetujuan']
     badge_class = "p-menunggu"
     icon_status = "pending"
@@ -475,7 +472,6 @@ def modal_detail(row_data):
     # B. RINGKASAN ANGGOTA KLASTER
     st.markdown('<div class="section-title-with-icon"><span class="material-symbols-rounded">grid_on</span> Ringkasan Anggota Klaster</div>', unsafe_allow_html=True)
     
-    # Ambil detail dari database
     df_detail = pd.DataFrame()
     try:
         conn = st.connection("mysql", type="sql")
@@ -544,7 +540,6 @@ def modal_detail(row_data):
     df_export = get_detail_data(row_data['id'])
     
     if status_val in ['Draft', 'Ditolak']:
-        # Format Footer untuk Draft / Ditolak (Menyediakan tombol Arsipkan)
         c_btn1, c_btn2, c_btn3 = st.columns([3, 3, 2])
         
         with c_btn1:
@@ -560,7 +555,7 @@ def modal_detail(row_data):
                     
         with c_btn2:
             st.markdown('<span class="btn-arsipkan-modal-marker"></span>', unsafe_allow_html=True)
-            arsip_label = "Arsipkan (Buang)" if status_val == 'Draft' else "Arsipkan"
+            arsip_label = "Arsipkan" if status_val == 'Draft' else "Arsipkan"
             if st.button(arsip_label, icon=":material/archive:", use_container_width=True, key=f"mdl_ars_{row_data['id']}"):
                 arsipkan_simulasi(row_data['id'])
                 st.rerun()
@@ -571,7 +566,6 @@ def modal_detail(row_data):
                 st.rerun()
                 
     else:
-        # Format Footer untuk Status yang Sah / Menunggu (Dilarang Arsip)
         c_btn1, c_space, c_btn3 = st.columns([3, 5, 2])
         
         with c_btn1:
@@ -598,14 +592,13 @@ with st.container():
     
     df_table = df_riwayat.copy()
 
-    # 1. Baris Judul (Tetap di atas)
+    # 1. Baris Judul
     st.markdown('<div class="table-title-container"><i class="fa-solid fa-table-list"></i> Data Riwayat Zonasi</div>', unsafe_allow_html=True)
     
-    # 2. Baris Filter & Export (Sejajar di bawah judul)
+    # 2. Baris Filter & Export
     st.markdown('<div class="table-filter-marker"></div>', unsafe_allow_html=True)
     c_f1, c_f2, c_f3, c_reset, c_exp = st.columns([1.5, 1.5, 1.5, 1.2, 1.2], vertical_alignment="bottom")
     
-    # KIRI: Filter Pengaju (Paling Makro)
     with c_f1:
         if "filter_pengaju" not in st.session_state:
             st.session_state.filter_pengaju = "Semua Pengaju"
@@ -613,28 +606,24 @@ with st.container():
         val_pengaju = st.selectbox("Filter Pengaju", pengaju_opts, key="filter_pengaju")
         st.markdown('<span class="filter-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
 
-    # TENGAH: Filter Status (Kategori)
     with c_f2: 
         if "filter_status" not in st.session_state:
             st.session_state.filter_status = "Semua Status"
         status_opts = ["Semua Status", "Draft", "Menunggu", "Disetujui", "Ditolak", "Diarsipkan"]
         val_status = st.selectbox("Status Persetujuan", status_opts, key="filter_status")
         
-    # KANAN: Filter Tanggal (Paling Mikro)
     with c_f3:
         if "filter_tgl" not in st.session_state:
             st.session_state.filter_tgl = [] 
-        val_tgl = st.date_input("Filter Tanggal", key="filter_tgl", value=st.session_state.filter_tgl)
+        val_tgl = st.date_input("Filter Tanggal", key="filter_tgl", value=st.session_state.filter_tgl, format="DD/MM/YYYY")
         
-    # --- LOGIKA FILTER SEBELUM EXPORT ---
+    # LOGIKA FILTER
     if not df_table.empty:
-        # Filter Status
         if val_status == "Semua Status":
             df_table = df_table[df_table['status_persetujuan'] != 'Diarsipkan']
         else:
             df_table = df_table[df_table['status_persetujuan'] == val_status]
             
-        # Filter Tanggal
         if val_tgl:
             tgl_filter = val_tgl
             if isinstance(tgl_filter, tuple) and len(tgl_filter) == 2:
@@ -649,7 +638,6 @@ with st.container():
                 df_table['date_only'] = pd.to_datetime(df_table['created_at']).dt.date
                 df_table = df_table[df_table['date_only'] == tgl_filter]
                 
-        # --- PERUBAHAN: Logika Filter Dropdown Pengajuan Saya ---
         if val_pengaju == "Hanya Pengajuan Saya":
             current_user_id = st.session_state.get('user_id')
             current_user_nama = st.session_state.get('user_nama')
@@ -659,9 +647,8 @@ with st.container():
             elif current_user_nama:
                 df_table = df_table[df_table['pengaju'] == current_user_nama]
             else:
-                st.warning("Gagal menerapkan filter 'pengajuan saya': Sesi Pengguna (ID/Nama) tidak ditemukan.")
+                st.warning("Gagal menerapkan filter 'pengajuan saya': Sesi Pengguna tidak ditemukan.")
 
-    # Teks Filter
     active_filters = []
     if val_status != "Semua Status":
         active_filters.append(f"Status: {val_status}")
@@ -673,7 +660,6 @@ with st.container():
         elif hasattr(val_tgl, 'strftime'):
             active_filters.append(f"Tanggal: {val_tgl.strftime('%d/%m/%Y')}")
     
-    # --- PERUBAHAN: Teks Filter Pengaju Aktif ---
     if val_pengaju == "Hanya Pengajuan Saya":
         active_filters.append("Pengajuan Saya")
         
@@ -681,13 +667,12 @@ with st.container():
     if active_filters:
         filter_teks = f"(Filter Aktif: {', '.join(active_filters)})"
 
-    # --- RENDER TOMBOL RESET DAN EXPORT ---
     with c_reset:
         st.markdown('<span class="btn-reset-filter"></span>', unsafe_allow_html=True)
         def reset_filter():
             st.session_state.filter_status = "Semua Status"
             st.session_state.filter_tgl = [] 
-            st.session_state.filter_pengaju = "Semua Pengaju" # <-- Reset dropdown pengaju
+            st.session_state.filter_pengaju = "Semua Pengaju"
         st.button("Reset Filter", on_click=reset_filter, use_container_width=True, icon=":material/refresh:")
 
     with c_exp:
@@ -701,7 +686,6 @@ with st.container():
                 df_export_main['Tanggal Simulasi'] = df_export_main['Tanggal Simulasi'].apply(format_tgl)
                 df_export_main.index = range(1, len(df_export_main) + 1)
                 
-                # 1. EXCEL EXPORT
                 excel_data_main = generate_excel_riwayat(df_export_main, page_title, filter_teks)
                 st.download_button(
                     label="Excel (.xlsx)", 
@@ -712,7 +696,6 @@ with st.container():
                     use_container_width=True
                 )
                 
-                # 2. PDF EXPORT
                 pdf_data_main = generate_pdf_riwayat(df_export_main, page_title, filter_teks)
                 if pdf_data_main:
                     st.download_button(
@@ -728,7 +711,7 @@ with st.container():
         else:
             st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
 
-    # Pagination Logic
+    # Pagination
     pageSize = 10  
     total_data_tampil = len(df_table)
     if total_data_tampil > 0:
@@ -746,11 +729,10 @@ with st.container():
         total_pages = 1
         nomor_urut = 1
 
-    # TABLE RENDER (Dibungkus st.container() agar border dan gap muncul)
+    # TABLE RENDER
     with st.container():
         st.markdown('<span class="table-wrapper-marker" style="display:none;"></span>', unsafe_allow_html=True)
         
-        # Rasio Lebar Kolom Diupdate untuk 8 Kolom
         hc_ratios = [0.5, 1.6, 1.8, 1.2, 1.4, 1.4, 1.5, 1.8]
         hc = st.columns(hc_ratios)
         
@@ -771,7 +753,6 @@ with st.container():
                 c = st.columns(hc_ratios)
                 kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) else ""
                 
-                # Badge Status Table
                 status_val = row['status_persetujuan']
                 is_pub = row.get('is_published', 0)
                 
@@ -789,7 +770,6 @@ with st.container():
                 else:
                     badge = '<span class="status-badge badge-menunggu"><span class="material-symbols-rounded" style="font-size: 14px;">hourglass_empty</span> Menunggu</span>'
 
-                # Persiapkan row_data untuk modal detail
                 row_data_dict = row.to_dict()
                 row_data_dict['tanggal'] = format_tgl(row['created_at'])
                 row_data_dict['tgl_tolak'] = format_tgl(row['updated_at']) if status_val == 'Ditolak' else '-'
@@ -809,29 +789,25 @@ with st.container():
                 c[6].markdown(f"<div class='row-text center'>{badge}</div>", unsafe_allow_html=True)
 
                 with c[7]:
-                    # Konfigurasi Jumlah Kolom Tombol Secara Dinamis (Maksimal 2 untuk Draft, 1 untuk Lainnya)
                     if status_val == 'Draft':
                         b_cols = st.columns([1, 1])
                         
-                        # 1. Tombol Ajukan (Khusus Draft)
                         with b_cols[0]:
                             st.markdown('<span class="btn-ajukan-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
                             if st.button("Ajukan", icon=":material/near_me:", key=f"ajk_{row['id']}", help="Ajukan ke Kabid"):
                                 ajukan_ke_kabid(row['id'])
                                 st.rerun()
                                 
-                        # 2. Tombol Detail (Semua Status)
                         with b_cols[1]:
                             st.markdown('<span class="btn-detail-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
-                            if st.button("Detail", icon=":material/visibility:", key=f"det_{row['id']}", help="Lihat Detail Control Center"):
+                            if st.button("Detail", icon=":material/visibility:", key=f"det_{row['id']}", help="Lihat Detail"):
                                 modal_detail(row_data_dict)
                     else:
                         b_cols = st.columns([1])
                         
-                        # Hanya 1. Tombol Detail (Control Center) untuk Selain Draft
                         with b_cols[0]:
                             st.markdown('<span class="btn-detail-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
-                            if st.button("Detail", icon=":material/visibility:", key=f"det_{row['id']}", help="Lihat Detail Control Center"):
+                            if st.button("Detail", icon=":material/visibility:", key=f"det_{row['id']}", help="Lihat Detail"):
                                 modal_detail(row_data_dict)
 
                 iterasi += 1
@@ -839,7 +815,7 @@ with st.container():
         else:
             st.markdown("<div style='padding: 20px; text-align: center; color: #64748b;'>Data riwayat tidak ditemukan berdasarkan filter yang dipilih.</div>", unsafe_allow_html=True)
 
-    # --- FOOTER & KONTROL PAGINATION ---
+    # FOOTER & KONTROL PAGINATION
     col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
     
     with col_info:
