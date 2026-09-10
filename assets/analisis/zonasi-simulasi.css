@@ -512,6 +512,7 @@ div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stMarkdownContain
 div[data-testid="stHorizontalBlock"]:has(.vis-row-2-marker) {
     gap: 16px !important;
 }
+
 div[data-testid="stHorizontalBlock"]:has(.vis-row-2-marker) > div[data-testid="stColumn"] {
     border: 1px solid #e2e8f0 !important;
     border-radius: 12px !important;
@@ -519,6 +520,23 @@ div[data-testid="stHorizontalBlock"]:has(.vis-row-2-marker) > div[data-testid="s
     padding: 20px !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02) !important;
     height: 100% !important;
+    overflow-x: auto !important; 
+}
+
+div[data-testid="stHorizontalBlock"]:has(.vis-row-2-marker) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] {
+    min-width: 550px !important; 
+}
+
+div[data-testid="stHorizontalBlock"]:has(.vis-row-2-marker) > div[data-testid="stColumn"]::-webkit-scrollbar {
+    height: 8px;
+}
+div[data-testid="stHorizontalBlock"]:has(.vis-row-2-marker) > div[data-testid="stColumn"]::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 4px;
+}
+div[data-testid="stHorizontalBlock"]:has(.vis-row-2-marker) > div[data-testid="stColumn"]::-webkit-scrollbar-track {
+    background-color: #f8fafc;
+    border-radius: 4px;
 }
 
 /* ==========================================

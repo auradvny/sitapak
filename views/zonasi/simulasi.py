@@ -801,7 +801,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
     # ==========================================
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
-        st.markdown('<div class="section-title"><span class="material-symbols-rounded">gps_fixed</span>Visualisasi Pemetaan Karakteristik</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title"><span class="material-symbols-rounded">gps_fixed</span>Visualisasi Distribusi Karakteristik</div>', unsafe_allow_html=True)
         
         axis_mapping = {
             "Luas Lahan": ("Total_Luas_Lahan", "Luas_Lahan_Scaled"),
@@ -825,6 +825,19 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             st.markdown(legend_html, unsafe_allow_html=True)
 
         v1, v2 = st.columns([1.5, 1])
+        
+        minimal_config = {
+            'displayModeBar': True, 
+            'displaylogo': False, 
+            'modeBarButtonsToRemove': ['zoom2d', 'pan2d', 'select2d', 'lasso2d', 'zoomIn2d', 'zoomOut2d', 'autoScale2d', 'resetScale2d'],
+            'toImageButtonOptions': {
+                'format': 'png', 
+                'filename': 'Visualisasi_Zonasi',
+                'height': 600,
+                'width': 1000,
+                'scale': 2 
+            }
+        }
         
         with v1:
             st.markdown('<span class="vis-row-2-marker" style="display:none;"></span>', unsafe_allow_html=True)
@@ -871,7 +884,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             fig_scatter.update_xaxes(title_text=f"← Di Bawah Rata-rata   |   {x_axis}   |   Di Atas Rata-rata →", showgrid=True, gridwidth=1, gridcolor='#f8fafc', zeroline=False)
             fig_scatter.update_yaxes(title_text=f"← Di Bawah Rata-rata   |   {y_axis}   |   Di Atas Rata-rata →", showgrid=True, gridwidth=1, gridcolor='#f8fafc', zeroline=False)
             
-            st.plotly_chart(fig_scatter, use_container_width=True, config={'displayModeBar': False})
+            st.plotly_chart(fig_scatter, use_container_width=True, config=minimal_config)
             
         with v2:
             st.markdown('<div class="chart-title">Populasi per Klaster</div>', unsafe_allow_html=True)
@@ -884,7 +897,8 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             fig_bar.update_layout(margin=dict(l=20, r=20, t=20, b=20), plot_bgcolor='white', yaxis_title="Jumlah Kecamatan", xaxis_title="", showlegend=False)
             fig_bar.update_traces(textposition='outside', marker_line_width=0)
             fig_bar.update_yaxes(showgrid=True, gridwidth=1, gridcolor='#f8fafc', range=[0, df_bar['Jumlah'].max() * 1.25])
-            st.plotly_chart(fig_bar, use_container_width=True, config={'displayModeBar': False})
+            
+            st.plotly_chart(fig_bar, use_container_width=True, config=minimal_config)
 
         st.markdown("""
         <div style="margin-top: 15px; font-size: 13px; color: #64748b; display: flex; justify-content: center; flex-wrap: wrap; gap: 24px; border-top: 1px dashed #e2e8f0; padding-top: 12px;">
@@ -892,7 +906,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             <span><b style="color:#0f172a;">Titik Bintang (★):</b> Pusat Klaster (Kecamatan Acuan)</span>
         </div>
         """, unsafe_allow_html=True)
-
 
     # ==========================================
     # HASIL ZONASI KECAMATAN

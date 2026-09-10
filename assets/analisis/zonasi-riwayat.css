@@ -1,3 +1,4 @@
+/* zonasi-riwayat.css */
 /* ==========================================
    BREADCRUMB & WELCOME BANNER SECTION
    ========================================== */
@@ -69,7 +70,7 @@
 .n-value { font-size: 24px; font-weight: 700; color: #0f172a; line-height: 1; }
 
 /* ==========================================
-   TABLE SECTION
+   TABLE SECTION & ALIGNMENT
    ========================================== */
 .table-title-container { 
     font-size: 22px; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 10px; margin-bottom: 20px; margin-top: -6px; white-space: nowrap;
@@ -96,14 +97,17 @@ div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-t
 
 /* TOOLBAR  */
 div[data-testid="stElementContainer"]:has(.btn-export-marker), div[data-testid="stElementContainer"]:has(.btn-reset-filter) { display: none !important; opacity: 0 !important; }
-div[data-testid="stColumn"]:has(.btn-export-marker) button { background-color: #ffffff !important; border-color: #166534 !important; color: #166534 !important; margin-bottom: 0 !important; }
+div[data-testid="stColumn"]:has(.btn-export-marker) button { background-color: #ffffff !important; border: 1px solid #166534 !important; color: #166534 !important; margin-bottom: 0 !important; }
 div[data-testid="stColumn"]:has(.btn-export-marker) button > div { gap: 0.3rem !important; }
-div[data-testid="stColumn"]:has(.btn-reset-filter) button { background-color: #ffffff !important; border: 1px solid #e2e8f0 !important; color: #475569 !important; font-weight: 500 !important; margin-top: 0px !important; }
+div[data-testid="stColumn"]:has(.btn-reset-filter) button { background-color: #ffffff !important; border: 1px solid #cbd5e1 !important; color: #475569 !important; font-weight: 500 !important; margin-top: 0px !important; }
+div[data-testid="stColumn"]:has(.btn-reset-filter) button:hover { border-color: #94a3b8 !important; color: #1e293b !important; }
 
-/* TABLE GRID  */
+/* TABLE GRID - DENGAN MARGIN TOP 0 AGAR RAPAT KE FILTER */
 div[data-testid="stElementContainer"]:has(.table-wrapper-marker) { display: none !important; }
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) { 
-    border: 1px solid #e2e8f0 !important; border-radius: 8px !important; background-color: #ffffff !important; margin-top: 20px !important; margin-bottom: 0px !important; overflow: hidden !important; gap: 0 !important; 
+    border: 1px solid #e2e8f0 !important; border-radius: 8px !important; background-color: #ffffff !important; 
+    margin-top: 0px !important; /* DIBUAT 0 AGAR RAPAT SEPERTI PANEN.PY */
+    margin-bottom: 0px !important; overflow: hidden !important; gap: 0 !important; 
 }
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker), div[data-testid="stHorizontalBlock"]:has(.table-header-marker) { gap: 0 !important; align-items: stretch !important; }
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) { background-color: #f4f5f7 !important; border-bottom: 2px solid #cbd5e1 !important; }
@@ -122,72 +126,82 @@ div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="s
 .right { justify-content: flex-end; text-align: right; }
 
 /* ==========================================
-   TOMBOL AKSI (Ajukan, Detail, Unduh, Arsipkan)
+   TOMBOL AKSI DI TABEL UTAMA (DETAIL & AJUKAN) - FORMAT KOTAK
    ========================================== */
-div[data-testid="stElementContainer"]:has(.btn-detail-col-marker), div[data-testid="stElementContainer"]:has(.btn-unduh-col-marker), div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker), div[data-testid="stElementContainer"]:has(.btn-arsipkan-col-marker) { display: none !important; position: absolute !important; }
+div[data-testid="stElementContainer"]:has(.btn-detail-col-marker),
+div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) { 
+    display: none !important; position: absolute !important; 
+}
 
 div[data-testid="stColumn"]:has(> div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-detail-col-marker),
-div[data-testid="stColumn"]:has(> div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-unduh-col-marker),
-div[data-testid="stColumn"]:has(> div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-ajukan-col-marker),
-div[data-testid="stColumn"]:has(> div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-arsipkan-col-marker) {
+div[data-testid="stColumn"]:has(> div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-ajukan-col-marker) {
     flex: 0 1 auto !important; width: auto !important; min-width: 0 !important; 
 }
 
 div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-detail-col-marker) {
-    gap: 8px !important; justify-content: center !important; flex-wrap: nowrap !important; 
+    gap: 4px !important; justify-content: center !important; flex-wrap: nowrap !important; 
 }
 
-div[data-testid="stColumn"]:has(.btn-detail-col-marker) > div > div > button,
-div[data-testid="stColumn"]:has(.btn-unduh-col-marker) > div > div > div[data-testid="stPopover"] > button,
-div[data-testid="stColumn"]:has(.btn-ajukan-col-marker) > div > div > button,
-div[data-testid="stColumn"]:has(.btn-arsipkan-col-marker) > div > div > button {
-    height: 28px !important; min-height: 28px !important; width: auto !important; padding: 0 10px !important; border-radius: 6px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; margin: 0 !important; transition: all 0.2s ease-in-out; box-shadow: none !important;
+/* Ukuran Kotak yang Persis dengan halaman lahan */
+div[data-testid="stElementContainer"]:has(.btn-detail-col-marker) + div[data-testid="stElementContainer"] button,
+div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-testid="stElementContainer"] button {
+    height: 28px !important; 
+    min-height: 28px !important;
+    width: auto !important; 
+    padding: 0 10px !important; 
+    border-radius: 6px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    transition: all 0.2s ease-in-out;
+    box-shadow: none !important;
 }
 
-/* Detail (Biru) */
-div[data-testid="stColumn"]:has(.btn-detail-col-marker) > div > div > button { background-color: #eff6ff !important; border: 1px solid #93c5fd !important; color: #2563eb !important; }
-div[data-testid="stColumn"]:has(.btn-detail-col-marker) > div > div > button:hover { background-color: #dbeafe !important; border-color: #60a5fa !important; }
+/* Tampilkan Teks Secara Default */
+div[data-testid="stElementContainer"]:has(.btn-detail-col-marker) + div[data-testid="stElementContainer"] button p,
+div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-testid="stElementContainer"] button p { 
+    display: block !important; 
+    font-size: 12px !important;
+    margin: 0 !important;
+}
 
-/* Unduh (Ungu) */
-div[data-testid="stColumn"]:has(.btn-unduh-col-marker) > div > div > div[data-testid="stPopover"] > button { background-color: #f5f3ff !important; border: 1px solid #c4b5fd !important; color: #7c3aed !important; }
-div[data-testid="stColumn"]:has(.btn-unduh-col-marker) > div > div > div[data-testid="stPopover"] > button:hover { background-color: #ede9fe !important; border-color: #a78bfa !important; }
+/* Perbaiki Posisi Ikon ke Tengah */
+div[data-testid="stElementContainer"]:has(.btn-detail-col-marker) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
+div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] { 
+    display: flex !important; 
+    flex-direction: row !important; 
+    align-items: center !important; 
+    justify-content: center !important; 
+    width: 100% !important; 
+    gap: 4px !important; 
+    margin: 0 !important; 
+}
 
-/* Ajukan (Hijau) */
-div[data-testid="stColumn"]:has(.btn-ajukan-col-marker) > div > div > button { background-color: #f0fdf4 !important; border: 1px solid #86efac !important; color: #16a34a !important; }
-div[data-testid="stColumn"]:has(.btn-ajukan-col-marker) > div > div > button:hover { background-color: #dcfce7 !important; border-color: #4ade80 !important; }
+div[data-testid="stElementContainer"]:has(.btn-detail-col-marker) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] > span:first-child,
+div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] > span:first-child { 
+    margin: 0 !important; 
+}
 
-/* Arsipkan (Abu-abu Slate) */
-div[data-testid="stColumn"]:has(.btn-arsipkan-col-marker) > div > div > button { background-color: #f8fafc !important; border: 1px solid #cbd5e1 !important; color: #475569 !important; }
-div[data-testid="stColumn"]:has(.btn-arsipkan-col-marker) > div > div > button:hover { background-color: #f1f5f9 !important; border-color: #94a3b8 !important; }
+/* Warna Detail (Biru) */
+div[data-testid="stElementContainer"]:has(.btn-detail-col-marker) + div[data-testid="stElementContainer"] button { 
+    color: #3b82f6 !important; 
+    background-color: #eff6ff !important; 
+    border: 1px solid #bfdbfe !important; 
+}
+div[data-testid="stElementContainer"]:has(.btn-detail-col-marker) + div[data-testid="stElementContainer"] button:hover { 
+    background-color: #dbeafe !important; 
+}
 
-div[data-testid="stColumn"]:has(.btn-detail-col-marker) button p, div[data-testid="stColumn"]:has(.btn-unduh-col-marker) div[data-testid="stPopover"] > button p, div[data-testid="stColumn"]:has(.btn-ajukan-col-marker) button p, div[data-testid="stColumn"]:has(.btn-arsipkan-col-marker) button p { display: block !important; font-size: 13px !important; font-weight: 500 !important; margin: 0 !important; white-space: nowrap !important; }
-
-div[data-testid="stColumn"]:has(.btn-detail-col-marker) button p { color: #2563eb !important; }
-div[data-testid="stColumn"]:has(.btn-unduh-col-marker) div[data-testid="stPopover"] > button p { color: #7c3aed !important; }
-div[data-testid="stColumn"]:has(.btn-ajukan-col-marker) button p { color: #16a34a !important; }
-div[data-testid="stColumn"]:has(.btn-arsipkan-col-marker) button p { color: #475569 !important; }
-
-div[data-testid="stColumn"]:has(.btn-detail-col-marker) button span[data-has-shortcut="false"], div[data-testid="stColumn"]:has(.btn-unduh-col-marker) div[data-testid="stPopover"] > button span[data-has-shortcut="false"], div[data-testid="stColumn"]:has(.btn-ajukan-col-marker) button span[data-has-shortcut="false"], div[data-testid="stColumn"]:has(.btn-arsipkan-col-marker) button span[data-has-shortcut="false"] { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; width: 100% !important; gap: 5px !important; margin: 0 !important; }
-
-div[data-testid="stColumn"]:has(.btn-detail-col-marker) button span[data-has-shortcut="false"] > span:first-child, div[data-testid="stColumn"]:has(.btn-unduh-col-marker) div[data-testid="stPopover"] > button span[data-has-shortcut="false"] > span:first-child, div[data-testid="stColumn"]:has(.btn-arsipkan-col-marker) button span[data-has-shortcut="false"] > span:first-child { margin: 0 !important; }
-
-div[data-testid="stColumn"]:has(.btn-detail-col-marker) button span[data-has-shortcut="false"] > span, div[data-testid="stColumn"]:has(.btn-unduh-col-marker) div[data-testid="stPopover"] > button span[data-has-shortcut="false"] > span, div[data-testid="stColumn"]:has(.btn-ajukan-col-marker) button span[data-has-shortcut="false"] > span, div[data-testid="stColumn"]:has(.btn-arsipkan-col-marker) button span[data-has-shortcut="false"] > span { font-size: 16px !important; margin: 0 !important; }
-
-div[data-testid="stColumn"]:has(.btn-detail-col-marker) button span[data-has-shortcut="false"] > span { color: #2563eb !important; }
-div[data-testid="stColumn"]:has(.btn-unduh-col-marker) div[data-testid="stPopover"] > button span[data-has-shortcut="false"] > span { color: #7c3aed !important; }
-div[data-testid="stColumn"]:has(.btn-ajukan-col-marker) button span[data-has-shortcut="false"] > span { color: #16a34a !important; }
-div[data-testid="stColumn"]:has(.btn-arsipkan-col-marker) button span[data-has-shortcut="false"] > span { color: #475569 !important; }
-
-div[data-testid="stColumn"]:has(.btn-unduh-col-marker) div[data-testid="stPopover"] > button svg { fill: #7c3aed !important; color: #7c3aed !important; }
-
-/* Popover Content Export */
-div[data-testid="stPopoverBody"] { padding: 12px !important; }
-div[data-testid="stPopoverBody"] button { height: 36px !important; min-height: 36px !important; width: 100% !important; margin-bottom: 8px !important; background-color: #ffffff !important; border: 1px solid #cbd5e1 !important; color: #334155 !important; border-radius: 6px !important; justify-content: flex-start !important; padding: 0 12px !important; }
-div[data-testid="stPopoverBody"] button p { color: #334155 !important; font-weight: 500 !important; }
-div[data-testid="stPopoverBody"] button:hover { background-color: #f8fafc !important; border-color: #94a3b8 !important; }
-
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="input"], div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="select"] { min-height: 42px !important; height: 42px !important; }
-div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) .stButton > button, div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-testid="stPopover"] > button { min-height: 42px !important; height: 42px !important; padding-top: 0 !important; padding-bottom: 0 !important; display: flex; align-items: center; justify-content: center; }
+/* Warna Ajukan (Ungu) */
+div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-testid="stElementContainer"] button { 
+    color: #8b5cf6 !important; 
+    background-color: #f5f3ff !important; 
+    border: 1px solid #ddd6fe !important; 
+}
+div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-testid="stElementContainer"] button:hover { 
+    background-color: #ede9fe !important; 
+}
 
 /* ------------------------------------------
    PAGINATION & FOOTER
@@ -263,10 +277,20 @@ div[data-testid="stDialog"] div[data-testid="stVerticalBlock"] { gap: 1rem !impo
 .d-biru { background-color: #3b82f6; }
 .d-oranye { background-color: #f59e0b; }
 
+/* STYLE TOMBOL UNDUH DI MODAL (HIJAU) */
 div[data-testid="stElementContainer"]:has(.btn-dl-marker) { display: none !important; opacity: 0 !important; }
 div[data-testid="stColumn"]:has(.btn-dl-marker) button { background-color: #ffffff !important; border: 1px solid #10b981 !important; color: #10b981 !important; font-weight: 600 !important; border-radius: 8px !important; }
 div[data-testid="stColumn"]:has(.btn-dl-marker) button:hover { background-color: #f0fdf4 !important; }
+div[data-testid="stColumn"]:has(.btn-dl-marker) button p, div[data-testid="stColumn"]:has(.btn-dl-marker) button span { color: #10b981 !important; }
+div[data-testid="stColumn"]:has(.btn-dl-marker) button svg { fill: #10b981 !important; color: #10b981 !important; }
 
+/* STYLE TOMBOL ARSIPKAN DI MODAL (ABU-ABU -> MERAH SAAT HOVER) */
+div[data-testid="stElementContainer"]:has(.btn-arsipkan-modal-marker) { display: none !important; opacity: 0 !important; }
+div[data-testid="stColumn"]:has(.btn-arsipkan-modal-marker) button { background-color: #ffffff !important; border: 1px solid #cbd5e1 !important; color: #475569 !important; font-weight: 600 !important; border-radius: 8px !important; }
+div[data-testid="stColumn"]:has(.btn-arsipkan-modal-marker) button:hover { background-color: #fef2f2 !important; border-color: #fca5a5 !important; color: #dc2626 !important; }
+div[data-testid="stColumn"]:has(.btn-arsipkan-modal-marker) button:hover p, div[data-testid="stColumn"]:has(.btn-arsipkan-modal-marker) button:hover span { color: #dc2626 !important; }
+
+/* STYLE TOMBOL TUTUP DI MODAL */
 div[data-testid="stElementContainer"]:has(.btn-tutup-marker) { display: none !important; opacity: 0 !important; }
 div[data-testid="stColumn"]:has(.btn-tutup-marker) button { background-color: #ffffff !important; border: 1px solid #e2e8f0 !important; color: #475569 !important; font-weight: 600 !important; border-radius: 8px !important; }
 div[data-testid="stColumn"]:has(.btn-tutup-marker) button:hover { background-color: #f8fafc !important; color: #1e293b !important; }
@@ -307,10 +331,6 @@ div[data-testid="stColumn"]:has(.btn-tutup-marker) button:hover { background-col
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.table-filter-marker) { display: none !important; }
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) { flex-direction: column !important; gap: 12px !important; margin-top: -24px !important; }
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; }
-
-    div[data-testid="stColumn"]:has(.btn-detail-col-marker) button div[data-testid="stMarkdownContainer"], div[data-testid="stColumn"]:has(.btn-unduh-col-marker) div[data-testid="stPopover"] > button div[data-testid="stMarkdownContainer"], div[data-testid="stColumn"]:has(.btn-ajukan-col-marker) button div[data-testid="stMarkdownContainer"], div[data-testid="stColumn"]:has(.btn-arsipkan-col-marker) button div[data-testid="stMarkdownContainer"] { display: none !important; }
-    div[data-testid="stColumn"]:has(.btn-detail-col-marker) > div > div > button, div[data-testid="stColumn"]:has(.btn-unduh-col-marker) > div > div > div[data-testid="stPopover"] > button, div[data-testid="stColumn"]:has(.btn-ajukan-col-marker) > div > div > button, div[data-testid="stColumn"]:has(.btn-arsipkan-col-marker) > div > div > button { width: 28px !important; min-width: 28px !important; height: 28px !important; padding: 0 !important; }
-    div[data-testid="stColumn"]:has(.btn-detail-col-marker) button span[data-has-shortcut="false"], div[data-testid="stColumn"]:has(.btn-unduh-col-marker) div[data-testid="stPopover"] > button span[data-has-shortcut="false"], div[data-testid="stColumn"]:has(.btn-ajukan-col-marker) button span[data-has-shortcut="false"], div[data-testid="stColumn"]:has(.btn-arsipkan-col-marker) button span[data-has-shortcut="false"] { gap: 0 !important; }
 }
 
 @media screen and (max-width: 768px) {

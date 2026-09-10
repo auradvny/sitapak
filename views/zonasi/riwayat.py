@@ -48,7 +48,7 @@ def ajukan_ke_kabid(sim_id):
         with conn.session as s:
             s.execute(text("UPDATE tb_simulasi_zonasi SET status_persetujuan = 'Menunggu', updated_at = NOW() WHERE id = :id"), {"id": sim_id})
             s.commit()
-        st.toast("Draft berhasil diajukan ke antrean Kabid!", icon="✅")
+        st.toast("Draft berhasil diajukan ke antrean Kabid!", icon=":material/check_circle:")
     except Exception as e:
         st.error(f"Gagal mengajukan simulasi: {e}")
 
@@ -58,7 +58,7 @@ def arsipkan_simulasi(sim_id):
         with conn.session as s:
             s.execute(text("UPDATE tb_simulasi_zonasi SET status_persetujuan = 'Diarsipkan', updated_at = NOW() WHERE id = :id"), {"id": sim_id})
             s.commit()
-        st.toast("Data berhasil diarsipkan!", icon="📥")
+        st.toast("Data berhasil diarsipkan!", icon=":material/archive:")
     except Exception as e:
         st.error(f"Gagal mengarsipkan simulasi: {e}")
 
@@ -135,30 +135,38 @@ def generate_pdf_zonasi(df_export_data, id_simulasi):
     pdf_bytes = pdf_out.encode('latin-1') if isinstance(pdf_out, str) else bytes(pdf_out)
     return pdf_bytes
 
-def generate_excel_riwayat(df_export_data, page_title_val):
+def generate_excel_riwayat(df_export_data, page_title_val, filter_teks=""):
     waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
     excel_buffer = io.BytesIO()
     
     with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
-        df_export_data.to_excel(writer, index_label="No", startrow=3, sheet_name='Data')
+        offset = 1 if filter_teks != "" else 0
+        df_export_data.to_excel(writer, index_label="No", startrow=3 + offset, sheet_name='Data')
         workbook = writer.book
         worksheet = writer.sheets['Data']
         
         title_format = workbook.add_format({'bold': True, 'font_size': 14})
+        filter_format = workbook.add_format({'font_size': 11, 'color': '#0369a1', 'italic': True})
         date_format = workbook.add_format({'italic': True, 'font_size': 11, 'color': '#64748b'})
         header_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#f8fafc', 'align': 'center'})
         cell_format = workbook.add_format({'border': 1})
         
         worksheet.write('A1', f'DATA {page_title_val.upper()}', title_format)
-        worksheet.write('A2', f'Tanggal Tarikan: {waktu_sekarang}', date_format)
+        
+        row_idx = 1
+        if filter_teks:
+            worksheet.write(row_idx, 0, filter_teks, filter_format)
+            row_idx += 1
+            
+        worksheet.write(row_idx, 0, f'Tanggal Tarikan: {waktu_sekarang}', date_format)
         
         for col_num, value in enumerate(df_export_data.columns.insert(0, 'No')):
-            worksheet.write(3, col_num, value, header_format)
+            worksheet.write(3 + offset, col_num, value, header_format)
             
         for row_num in range(len(df_export_data)):
-            worksheet.write(row_num + 4, 0, row_num + 1, cell_format)
+            worksheet.write(row_num + 4 + offset, 0, row_num + 1, cell_format)
             for c in range(len(df_export_data.columns)):
-                worksheet.write(row_num + 4, c + 1, str(df_export_data.iloc[row_num, c]), cell_format)
+                worksheet.write(row_num + 4 + offset, c + 1, str(df_export_data.iloc[row_num, c]), cell_format)
                 
         worksheet.set_column('A:A', 6)
         worksheet.set_column('B:B', 20)
@@ -168,7 +176,7 @@ def generate_excel_riwayat(df_export_data, page_title_val):
                 
     return excel_buffer.getvalue()
 
-def generate_pdf_riwayat(df_export_data, page_title_val):
+def generate_pdf_riwayat(df_export_data, page_title_val, filter_teks=""):
     if 'FPDF' not in globals():
         return None
 
@@ -178,6 +186,13 @@ def generate_pdf_riwayat(df_export_data, page_title_val):
         def header(self):
             self.set_font('Arial', 'B', 14)
             self.cell(0, 8, f'DATA {page_title_val.upper()}', ln=1, align='L')
+            
+            if filter_teks:
+                self.set_font('Arial', 'I', 11)
+                self.set_text_color(3, 105, 161) 
+                self.cell(0, 6, filter_teks, ln=1, align='L')
+                self.ln(2)
+                
             self.set_font('Arial', 'I', 11)
             self.set_text_color(100, 116, 139) 
             self.cell(0, 8, f'Tanggal Tarikan: {waktu_sekarang}', ln=1, align='L')
@@ -525,20 +540,55 @@ def modal_detail(row_data):
 
     # FOOTER BUTTONS
     st.markdown('<div style="margin-top: 32px;"></div>', unsafe_allow_html=True)
-    c_btn1, c_btn_space, c_btn2 = st.columns([4, 4, 2])
     
-    with c_btn1:
-        st.markdown('<span class="btn-dl-marker"></span>', unsafe_allow_html=True)
-        pdf_ringkasan = generate_pdf_zonasi(get_detail_data(row_data['id']), str(row_data['id']))
-        if pdf_ringkasan:
-            st.download_button("Unduh Detail Laporan (PDF)", data=pdf_ringkasan, file_name=f"Detail_Zonasi_{row_data['id']}.pdf", mime="application/pdf", icon=":material/download:", use_container_width=True)
-        else:
-            st.button("Unduh Detail Laporan (PDF)", icon=":material/download:", use_container_width=True, disabled=True)
-            
-    with c_btn2:
-        st.markdown('<span class="btn-tutup-marker"></span>', unsafe_allow_html=True)
-        if st.button("Tutup", use_container_width=True):
-            st.rerun()
+    df_export = get_detail_data(row_data['id'])
+    
+    if status_val in ['Draft', 'Ditolak']:
+        # Format Footer untuk Draft / Ditolak (Menyediakan tombol Arsipkan)
+        c_btn1, c_btn2, c_btn3 = st.columns([3, 3, 2])
+        
+        with c_btn1:
+            st.markdown('<span class="btn-dl-marker"></span>', unsafe_allow_html=True)
+            unduh_label = "Unduh Draft" if status_val == 'Draft' else "Unduh Detail"
+            with st.popover(unduh_label, icon=":material/download:", use_container_width=True):
+                st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
+                excel_data = generate_excel_zonasi(df_export, str(row_data['id']))
+                st.download_button(label="Excel (.xlsx)", data=excel_data, file_name=f"Data_Zonasi_{row_data['id']}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True, key=f"mdl_xl_{row_data['id']}")
+                pdf_data = generate_pdf_zonasi(df_export, str(row_data['id']))
+                if pdf_data:
+                    st.download_button(label="PDF (.pdf)", data=pdf_data, file_name=f"Data_Zonasi_{row_data['id']}.pdf", mime="application/pdf", use_container_width=True, key=f"mdl_pdf_{row_data['id']}")
+                    
+        with c_btn2:
+            st.markdown('<span class="btn-arsipkan-modal-marker"></span>', unsafe_allow_html=True)
+            arsip_label = "Arsipkan (Buang)" if status_val == 'Draft' else "Arsipkan"
+            if st.button(arsip_label, icon=":material/archive:", use_container_width=True, key=f"mdl_ars_{row_data['id']}"):
+                arsipkan_simulasi(row_data['id'])
+                st.rerun()
+                
+        with c_btn3:
+            st.markdown('<span class="btn-tutup-marker"></span>', unsafe_allow_html=True)
+            if st.button("Tutup", use_container_width=True, key=f"mdl_ttp_{row_data['id']}"):
+                st.rerun()
+                
+    else:
+        # Format Footer untuk Status yang Sah / Menunggu (Dilarang Arsip)
+        c_btn1, c_space, c_btn3 = st.columns([3, 5, 2])
+        
+        with c_btn1:
+            st.markdown('<span class="btn-dl-marker"></span>', unsafe_allow_html=True)
+            with st.popover("Unduh Detail", icon=":material/download:", use_container_width=True):
+                st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
+                excel_data = generate_excel_zonasi(df_export, str(row_data['id']))
+                st.download_button(label="Excel (.xlsx)", data=excel_data, file_name=f"Data_Zonasi_{row_data['id']}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True, key=f"mdl_xl_{row_data['id']}")
+                pdf_data = generate_pdf_zonasi(df_export, str(row_data['id']))
+                if pdf_data:
+                    st.download_button(label="PDF (.pdf)", data=pdf_data, file_name=f"Data_Zonasi_{row_data['id']}.pdf", mime="application/pdf", use_container_width=True, key=f"mdl_pdf_{row_data['id']}")
+                    
+        with c_btn3:
+            st.markdown('<span class="btn-tutup-marker"></span>', unsafe_allow_html=True)
+            if st.button("Tutup", use_container_width=True, key=f"mdl_ttp_{row_data['id']}"):
+                st.rerun()
+
 
 # ==========================================
 # CARD UTAMA (Tabel Data)
@@ -553,82 +603,40 @@ with st.container():
     
     # 2. Baris Filter & Export (Sejajar di bawah judul)
     st.markdown('<div class="table-filter-marker"></div>', unsafe_allow_html=True)
-    c_f1, c_f2, c_chk, c_f3, c_exp = st.columns([1.5, 1.5, 1.8, 1.2, 1.2], vertical_alignment="bottom")
+    c_f1, c_f2, c_f3, c_reset, c_exp = st.columns([1.5, 1.5, 1.5, 1.2, 1.2], vertical_alignment="bottom")
     
-    with c_f1: 
+    # KIRI: Filter Pengaju (Paling Makro)
+    with c_f1:
+        if "filter_pengaju" not in st.session_state:
+            st.session_state.filter_pengaju = "Semua Pengaju"
+        pengaju_opts = ["Semua Pengaju", "Hanya Pengajuan Saya"]
+        val_pengaju = st.selectbox("Filter Pengaju", pengaju_opts, key="filter_pengaju")
+        st.markdown('<span class="filter-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
+
+    # TENGAH: Filter Status (Kategori)
+    with c_f2: 
         if "filter_status" not in st.session_state:
             st.session_state.filter_status = "Semua Status"
         status_opts = ["Semua Status", "Draft", "Menunggu", "Disetujui", "Ditolak", "Diarsipkan"]
-        st.selectbox("Status Persetujuan", status_opts, key="filter_status")
-        st.markdown('<span class="filter-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
+        val_status = st.selectbox("Status Persetujuan", status_opts, key="filter_status")
         
-    with c_f2:
-        if "filter_tgl" not in st.session_state:
-            st.session_state.filter_tgl = None
-        st.date_input("Filter Tanggal", key="filter_tgl", value=st.session_state.filter_tgl)
-        
-    with c_chk:
-        if "filter_saya" not in st.session_state:
-            st.session_state.filter_saya = False
-        st.checkbox("Hanya tampilkan pengajuan saya", key="filter_saya")
-        
+    # KANAN: Filter Tanggal (Paling Mikro)
     with c_f3:
-        st.markdown('<span class="btn-reset-filter"></span>', unsafe_allow_html=True)
-        def reset_filter():
-            st.session_state.filter_status = "Semua Status"
-            st.session_state.filter_tgl = None
-            st.session_state.filter_saya = False
-        st.button("Reset Filter", on_click=reset_filter, use_container_width=True)
-
-    with c_exp:
-        st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
-        if not df_table.empty:
-            with st.popover("Export", icon=":material/download:", use_container_width=True):
-                st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
-                
-                # Menambahkan 'pengaju' ke dalam data export
-                df_export_main = df_table[['created_at', 'pengaju', 'jumlah_k', 'silhouette_score', 'davies_bouldin_index', 'status_persetujuan']].copy()
-                df_export_main.columns = ['Tanggal Simulasi', 'Pengaju', 'Model (k)', 'Silhouette Score', 'DBI', 'Status Persetujuan']
-                df_export_main['Tanggal Simulasi'] = df_export_main['Tanggal Simulasi'].apply(format_tgl)
-                df_export_main.index = range(1, len(df_export_main) + 1)
-                
-                # 1. EXCEL EXPORT
-                excel_data_main = generate_excel_riwayat(df_export_main, page_title)
-                st.download_button(
-                    label="Excel (.xlsx)", 
-                    icon=":material/table:",
-                    data=excel_data_main, 
-                    file_name="Data_Riwayat_Zonasi.xlsx", 
-                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    use_container_width=True
-                )
-                
-                # 2. PDF EXPORT
-                pdf_data_main = generate_pdf_riwayat(df_export_main, page_title)
-                if pdf_data_main:
-                    st.download_button(
-                        label="📄 PDF (.pdf)", 
-                        icon=":material/picture_as_pdf:",
-                        data=pdf_data_main, 
-                        file_name="Data_Riwayat_Zonasi.pdf", 
-                        mime="application/pdf",
-                        use_container_width=True
-                    )
-                else:
-                    st.caption("PDF gagal dimuat (Library FPDF belum diinstal).")
-        else:
-            st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
-
-    # Logika Filter Tanggal & Status & Pengajuan Saya
+        if "filter_tgl" not in st.session_state:
+            st.session_state.filter_tgl = [] 
+        val_tgl = st.date_input("Filter Tanggal", key="filter_tgl", value=st.session_state.filter_tgl)
+        
+    # --- LOGIKA FILTER SEBELUM EXPORT ---
     if not df_table.empty:
-        # LOGIKA FILTER: Jika "Semua Status", TAMPILKAN SEMUA KECUALI 'Diarsipkan'
-        if st.session_state.filter_status == "Semua Status":
+        # Filter Status
+        if val_status == "Semua Status":
             df_table = df_table[df_table['status_persetujuan'] != 'Diarsipkan']
         else:
-            df_table = df_table[df_table['status_persetujuan'] == st.session_state.filter_status]
+            df_table = df_table[df_table['status_persetujuan'] == val_status]
             
-        if st.session_state.filter_tgl:
-            tgl_filter = st.session_state.filter_tgl
+        # Filter Tanggal
+        if val_tgl:
+            tgl_filter = val_tgl
             if isinstance(tgl_filter, tuple) and len(tgl_filter) == 2:
                 s_date, e_date = tgl_filter
                 df_table['date_only'] = pd.to_datetime(df_table['created_at']).dt.date
@@ -641,8 +649,8 @@ with st.container():
                 df_table['date_only'] = pd.to_datetime(df_table['created_at']).dt.date
                 df_table = df_table[df_table['date_only'] == tgl_filter]
                 
-        # Filter Pengajuan Saya
-        if st.session_state.filter_saya:
+        # --- PERUBAHAN: Logika Filter Dropdown Pengajuan Saya ---
+        if val_pengaju == "Hanya Pengajuan Saya":
             current_user_id = st.session_state.get('user_id')
             current_user_nama = st.session_state.get('user_nama')
             
@@ -652,6 +660,73 @@ with st.container():
                 df_table = df_table[df_table['pengaju'] == current_user_nama]
             else:
                 st.warning("Gagal menerapkan filter 'pengajuan saya': Sesi Pengguna (ID/Nama) tidak ditemukan.")
+
+    # Teks Filter
+    active_filters = []
+    if val_status != "Semua Status":
+        active_filters.append(f"Status: {val_status}")
+    if val_tgl:
+        if isinstance(val_tgl, tuple) and len(val_tgl) == 2:
+            active_filters.append(f"Tanggal: {val_tgl[0].strftime('%d/%m/%Y')} - {val_tgl[1].strftime('%d/%m/%Y')}")
+        elif isinstance(val_tgl, tuple) and len(val_tgl) == 1:
+            active_filters.append(f"Tanggal: {val_tgl[0].strftime('%d/%m/%Y')}")
+        elif hasattr(val_tgl, 'strftime'):
+            active_filters.append(f"Tanggal: {val_tgl.strftime('%d/%m/%Y')}")
+    
+    # --- PERUBAHAN: Teks Filter Pengaju Aktif ---
+    if val_pengaju == "Hanya Pengajuan Saya":
+        active_filters.append("Pengajuan Saya")
+        
+    filter_teks = ""
+    if active_filters:
+        filter_teks = f"(Filter Aktif: {', '.join(active_filters)})"
+
+    # --- RENDER TOMBOL RESET DAN EXPORT ---
+    with c_reset:
+        st.markdown('<span class="btn-reset-filter"></span>', unsafe_allow_html=True)
+        def reset_filter():
+            st.session_state.filter_status = "Semua Status"
+            st.session_state.filter_tgl = [] 
+            st.session_state.filter_pengaju = "Semua Pengaju" # <-- Reset dropdown pengaju
+        st.button("Reset Filter", on_click=reset_filter, use_container_width=True, icon=":material/refresh:")
+
+    with c_exp:
+        st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
+        if not df_table.empty:
+            with st.popover("Export", icon=":material/download:", use_container_width=True):
+                st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
+                
+                df_export_main = df_table[['created_at', 'pengaju', 'jumlah_k', 'silhouette_score', 'davies_bouldin_index', 'status_persetujuan']].copy()
+                df_export_main.columns = ['Tanggal Simulasi', 'Pengaju', 'Model (k)', 'Silhouette Score', 'DBI', 'Status Persetujuan']
+                df_export_main['Tanggal Simulasi'] = df_export_main['Tanggal Simulasi'].apply(format_tgl)
+                df_export_main.index = range(1, len(df_export_main) + 1)
+                
+                # 1. EXCEL EXPORT
+                excel_data_main = generate_excel_riwayat(df_export_main, page_title, filter_teks)
+                st.download_button(
+                    label="Excel (.xlsx)", 
+                    icon=":material/table:",
+                    data=excel_data_main, 
+                    file_name="Data_Riwayat_Zonasi.xlsx", 
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    use_container_width=True
+                )
+                
+                # 2. PDF EXPORT
+                pdf_data_main = generate_pdf_riwayat(df_export_main, page_title, filter_teks)
+                if pdf_data_main:
+                    st.download_button(
+                        label="PDF (.pdf)", 
+                        icon=":material/picture_as_pdf:",
+                        data=pdf_data_main, 
+                        file_name="Data_Riwayat_Zonasi.pdf", 
+                        mime="application/pdf",
+                        use_container_width=True
+                    )
+                else:
+                    st.caption("PDF gagal dimuat (Library FPDF belum diinstal).")
+        else:
+            st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
 
     # Pagination Logic
     pageSize = 10  
@@ -702,7 +777,7 @@ with st.container():
                 
                 if status_val == 'Disetujui':
                     if is_pub == 1:
-                        badge = '<span class="status-badge badge-lengkap"><span class="material-symbols-rounded" style="font-size: 14px;">check_circle</span> Disetujui</span> <span class="status-badge badge-aktif-publik" style="margin-left: 4px;">🌟 Aktif Publik</span>'
+                        badge = '<span class="status-badge badge-lengkap"><span class="material-symbols-rounded" style="font-size: 14px;">check_circle</span> Disetujui</span> <span class="status-badge badge-aktif-publik" style="margin-left: 4px;"><span class="material-symbols-rounded" style="font-size: 14px;">star</span> Aktif Publik</span>'
                     else:
                         badge = '<span class="status-badge badge-lengkap"><span class="material-symbols-rounded" style="font-size: 14px;">check_circle</span> Disetujui</span>'
                 elif status_val == 'Ditolak':
@@ -734,57 +809,30 @@ with st.container():
                 c[6].markdown(f"<div class='row-text center'>{badge}</div>", unsafe_allow_html=True)
 
                 with c[7]:
-                    # Konfigurasi Jumlah Kolom Tombol Secara Dinamis
+                    # Konfigurasi Jumlah Kolom Tombol Secara Dinamis (Maksimal 2 untuk Draft, 1 untuk Lainnya)
                     if status_val == 'Draft':
-                        b_cols = st.columns([1, 1, 1, 1])
-                    elif status_val == 'Ditolak':
-                        b_cols = st.columns([1, 1, 1])
-                    else:
                         b_cols = st.columns([1, 1])
-                    
-                    idx_offset = 0
-                    
-                    # 1. Tombol Ajukan (Khusus Draft)
-                    if status_val == 'Draft':
-                        with b_cols[idx_offset]:
+                        
+                        # 1. Tombol Ajukan (Khusus Draft)
+                        with b_cols[0]:
                             st.markdown('<span class="btn-ajukan-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
                             if st.button("Ajukan", icon=":material/near_me:", key=f"ajk_{row['id']}", help="Ajukan ke Kabid"):
                                 ajukan_ke_kabid(row['id'])
                                 st.rerun()
-                        idx_offset += 1
+                                
+                        # 2. Tombol Detail (Semua Status)
+                        with b_cols[1]:
+                            st.markdown('<span class="btn-detail-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
+                            if st.button("Detail", icon=":material/visibility:", key=f"det_{row['id']}", help="Lihat Detail Control Center"):
+                                modal_detail(row_data_dict)
+                    else:
+                        b_cols = st.columns([1])
                         
-                    # 2. Tombol Detail (Semua Status)
-                    with b_cols[idx_offset]:
-                        st.markdown('<span class="btn-detail-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
-                        if st.button("Detail", icon=":material/visibility:", key=f"det_{row['id']}", help="Lihat Detail"):
-                            modal_detail(row_data_dict)
-                    idx_offset += 1
-                            
-                    # 3. Tombol Unduh (Semua Status)
-                    with b_cols[idx_offset]:
-                        st.markdown('<span class="btn-unduh-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
-                        with st.popover("Unduh", icon=":material/download:"):
-                            st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
-                            
-                            df_export = get_detail_data(row['id'])
-                            
-                            # Excel Export
-                            excel_data = generate_excel_zonasi(df_export, str(row['id']))
-                            st.download_button(label="📄 Excel (.xlsx)", data=excel_data, file_name=f"Data_Zonasi_{row['id']}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True, key=f"dl_xl_{row['id']}")
-                            
-                            # PDF Export
-                            pdf_data = generate_pdf_zonasi(df_export, str(row['id']))
-                            if pdf_data:
-                                st.download_button(label="📄 PDF (.pdf)", data=pdf_data, file_name=f"Data_Zonasi_{row['id']}.pdf", mime="application/pdf", use_container_width=True, key=f"dl_pdf_{row['id']}")
-                    idx_offset += 1
-                    
-                    # 4. Tombol Arsipkan (Khusus Draft atau Ditolak)
-                    if status_val in ['Draft', 'Ditolak']:
-                        with b_cols[idx_offset]:
-                            st.markdown('<span class="btn-arsipkan-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
-                            if st.button("Arsipkan", icon=":material/archive:", key=f"ars_{row['id']}", help="Arsipkan Simulasi"):
-                                arsipkan_simulasi(row['id'])
-                                st.rerun()
+                        # Hanya 1. Tombol Detail (Control Center) untuk Selain Draft
+                        with b_cols[0]:
+                            st.markdown('<span class="btn-detail-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
+                            if st.button("Detail", icon=":material/visibility:", key=f"det_{row['id']}", help="Lihat Detail Control Center"):
+                                modal_detail(row_data_dict)
 
                 iterasi += 1
                 nomor_urut += 1
@@ -824,7 +872,7 @@ with st.container():
             p_cols = st.columns(total_columns)
             
             with p_cols[0]:
-                if st.button("❮", key="prev_page", disabled=(st.session_state.page_r_zonasi == 1)):
+                if st.button("", icon=":material/chevron_left:", key="prev_page", disabled=(st.session_state.page_r_zonasi == 1)):
                     st.session_state.page_r_zonasi -= 1
                     st.rerun()
             
@@ -837,6 +885,6 @@ with st.container():
                         st.rerun()
                         
             with p_cols[-1]:
-                if st.button("❯", key="next_page", disabled=(st.session_state.page_r_zonasi == total_pages)):
+                if st.button("", icon=":material/chevron_right:", key="next_page", disabled=(st.session_state.page_r_zonasi == total_pages)):
                     st.session_state.page_r_zonasi += 1
                     st.rerun()
