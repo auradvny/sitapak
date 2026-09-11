@@ -511,8 +511,8 @@ with st.container():
         filter_status = st.selectbox("Status", ["Semua Status", "Lengkap", "Belum Lengkap"])
     
     with cf4:
-        try: search_query = st_keyup("Cari kecamatan...", placeholder="Ketik nama...", label_visibility="visible", key="search_lahan")
-        except NameError: search_query = st.text_input("Cari kecamatan...", placeholder="Ketik lalu Enter...", label_visibility="visible")
+        try: search_query = st_keyup("Cari kecamatan", placeholder="Ketik nama...", label_visibility="visible", key="search_lahan")
+        except NameError: search_query = st.text_input("Cari kecamatan", placeholder="Ketik lalu Enter...", label_visibility="visible")
 
     # Filter Logic
     df_table = df_lahan.copy()

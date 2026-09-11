@@ -364,7 +364,7 @@ st.markdown(f"""
 # ==========================================
 # MODAL DETAIL
 # ==========================================
-@st.dialog("Detail Simulasi Zonasi", width="large")
+@st.dialog(" ", width="large")
 def modal_detail(row_data):
     st.markdown('<span class="hide-dialog-header"></span>', unsafe_allow_html=True)
     
@@ -374,11 +374,13 @@ def modal_detail(row_data):
     status_text = "Menunggu Persetujuan"
     
     if status_val == 'Disetujui':
-        badge_class = "p-disetujui"
-        icon_status = "check_circle"
         if row_data.get('is_published', 0) == 1:
-            status_text = "Disetujui (Aktif Publik)"
+            badge_class = "p-aktif-publik"
+            icon_status = "public"
+            status_text = "Disetujui & Diterbitkan ke Portal Publik"
         else:
+            badge_class = "p-disetujui"
+            icon_status = "check_circle"
             status_text = "Disetujui"
     elif status_val == 'Ditolak':
         badge_class = "p-ditolak"
@@ -758,7 +760,7 @@ with st.container():
                 
                 if status_val == 'Disetujui':
                     if is_pub == 1:
-                        badge = '<span class="status-badge badge-lengkap"><span class="material-symbols-rounded" style="font-size: 14px;">check_circle</span> Disetujui</span> <span class="status-badge badge-aktif-publik" style="margin-left: 4px;"><span class="material-symbols-rounded" style="font-size: 14px;">star</span> Aktif Publik</span>'
+                        badge = '<span class="status-badge badge-aktif-publik-solid"><span class="material-symbols-rounded" style="font-size: 14px;">public</span> Aktif Publik</span>'
                     else:
                         badge = '<span class="status-badge badge-lengkap"><span class="material-symbols-rounded" style="font-size: 14px;">check_circle</span> Disetujui</span>'
                 elif status_val == 'Ditolak':
