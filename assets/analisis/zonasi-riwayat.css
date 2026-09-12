@@ -347,8 +347,24 @@ div[data-testid="stDialog"] header button {
 .eb-blue { background-color: #dbeafe; color: #1d4ed8; }
 .ec-desc { font-size: clamp(10px, 1.2vw, 11px); color: #94a3b8; } 
 
-.table-ringkasan-wrapper { border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; margin-bottom: 16px; display: flex; flex-direction: column; background-color: #ffffff; line-height: 1.4; }
-.table-ringkasan { width: 100%; border-collapse: collapse; font-size: clamp(11px, 1.5vw, 13px); margin: 0 !important; border-spacing: 0; }
+.table-ringkasan-wrapper { 
+    border: 1px solid #e2e8f0; 
+    border-radius: 8px; 
+    overflow-x: auto; 
+    margin-bottom: 16px; 
+    display: block;
+    background-color: #ffffff; 
+    line-height: 1.4; 
+}
+
+.table-ringkasan { 
+    width: 100%; 
+    min-width: 550px; 
+    border-collapse: collapse; 
+    font-size: clamp(11px, 1.5vw, 13px); 
+    margin: 0 !important; 
+    border-spacing: 0; 
+}
 .table-ringkasan th { background-color: #f4f5f7; color: #1e293b; font-weight: 700; text-align: left; padding: 12px 16px; border-bottom: 2px solid #cbd5e1; border-right: 1px solid #e2e8f0; }
 .table-ringkasan td { padding: 10px 16px; border-bottom: 1px solid #cbd5e1; color: #334155; vertical-align: middle; border-right: 1px solid #e2e8f0; }
 .table-ringkasan th:last-child, .table-ringkasan td:last-child { border-right: none; }
@@ -357,27 +373,28 @@ div[data-testid="stDialog"] header button {
 
 /* STYLE TOMBOL UNDUH DI MODAL (HIJAU) */
 div[data-testid="stElementContainer"]:has(.btn-dl-marker) { display: none !important; opacity: 0 !important; }
-div[data-testid="stColumn"]:has(.btn-dl-marker) button { background-color: #ffffff !important; border: 1px solid #10b981 !important; color: #10b981 !important; font-weight: 600 !important; border-radius: 8px !important; }
-div[data-testid="stColumn"]:has(.btn-dl-marker) button:hover { background-color: #f0fdf4 !important; }
-div[data-testid="stColumn"]:has(.btn-dl-marker) button p, div[data-testid="stColumn"]:has(.btn-dl-marker) button span { color: #10b981 !important; }
-div[data-testid="stColumn"]:has(.btn-dl-marker) button svg { fill: #10b981 !important; color: #10b981 !important; }
+div[data-testid="stColumn"]:has(.btn-dl-marker) button { background-color: #f0fdf4 !important; border: 1px solid #10b981 !important; color: #10b981 !important; font-weight: 600 !important; border-radius: 8px !important; }
+div[data-testid="stColumn"]:has(.btn-dl-marker) button:hover { background-color: #dcfce7 !important; border-color: #059669 !important; color: #059669 !important; }
+div[data-testid="stColumn"]:has(.btn-dl-marker) button p, div[data-testid="stColumn"]:has(.btn-dl-marker) button span { color: inherit !important; }
+div[data-testid="stColumn"]:has(.btn-dl-marker) button svg { fill: currentColor !important; color: currentColor !important; }
 
-/* STYLE TOMBOL ARSIPKAN DI MODAL (ABU-ABU -> MERAH SAAT HOVER) */
+/* STYLE TOMBOL ARSIPKAN DI MODAL (MERAH) */
 div[data-testid="stElementContainer"]:has(.btn-arsipkan-modal-marker) { display: none !important; opacity: 0 !important; }
-div[data-testid="stColumn"]:has(.btn-arsipkan-modal-marker) button { background-color: #ffffff !important; border: 1px solid #cbd5e1 !important; color: #475569 !important; font-weight: 600 !important; border-radius: 8px !important; }
-div[data-testid="stColumn"]:has(.btn-arsipkan-modal-marker) button:hover { background-color: #fef2f2 !important; border-color: #fca5a5 !important; color: #dc2626 !important; }
-div[data-testid="stColumn"]:has(.btn-arsipkan-modal-marker) button:hover p, div[data-testid="stColumn"]:has(.btn-arsipkan-modal-marker) button:hover span { color: #dc2626 !important; }
+div[data-testid="stColumn"]:has(.btn-arsipkan-modal-marker) button { background-color: #fef2f2 !important; border: 1px solid #fca5a5 !important; color: #dc2626 !important; font-weight: 600 !important; border-radius: 8px !important; }
+div[data-testid="stColumn"]:has(.btn-arsipkan-modal-marker) button:hover { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+div[data-testid="stColumn"]:has(.btn-arsipkan-modal-marker) button p, div[data-testid="stColumn"]:has(.btn-arsipkan-modal-marker) button span { color: inherit !important; }
 
 /* STYLE TOMBOL TARIK PENGAJUAN DI MODAL (ORANYE/WARNING) */
 div[data-testid="stElementContainer"]:has(.btn-tarik-modal-marker) { display: none !important; opacity: 0 !important; }
-div[data-testid="stColumn"]:has(.btn-tarik-modal-marker) button { background-color: #ffffff !important; border: 1px solid #f59e0b !important; color: #d97706 !important; font-weight: 600 !important; border-radius: 8px !important; }
-div[data-testid="stColumn"]:has(.btn-tarik-modal-marker) button:hover { background-color: #fffbeb !important; border-color: #d97706 !important; color: #b45309 !important; }
-div[data-testid="stColumn"]:has(.btn-tarik-modal-marker) button:hover p, div[data-testid="stColumn"]:has(.btn-tarik-modal-marker) button:hover span { color: #b45309 !important; }
+div[data-testid="stColumn"]:has(.btn-tarik-modal-marker) button { background-color: #fffbeb !important; border: 1px solid #f59e0b !important; color: #d97706 !important; font-weight: 600 !important; border-radius: 8px !important; }
+div[data-testid="stColumn"]:has(.btn-tarik-modal-marker) button:hover { background-color: #fef3c7 !important; border-color: #d97706 !important; color: #b45309 !important; }
+div[data-testid="stColumn"]:has(.btn-tarik-modal-marker) button p, div[data-testid="stColumn"]:has(.btn-tarik-modal-marker) button span { color: inherit !important; }
 
 /* STYLE TOMBOL TUTUP DI MODAL */
 div[data-testid="stElementContainer"]:has(.btn-tutup-marker) { display: none !important; opacity: 0 !important; }
-div[data-testid="stColumn"]:has(.btn-tutup-marker) button { background-color: #ffffff !important; border: 1px solid #e2e8f0 !important; color: #475569 !important; font-weight: 600 !important; border-radius: 8px !important; }
-div[data-testid="stColumn"]:has(.btn-tutup-marker) button:hover { background-color: #f8fafc !important; color: #1e293b !important; }
+/* Custom warna pada tombol ini telah dihapus. 
+   Tombol ini otomatis akan menggunakan default secondary style dari Streamlit,
+   sehingga tampilannya 100% konsisten dengan tombol 'Batal' di modal konfirmasi. */
 
 /* ==========================================
    RESPONSIVE

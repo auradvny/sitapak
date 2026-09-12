@@ -33,10 +33,12 @@ def get_detail_data(sim_id):
         query = """
             SELECT k.nama as 'Kecamatan', d.luas_lahan as 'Luas Lahan (Ha)', 
                    d.produktivitas as 'Produktivitas (Ku/Ha)', d.ketinggian as 'Ketinggian (mdpl)', 
-                   d.nama_klaster as 'Klaster'
+                   d.nama_klaster as 'Klaster',
+                   CASE WHEN d.is_medoid = 1 THEN 'Pusat Klaster' ELSE 'Anggota' END as 'Status'
             FROM tb_detail_zonasi d
             JOIN tb_kecamatan k ON d.kecamatan_id = k.id
             WHERE d.simulasi_id = :sim_id AND d.is_banned = 0
+            ORDER BY d.nama_klaster ASC, d.is_medoid DESC
         """
         return conn.query(query, params={"sim_id": int(sim_id)}, ttl=0)
     except Exception as e:
@@ -74,60 +76,135 @@ def arsipkan_simulasi(sim_id):
     except Exception as e:
         st.error(f"Gagal mengarsipkan simulasi: {e}")
 
-def generate_excel_zonasi(df_export_data, id_simulasi):
+def generate_excel_zonasi(df_export_data, row_data):
     waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
     excel_buffer = io.BytesIO()
     
+    # Ekstraksi Metadata dari row_data
+    id_simulasi = row_data.get('id', '-')
+    pengaju = row_data.get('pengaju', '-')
+    tgl_simulasi = row_data.get('tanggal', '-')
+    basis_data = row_data.get('tahun_basis_data', '-')
+    k_val = row_data.get('jumlah_k', '-')
+    sil_score = row_data.get('silhouette_score', 0)
+    dbi_score = row_data.get('davies_bouldin_index', 0)
+    status = row_data.get('status_persetujuan', '-')
+    
     with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
-        df_export_data.to_excel(writer, index_label="No", startrow=3, sheet_name='Data')
+        # Geser tabel ke baris 10 untuk memberi ruang bagi Kop Laporan
+        df_export_data.to_excel(writer, index_label="No", startrow=9, sheet_name='Data')
         workbook = writer.book
         worksheet = writer.sheets['Data']
         
+        # Format Style
         title_format = workbook.add_format({'bold': True, 'font_size': 14})
-        date_format = workbook.add_format({'italic': True, 'font_size': 11, 'color': '#64748b'})
+        meta_label = workbook.add_format({'bold': True, 'font_size': 11, 'color': '#475569'})
+        meta_val = workbook.add_format({'font_size': 11, 'color': '#0f172a'})
+        date_format = workbook.add_format({'italic': True, 'font_size': 10, 'color': '#64748b'})
         header_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#f8fafc', 'align': 'center'})
         cell_format = workbook.add_format({'border': 1})
         
-        worksheet.write('A1', f'DATA DETAIL ZONASI (Simulasi #{id_simulasi})', title_format)
-        worksheet.write('A2', f'Tanggal Tarikan: {waktu_sekarang}', date_format)
+        # Tulis Judul & Waktu Unduh
+        worksheet.write('A1', f'LAPORAN DETAIL SIMULASI ZONASI (ID: #{id_simulasi})', title_format)
+        worksheet.write('A2', f'Diunduh pada: {waktu_sekarang}', date_format)
         
+        # Blok Kiri: Informasi Umum
+        worksheet.write('A4', 'Informasi Umum', meta_label)
+        worksheet.write('A5', 'Pengaju', meta_label); worksheet.write('B5', f': {pengaju}', meta_val)
+        worksheet.write('A6', 'Tanggal Simulasi', meta_label); worksheet.write('B6', f': {tgl_simulasi}', meta_val)
+        worksheet.write('A7', 'Status Dokumen', meta_label); worksheet.write('B7', f': {status}', meta_val)
+        
+        # Blok Tengah: Parameter
+        worksheet.write('D4', 'Parameter Algoritma', meta_label)
+        worksheet.write('D5', 'Tahun Basis Data', meta_label); worksheet.write('E5', f': {basis_data}', meta_val)
+        worksheet.write('D6', 'Jumlah Klaster (k)', meta_label); worksheet.write('E6', f': {k_val}', meta_val)
+        
+        # Blok Kanan: Evaluasi
+        worksheet.write('G4', 'Hasil Evaluasi', meta_label)
+        worksheet.write('G5', 'Silhouette Score', meta_label); worksheet.write('H5', f': {sil_score:.3f}' if pd.notna(sil_score) else ': -', meta_val)
+        worksheet.write('G6', 'Davies-Bouldin', meta_label); worksheet.write('H6', f': {dbi_score:.3f}' if pd.notna(dbi_score) else ': -', meta_val)
+        
+        # Terapkan Format Header Tabel
         for col_num, value in enumerate(df_export_data.columns.insert(0, 'No')):
-            worksheet.write(3, col_num, value, header_format)
+            worksheet.write(9, col_num, value, header_format)
             
+        # Terapkan Format Isi Tabel
         for row_num in range(len(df_export_data)):
-            worksheet.write(row_num + 4, 0, row_num + 1, cell_format)
+            worksheet.write(row_num + 10, 0, row_num + 1, cell_format)
             for col_idx in range(len(df_export_data.columns)):
                 val = df_export_data.iloc[row_num, col_idx]
-                worksheet.write(row_num + 4, col_idx + 1, str(val) if pd.notna(val) else "-", cell_format)
+                worksheet.write(row_num + 10, col_idx + 1, str(val) if pd.notna(val) else "-", cell_format)
                 
-        worksheet.set_column('A:A', 6)
-        worksheet.set_column('B:B', 30)
-        worksheet.set_column('C:F', 20)
+        # Lebar Kolom
+        worksheet.set_column('A:A', 5)
+        worksheet.set_column('B:B', 22)
+        worksheet.set_column('C:E', 18)
+        worksheet.set_column('F:H', 15)
         
     return excel_buffer.getvalue()
 
-def generate_pdf_zonasi(df_export_data, id_simulasi):
+def generate_pdf_zonasi(df_export_data, row_data):
     if 'FPDF' not in globals():
         return None
         
     waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
     
+    # Ekstraksi Metadata
+    id_simulasi = row_data.get('id', '-')
+    pengaju = row_data.get('pengaju', '-')
+    tgl_simulasi = row_data.get('tanggal', '-')
+    basis_data = row_data.get('tahun_basis_data', '-')
+    k_val = row_data.get('jumlah_k', '-')
+    sil_score = row_data.get('silhouette_score', 0)
+    dbi_score = row_data.get('davies_bouldin_index', 0)
+    status = row_data.get('status_persetujuan', '-')
+    
     class PDF(FPDF):
         def header(self):
             self.set_font('Arial', 'B', 14)
-            self.cell(0, 8, f'DATA DETAIL ZONASI (Simulasi #{id_simulasi})', ln=1, align='L')
-            self.set_font('Arial', 'I', 11)
+            self.cell(0, 8, f'LAPORAN DETAIL SIMULASI ZONASI (ID: #{id_simulasi})', ln=1, align='L')
+            self.set_font('Arial', 'I', 10)
             self.set_text_color(100, 116, 139) 
-            self.cell(0, 8, f'Tanggal Tarikan: {waktu_sekarang}', ln=1, align='L')
+            self.cell(0, 6, f'Diunduh pada: {waktu_sekarang}', ln=1, align='L')
             self.ln(4)
             
-    pdf = PDF()
+    # Menggunakan orientasi Landscape (L) agar tabel muat banyak kolom
+    pdf = PDF(orientation='L')
     pdf.add_page()
-    pdf.set_fill_color(248, 250, 252) 
+    
+    # --- BLOK METADATA ---
     pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Arial", 'B', 10)
+    pdf.cell(0, 6, 'INFORMASI SIMULASI', ln=1)
+    pdf.set_font("Arial", '', 10)
+    
+    # Baris 1 Metadata
+    pdf.cell(35, 6, 'Pengaju', border=0)
+    pdf.cell(60, 6, f': {pengaju}', border=0)
+    pdf.cell(35, 6, 'Tahun Basis Data', border=0)
+    pdf.cell(40, 6, f': {basis_data}', border=0)
+    pdf.cell(35, 6, 'Silhouette Score', border=0)
+    pdf.cell(0, 6, f': {sil_score:.3f}' if pd.notna(sil_score) else ': -', border=0, ln=1)
+    
+    # Baris 2 Metadata
+    pdf.cell(35, 6, 'Tanggal Simulasi', border=0)
+    pdf.cell(60, 6, f': {tgl_simulasi}', border=0)
+    pdf.cell(35, 6, 'Jumlah Klaster (k)', border=0)
+    pdf.cell(40, 6, f': {k_val}', border=0)
+    pdf.cell(35, 6, 'Davies-Bouldin', border=0)
+    pdf.cell(0, 6, f': {dbi_score:.3f}' if pd.notna(dbi_score) else ': -', border=0, ln=1)
+    
+    # Baris 3 Metadata
+    pdf.cell(35, 6, 'Status Dokumen', border=0)
+    pdf.cell(0, 6, f': {status}', border=0, ln=1)
+    pdf.ln(6)
+    
+    # --- BLOK TABEL ---
+    pdf.set_fill_color(248, 250, 252) 
     pdf.set_font("Arial", 'B', 9)
     
-    col_widths = [10, 40, 30, 35, 30, 45]
+    # Rasio kolom untuk Landscape A4
+    col_widths = [10, 45, 35, 45, 35, 25, 35]
     cols = ['No'] + list(df_export_data.columns)
     
     for i, header in enumerate(cols):
@@ -140,7 +217,14 @@ def generate_pdf_zonasi(df_export_data, id_simulasi):
         for j in range(len(df_export_data.columns)):
             align = 'L' if j == 0 else 'C'
             val = df_export_data.iloc[i, j]
-            pdf.cell(col_widths[j+1], 8, str(val) if pd.notna(val) else "-", border=1, align=align)
+            
+            # Format desimal agar rapi di PDF
+            if isinstance(val, float) and j in [1, 2, 3]:
+                text_val = f"{val:,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.')
+            else:
+                text_val = str(val) if pd.notna(val) else "-"
+                
+            pdf.cell(col_widths[j+1], 8, text_val, border=1, align=align)
         pdf.ln()
         
     pdf_out = pdf.output(dest='S')
@@ -586,9 +670,13 @@ def modal_detail(row_data):
             unduh_label = "Unduh Draft" if status_val == 'Draft' else "Unduh Detail"
             with st.popover(unduh_label, icon=":material/download:", use_container_width=True):
                 st.markdown("<div style='font-size: clamp(11px, 1.5vw, 13px); font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
-                excel_data = generate_excel_zonasi(df_export, str(row_data['id']))
+                
+                # PERBAIKAN: Mengirimkan row_data seutuhnya
+                excel_data = generate_excel_zonasi(df_export, row_data)
                 st.download_button(label="Excel (.xlsx)", data=excel_data, file_name=f"Data_Zonasi_{row_data['id']}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True, key=f"mdl_xl_{row_data['id']}")
-                pdf_data = generate_pdf_zonasi(df_export, str(row_data['id']))
+                
+                # PERBAIKAN: Mengirimkan row_data seutuhnya
+                pdf_data = generate_pdf_zonasi(df_export, row_data)
                 if pdf_data:
                     st.download_button(label="PDF (.pdf)", data=pdf_data, file_name=f"Data_Zonasi_{row_data['id']}.pdf", mime="application/pdf", use_container_width=True, key=f"mdl_pdf_{row_data['id']}")
                     
@@ -611,9 +699,13 @@ def modal_detail(row_data):
             st.markdown('<span class="btn-dl-marker"></span>', unsafe_allow_html=True)
             with st.popover("Unduh Detail", icon=":material/download:", use_container_width=True):
                 st.markdown("<div style='font-size: clamp(11px, 1.5vw, 13px); font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
-                excel_data = generate_excel_zonasi(df_export, str(row_data['id']))
+                
+                # PERBAIKAN: Mengirimkan row_data seutuhnya
+                excel_data = generate_excel_zonasi(df_export, row_data)
                 st.download_button(label="Excel (.xlsx)", data=excel_data, file_name=f"Data_Zonasi_{row_data['id']}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True, key=f"mdl_xl_{row_data['id']}")
-                pdf_data = generate_pdf_zonasi(df_export, str(row_data['id']))
+                
+                # PERBAIKAN: Mengirimkan row_data seutuhnya
+                pdf_data = generate_pdf_zonasi(df_export, row_data)
                 if pdf_data:
                     st.download_button(label="PDF (.pdf)", data=pdf_data, file_name=f"Data_Zonasi_{row_data['id']}.pdf", mime="application/pdf", use_container_width=True, key=f"mdl_pdf_{row_data['id']}")
                     
@@ -635,9 +727,13 @@ def modal_detail(row_data):
             st.markdown('<span class="btn-dl-marker"></span>', unsafe_allow_html=True)
             with st.popover("Unduh Detail", icon=":material/download:", use_container_width=True):
                 st.markdown("<div style='font-size: clamp(11px, 1.5vw, 13px); font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
-                excel_data = generate_excel_zonasi(df_export, str(row_data['id']))
+                
+                # PERBAIKAN: Mengirimkan row_data seutuhnya
+                excel_data = generate_excel_zonasi(df_export, row_data)
                 st.download_button(label="Excel (.xlsx)", data=excel_data, file_name=f"Data_Zonasi_{row_data['id']}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True, key=f"mdl_xl_{row_data['id']}")
-                pdf_data = generate_pdf_zonasi(df_export, str(row_data['id']))
+                
+                # PERBAIKAN: Mengirimkan row_data seutuhnya
+                pdf_data = generate_pdf_zonasi(df_export, row_data)
                 if pdf_data:
                     st.download_button(label="PDF (.pdf)", data=pdf_data, file_name=f"Data_Zonasi_{row_data['id']}.pdf", mime="application/pdf", use_container_width=True, key=f"mdl_pdf_{row_data['id']}")
                     

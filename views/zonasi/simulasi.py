@@ -673,15 +673,6 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
     res = st.session_state.clustering_result
     df_hasil = res['df']
 
-    if res['sil_score'] >= 0.71: 
-        sil_badge, sil_class, sil_bg = "Sangat Baik", "badge-green", "card-green"
-    elif res['sil_score'] >= 0.51: 
-        sil_badge, sil_class, sil_bg = "Cukup Baik", "badge-green", "card-green"
-    elif res['sil_score'] >= 0.26: 
-        sil_badge, sil_class, sil_bg = "Lemah", "badge-orange", "card-orange"
-    else: 
-        sil_badge, sil_class, sil_bg = "Buruk", "badge-red", "card-red"
-
     # ==========================================
     # RINGKASAN EVALUASI
     # ==========================================
@@ -691,11 +682,11 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         m1, m2, m3, m4 = st.columns(4)
 
         m1.markdown(f"""
-        <div class="metric-card {sil_bg}">
+        <div class="metric-card card-green">
             <div class="metric-icon"><span class="material-symbols-rounded">pie_chart</span></div>
             <div class="metric-content">
                 <div class="metric-title">Silhouette Score</div>
-                <div class="metric-value">{res['sil_score']:.3f} <span class="badge {sil_class}">{sil_badge}</span></div>
+                <div class="metric-value">{res['sil_score']:.3f}</div>
                 <div class="metric-desc">Optimal k = {res['best_k']}</div>
             </div>
         </div>
@@ -903,7 +894,11 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
         st.markdown("""
         <div style="margin-top: 15px; font-size: 13px; color: #64748b; display: flex; justify-content: center; flex-wrap: wrap; gap: 24px; border-top: 1px dashed #e2e8f0; padding-top: 12px;">
             <span><b style="color:#0f172a;">Garis Putus (0):</b> Batas rata-rata kabupaten</span>
-            <span><b style="color:#0f172a;">Titik Bintang (★):</b> Pusat Klaster (Kecamatan Acuan)</span>
+            <span style="display: inline-flex; align-items: center; gap: 4px;">
+                <b style="color:#0f172a; display: inline-flex; align-items: center; gap: 2px;">
+                    Titik Bintang (<span class="material-symbols-rounded" style="font-size: 15px;">star</span>):
+                </b> Pusat Klaster (Kecamatan Acuan)
+            </span>
         </div>
         """, unsafe_allow_html=True)
 
