@@ -141,3 +141,11 @@ def load_user_global_css():
             st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
     except FileNotFoundError:
         pass
+
+# USER:KABID
+def load_kabid_beranda_css():
+    try:
+        with open("assets/kabid_beranda.css", encoding="utf-8") as f:
+            st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+    except FileNotFoundError:
+        st.warning("File assets/kabid_beranda.css tidak ditemukan.")

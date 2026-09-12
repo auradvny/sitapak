@@ -48,9 +48,20 @@ def ajukan_ke_kabid(sim_id):
         with conn.session as s:
             s.execute(text("UPDATE tb_simulasi_zonasi SET status_persetujuan = 'Menunggu', updated_at = NOW() WHERE id = :id"), {"id": sim_id})
             s.commit()
-        st.toast("Draft berhasil diajukan ke antrean Kabid!", icon=":material/check_circle:")
+        # Simpan notifikasi ke session state
+        st.session_state.notif_toast = {"pesan": "Draft berhasil diajukan ke antrean Kabid!", "icon": ":material/check_circle:"}
     except Exception as e:
         st.error(f"Gagal mengajukan simulasi: {e}")
+
+def tarik_pengajuan(sim_id):
+    try:
+        conn = st.connection("mysql", type="sql")
+        with conn.session as s:
+            s.execute(text("UPDATE tb_simulasi_zonasi SET status_persetujuan = 'Draft', updated_at = NOW() WHERE id = :id"), {"id": sim_id})
+            s.commit()
+        st.session_state.notif_toast = {"pesan": "Pengajuan berhasil ditarik kembali ke Draft!", "icon": ":material/undo:"}
+    except Exception as e:
+        st.error(f"Gagal menarik pengajuan: {e}")
 
 def arsipkan_simulasi(sim_id):
     try:
@@ -58,7 +69,8 @@ def arsipkan_simulasi(sim_id):
         with conn.session as s:
             s.execute(text("UPDATE tb_simulasi_zonasi SET status_persetujuan = 'Diarsipkan', updated_at = NOW() WHERE id = :id"), {"id": sim_id})
             s.commit()
-        st.toast("Data berhasil diarsipkan!", icon=":material/archive:")
+        # Simpan notifikasi ke session state
+        st.session_state.notif_toast = {"pesan": "Data berhasil diarsipkan!", "icon": ":material/archive:"}
     except Exception as e:
         st.error(f"Gagal mengarsipkan simulasi: {e}")
 
@@ -291,6 +303,10 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
+# TANGKAP DAN TAMPILKAN NOTIFIKASI
+if "notif_toast" in st.session_state:
+    st.toast(st.session_state.notif_toast["pesan"], icon=st.session_state.notif_toast["icon"])
+    del st.session_state.notif_toast
 
 # ==========================================
 # GET DATA DARI DATABASE
@@ -362,6 +378,22 @@ st.markdown(f"""
 
 
 # ==========================================
+# MODAL KONFIRMASI PENGAJUAN
+# ==========================================
+@st.dialog("Konfirmasi Pengajuan")
+def modal_ajukan(sim_id):
+    st.warning("Apakah Anda yakin data ini sudah final? Anda tidak bisa membatalkannya setelah ini.")
+    
+    c1, c2 = st.columns(2)
+    with c1:
+        if st.button("Ya, Ajukan", use_container_width=True, type="primary", icon=":material/near_me:"):
+            ajukan_ke_kabid(sim_id)
+            st.rerun()
+    with c2:
+        if st.button("Batal", use_container_width=True, icon=":material/cancel:"):
+            st.rerun()
+
+# ==========================================
 # MODAL DETAIL
 # ==========================================
 @st.dialog(" ", width="large")
@@ -403,21 +435,33 @@ def modal_detail(row_data):
     updated_val = row_data.get('updated_at', None)
     updated_str = format_tgl(updated_val) if pd.notna(updated_val) else "-"
 
-    # HEADER
+    # HEADER (Status-pill ditaruh kanan)
     st.markdown(f"""
     <div class="modal-header-custom">
         <div class="mh-left">
             <div class="mh-icon"><span class="material-symbols-rounded">dashboard</span></div>
             <div class="mh-text">
                 <div class="mh-title">Detail Simulasi Zonasi</div>
-                <div class="mh-subtitle">Diajukan oleh: {pengaju_str} &nbsp;|&nbsp; Basis Data: {basis_data_str} &nbsp;|&nbsp; Model: k = {k_str}</div>
-                <div style="margin-top: 4px; font-size: 13px; color: #64748b;">
-                    Simulasi dibuat pada: <b>{created_str}</b>. Terakhir diperbarui pada: <b>{updated_str}</b>.
+                <div class="mh-subtitle-row">
+                    <div class="mh-subtitle">
+                        <span class="sub-item">Diajukan oleh: {pengaju_str}</span>
+                        <span class="sub-separator">&nbsp;|&nbsp;</span>
+                        <span class="sub-item">Basis Data: {basis_data_str}</span>
+                        <span class="sub-separator">&nbsp;|&nbsp;</span>
+                        <span class="sub-item">Model: k = {k_str}</span>
+                    </div>
+                    <div class="mh-pill-desktop">
+                        <span class="status-pill {badge_class}"><span class="material-symbols-rounded">{icon_status}</span> {status_text}</span>
+                    </div>
+                </div>
+                <div class="mh-date">
+                    <span class="date-item">Simulasi dibuat pada: <b>{created_str}</b>.</span>
+                    <span class="date-item">Terakhir diperbarui pada: <b>{updated_str}</b>.</span>
+                </div>
+                <div class="mh-pill-mobile">
+                    <span class="status-pill {badge_class}"><span class="material-symbols-rounded">{icon_status}</span> {status_text}</span>
                 </div>
             </div>
-        </div>
-        <div class="mh-right">
-            <span class="status-pill {badge_class}"><span class="material-symbols-rounded">{icon_status}</span> {status_text}</span>
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -437,17 +481,16 @@ def modal_detail(row_data):
         </div>
         """, unsafe_allow_html=True)
 
-    # A. EVALUASI ALGORITMA
+    # A. EVALUASI ALGORITMA (Desain Baru Tanpa Icon, Lebih Kompak)
     sil_score = row_data['silhouette_score']
     dbi_score = row_data['davies_bouldin_index']
     sil_str = f"{sil_score:.3f}" if pd.notna(sil_score) else "-"
     dbi_str = f"{dbi_score:.3f}" if pd.notna(dbi_score) else "-"
 
-    st.markdown('<div class="section-title-with-icon"><span class="material-symbols-rounded">show_chart</span> Ringkasan Evaluasi Algoritma</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title-with-icon">Ringkasan Evaluasi Algoritma</div>', unsafe_allow_html=True)
     st.markdown(f"""
     <div class="eval-container">
         <div class="eval-card">
-            <div class="ec-icon ei-green"><span class="material-symbols-rounded">show_chart</span></div>
             <div class="ec-content">
                 <div class="ec-title">Silhouette Score</div>
                 <div class="ec-val-row">
@@ -458,7 +501,6 @@ def modal_detail(row_data):
             </div>
         </div>
         <div class="eval-card">
-            <div class="ec-icon ei-blue"><span class="material-symbols-rounded">pie_chart</span></div>
             <div class="ec-content">
                 <div class="ec-title">Davies-Bouldin Index (DBI)</div>
                 <div class="ec-val-row">
@@ -472,7 +514,7 @@ def modal_detail(row_data):
     """, unsafe_allow_html=True)
 
     # B. RINGKASAN ANGGOTA KLASTER
-    st.markdown('<div class="section-title-with-icon"><span class="material-symbols-rounded">grid_on</span> Ringkasan Anggota Klaster</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title-with-icon">Ringkasan Anggota Klaster</div>', unsafe_allow_html=True)
     
     df_detail = pd.DataFrame()
     try:
@@ -496,17 +538,9 @@ def modal_detail(row_data):
             pct = (jml / total_kec) * 100
             kec_list = ", ".join(group['nama_kecamatan'].tolist()[:5])
             if jml > 5: kec_list += ", ..."
-            
-            klaster_lower = str(klaster_name).lower()
-            if "tinggi" in klaster_lower or "1" in klaster_lower:
-                dot_class = "d-hijau"
-            elif "rendah" in klaster_lower or "3" in klaster_lower:
-                dot_class = "d-oranye"
-            else:
-                dot_class = "d-biru"
                 
             html_trs += f"""<tr>
-<td><span class="dot-k {dot_class}"></span> {klaster_name}</td>
+<td>{klaster_name}</td>
 <td>{jml} Kecamatan</td>
 <td>{pct:.2f}%</td>
 <td>{kec_list}</td>
@@ -514,13 +548,15 @@ def modal_detail(row_data):
     else:
         html_trs = "<tr><td colspan='4' style='text-align:center;'>Data detail tidak ditemukan</td></tr>"
 
-    st.markdown(f"""<table class="table-ringkasan">
+    # Tabel dibungkus div class wrapper agar bordernya sempurna sesuai permintaan
+    st.markdown(f"""<div class="table-ringkasan-wrapper">
+<table class="table-ringkasan">
 <thead>
 <tr>
 <th>Klaster</th>
 <th>Jumlah Kecamatan</th>
 <th>Persentase</th>
-<th>Kecamatan (Contoh)</th>
+<th>Kecamatan</th>
 </tr>
 </thead>
 <tbody>
@@ -534,10 +570,11 @@ def modal_detail(row_data):
 <td>—</td>
 </tr>
 </tfoot>
-</table>""", unsafe_allow_html=True)
+</table>
+</div>""", unsafe_allow_html=True)
 
     # FOOTER BUTTONS
-    st.markdown('<div style="margin-top: 32px;"></div>', unsafe_allow_html=True)
+    st.markdown('<div style="margin-top: 16px;"></div>', unsafe_allow_html=True)
     
     df_export = get_detail_data(row_data['id'])
     
@@ -548,7 +585,7 @@ def modal_detail(row_data):
             st.markdown('<span class="btn-dl-marker"></span>', unsafe_allow_html=True)
             unduh_label = "Unduh Draft" if status_val == 'Draft' else "Unduh Detail"
             with st.popover(unduh_label, icon=":material/download:", use_container_width=True):
-                st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
+                st.markdown("<div style='font-size: clamp(11px, 1.5vw, 13px); font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
                 excel_data = generate_excel_zonasi(df_export, str(row_data['id']))
                 st.download_button(label="Excel (.xlsx)", data=excel_data, file_name=f"Data_Zonasi_{row_data['id']}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True, key=f"mdl_xl_{row_data['id']}")
                 pdf_data = generate_pdf_zonasi(df_export, str(row_data['id']))
@@ -567,13 +604,37 @@ def modal_detail(row_data):
             if st.button("Tutup", use_container_width=True, key=f"mdl_ttp_{row_data['id']}"):
                 st.rerun()
                 
+    elif status_val == 'Menunggu':
+        c_btn1, c_btn2, c_btn3 = st.columns([3, 3, 2])
+        
+        with c_btn1:
+            st.markdown('<span class="btn-dl-marker"></span>', unsafe_allow_html=True)
+            with st.popover("Unduh Detail", icon=":material/download:", use_container_width=True):
+                st.markdown("<div style='font-size: clamp(11px, 1.5vw, 13px); font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
+                excel_data = generate_excel_zonasi(df_export, str(row_data['id']))
+                st.download_button(label="Excel (.xlsx)", data=excel_data, file_name=f"Data_Zonasi_{row_data['id']}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True, key=f"mdl_xl_{row_data['id']}")
+                pdf_data = generate_pdf_zonasi(df_export, str(row_data['id']))
+                if pdf_data:
+                    st.download_button(label="PDF (.pdf)", data=pdf_data, file_name=f"Data_Zonasi_{row_data['id']}.pdf", mime="application/pdf", use_container_width=True, key=f"mdl_pdf_{row_data['id']}")
+                    
+        with c_btn2:
+            st.markdown('<span class="btn-tarik-modal-marker"></span>', unsafe_allow_html=True)
+            if st.button("Tarik Pengajuan", icon=":material/undo:", use_container_width=True, key=f"mdl_trk_{row_data['id']}"):
+                tarik_pengajuan(row_data['id'])
+                st.rerun()
+                
+        with c_btn3:
+            st.markdown('<span class="btn-tutup-marker"></span>', unsafe_allow_html=True)
+            if st.button("Tutup", use_container_width=True, key=f"mdl_ttp_{row_data['id']}"):
+                st.rerun()
+                
     else:
         c_btn1, c_space, c_btn3 = st.columns([3, 5, 2])
         
         with c_btn1:
             st.markdown('<span class="btn-dl-marker"></span>', unsafe_allow_html=True)
             with st.popover("Unduh Detail", icon=":material/download:", use_container_width=True):
-                st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
+                st.markdown("<div style='font-size: clamp(11px, 1.5vw, 13px); font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
                 excel_data = generate_excel_zonasi(df_export, str(row_data['id']))
                 st.download_button(label="Excel (.xlsx)", data=excel_data, file_name=f"Data_Zonasi_{row_data['id']}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True, key=f"mdl_xl_{row_data['id']}")
                 pdf_data = generate_pdf_zonasi(df_export, str(row_data['id']))
@@ -797,8 +858,7 @@ with st.container():
                         with b_cols[0]:
                             st.markdown('<span class="btn-ajukan-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
                             if st.button("Ajukan", icon=":material/near_me:", key=f"ajk_{row['id']}", help="Ajukan ke Kabid"):
-                                ajukan_ke_kabid(row['id'])
-                                st.rerun()
+                                modal_ajukan(row['id'])
                                 
                         with b_cols[1]:
                             st.markdown('<span class="btn-detail-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
