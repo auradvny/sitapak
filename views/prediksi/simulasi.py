@@ -1,4 +1,4 @@
-# prediksi/simulasi.py
+#prediksi/simulasi.py
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -48,7 +48,7 @@ def generate_arima_excel(df_export, komoditas_name, min_year, max_year):
         header_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#f8fafc', 'align': 'center'})
         cell_format = workbook.add_format({'border': 1, 'align': 'center'})
         
-        teks_komoditas = "AGREGAT KESELURUHAN KOMODITAS PANGAN" if komoditas_name == "Semua Komoditas" else f"KOMODITAS {komoditas_name.upper()}"
+        teks_komoditas = f"KOMODITAS {komoditas_name.upper()}"
         
         worksheet.write('A1', f'DATA HASIL PERAMALAN PRODUKTIVITAS', title_format)
         worksheet.write('A2', f'Fokus Analisis : {teks_komoditas}', subtitle_format)
@@ -71,7 +71,7 @@ def generate_arima_excel(df_export, komoditas_name, min_year, max_year):
 def generate_arima_pdf(df_export, komoditas_name, min_year, max_year):
     if FPDF is None: return None
     waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
-    teks_komoditas = "AGREGAT KESELURUHAN KOMODITAS PANGAN" if komoditas_name == "Semua Komoditas" else f"KOMODITAS {komoditas_name.upper()}"
+    teks_komoditas = f"KOMODITAS {komoditas_name.upper()}"
     
     class PDF(FPDF):
         def header(self):
@@ -91,7 +91,6 @@ def generate_arima_pdf(df_export, komoditas_name, min_year, max_year):
     pdf.set_text_color(0, 0, 0)
     pdf.set_font("Arial", 'B', 8)
     
-    # Kolom dan Lebar PDF diubah untuk 7 kolom (Total 190)
     columns = ['No', 'Tahun', 'Produktivitas', 'Batas Bawah', 'Batas Atas', 'Tren YoY', 'Keterangan']
     col_widths = [10, 15, 30, 28, 28, 35, 44]
     
@@ -148,29 +147,16 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
         
         conn = st.connection("mysql", type="sql")
         
-        # Penyesuaian Query Berdasarkan Agregat vs Spesifik
-        if komoditas_terpilih == "Semua Komoditas":
-            query = """
-                SELECT tahun, SUM(jumlah_produksi) AS prod, SUM(luas_panen) AS luas 
-                FROM tb_data_panen 
-                WHERE is_banned=0 
-                AND kecamatan_id IN (SELECT id FROM tb_kecamatan WHERE is_banned=0)
-                AND komoditas_id IN (SELECT id FROM tb_komoditas WHERE is_banned=0)
-                AND tahun BETWEEN :min_y AND :max_y
-                GROUP BY tahun ORDER BY tahun ASC
-            """
-            params = {"min_y": min_year, "max_y": max_year}
-        else:
-            query = """
-                SELECT tahun, SUM(jumlah_produksi) AS prod, SUM(luas_panen) AS luas 
-                FROM tb_data_panen 
-                WHERE is_banned=0 
-                AND kecamatan_id IN (SELECT id FROM tb_kecamatan WHERE is_banned=0)
-                AND komoditas_id = (SELECT id FROM tb_komoditas WHERE nama = :kom_nama AND is_banned=0 LIMIT 1)
-                AND tahun BETWEEN :min_y AND :max_y
-                GROUP BY tahun ORDER BY tahun ASC
-            """
-            params = {"kom_nama": komoditas_terpilih, "min_y": min_year, "max_y": max_year}
+        query = """
+            SELECT tahun, SUM(jumlah_produksi) AS prod, SUM(luas_panen) AS luas 
+            FROM tb_data_panen 
+            WHERE is_banned=0 
+            AND kecamatan_id IN (SELECT id FROM tb_kecamatan WHERE is_banned=0)
+            AND komoditas_id = (SELECT id FROM tb_komoditas WHERE nama = :kom_nama AND is_banned=0 LIMIT 1)
+            AND tahun BETWEEN :min_y AND :max_y
+            GROUP BY tahun ORDER BY tahun ASC
+        """
+        params = {"kom_nama": komoditas_terpilih, "min_y": min_year, "max_y": max_year}
             
         df_raw = conn.query(query, params=params, ttl=0)
         
@@ -217,7 +203,6 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
         
         # 1. Loop Data Historis
         for year, val in df_ts['Produktivitas'].items():
-            # Jika tahun pertama tidak ada data pembanding tahun lalunya, set jadi strip (-)
             if last_val is None:
                 status, color, icon = "-", "#64748b", "remove"
             elif val > last_val:
@@ -344,55 +329,50 @@ if "notif_toast" in st.session_state:
     del st.session_state.notif_toast
 
 # ==========================================
-# PRE-FETCH KOMODITAS VALID (Jika Sudah Diproses)
+# PRE-FETCH KOMODITAS VALID (Otomatis Saat Halaman Dimuat)
 # ==========================================
-komoditas_list = ["Semua Komoditas"]
-if st.session_state.is_arima_processed:
-    try:
-        conn = st.connection("mysql", type="sql")
-        with conn.session as s:
-            jml_kec_temp = s.execute(text("SELECT COUNT(id) FROM tb_kecamatan WHERE is_banned=0")).scalar() or 0
-            kom_rows = s.execute(text("SELECT id, nama FROM tb_komoditas WHERE is_banned=0")).fetchall()
-            all_pub_years_temp = [r[0] for r in s.execute(text("SELECT tahun FROM tb_periode_panen WHERE is_banned=0 ORDER BY tahun ASC")).fetchall()]
-            
-            for k_id, k_nama in kom_rows:
-                valid_k_years = []
-                for thn in all_pub_years_temp:
-                    panen_count = s.execute(text("""
-                        SELECT COUNT(id) FROM tb_data_panen 
-                        WHERE tahun = :thn AND is_banned = 0
-                        AND luas_panen IS NOT NULL AND jumlah_produksi IS NOT NULL
-                        AND kecamatan_id IN (SELECT id FROM tb_kecamatan WHERE is_banned = 0)
-                        AND komoditas_id = :k_id
-                    """), {"thn": thn, "k_id": k_id}).scalar() or 0
-                    
-                    if panen_count == jml_kec_temp and jml_kec_temp > 0:
-                        valid_k_years.append(thn)
-                
-                # Cek apakah komoditas ini punya rentang >= 5 tahun
-                if valid_k_years:
-                    valid_k_years.sort()
-                    latest_segment = [valid_k_years[0]]
-                    for i in range(1, len(valid_k_years)):
-                        if valid_k_years[i] - valid_k_years[i-1] >= 4:
-                            latest_segment = [valid_k_years[i]]
-                        else:
-                            latest_segment.append(valid_k_years[i])
-                    
-                    if (latest_segment[-1] - latest_segment[0] + 1) >= 5:
-                        komoditas_list.append(k_nama)
-    except Exception:
-        pass
+komoditas_list = ["Pilih Komoditas"]
+try:
+    conn = st.connection("mysql", type="sql")
+    with conn.session as s:
+        jml_kec_temp = s.execute(text("SELECT COUNT(id) FROM tb_kecamatan WHERE is_banned=0")).scalar() or 0
+        kom_rows = s.execute(text("SELECT id, nama FROM tb_komoditas WHERE is_banned=0")).fetchall()
+        all_pub_years_temp = [r[0] for r in s.execute(text("SELECT tahun FROM tb_periode_panen WHERE is_banned=0 ORDER BY tahun ASC")).fetchall()]
         
-    if len(komoditas_list) == 1:
-        komoditas_list = ["Semua Komoditas", "(Tidak Ada Komoditas Individu Valid)"]
+        for k_id, k_nama in kom_rows:
+            valid_k_years = []
+            for thn in all_pub_years_temp:
+                panen_count = s.execute(text("""
+                    SELECT COUNT(id) FROM tb_data_panen 
+                    WHERE tahun = :thn AND is_banned = 0
+                    AND luas_panen IS NOT NULL AND jumlah_produksi IS NOT NULL
+                    AND kecamatan_id IN (SELECT id FROM tb_kecamatan WHERE is_banned = 0)
+                    AND komoditas_id = :k_id
+                """), {"thn": thn, "k_id": k_id}).scalar() or 0
+                
+                if panen_count == jml_kec_temp and jml_kec_temp > 0:
+                    valid_k_years.append(thn)
+        
+            # Cek apakah komoditas ini punya rentang >= 5 tahun
+            if valid_k_years:
+                valid_k_years.sort()
+                latest_segment = [valid_k_years[0]]
+                for i in range(1, len(valid_k_years)):
+                    if valid_k_years[i] - valid_k_years[i-1] >= 4:
+                        latest_segment = [valid_k_years[i]]
+                    else:
+                        latest_segment.append(valid_k_years[i])
+            
+                if (latest_segment[-1] - latest_segment[0] + 1) >= 5:
+                    komoditas_list.append(k_nama)
+except Exception:
+    pass
+    
+if len(komoditas_list) == 1:
+    komoditas_list = ["Pilih Komoditas", "(Tidak Ada Komoditas Individu Valid)"]
 
-# Tentukan komoditas terpilih saat ini untuk dievaluasi di Kartu Status
-selected_kom = "Semua Komoditas"
-if st.session_state.is_arima_processed:
-    if "k_komoditas" in st.session_state:
-        selected_kom = st.session_state.k_komoditas
-
+# Tentukan komoditas terpilih saat ini
+selected_kom = st.session_state.get("k_komoditas", "Pilih Komoditas")
 
 # ==========================================
 # SECTION 0: STATUS KESIAPAN DERET WAKTU
@@ -401,54 +381,50 @@ jml_kec = 0
 jml_kom = 0
 valid_years = []
 
-try:
-    conn = st.connection("mysql", type="sql")
-    with conn.session as s:
-        jml_kec = s.execute(text("SELECT COUNT(id) FROM tb_kecamatan WHERE is_banned=0")).scalar() or 0
-        
-        if selected_kom == "Semua Komoditas":
-            jml_kom = s.execute(text("SELECT COUNT(id) FROM tb_komoditas WHERE is_banned=0")).scalar() or 0
-            kom_filter = "AND komoditas_id IN (SELECT id FROM tb_komoditas WHERE is_banned = 0)"
-            params_sql = {}
-        else:
+if selected_kom not in ["Pilih Komoditas", "(Tidak Ada Komoditas Individu Valid)"]:
+    try:
+        conn = st.connection("mysql", type="sql")
+        with conn.session as s:
+            jml_kec = s.execute(text("SELECT COUNT(id) FROM tb_kecamatan WHERE is_banned=0")).scalar() or 0
             jml_kom = 1
             kom_filter = "AND komoditas_id = (SELECT id FROM tb_komoditas WHERE nama = :selected_kom AND is_banned = 0 LIMIT 1)"
             params_sql = {"selected_kom": selected_kom}
-            
-        target_panen = jml_kec * jml_kom
-        
-        if target_panen > 0:
-            all_years_rows = s.execute(text("""
-                SELECT tahun FROM tb_periode_panen WHERE is_banned=0 ORDER BY tahun ASC
-            """)).fetchall()
-            all_pub_years = [r[0] for r in all_years_rows]
-            
-            for thn in all_pub_years:
-                params_sql["thn"] = thn
-                panen_count = s.execute(text(f"""
-                    SELECT COUNT(id) FROM tb_data_panen 
-                    WHERE tahun = :thn 
-                    AND is_banned = 0
-                    AND luas_panen IS NOT NULL 
-                    AND jumlah_produksi IS NOT NULL
-                    AND kecamatan_id IN (SELECT id FROM tb_kecamatan WHERE is_banned = 0)
-                    {kom_filter}
-                """), params_sql).scalar() or 0
                 
-                if panen_count == target_panen:
-                    valid_years.append(thn)
-except Exception as e:
-    pass
+            target_panen = jml_kec * jml_kom
+            
+            if target_panen > 0:
+                all_years_rows = s.execute(text("""
+                    SELECT tahun FROM tb_periode_panen WHERE is_banned=0 ORDER BY tahun ASC
+                """)).fetchall()
+                all_pub_years = [r[0] for r in all_years_rows]
+                
+                for thn in all_pub_years:
+                    params_sql["thn"] = thn
+                    panen_count = s.execute(text(f"""
+                        SELECT COUNT(id) FROM tb_data_panen 
+                        WHERE tahun = :thn 
+                        AND is_banned = 0
+                        AND luas_panen IS NOT NULL 
+                        AND jumlah_produksi IS NOT NULL
+                        AND kecamatan_id IN (SELECT id FROM tb_kecamatan WHERE is_banned = 0)
+                        {kom_filter}
+                    """), params_sql).scalar() or 0
+                    
+                    if panen_count == target_panen:
+                        valid_years.append(thn)
+    except Exception as e:
+        pass
 
 # --- LOGIKA PENENTUAN KONDISI DERET WAKTU ---
-condition = 3
 min_year = 0
 max_year = 0
 rentang = 0
 jeda_count = 0
 is_valid_for_arima = False
 
-if valid_years:
+if selected_kom in ["Pilih Komoditas", "(Tidak Ada Komoditas Individu Valid)"]:
+    condition = 4 # Menunggu Pilihan
+elif valid_years:
     valid_years.sort()
     latest_segment = [valid_years[0]]
     
@@ -492,6 +468,14 @@ elif condition == 2:
     status_desc = "Sistem melakukan penyesuaian otomatis. Ditemukan jeda pada rentang historis. Sistem menerapkan metode Interpolasi Linear untuk menambal kekosongan agar keutuhan deret waktu tetap terjaga."
     stat1_val = f"{min_year} - {max_year}"; stat1_sub = f"({rentang} Tahun)"
     stat2_val = f"Terdeteksi {jeda_count} Jeda"; stat2_sub = "(Diinterpolasi)"
+
+elif condition == 4:
+    card_bg = "#f8fafc"; card_border = "#e2e8f0"; divider_color = "#e2e8f0"; title_color = "#334155"    
+    icon_bg = "#94a3b8"; icon_border = "#f1f5f9"; icon_name = "touch_app"
+    status_title = "Pilih Komoditas Terlebih Dahulu"
+    status_desc = "Silakan pilih salah satu komoditas pada form di bawah untuk melihat status kesiapan data historis deret waktu sebelum menjalankan prediksi."
+    stat1_val = "-"; stat1_sub = "(Menunggu)"
+    stat2_val = "-"; stat2_sub = "(Menunggu)"
     
 else:
     card_bg = "#fef2f2"; card_border = "#fecaca"; divider_color = "#fecaca"; title_color = "#991b1b"    
@@ -506,8 +490,8 @@ else:
         stat1_val = "-"; stat1_sub = "(0 Tahun)"; stat2_val = "Belum Ada Data"
     stat2_sub = "(Invalid)"
 
-teks_komoditas_val = f"{jml_kom} Komoditas" if selected_kom == "Semua Komoditas" else "1 Komoditas"
-teks_komoditas_sub = "(Semua Aktif)" if selected_kom == "Semua Komoditas" else "(Terpilih)"
+teks_komoditas_val = "1 Komoditas" if condition != 4 else "-"
+teks_komoditas_sub = "(Terpilih)" if condition != 4 else "(Menunggu)"
 
 st.markdown(f"""
 <div class="status-card-container" style="background-color: {card_bg}; border-color: {card_border};">
@@ -550,29 +534,21 @@ st.markdown(f"""
 # ==========================================
 with st.container():
     st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
-    st.markdown('<div class="section-title"><span class="material-symbols-rounded">settings</span>Konfigurasi Parameter</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title">Konfigurasi Parameter</div>', unsafe_allow_html=True)
     
     c1, c2, c_spacer, c3, c4 = st.columns([2, 2, 0.4, 1.2, 2.0], vertical_alignment="bottom")
     
     with c1:
-        if not st.session_state.is_arima_processed:
-            komoditas = st.selectbox("Pilih Komoditas", ["Semua Komoditas"], disabled=True, key="k_komoditas_disabled")
-            active_komoditas = "Semua Komoditas"
-        else:
-            komoditas = st.selectbox("Pilih Komoditas", komoditas_list, key="k_komoditas")
-            active_komoditas = komoditas
+        komoditas = st.selectbox("Pilih Komoditas", komoditas_list, key="k_komoditas")
+        active_komoditas = komoditas
             
     with c2:
-        if not st.session_state.is_arima_processed:
-            durasi = st.selectbox("Durasi Prediksi", ["3 Tahun ke depan"], disabled=True, key="k_durasi_disabled")
-            active_durasi = "3 Tahun ke depan"
-        else:
-            durasi = st.selectbox("Durasi Prediksi", [
-                "1 Tahun ke depan", 
-                "2 Tahun ke depan", 
-                "3 Tahun ke depan"
-            ], index=2, key="k_durasi")
-            active_durasi = durasi
+        durasi = st.selectbox("Durasi Prediksi", [
+            "1 Tahun ke depan", 
+            "2 Tahun ke depan", 
+            "3 Tahun ke depan"
+        ], index=0, key="k_durasi")
+        active_durasi = durasi
     
     with c_spacer:
         st.markdown('<span class="spacer-marker"></span>', unsafe_allow_html=True)
@@ -583,8 +559,9 @@ with st.container():
         
     with c4:
         st.markdown('<span class="btn-run-marker"></span>', unsafe_allow_html=True)
+        is_btn_disabled = not is_valid_for_arima or active_komoditas in ["Pilih Komoditas", "(Tidak Ada Komoditas Individu Valid)"]
         st.button("Jalankan Prediksi ARIMA", type="primary", icon=":material/play_arrow:", use_container_width=True, 
-                  on_click=run_arima_calculation, args=(active_komoditas, active_durasi, min_year, max_year), disabled=not is_valid_for_arima)
+                  on_click=run_arima_calculation, args=(active_komoditas, active_durasi, min_year, max_year), disabled=is_btn_disabled)
         
     st.markdown("""
     <div class="info-box-arima">
@@ -601,17 +578,11 @@ with st.container():
 # ==========================================
 if st.session_state.is_arima_processed and st.session_state.arima_result is not None:
     res = st.session_state.arima_result
-    
-    # Penentuan Badge MAPE
-    if res['mape'] < 10: mape_badge, mape_class = "Sangat Baik", "badge-green"
-    elif res['mape'] < 20: mape_badge, mape_class = "Baik", "badge-green"
-    elif res['mape'] < 50: mape_badge, mape_class = "Cukup", "badge-orange"
-    else: mape_badge, mape_class = "Buruk", "badge-red"
 
     # --- 2. RINGKASAN EVALUASI ---
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
-        st.markdown('<div class="section-title title-evaluasi"><span class="material-symbols-rounded">assignment_turned_in</span>Ringkasan Evaluasi</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title title-evaluasi">Ringkasan Evaluasi</div>', unsafe_allow_html=True)
         
         m1, m2, m3, m4 = st.columns(4)
         
@@ -631,7 +602,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
             <div class="metric-icon bg-green-light text-green"><span class="material-symbols-rounded">track_changes</span></div>
             <div class="metric-content">
                 <div class="metric-title">Tingkat Error (MAPE)</div>
-                <div class="metric-value">{res['mape']:.2f}% <span class="badge {mape_class}">{mape_badge}</span></div>
+                <div class="metric-value">{res['mape']:.2f}%</div>
                 <div class="metric-desc">Rata-rata persentase penyimpangan</div>
             </div>
         </div>
@@ -661,9 +632,8 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
         """, unsafe_allow_html=True)
 
     # --- 3. DETAIL PROSES ALGORITMA ---
-    with st.container():
-        st.markdown('<div class="unified-card-marker p-0"></div>', unsafe_allow_html=True)
-        st.markdown('<div class="section-title"><span class="material-symbols-rounded">memory</span>Detail Proses Algoritma</div>', unsafe_allow_html=True)
+    with st.expander("Klik di sini untuk melihat log detail proses algoritma"):
+        st.markdown('<div class="section-title">Detail Proses Algoritma</div>', unsafe_allow_html=True)
         st.markdown("""
         <div class="horizontal-stepper-container">
             <div class="horizontal-stepper">
@@ -717,13 +687,9 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
         
-        # Penyesuaian Teks Subtitle Grafik
-        if res['komoditas'] == "Semua Komoditas":
-            teks_grafik = "Agregat Keseluruhan Komoditas"
-        else:
-            teks_grafik = f"Komoditas {res['komoditas']}"
+        teks_grafik = f"Komoditas {res['komoditas']}"
             
-        st.markdown(f'<div class="section-title"><span class="material-symbols-rounded">insights</span>Visualisasi Peramalan ({teks_grafik})</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="section-title">Visualisasi Peramalan ({teks_grafik})</div>', unsafe_allow_html=True)
         
         fig = go.Figure()
         
@@ -791,7 +757,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
     # --- 5. HASIL PROYEKSI TAHUNAN ---
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
-        st.markdown('<div class="section-title"><span class="material-symbols-rounded">table_chart</span>Hasil Proyeksi Tahunan</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title">Hasil Proyeksi Tahunan</div>', unsafe_allow_html=True)
         
         # Toolbar Tabel
         c_filter, c_spacer, c_save, c_export = st.columns([2.5, 2.0, 1.6, 1.2], vertical_alignment="bottom")
@@ -826,15 +792,17 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                     with conn.session as s:
                         id_user = st.session_state.get('user_id', 1) 
                         
-                        # 1. Cari komoditas_id jika spesifik (Bukan Semua Komoditas)
+                        # 1. Cari komoditas_id (DIPASTIKAN SELALU ADA)
                         kom_id = None
-                        if res['komoditas'] != "Semua Komoditas":
-                            kom_result = s.execute(
-                                text("SELECT id FROM tb_komoditas WHERE nama = :nama LIMIT 1"),
-                                {"nama": res['komoditas']}
-                            ).fetchone()
-                            if kom_result:
-                                kom_id = kom_result[0]
+                        kom_result = s.execute(
+                            text("SELECT id FROM tb_komoditas WHERE nama = :nama LIMIT 1"),
+                            {"nama": res['komoditas']}
+                        ).fetchone()
+                        
+                        if kom_result:
+                            kom_id = kom_result[0]
+                        else:
+                            raise Exception("Komoditas tidak valid atau tidak ditemukan.")
                                 
                         # 2. Format Periode Historis & Prediksi
                         periode_historis = f"{res['min_year']} - {res['max_year']}"
@@ -871,7 +839,6 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                         id_simulasi = result_simulasi.lastrowid
                         
                         # 4. Insert Tabel Detail (tb_detail_prediksi)
-                        # PERBAIKAN: Menambahkan field produktivitas ke dalam query INSERT
                         insert_detail = text("""
                             INSERT INTO tb_detail_prediksi 
                             (simulasi_id, tahun, produktivitas, batas_bawah, batas_atas, jenis_data, created_at, updated_at, is_banned) 
@@ -889,7 +856,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                             s.execute(insert_detail, {
                                 "sim_id": id_simulasi,
                                 "tahun": int(row_data['tahun']),
-                                "prod": float(prod_val), # Memasukkan nilai produktivitas
+                                "prod": float(prod_val),
                                 "b_bawah": float(b_bawah) if b_bawah is not None else None,
                                 "b_atas": float(b_atas) if b_atas is not None else None,
                                 "jenis": row_data['keterangan']
@@ -990,7 +957,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                 hc[6].markdown("<div class='header-text center'></div>", unsafe_allow_html=True)
                 
                 # Setup Pagination
-                pageSize = 2 
+                pageSize = 10 
                 total_data_tampil = len(tabel_data)
                 
                 if total_data_tampil > 0:
@@ -1114,6 +1081,6 @@ else:
             <span class="material-symbols-rounded">insights</span>
         </div>
         <div class="empty-state-title">Belum Ada Prediksi yang Dijalankan</div>
-        <div class="empty-state-desc">Klik tombol <strong>Jalankan Prediksi ARIMA</strong> terlebih dahulu untuk mengevaluasi data secara agregat makro, dan membuka opsi komoditas spesifik.</div>
+        <div class="empty-state-desc">Pilih komoditas yang tersedia dan klik tombol <strong>Jalankan Prediksi ARIMA</strong> untuk mengevaluasi proyeksi produktivitas.</div>
     </div>
     """, unsafe_allow_html=True)
