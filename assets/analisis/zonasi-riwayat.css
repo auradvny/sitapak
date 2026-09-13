@@ -88,18 +88,17 @@ div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-t
 div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) > div { gap: 0.4rem; }
 
 .status-badge { padding: 3px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.status-badge .material-symbols-rounded { font-size: 14px !important; }
 .badge-lengkap { background-color: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; } 
 .badge-belum { background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; } 
 .badge-menunggu { background-color: #fffbeb; color: #d97706; border: 1px solid #fde68a; } 
 .badge-diarsipkan { background-color: #eef2ff; color: #4f46e5; border: 1px solid #c7d2fe; } 
 .badge-draft { background-color: #f8fafc; color: #475569; border: 1px solid #cbd5e1; } 
-.badge-aktif-publik { background-color: #fef9c3; color: #ca8a04; border: 1px solid #fde047; }
 .badge-aktif-publik-solid { background-color: #059669; color: #ffffff; border: 1px solid #047857; } 
 
 /* TOOLBAR  */
 div[data-testid="stElementContainer"]:has(.btn-export-marker), div[data-testid="stElementContainer"]:has(.btn-reset-filter) { display: none !important; opacity: 0 !important; }
 
-/* --- PERBAIKAN LAYOUT BARIS FILTER --- */
 div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) {
     display: flex !important;
     flex-wrap: nowrap !important;
@@ -124,7 +123,7 @@ div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="
     margin-left: auto !important;
 }
 
-/* Styling Dasar Tombol Export */
+/* Tombol Export */
 div[data-testid="stColumn"]:has(.btn-export-marker) button { 
     background-color: #ffffff !important; 
     border: 1px solid #166534 !important; 
@@ -132,8 +131,9 @@ div[data-testid="stColumn"]:has(.btn-export-marker) button {
     margin-bottom: 0 !important; 
 }
 div[data-testid="stColumn"]:has(.btn-export-marker) button > div { gap: 0.3rem !important; }
+.export-format-label { font-size: clamp(11px, 1.5vw, 13px); font-weight: 600; color: #475569; margin-bottom: 8px; }
 
-/* Styling Dasar Tombol Reset Filter */
+/* Tombol Reset Filter */
 div[data-testid="stColumn"]:has(.btn-reset-filter) button { 
     background-color: #ffffff !important; 
     border: 1px solid #cbd5e1 !important; 
@@ -167,11 +167,11 @@ div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="s
 .row-text { color: #334155; font-size: 13px; margin: 0 !important; padding: 0 !important; display: flex; align-items: center; width: 100%; height: 100% !important; min-height: 28px !important; line-height: 1.2 !important; }
 .row-text.bold { color: #0f172a; font-weight: 500; }
 .center { justify-content: center; text-align: center; }
-.right { justify-content: flex-end; text-align: right; }
+.text-center { text-align: center; }
 
-/* ==========================================
+/* ------------------------------------------
    TOMBOL AKSI DI TABEL UTAMA (DETAIL & AJUKAN) 
-   ========================================== */
+   ------------------------------------------ */
 div[data-testid="stElementContainer"]:has(.btn-detail-col-marker),
 div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) { 
     display: none !important; position: absolute !important; 
@@ -186,7 +186,6 @@ div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] > div[dat
     gap: 4px !important; justify-content: center !important; flex-wrap: nowrap !important; 
 }
 
-/* Ukuran Kotak Default (Dengan Teks) */
 div[data-testid="stElementContainer"]:has(.btn-detail-col-marker) + div[data-testid="stElementContainer"] button,
 div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-testid="stElementContainer"] button {
     height: 28px !important; 
@@ -209,7 +208,6 @@ div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-tes
     margin: 0 !important;
 }
 
-/* Perbaiki Posisi Ikon ke Tengah */
 div[data-testid="stElementContainer"]:has(.btn-detail-col-marker) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
 div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] { 
     display: flex !important; 
@@ -251,7 +249,9 @@ div[data-testid="stElementContainer"]:has(.btn-ajukan-col-marker) + div[data-tes
     border-color: #1d4ed8 !important;
 }
 
-/* PAGINATION & FOOTER */
+/* ==========================================
+   PAGINATION & FOOTER
+   ========================================== */
 .pagination-marker { display: none !important; position: absolute !important; width: 0 !important; height: 0 !important; margin: 0 !important; padding: 0 !important; opacity: 0 !important; }
 div[data-testid="stHorizontalBlock"]:has(.footer-info-text), div[data-testid="stHorizontalBlock"]:has(.pagination-marker) { margin-top: -12px !important; padding-top: 0 !important; }
 .footer-info-text { font-size: 14px; color: #64748b; margin: 0; display: flex; align-items: center; }
@@ -264,13 +264,14 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="sec
 div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="secondary"]:hover { background-color: #f8fafc !important; border-color: #94a3b8 !important; color: #0f172a !important; }
 div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] { background-color: #f1f5f9 !important; border-color: #e2e8f0 !important; cursor: not-allowed !important; box-shadow: none !important; }
 div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] * { color: #94a3b8 !important; }
+.empty-filter-msg { padding: 20px; text-align: center; color: #64748b; }
 
 /* ==========================================
-   MODAL DETAIL (Custom UI)
+   MODAL DETAIL
    ========================================== */
 div[data-testid="stDialog"] div[data-testid="stVerticalBlock"] { gap: 1rem !important; }
+.modal-footer-spacing { margin-top: 16px; }
 
-/* 1. Pangkas habis ruang kosong dari container header bawaan Streamlit */
 div[data-testid="stDialog"] header {
     padding: 0 !important;
     min-height: 0 !important;
@@ -279,7 +280,6 @@ div[data-testid="stDialog"] header {
     border-bottom: none !important;
 }
 
-/* 2. Target mutlak tombol silang di dalam header dan atur posisinya */
 div[data-testid="stDialog"] header button {
     position: absolute !important;
     top: 22px !important; 
@@ -287,12 +287,11 @@ div[data-testid="stDialog"] header button {
     z-index: 9999 !important;
 }
 
-/* 3. Tarik custom header ke atas dan beri ruang aman di sisi kanan */
 .modal-header-custom { 
     display: flex; 
     justify-content: space-between; 
     align-items: center; 
-    padding-bottom: 16px; /* dikurangi agar lebih dekat */
+    padding-bottom: 16px; 
     border-bottom: 1px solid #f1f5f9; 
     margin-bottom: 8px; 
     margin-top: -36px; 
@@ -306,7 +305,6 @@ div[data-testid="stDialog"] header button {
 .mh-title { font-size: clamp(18px, 3vw, 22px); font-weight: 700; color: #1e293b; margin: 0 0 6px 0; line-height: 1.2; }
 .mh-subtitle-row { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 4px; }
 
-/* STRUKTUR BARU UNTUK MH-SUBTITLE */
 .mh-subtitle { font-size: clamp(12px, 1.5vw, 13px); color: #64748b; line-height: 1.4; margin: 0; display: flex; flex-wrap: wrap; align-items: center; }
 .sub-item { display: inline-block; }
 .sub-separator { display: inline-block; margin: 0 2px; }
@@ -333,7 +331,6 @@ div[data-testid="stDialog"] header button {
 .abr-label { font-size: clamp(12px, 1.5vw, 13px); font-weight: 700; color: #1e293b; margin-bottom: 4px; }
 .abr-message { font-size: clamp(12px, 1.5vw, 13px); color: #475569; line-height: 1.5; }
 
-/* Jarak didekatkan agar modal tidak terlalu panjang */
 .section-title-with-icon { font-size: clamp(14px, 2.5vw, 16px); font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; margin-top: 8px; }
 .section-title-with-icon span { color: #10b981; font-size: clamp(18px, 3vw, 22px); }
 
@@ -371,33 +368,30 @@ div[data-testid="stDialog"] header button {
 .table-ringkasan tbody tr:last-child td { border-bottom: none; }
 .table-ringkasan tfoot td { font-weight: 700; color: #0f172a; background-color: #f8fafc; border-top: 1px solid #cbd5e1; border-bottom: none; }
 
-/* STYLE TOMBOL UNDUH DI MODAL (HIJAU) */
+/* TOMBOL UNDUH */
 div[data-testid="stElementContainer"]:has(.btn-dl-marker) { display: none !important; opacity: 0 !important; }
 div[data-testid="stColumn"]:has(.btn-dl-marker) button { background-color: #f0fdf4 !important; border: 1px solid #10b981 !important; color: #10b981 !important; font-weight: 600 !important; border-radius: 8px !important; }
 div[data-testid="stColumn"]:has(.btn-dl-marker) button:hover { background-color: #dcfce7 !important; border-color: #059669 !important; color: #059669 !important; }
 div[data-testid="stColumn"]:has(.btn-dl-marker) button p, div[data-testid="stColumn"]:has(.btn-dl-marker) button span { color: inherit !important; }
 div[data-testid="stColumn"]:has(.btn-dl-marker) button svg { fill: currentColor !important; color: currentColor !important; }
 
-/* STYLE TOMBOL ARSIPKAN DI MODAL (MERAH) */
+/* TOMBOL ARSIPKAN */
 div[data-testid="stElementContainer"]:has(.btn-arsipkan-modal-marker) { display: none !important; opacity: 0 !important; }
 div[data-testid="stColumn"]:has(.btn-arsipkan-modal-marker) button { background-color: #fef2f2 !important; border: 1px solid #fca5a5 !important; color: #dc2626 !important; font-weight: 600 !important; border-radius: 8px !important; }
 div[data-testid="stColumn"]:has(.btn-arsipkan-modal-marker) button:hover { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
 div[data-testid="stColumn"]:has(.btn-arsipkan-modal-marker) button p, div[data-testid="stColumn"]:has(.btn-arsipkan-modal-marker) button span { color: inherit !important; }
 
-/* STYLE TOMBOL TARIK PENGAJUAN DI MODAL (ORANYE/WARNING) */
+/* TOMBOL TARIK PENGAJUAN */
 div[data-testid="stElementContainer"]:has(.btn-tarik-modal-marker) { display: none !important; opacity: 0 !important; }
 div[data-testid="stColumn"]:has(.btn-tarik-modal-marker) button { background-color: #fffbeb !important; border: 1px solid #f59e0b !important; color: #d97706 !important; font-weight: 600 !important; border-radius: 8px !important; }
 div[data-testid="stColumn"]:has(.btn-tarik-modal-marker) button:hover { background-color: #fef3c7 !important; border-color: #d97706 !important; color: #b45309 !important; }
 div[data-testid="stColumn"]:has(.btn-tarik-modal-marker) button p, div[data-testid="stColumn"]:has(.btn-tarik-modal-marker) button span { color: inherit !important; }
 
-/* STYLE TOMBOL TUTUP DI MODAL */
+/* TOMBOL TUTUP  */
 div[data-testid="stElementContainer"]:has(.btn-tutup-marker) { display: none !important; opacity: 0 !important; }
-/* Custom warna pada tombol ini telah dihapus. 
-   Tombol ini otomatis akan menggunakan default secondary style dari Streamlit,
-   sehingga tampilannya 100% konsisten dengan tombol 'Batal' di modal konfirmasi. */
 
 /* ==========================================
-   RESPONSIVE
+   RESPONSIVE DESIGN
    ========================================== */
 @media screen and (max-width: 1360px) {
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5),
@@ -547,7 +541,7 @@ div[data-testid="stElementContainer"]:has(.btn-tutup-marker) { display: none !im
 @media screen and (max-width: 640px) {
     .new-stats-container { grid-template-columns: 1fr; }
     
-    /* MODAL DETAIL: Stacking untuk Subtitle & Card Evaluasi di mobile */
+    /* MODAL DETAIL */
     .eval-container { grid-template-columns: 1fr !important; }
     .mh-subtitle { flex-direction: column !important; align-items: flex-start !important; gap: 4px; }
     .sub-separator { display: none !important; }

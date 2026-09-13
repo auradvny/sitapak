@@ -52,7 +52,7 @@ def generate_excel(df, page_title_val, thn_text, k_val, sil_score, filter_teks):
         worksheet = writer.sheets['Draft Simulasi']
         
         title_format = workbook.add_format({'bold': True, 'font_size': 13})
-        filter_format = workbook.add_format({'font_size': 11, 'color': '#0369a1', 'italic': True}) # Biru elegan
+        filter_format = workbook.add_format({'font_size': 11, 'color': '#0369a1', 'italic': True}) 
         param_format = workbook.add_format({'font_size': 11, 'color': '#0f172a', 'bold': True})
         date_format = workbook.add_format({'italic': True, 'font_size': 10, 'color': '#64748b'})
         warning_format = workbook.add_format({'italic': True, 'font_size': 10, 'color': '#dc2626'})
@@ -117,7 +117,7 @@ def generate_pdf(df, page_title_val, thn_text, k_val, sil_score, filter_teks):
                 self.set_font('Arial', 'I', 11)
                 self.set_text_color(3, 105, 161) # Biru elegan
                 self.cell(0, 6, filter_teks, ln=1, align='L')
-                self.ln(2) # Spasi kecil
+                self.ln(2)
             else:
                 self.ln(1)
             
@@ -128,7 +128,7 @@ def generate_pdf(df, page_title_val, thn_text, k_val, sil_score, filter_teks):
             self.set_font('Arial', 'I', 9)
             self.set_text_color(100, 116, 139) 
             self.cell(0, 5, f'Ditarik pada: {waktu_sekarang}', ln=1, align='L')
-            self.set_text_color(220, 38, 38) # Merah
+            self.set_text_color(220, 38, 38) 
             self.cell(0, 5, '* CATATAN: Dokumen ini adalah hasil percobaan (draft) dan belum disimpan ke sistem resmi.', ln=1, align='L')
             self.ln(6)
             
@@ -190,10 +190,10 @@ def reset_process():
     st.session_state.k_selector = "Auto (Cari yang Terbaik)"
 
 # =====================================================================
-# FUNGSI K-MEDOIDS PAM
+# FUNGSI K-MEDOIDS
 # =====================================================================
 def pam_kmedoids_pure(X, k, max_iter=100):
-    # 1. Hitung matriks jarak murni antar semua kecamatan
+    # 1. Hitung matriks jarak antar semua kecamatan
     dist_matrix = euclidean_distances(X)
     n = X.shape[0]
     
@@ -296,11 +296,10 @@ def run_kmedoids_process(k_option, valid_years_list):
 
     # 4. MENENTUKAN NILAI K
     if current_k == "Auto (Cari yang Terbaik)":
-        k_range = range(2, min(8, len(df_agregasi))) # Maksimal k=7 atau jumlah data
+        k_range = range(2, min(8, len(df_agregasi))) 
     else:
         k_manual = int(current_k)
         
-        # Turunkan nilai K jika K ternyata melebihi / sama dengan jumlah baris data
         if k_manual >= len(df_agregasi):
             k_manual = max(2, len(df_agregasi) - 1)
             
@@ -345,7 +344,7 @@ def run_kmedoids_process(k_option, valid_years_list):
     # C. Urutkan Prioritas 1: Produktivitas (Tertinggi). Prioritas 2 (Jika Seri): Luas Lahan (Tertinggi)
     ranking_df = ranking_df.sort_values(by=['Produktivitas', 'Total_Luas_Lahan'], ascending=[False, False]).reset_index(drop=True)
     
-    # D. Gelar baru: Urutan pertama pasti jadi Klaster 1, dst.
+    # D. Urutan pertama pasti jadi Klaster 1, dst.
     ranking_df['Klaster_Final'] = ranking_df.index + 1
     
     mapping_dict = dict(zip(ranking_df['Klaster_Temp'], ranking_df['Klaster_Final']))
@@ -610,7 +609,7 @@ st.markdown(f"""
 # ==========================================
 with st.container():
     st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
-    st.markdown('<div class="section-title"><span class="material-symbols-rounded">settings</span>Konfigurasi Parameter</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title">Konfigurasi Parameter</div>', unsafe_allow_html=True)
     
     c1, c_spacer, c2, c3 = st.columns([2, 2.5, 1.2, 1.8], vertical_alignment="bottom")
     
@@ -678,7 +677,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
     # ==========================================
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
-        st.markdown('<div class="section-title title-evaluasi"><span class="material-symbols-rounded">science</span>Ringkasan Evaluasi</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title">Ringkasan Evaluasi</div>', unsafe_allow_html=True)
         m1, m2, m3, m4 = st.columns(4)
 
         m1.markdown(f"""
@@ -725,7 +724,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             <div class="metric-icon"><span class="material-symbols-rounded">donut_large</span></div>
             <div class="metric-content">
                 <div class="metric-title">Distribusi Dominan</div>
-                <div class="metric-value">Klaster {dominant_cluster_id} <span style="font-size: 14px; color: #64748b; font-weight: normal; margin-left: 4px;">({dominant_count} Kec)</span></div>
+                <div class="metric-value">Klaster {dominant_cluster_id} <span class="metric-value-sub">({dominant_count} Kec)</span></div>
                 <div class="metric-desc">{dominant_percentage:.0f}% dari total wilayah</div>
             </div>
         </div>
@@ -735,7 +734,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
     # LOG PROSES ALGORITMA
     # ------------------------------------------
     with st.expander("Klik di sini untuk melihat log detail proses algoritma"):
-        st.markdown('<div class="section-title title-algoritma"><span class="material-symbols-rounded">memory</span>Detail Proses Algoritma</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title">Detail Proses Algoritma</div>', unsafe_allow_html=True)
         
         st.markdown("""
         <div class="horizontal-stepper-container">
@@ -792,7 +791,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
     # ==========================================
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
-        st.markdown('<div class="section-title"><span class="material-symbols-rounded">gps_fixed</span>Visualisasi Distribusi Karakteristik</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title">Visualisasi Distribusi Karakteristik</div>', unsafe_allow_html=True)
         
         axis_mapping = {
             "Luas Lahan": ("Total_Luas_Lahan", "Luas_Lahan_Scaled"),
@@ -892,11 +891,11 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             st.plotly_chart(fig_bar, use_container_width=True, config=minimal_config)
 
         st.markdown("""
-        <div style="margin-top: 15px; font-size: 13px; color: #64748b; display: flex; justify-content: center; flex-wrap: wrap; gap: 24px; border-top: 1px dashed #e2e8f0; padding-top: 12px;">
-            <span><b style="color:#0f172a;">Garis Putus (0):</b> Batas rata-rata kabupaten</span>
-            <span style="display: inline-flex; align-items: center; gap: 4px;">
-                <b style="color:#0f172a; display: inline-flex; align-items: center; gap: 2px;">
-                    Titik Bintang (<span class="material-symbols-rounded" style="font-size: 15px;">star</span>):
+        <div class="chart-footer-note">
+            <span><b class="note-bold">Garis Putus (0):</b> Batas rata-rata kabupaten</span>
+            <span class="note-item">
+                <b class="note-bold note-item-inner">
+                    Titik Bintang (<span class="material-symbols-rounded note-icon">star</span>):
                 </b> Pusat Klaster (Kecamatan Acuan)
             </span>
         </div>
@@ -910,7 +909,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
 
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
-        st.markdown('<div class="section-title"><span class="material-symbols-rounded">grid_on</span>Hasil Zonasi Kecamatan</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title">Hasil Zonasi Kecamatan</div>', unsafe_allow_html=True)
         
         c_search, c_filter, c_spacer, c_save, c_exp = st.columns([2.5, 1.5, 0.5, 1.6, 1.2], vertical_alignment="bottom")
         
@@ -1021,7 +1020,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
             if not df_filtered.empty:
                 with st.popover("Export", icon=":material/download:", use_container_width=True):
-                    st.markdown("<div style='font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;'>Pilih Format:</div>", unsafe_allow_html=True)
+                    st.markdown("<div class='export-format-label'>Pilih Format:</div>", unsafe_allow_html=True)
                     
                     filter_teks = ""
                     if filter_cluster != "Semua Cluster" and search_query:
@@ -1129,19 +1128,19 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                         with st.container():
                             st.markdown(f'<span class="mobile-action-marker {kelas_akhir}"></span>', unsafe_allow_html=True)
                             st.markdown(f"""
-                            <div style="padding: 12px 16px 20px 16px; font-size: 13px; color: #475569;">
-                                <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Luas Lahan:</span> <strong>{row['Total_Luas_Lahan']:,.2f} Ha</strong></div>
-                                <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Produktivitas:</span> <strong>{row['Produktivitas']:,.2f} T/Ha</strong></div>
-                                <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Ketinggian:</span> <strong>{row['Ketinggian_mdpl']} mdpl</strong></div>
-                                <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Klaster:</span> <strong>Klaster {row['Klaster']}</strong></div>
-                                <div style="display:flex; justify-content:space-between;"><span>Status:</span> <strong>{s_text_plain}</strong></div>
+                            <div class="expanded-row-container">
+                                <div class="expanded-row-item"><span>Luas Lahan:</span> <strong>{row['Total_Luas_Lahan']:,.2f} Ha</strong></div>
+                                <div class="expanded-row-item"><span>Produktivitas:</span> <strong>{row['Produktivitas']:,.2f} T/Ha</strong></div>
+                                <div class="expanded-row-item"><span>Ketinggian:</span> <strong>{row['Ketinggian_mdpl']} mdpl</strong></div>
+                                <div class="expanded-row-item"><span>Klaster:</span> <strong>Klaster {row['Klaster']}</strong></div>
+                                <div class="expanded-row-item no-mb"><span>Status:</span> <strong>{s_text_plain}</strong></div>
                             </div>
                             """, unsafe_allow_html=True)
                             
                     iterasi += 1
                     nomor_urut += 1
             else:
-                st.markdown("<div style='padding: 20px; text-align: center; color: #64748b;'>", unsafe_allow_html=True)
+                st.markdown("<div class='empty-filter-msg'>", unsafe_allow_html=True)
                 if search_query:
                     st.info(f'Tidak ada data yang mengandung kata "{search_query}"')
                 else:
