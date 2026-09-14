@@ -356,9 +356,12 @@ div[data-testid="stHorizontalBlock"]:has(.metric-card) {
     align-items: stretch !important;
 }
 
+div[data-testid="stColumn"]:has(.metric-card),
 div[data-testid="stColumn"]:has(.metric-card) > div,
 div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stElementContainer"],
-div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stElementContainer"] > div {
+div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stMarkdownContainer"],
+div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stMarkdownContainer"] > div,
+div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stMarkdownContainer"] > p {
     height: 100% !important;
 }
 
@@ -369,7 +372,7 @@ div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stElementContaine
     padding: clamp(12px, 1.2vw, 16px) clamp(8px, 1vw, 12px);
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    background: #ffffff;
+    background: #fff;
     height: 100%; 
     min-height: 100px; 
     box-shadow: 0 1px 2px rgba(0,0,0,0.02);
@@ -408,7 +411,7 @@ div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stElementContaine
 }
 
 .metric-value {
-    font-size: clamp(18px, 1.8vw, 24px);
+    font-size: clamp(18px, 1.8vw, 22px);
     font-weight: 700;
     color: #1e293b;
     display: flex;
@@ -416,6 +419,17 @@ div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stElementContaine
     gap: 8px;
     line-height: 1.1;
     flex-wrap: wrap; 
+}
+
+.metric-value-text {
+    font-size: clamp(15px, 1.5vw, 18px); 
+}
+
+.metric-value-sub {
+    font-size: 14px;
+    color: #64748b;
+    font-weight: normal;
+    margin-left: 4px;
 }
 
 .metric-desc {
@@ -428,6 +442,25 @@ div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stElementContaine
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
+
+/* Metric Cards Colors */
+.metric-card.card-green { background-color: #f0fdf4; border-color: #bbf7d0; }
+.metric-card.card-green .metric-icon { background-color: #d1fae5; color: #059669; }
+
+.metric-card.card-blue { background-color: #eff6ff; border-color: #bfdbfe; }
+.metric-card.card-blue .metric-icon { background-color: #dbeafe; color: #2563eb; }
+
+.metric-card.card-orange { background-color: #fffbeb; border-color: #fde68a; }
+.metric-card.card-orange .metric-icon { background-color: #fef3c7; color: #d97706; }
+
+.metric-card.card-teal { background-color: #f0fdfa; border-color: #99f6e4; }
+.metric-card.card-teal .metric-icon { background-color: #ccfbf1; color: #0d9488; }
+
+.metric-card.card-purple { background-color: #faf5ff; border-color: #e9d5ff; }
+.metric-card.card-purple .metric-icon { background-color: #f3e8ff; color: #9333ea; }
+
+.metric-card.card-red { background-color: #fef2f2; border-color: #fecaca; }
+.metric-card.card-red .metric-icon { background-color: #fee2e2; color: #dc2626; }
 
 /* ==========================================
    DETAIL PROSES ALGORITMA (HORIZONTAL STEPPER)
@@ -638,6 +671,75 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="sec
 div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] { background-color: #f1f5f9 !important; border-color: #e2e8f0 !important; cursor: not-allowed !important; box-shadow: none !important; }
 div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] * { color: #94a3b8 !important; }
 
+
+/* ==========================================
+   CUSTOM TABS (Pill Style)
+   ========================================== */
+/* 1. Sembunyikan garis panjang horizontal bawaan Streamlit */
+div[data-testid="stTabs"] div[data-baseweb="tab-border"] {
+    display: none !important;
+    background-color: transparent !important;
+}
+
+/* 2. Sembunyikan garis indikator merah/warna tema di bawah tab aktif */
+div[data-testid="stTabs"] div[data-baseweb="tab-highlight"] {
+    display: none !important;
+    background-color: transparent !important;
+}
+
+/* 3. Styling Container (Wadah Luar) Tab */
+div[data-testid="stTabs"] > div[data-baseweb="tab-list"] {
+    background-color: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    padding: 4px !important;
+    display: inline-flex !important;
+    gap: 4px !important;
+    margin-bottom: 20px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* 4. Gaya default Tab Individual (Posisi Tidak Aktif) */
+div[data-testid="stTabs"] button[data-baseweb="tab"] {
+    background-color: transparent !important;
+    border: none !important;
+    border-radius: 6px !important;
+    padding: 8px 24px !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    color: #64748b !important;
+    margin: 0 !important;
+    height: auto !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+/* Memastikan teks di dalam tab mewarisi warna & font-weight dengan benar */
+div[data-testid="stTabs"] button[data-baseweb="tab"] p {
+    margin: 0 !important;
+    padding: 0 !important;
+    font-weight: inherit !important;
+    color: inherit !important;
+}
+
+/* 5. Efek Hover untuk Tab Tidak Aktif */
+div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="false"]:hover {
+    background-color: #f8fafc !important;
+    color: #1e293b !important;
+}
+
+/* 6. Gaya Tab Aktif (Background Hijau, Teks Putih, Sedikit Shadow) */
+div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
+    background-color: #166534 !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    box-shadow: 0 2px 4px rgba(22, 101, 52, 0.2) !important;
+}
+
+/* 7. Menghilangkan padding atas ekstra dari konten tabel di bawahnya */
+div[data-testid="stTabs"] div[data-baseweb="tab-panel"] {
+    padding-top: 0 !important;
+}
 /* ==========================================
    RESPONSIVE LAYOUT
    ========================================== */

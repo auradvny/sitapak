@@ -191,11 +191,11 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
         # Evaluasi Tren Makro (Dari ujung historis ke ujung masa depan)
         trend_diff = pred_future.iloc[-1] - actual[-1]
         if trend_diff > 0.05:
-            macro_trend = ("Cenderung Naik", "trending_up", "text-green", "bg-green-light")
+            macro_trend = ("Cenderung Naik", "trending_up", "card-green")
         elif trend_diff < -0.05:
-            macro_trend = ("Cenderung Turun", "trending_down", "text-red", "bg-red-light")
+            macro_trend = ("Cenderung Turun", "trending_down", "card-red")
         else:
-            macro_trend = ("Cenderung Stabil", "trending_flat", "text-orange", "bg-orange-light")
+            macro_trend = ("Cenderung Stabil", "trending_flat", "card-orange")
             
         # Persiapan Data Tabel (Historis + Proyeksi)
         tabel_data = []
@@ -599,8 +599,8 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
         m1, m2, m3, m4 = st.columns(4)
         
         m1.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-icon bg-blue-light text-blue"><span class="material-symbols-rounded">workspace_premium</span></div>
+        <div class="metric-card card-blue">
+            <div class="metric-icon"><span class="material-symbols-rounded">workspace_premium</span></div>
             <div class="metric-content">
                 <div class="metric-title">Model Terbaik</div>
                 <div class="metric-value">ARIMA {res['order']}</div>
@@ -610,8 +610,8 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
         """, unsafe_allow_html=True)
         
         m2.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-icon bg-green-light text-green"><span class="material-symbols-rounded">track_changes</span></div>
+        <div class="metric-card card-purple">
+            <div class="metric-icon"><span class="material-symbols-rounded">track_changes</span></div>
             <div class="metric-content">
                 <div class="metric-title">Tingkat Error (MAPE)</div>
                 <div class="metric-value">{res['mape']:.2f}%</div>
@@ -621,23 +621,25 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
         """, unsafe_allow_html=True)
         
         m3.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-icon bg-green-light text-green"><span class="material-symbols-rounded">query_stats</span></div>
+        <div class="metric-card card-teal">
+            <div class="metric-icon"><span class="material-symbols-rounded">query_stats</span></div>
             <div class="metric-content">
                 <div class="metric-title">Evaluasi Teknis (RMSE)</div>
-                <div class="metric-value">{res['rmse']:.3f} <span style="font-size: 14px; color: #64748b; font-weight: normal; margin-left: 4px;">Ton/Ha</span></div>
+                <div class="metric-value">{res['rmse']:.3f} <span class="metric-value-sub">Ton/Ha</span></div>
                 <div class="metric-desc">Penyimpangan absolut data latih</div>
             </div>
         </div>
         """, unsafe_allow_html=True)
 
         mt = res['macro_trend']
+        mt = res['macro_trend']
         m4.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-icon {mt[3]} {mt[2]}"><span class="material-symbols-rounded">{mt[1]}</span></div>
+        <div class="metric-card {mt[2]}">
+            <div class="metric-icon"><span class="material-symbols-rounded">{mt[1]}</span></div>
             <div class="metric-content">
                 <div class="metric-title">Proyeksi Tren Makro</div>
-                <div class="metric-value">{mt[0]}</div>
+                <!-- Tambahkan class metric-value-text di sini -->
+                <div class="metric-value metric-value-text">{mt[0]}</div>
                 <div class="metric-desc">Secara agregat ke masa depan</div>
             </div>
         </div>
@@ -923,7 +925,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
 
         # --- PEMBAGIAN TAMPILAN KE DALAM 3 TAB ---
         st.markdown("<div style='margin-top: 16px;'></div>", unsafe_allow_html=True)
-        tab1, tab2, tab3 = st.tabs(["Khusus Hasil Proyeksi", "Riwayat Aktual", "Gabungan Keseluruhan"])
+        tab1, tab2, tab3 = st.tabs(["Proyeksi", "Aktual", "Semua Data"])
         
         # ==========================================
         # TAB 1: KHUSUS HASIL PROYEKSI
