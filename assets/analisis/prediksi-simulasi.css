@@ -285,6 +285,8 @@ div[data-testid="stColumn"]:has(.btn-save-marker) button:hover { background-colo
 div[data-testid="stColumn"]:has(.btn-save-marker) button span { white-space: nowrap !important; }
 
 /* Tombol Export (Outline Hijau) */
+.export-format-label { font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px; }
+
 div[data-testid="stColumn"]:has(.btn-export-marker) button { background-color: #ffffff !important; border-color: #166534 !important; color: #166534 !important; min-height: 42px; display: flex; justify-content: center; align-items: center;}
 div[data-testid="stColumn"]:has(.btn-export-marker) button:hover { background-color: #f0fdf4 !important; border-color: #166534 !important; }
 div[data-testid="stColumn"]:has(.btn-export-marker) button * { color: #166534 !important; }
@@ -457,12 +459,26 @@ div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stElementContaine
    ========================================== */
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) {
     border: 1px solid #e2e8f0 !important;
-    border-radius: 8px !important;
+    border-radius: 12px !important;
     background-color: #ffffff !important; 
     margin-top: 0px !important; 
     margin-bottom: 0px !important;
+    padding: 0 !important;
     overflow: hidden !important; 
     gap: 0 !important; 
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important;
+}
+
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) > div[data-testid="stElementContainer"] {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) div[data-testid="stLayoutWrapper"] {
+    border: none !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
 }
 
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker),
@@ -471,19 +487,44 @@ div[data-testid="stHorizontalBlock"]:has(.table-header-marker) {
     align-items: stretch !important; 
 }
 
-div[data-testid="stLayoutWrapper"]:has(.table-header-marker) {
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) {
     background-color: #f4f5f7 !important; 
     border-bottom: 2px solid #cbd5e1 !important; 
+    border-top-left-radius: 11px !important;
+    border-top-right-radius: 11px !important;
 }
 
-div[data-testid="stLayoutWrapper"]:has(.table-row-marker) {
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:first-child {
+    border-top-left-radius: 11px !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:last-child {
+    border-top-right-radius: 11px !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) {
     border-bottom: 1px solid #cbd5e1 !important; 
+    background-color: #ffffff !important;
 }
 
-/* MENGHILANGKAN GARIS GANDA DI BAWAH */
-div[data-testid="stHorizontalBlock"]:has(.baris-terakhir),
-div[data-testid="stLayoutWrapper"]:has(.baris-terakhir) {
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded)) {
     border-bottom: none !important;
+    border-bottom-left-radius: 11px !important;
+    border-bottom-right-radius: 11px !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded)) > div[data-testid="stColumn"]:first-child {
+    border-bottom-left-radius: 11px !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded)) > div[data-testid="stColumn"]:last-child {
+    border-bottom-right-radius: 11px !important;
+}
+
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker.baris-terakhir) {
+    border-bottom: none !important;
+    border-bottom-left-radius: 11px !important;
+    border-bottom-right-radius: 11px !important;
 }
 
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
@@ -559,6 +600,11 @@ div[data-testid="stHorizontalBlock"]:has(.table-header-marker) .stMarkdown {
 .row-text.bold { color: #0f172a; font-weight: 500; }
 .center { justify-content: center; text-align: center; }
 
+/* Expanded Mobile Content */
+.expanded-row-container { padding: 12px 16px 20px 16px; font-size: 13px; color: #475569; }
+.expanded-row-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.expanded-row-item.no-mb { margin-bottom: 0; }
+
 /* Pagination & Info Footer */
 .pagination-marker { 
     display: none !important;
@@ -596,6 +642,11 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
    RESPONSIVE LAYOUT
    ========================================== */
 @media screen and (max-width: 1360px) {
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-card-container { flex-direction: column; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-left { padding-right: 0; flex-direction: column; text-align: center; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-divider { width: 100%; height: 1px; margin: 16px 0; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-right { width: 100%; padding-left: 0; justify-content: center; gap: 32px; flex-wrap: wrap; }
+    
     /* Hide the spacer for layout adjustments when sidebar opens */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="column"]:has(.spacer-marker),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.spacer-marker) { display: none !important; }
@@ -631,11 +682,6 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     /* Spacer Hide */
     div[data-testid="column"]:has(.spacer-marker), div[data-testid="stColumn"]:has(.spacer-marker) { display: none !important; }
     
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-card-container { flex-direction: column; }
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-left { padding-right: 0; flex-direction: column; text-align: center; }
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-divider { width: 100%; height: 1px; margin: 16px 0; }
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-right { width: 100%; padding-left: 0; justify-content: center; gap: 32px; flex-wrap: wrap; }
-    
     /* RINGKASAN EVALUASI */
     div[data-testid="stHorizontalBlock"]:has(.metric-card) { 
         display: flex !important; 
@@ -658,11 +704,16 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
 }
 
 @media screen and (max-width: 992px) {
+    .status-card-container { flex-direction: column; padding: 16px; }
+    .status-left { padding-right: 0; flex-direction: column; text-align: center; }
+    .status-divider { width: 100%; height: 1px; margin: 16px 0; }
+    .status-right { width: 100%; padding-left: 0; justify-content: center; gap: 32px; flex-wrap: wrap; }
+
     /* Stack config row when viewport gets tight */
     div[data-testid="stHorizontalBlock"]:has(.btn-run-marker) { flex-direction: column !important; gap: 12px !important; }
     div[data-testid="stHorizontalBlock"]:has(.btn-run-marker) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; }
     
-    /* Toolbar Mode Ringkas (Sama dengan zonasi) */
+    /* Toolbar Mode Ringkas */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-save-marker) button p,
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button p { display: none !important; }
     
@@ -703,25 +754,40 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     div[data-testid="stColumn"]:has(.btn-save-marker) button > div, div[data-testid="stColumn"]:has(.btn-export-marker) button > div, div[data-testid="stColumn"]:has(.btn-save-marker) button span, div[data-testid="stColumn"]:has(.btn-export-marker) button span { gap: 0 !important; margin: 0 !important; justify-content: center !important; }
 }
 
-/* DESKTOP (Sembunyikan Panah Expand Mobile kolom ke-7) */
+/* DESKTOP (Menata Radius & Hidden Col) */
 @media screen and (min-width: 769px) {
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(7),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(7),
+    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(6),
+    div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(4),
+    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(7),
     div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) {
         display: none !important;
     }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(5),
+    div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(6) {
+        border-right: none !important;
+    }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t1-marker) > div[data-testid="stColumn"]:nth-child(5),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t2-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t3-marker) > div[data-testid="stColumn"]:nth-child(6) {
+        border-top-right-radius: 11px !important;
+    }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t1-marker) > div[data-testid="stColumn"]:nth-child(5),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t2-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t3-marker) > div[data-testid="stColumn"]:nth-child(6) {
+        border-bottom-right-radius: 11px !important;
+    }
 }
 
+/* MOBILE RESPONSIVE TABS (Menyembunyikan Kolom Dinamis) */
 @media screen and (max-width: 768px) {
     .welcome-banner { padding: 20px; gap: 12px; }
     .welcome-logo-container { width: 50px; height: 50px; }
     .welcome-title { font-size: 18px; }
-    .welcome-banner::after { display: none; }
-
-    .status-card-container { flex-direction: column; padding: 16px; }
-    .status-left { padding-right: 0; flex-direction: column; text-align: center; }
-    .status-divider { width: 100%; height: 1px; margin: 16px 0; }
-    .status-right { width: 100%; padding-left: 0; justify-content: center; gap: 32px; flex-wrap: wrap; } 
+    .welcome-banner::after { display: none; } 
 
     /* RINGKASAN EVALUASI */
     div[data-testid="stHorizontalBlock"]:has(.metric-card) { 
@@ -735,7 +801,7 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
         flex: 0 0 100% !important; 
     }
 
-    /* TABEL HASIL PERAMALAN (Mode Mobile 7 Kolom) */
+    /* Reset General Flex Tabel */
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker),
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) { flex-wrap: nowrap !important; flex-direction: row !important; }
     
@@ -745,33 +811,43 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] { padding: 12px 6px 16px 6px !important; }
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] { padding: 12px 6px 8px 6px !important; }
 
-    /* Tahun */
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(1),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(1) { width: 25% !important; flex: 0 0 25% !important; }
+    /* TAB 1 MOBILE: Keep 1, 2, 6. Hide 3, 4, 5 */
+    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(4),
+    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(5) { display: none !important; }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(1) { width: 25% !important; flex: 0 0 25% !important; }
+    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(2) { width: 60% !important; flex: 0 0 60% !important; border-right: none !important; }
+    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(6) { width: 15% !important; flex: 0 0 15% !important; padding: 0 !important; display: flex !important; }
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t1-marker) > div[data-testid="stColumn"]:nth-child(6) { display: none !important; }
 
-    /* Produktivitas */
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) { width: 65% !important; flex: 0 0 65% !important; border-right: none !important; }
+    /* TAB 2 MOBILE: Keep 1, 2, 4. Hide 3 */
+    div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(3) { display: none !important; }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(1) { width: 25% !important; flex: 0 0 25% !important; }
+    div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(2) { width: 60% !important; flex: 0 0 60% !important; border-right: none !important; }
+    div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(4) { width: 15% !important; flex: 0 0 15% !important; padding: 0 !important; display: flex !important; }
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t2-marker) > div[data-testid="stColumn"]:nth-child(4) { display: none !important; }
 
-    /* Sembunyikan Pesimis, Optimis, Tren, Keterangan di mode ringkas */
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3),
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4),
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5),
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(6),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(6) { display: none !important; } 
+    /* TAB 3 MOBILE: Keep 1, 3, 7. Hide 2, 4, 5, 6 */
+    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(2),
+    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(4),
+    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(5),
+    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(6) { display: none !important; }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(1) { width: 25% !important; flex: 0 0 25% !important; }
+    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(3) { width: 60% !important; flex: 0 0 60% !important; border-right: none !important; }
+    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(7) { width: 15% !important; flex: 0 0 15% !important; padding: 0 !important; display: flex !important; }
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t3-marker) > div[data-testid="stColumn"]:nth-child(7) { display: none !important; }
 
-    /* Tombol Expand (Kolom ke-7) */
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(7) { width: 10% !important; flex: 0 0 10% !important; padding: 0 !important; display: flex !important; }
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(7) { display: none !important; }
-
+    /* Mobile Expand Button & Container */
     div[data-testid="stColumn"]:has(.btn-expand-marker) button { background-color: transparent !important; border: none !important; box-shadow: none !important; height: 40px !important; width: 100% !important; padding: 0 !important; }
     div[data-testid="stColumn"]:has(.btn-expand-marker) button span { color: #1e293b !important; font-size: 22px !important; }
 
     div[data-testid="stLayoutWrapper"]:has(.row-expanded) { background-color: #ffffff !important; }
     div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) { display: block !important; background-color: #f8fafc !important; border-bottom: 1px solid #cbd5e1 !important; padding: 0 !important; }
+
+    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker.baris-terakhir) { border-bottom: none !important; border-bottom-left-radius: 11px !important; border-bottom-right-radius: 11px !important; }
 }
 
 @media screen and (max-width: 640px) {

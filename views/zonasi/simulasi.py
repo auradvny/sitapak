@@ -506,6 +506,7 @@ try:
 except Exception as e:
     pass
 
+# --- Format Teks Rentang Tahun (Mencegah "2025 - 2025") ---
 if all_years:
     min_thn = min(all_years)
     max_thn = max(all_years)
@@ -522,51 +523,48 @@ else:
     jml_valid = 0
     skipped_years = []
 
-# Penentuan Variabel Kondisi Berdasarkan Validitas Data
+# --- Penentuan Variabel Kondisi Berdasarkan Validitas Data ---
 if jml_valid > 0 and len(skipped_years) == 0:
-    card_bg = "#f0fdf4" 
-    card_border = "#a7f3d0" 
-    divider_color = "#a7f3d0" 
-    title_color = "#065f46" 
-    icon_name = "check"
-    icon_bg = "#059669" 
-    icon_border = "#d1fae5"
+    card_bg = "#f0fdf4"; card_border = "#a7f3d0"; divider_color = "#a7f3d0"; title_color = "#065f46" 
+    icon_name = "check"; icon_bg = "#059669"; icon_border = "#d1fae5"
     status_title = "Status Kesiapan Data"
     status_desc = "Data siap digunakan. Seluruh catatan pada periode ini sudah terisi penuh. Sistem siap memproses pengelompokan wilayah dengan hasil yang optimal."
     stat1_val = thn_text
     stat1_sub = f"({jml_valid} Tahun)"
-    stat3_val = "0 Tahun"
-    stat3_sub = "(Status: Optimal)"
+    stat3_val = "Tidak Ada"
+    stat3_sub = "(Valid)"
 
 elif jml_valid > 0 and len(skipped_years) > 0:
-    card_bg = "#fffbeb" 
-    card_border = "#fde68a" 
-    divider_color = "#fde68a" 
-    title_color = "#92400e" 
-    icon_name = "warning"
-    icon_bg = "#d97706" 
-    icon_border = "#fef3c7"
+    if len(skipped_years) <= 3:
+        skipped_str = ", ".join(map(str, skipped_years))
+    else:
+        skipped_str = f"{', '.join(map(str, skipped_years[:2]))}, dan {len(skipped_years) - 2} tahun lainnya"
+
+    card_bg = "#fffbeb"; card_border = "#fde68a"; divider_color = "#fde68a"; title_color = "#92400e" 
+    icon_name = "warning"; icon_bg = "#d97706"; icon_border = "#fef3c7"
     status_title = "Status Kesiapan Data"
-    status_desc = "Sistem melakukan penyesuaian. Terdapat data yang belum terisi penuh di antara rentang tahun tersebut. Sistem hanya akan memproses tahun yang datanya sudah lengkap."
+    
+    status_desc = f"Sistem melakukan penyesuaian otomatis. Data pada tahun <b>{skipped_str}</b> belum terisi penuh untuk semua kecamatan. Sistem hanya akan memproses rata-rata dari tahun yang datanya sudah lengkap."
+    
     stat1_val = thn_text
     stat1_sub = f"(Hanya {jml_valid} Tahun Valid)"
-    stat3_val = f"{len(skipped_years)} Tahun"
-    stat3_sub = "(Status: Disaring)"
+    stat3_val = f"{len(skipped_years)} Tahun Dilewati"
+    stat3_sub = "(Diabaikan)"
 
 else:
-    card_bg = "#fef2f2" 
-    card_border = "#fecaca" 
-    divider_color = "#fecaca" 
-    title_color = "#991b1b" 
-    icon_name = "error"
-    icon_bg = "#dc2626" 
-    icon_border = "#fee2e2"
+    card_bg = "#fef2f2"; card_border = "#fecaca"; divider_color = "#fecaca"; title_color = "#991b1b" 
+    icon_name = "error"; icon_bg = "#dc2626"; icon_border = "#fee2e2"
     status_title = "Data Belum Siap"
-    status_desc = "Sistem belum mendeteksi satupun tahun yang datanya terisi lengkap. Silakan lengkapi data lahan dan panen terlebih dahulu agar dapat diproses."
-    stat1_val = "-"
+    status_desc = "Sistem belum mendeteksi satupun tahun yang datanya terisi lengkap di semua kecamatan. Silakan lengkapi data lahan dan panen terlebih dahulu agar dapat diproses."
+    
+    if valid_years:
+        stat1_val = thn_text
+    else:
+        stat1_val = "-"
+        
     stat1_sub = "(0 Tahun Valid)"
-    stat3_val = "-"
-    stat3_sub = "(Tidak Diproses)"
+    stat3_val = "Semua Tahun"
+    stat3_sub = "(Tidak Valid)"
 
 st.markdown(f"""
 <div class="status-card-container" style="background-color: {card_bg}; border-color: {card_border};">
@@ -583,21 +581,21 @@ st.markdown(f"""
     <div class="status-right">
         <div class="status-stat">
             <span class="material-symbols-rounded stat-icon" style="color: {icon_bg};">calendar_month</span>
-            <div class="stat-title">Tahun Diproses</div>
+            <div class="stat-title">Periode Historis</div>
             <div class="stat-value">{stat1_val}</div>
             <div class="stat-sub">{stat1_sub}</div>
         </div>
         <div class="status-stat">
-            <span class="material-symbols-rounded stat-icon" style="color: {icon_bg};">database</span>
-            <div class="stat-title">Tahun Dilewati</div>
+            <span class="material-symbols-rounded stat-icon" style="color: {icon_bg};">format_list_bulleted</span>
+            <div class="stat-title">Status Data</div>
             <div class="stat-value">{stat3_val}</div>
             <div class="stat-sub">{stat3_sub}</div>
         </div>
         <div class="status-stat">
             <span class="material-symbols-rounded stat-icon" style="color: {icon_bg};">location_on</span>
-            <div class="stat-title">Jumlah Wilayah</div>
-            <div class="stat-value">{jml_kec}</div>
-            <div class="stat-sub">Kecamatan</div>
+            <div class="stat-title">Dievaluasi Untuk</div>
+            <div class="stat-value">{jml_kec} Kecamatan</div>
+            <div class="stat-sub">(Seluruh Wilayah)</div>
         </div>
     </div>
 </div>
@@ -1206,6 +1204,6 @@ else:
             <span class="material-symbols-rounded">analytics</span>
         </div>
         <div class="empty-state-title">Belum Ada Analisis yang Berjalan</div>
-        <div class="empty-state-desc">Silakan klik tombol <strong>Jalankan Proses K-Medoids</strong>, kemudian ringkasan evaluasi dan hasil klasterisasi akan ditampilkan di sini.</div>
+        <div class="empty-state-desc">Silakan klik tombol <strong>Jalankan K-Medoids</strong>, kemudian ringkasan evaluasi dan hasil klasterisasi akan ditampilkan di sini.</div>
     </div>
     """, unsafe_allow_html=True)

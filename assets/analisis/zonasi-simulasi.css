@@ -807,6 +807,11 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
    ========================================== */
 
 @media screen and (max-width: 1360px) {
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-card-container { flex-direction: column; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-left { padding-right: 0; flex-direction: column; text-align: center; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-divider { width: 100%; height: 1px; margin: 16px 0; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-right { width: 100%; padding-left: 0; justify-content: center; gap: 32px; flex-wrap: wrap; }
+    
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="column"]:has(.spacer-marker),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.spacer-marker) { display: none !important; }
     
@@ -860,11 +865,6 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     .status-icon-large { width: 45px; height: 45px; border-width: 4px; }
     .status-icon-large .material-symbols-rounded { font-size: 26px !important; }
     
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-card-container { flex-direction: column; }
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-left { padding-right: 0; flex-direction: column; text-align: center; }
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-divider { width: 100%; height: 1px; margin: 16px 0; }
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-right { width: 100%; padding-left: 0; justify-content: center; gap: 32px; flex-wrap: wrap; }
-    
     div[data-testid="column"]:has(.spacer-marker), div[data-testid="stColumn"]:has(.spacer-marker) { display: none !important; }
 
     div[data-testid="stHorizontalBlock"]:has(.metric-card) { display: flex !important; flex-wrap: wrap !important; gap: 16px !important; }
@@ -908,6 +908,11 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
 }
 
 @media screen and (max-width: 992px) {
+    .status-card-container { flex-direction: column; padding: 16px; }
+    .status-left { padding-right: 0; flex-direction: column; text-align: center; }
+    .status-divider { width: 100%; height: 1px; margin: 16px 0; }
+    .status-right { width: 100%; padding-left: 0; justify-content: center; gap: 32px; flex-wrap: wrap; }
+
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.btn-run-marker) { flex-direction: column !important; gap: 12px !important; }
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.btn-run-marker) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; }
 
@@ -963,12 +968,7 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     .welcome-banner { padding: 20px; gap: 12px; }
     .welcome-logo-container { width: 50px; height: 50px; }
     .welcome-title { font-size: 18px; }
-    .welcome-banner::after { display: none; }
-    
-    .status-card-container { flex-direction: column; padding: 16px; }
-    .status-left { padding-right: 0; flex-direction: column; text-align: center; }
-    .status-divider { width: 100%; height: 1px; margin: 16px 0; }
-    .status-right { width: 100%; padding-left: 0; justify-content: center; gap: 32px; flex-wrap: wrap; }   
+    .welcome-banner::after { display: none; }  
 
     div[data-testid="stHorizontalBlock"]:has(.btn-run-marker) { flex-direction: column !important; gap: 12px !important; }
     div[data-testid="stHorizontalBlock"]:has(.btn-run-marker) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; }
