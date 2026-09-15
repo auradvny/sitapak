@@ -644,7 +644,19 @@ with st.container():
         """
     
     with c1:
-        k_val = st.selectbox("Jumlah Klaster (k)", k_options, disabled=is_disabled, key="k_selector")
+        default_k_index = 0
+        if st.session_state.get('is_processed') and st.session_state.get('clustering_result'):
+            saved_k = str(st.session_state.clustering_result.get('best_k'))
+            if saved_k in k_options:
+                default_k_index = k_options.index(saved_k)
+
+        k_val = st.selectbox(
+            "Jumlah Klaster (k)", 
+            options=k_options, 
+            index=default_k_index, 
+            disabled=is_disabled, 
+            key="k_selector"
+        )
         
     with c_spacer:
         st.markdown('<span class="spacer-marker"></span>', unsafe_allow_html=True)

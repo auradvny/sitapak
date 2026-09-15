@@ -671,9 +671,8 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="sec
 div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] { background-color: #f1f5f9 !important; border-color: #e2e8f0 !important; cursor: not-allowed !important; box-shadow: none !important; }
 div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] * { color: #94a3b8 !important; }
 
-
 /* ==========================================
-   CUSTOM TABS (Pill Style)
+   CUSTOM TABS (Segmented Control / Nempel Sempurna)
    ========================================== */
 /* 1. Sembunyikan garis panjang horizontal bawaan Streamlit */
 div[data-testid="stTabs"] div[data-baseweb="tab-border"] {
@@ -681,40 +680,47 @@ div[data-testid="stTabs"] div[data-baseweb="tab-border"] {
     background-color: transparent !important;
 }
 
-/* 2. Sembunyikan garis indikator merah/warna tema di bawah tab aktif */
+/* 2. Sembunyikan garis indikator di bawah tab aktif */
 div[data-testid="stTabs"] div[data-baseweb="tab-highlight"] {
     display: none !important;
     background-color: transparent !important;
 }
 
-/* 3. Styling Container (Wadah Luar) Tab */
-div[data-testid="stTabs"] > div[data-baseweb="tab-list"] {
-    background-color: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 10px !important;
-    padding: 4px !important;
-    display: inline-flex !important;
-    gap: 4px !important;
-    margin-bottom: 20px !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
-}
-
-/* 4. Gaya default Tab Individual (Posisi Tidak Aktif) */
-div[data-testid="stTabs"] button[data-baseweb="tab"] {
+/* 3. Styling Container (Wadah Luar) */
+div[data-testid="stTabs"] div[data-baseweb="tab-list"] {
     background-color: transparent !important;
     border: none !important;
-    border-radius: 6px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    gap: 0 !important; 
+    margin-bottom: 0px !important; /* PERBAIKAN: Diubah dari 20px menjadi 0px agar turun menempel ke tabel */
+}
+
+/* 4. Gaya Dasar Semua Tab (Kotak Siku) */
+div[data-testid="stTabs"] button[data-baseweb="tab"] {
+    background-color: #f8fafc !important; /* Abu-abu sangat muda */
+    border: 1px solid #cbd5e1 !important; /* Border abu-abu solid */
+    border-radius: 0 !important; /* Paksa kotak siku untuk semua tab (default) */
     padding: 8px 24px !important;
     font-size: 13.5px !important;
     font-weight: 500 !important;
     color: #64748b !important;
-    margin: 0 !important;
+    margin: 0 !important; 
     height: auto !important;
     box-shadow: none !important;
     outline: none !important;
+    position: relative !important; 
+    z-index: 1 !important;
+    transition: all 0.2s !important;
 }
 
-/* Memastikan teks di dalam tab mewarisi warna & font-weight dengan benar */
+/* PERBAIKAN 3: KUNCI OVERLAP BORDER */
+/* Semua tab (kecuali yang paling kiri) ditarik ke kiri 1px agar garisnya menyatu/nempel dan tidak dobel tebal */
+div[data-testid="stTabs"] button[data-baseweb="tab"]:not(:first-of-type) {
+    margin-left: -1px !important; 
+}
+
+/* Memastikan teks di dalam tab mewarisi warnanya */
 div[data-testid="stTabs"] button[data-baseweb="tab"] p {
     margin: 0 !important;
     padding: 0 !important;
@@ -722,24 +728,98 @@ div[data-testid="stTabs"] button[data-baseweb="tab"] p {
     color: inherit !important;
 }
 
-/* 5. Efek Hover untuk Tab Tidak Aktif */
-div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="false"]:hover {
-    background-color: #f8fafc !important;
-    color: #1e293b !important;
+/* 5. Khusus Tab Paling Kiri (Lengkung Kiri Saja) */
+div[data-testid="stTabs"] button[data-baseweb="tab"]:first-of-type {
+    border-radius: 8px 0 0 8px !important;
 }
 
-/* 6. Gaya Tab Aktif (Background Hijau, Teks Putih, Sedikit Shadow) */
+/* 6. Khusus Tab Paling Kanan (Lengkung Kanan Saja) */
+div[data-testid="stTabs"] button[data-baseweb="tab"]:last-of-type {
+    border-radius: 0 8px 8px 0 !important;
+}
+
+/* 7. Efek Hover untuk Tab Tidak Aktif */
+div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="false"]:hover {
+    background-color: #e2e8f0 !important; /* Abu-abu menegas saat disentuh mouse */
+    color: #1e293b !important;
+    z-index: 2 !important; /* Naikkan layernya ke atas agar border terlihat utuh */
+}
+
+/* 8. Gaya Tab Aktif (Hijau Cerah yang Bergeser) */
 div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
-    background-color: #166534 !important;
+    background-color: #10b981 !important; /* Hijau Emerald Cerah */
+    border-color: #10b981 !important; /* Ubah border jadi hijau juga */
     color: #ffffff !important;
     font-weight: 600 !important;
-    box-shadow: 0 2px 4px rgba(22, 101, 52, 0.2) !important;
+    z-index: 3 !important; /* Harus paling depan agar menimpa border abu sebelahnya */
+    box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3) !important; /* Efek glowing shadow */
 }
 
-/* 7. Menghilangkan padding atas ekstra dari konten tabel di bawahnya */
+/* 9. Menghilangkan padding atas ekstra dari konten tabel di bawahnya */
 div[data-testid="stTabs"] div[data-baseweb="tab-panel"] {
     padding-top: 0 !important;
+    margin-top: 8px !important; /* TAMBAHAN: Trik menarik kontainer tabel sedikit lebih ke atas menempel ke tab */
 }
+
+/* ==========================================
+   TAMBAHAN: CLEANUP INLINE CSS DARI PYTHON
+   ========================================== */
+
+/* 1. Export Line Divider (Menyeimbangkan posisi HR ke tengah) */
+.export-divider {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin-top: 4px !important;    /* Diperkecil agar mendekat ke Radio */
+    margin-bottom: 20px !important; /* Diperbesar agar menjauh dari tombol Excel */
+}
+
+/* 2. Chart Legend */
+.chart-legend-wrapper { display: flex; justify-content: center; gap: 20px; margin-top: -10px; margin-bottom: 10px; }
+.legend-box { padding: 4px 20px; border-radius: 4px; font-size: 13px; font-weight: 500; }
+.legend-hist { background-color: #eff6ff; color: #1d4ed8; }
+.legend-pred { background-color: #fef2f2; color: #b91c1c; }
+
+/* 3. Utility Spacing & Typography */
+.mb-8 { margin-bottom: 8px; }
+.mt-16 { margin-top: 16px; }
+.th-wrapper { line-height: 1.2; }
+.th-sub { font-weight: normal; font-size: 11px; }
+.fw-500 { font-weight: 500; }
+
+/* 4. Badges (Tren & Konteks) */
+.badge { font-weight: 600; padding: 4px 10px; border-radius: 12px; font-size: 11px; }
+.badge-icon { font-size: 12px; }
+.badge-naik { color: #10b981; background-color: #ecfdf5; }
+.badge-turun { color: #ef4444; background-color: #fef2f2; }
+.badge-stabil { color: #f59e0b; background-color: #fffbeb; }
+.badge-null { color: #64748b; font-weight: 500; }
+.badge-aktual { color: #475569; background-color: #f1f5f9; }
+.badge-prediksi { color: #6366f1; background-color: #e0e7ff; }
+
+/* 5. Status Card Themes (Warna Dinamis) */
+.theme-success { background-color: #f0fdf4; border-color: #a7f3d0; }
+.theme-success .status-icon-large { background-color: #059669; border-color: #d1fae5; color: #ffffff; }
+.theme-success .status-title { color: #065f46; }
+.theme-success .status-divider { background-color: #a7f3d0; }
+.theme-success .stat-icon { color: #059669; }
+
+.theme-warning { background-color: #fffbeb; border-color: #fde68a; }
+.theme-warning .status-icon-large { background-color: #d97706; border-color: #fef3c7; color: #ffffff; }
+.theme-warning .status-title { color: #92400e; }
+.theme-warning .status-divider { background-color: #fde68a; }
+.theme-warning .stat-icon { color: #d97706; }
+
+.theme-waiting { background-color: #f8fafc; border-color: #e2e8f0; }
+.theme-waiting .status-icon-large { background-color: #94a3b8; border-color: #f1f5f9; color: #ffffff; }
+.theme-waiting .status-title { color: #334155; }
+.theme-waiting .status-divider { background-color: #e2e8f0; }
+.theme-waiting .stat-icon { color: #94a3b8; }
+
+.theme-error { background-color: #fef2f2; border-color: #fecaca; }
+.theme-error .status-icon-large { background-color: #dc2626; border-color: #fee2e2; color: #ffffff; }
+.theme-error .status-title { color: #991b1b; }
+.theme-error .status-divider { background-color: #fecaca; }
+.theme-error .stat-icon { color: #dc2626; }
 /* ==========================================
    RESPONSIVE LAYOUT
    ========================================== */
