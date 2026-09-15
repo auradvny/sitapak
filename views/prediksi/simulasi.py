@@ -175,21 +175,22 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
         # Interpolasi (KONDISI 2: Menambal data bolong)
         df_ts['Produktivitas'] = df_ts['Produktivitas'].interpolate(method='linear', limit_direction='both')
         
-        # Eksekusi Auto-ARIMA
-        model_arima = auto_arima(df_ts['Produktivitas'], seasonal=False, stepwise=True, suppress_warnings=True, error_action="ignore", trace=False)
+        # Eksekusi Auto-ARIMA (Tambahkan .values agar aman dari error index statsmodels)
+        model_arima = auto_arima(df_ts['Produktivitas'].values, seasonal=False, stepwise=True, suppress_warnings=True, error_action="ignore", trace=False)
         
         # Evaluasi
         pred_hist = model_arima.predict_in_sample()
         actual = df_ts['Produktivitas'].values
         
         mape_val = mean_absolute_percentage_error(actual, pred_hist) * 100
+        akurasi_val = 100 - mape_val
         rmse_val = np.sqrt(mean_squared_error(actual, pred_hist))
         
         # Peramalan Masa Depan
         pred_future, conf_int = model_arima.predict(n_periods=n_periods, return_conf_int=True)
         
-        # Evaluasi Tren Makro (Dari ujung historis ke ujung masa depan)
-        trend_diff = pred_future.iloc[-1] - actual[-1]
+        # PERBAIKAN 1: Gunakan [-1] biasa (bukan .iloc[-1]) karena pred_future sekarang adalah Numpy Array
+        trend_diff = pred_future[-1] - actual[-1]
         if trend_diff > 0.05:
             macro_trend = ("Cenderung Naik", "trending_up", "card-green")
         elif trend_diff < -0.05:
@@ -201,7 +202,7 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
         tabel_data = []
         last_val = None 
         
-        # 1. Loop Data Historis
+        # 1. Loop Data Historis (df_ts masih berbentuk Pandas, jadi .items() tetap aman)
         for year, val in df_ts['Produktivitas'].items():
             if last_val is None:
                 status, color, icon = "-", "#64748b", "remove"
@@ -224,8 +225,12 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
             })
             last_val = val
             
-        # 2. Loop Data Proyeksi
-        for i, (year, val) in enumerate(pred_future.items()):
+        # PERBAIKAN 2: Kita buat list tahun masa depan secara manual karena Array tidak punya index tahun
+        pred_years = [max_year + j + 1 for j in range(n_periods)]
+        
+        # 2. Loop Data Proyeksi (Gunakan enumerate biasa, bukan .items())
+        for i, val in enumerate(pred_future):
+            year = pred_years[i] # Ambil tahun dari list yang kita buat di atas
             if val > last_val:
                 status, color, icon = "Naik", "#10b981", "trending_up"
             elif val < last_val:
@@ -252,12 +257,13 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
             "max_year": max_year,
             "hist_x": df_ts.index.tolist(),
             "hist_y": df_ts['Produktivitas'].tolist(),
-            "pred_x": pred_future.index.tolist(),
+            "pred_x": pred_years,   # PERBAIKAN 3: Gunakan list manual (bukan pred_future.index)
             "pred_y": pred_future.tolist(),
             "upper_y": [c[1] for c in conf_int],
             "lower_y": [c[0] for c in conf_int],
             "order": model_arima.order,
             "mape": mape_val,
+            "akurasi": akurasi_val,
             "rmse": rmse_val,
             "macro_trend": macro_trend,
             "tabel_data": tabel_data
@@ -547,11 +553,30 @@ with st.container():
         active_komoditas = komoditas
             
     with c2:
-        durasi = st.selectbox("Durasi Prediksi", [
-            "1 Tahun ke depan", 
-            "2 Tahun ke depan", 
-            "3 Tahun ke depan"
-        ], index=0, key="k_durasi")
+        # --- LOGIKA PEMBATASAN PREDIKSI DINAMIS (Aturan h <= n/2) ---
+        # Menentukan batas maksimal tahun prediksi berdasarkan ketersediaan data historis
+        if rentang >= 6:
+            batas_maksimal = 3
+        elif rentang == 5:
+            batas_maksimal = 2
+        else:
+            batas_maksimal = 0 # Data tidak valid (di bawah 5 tahun)
+            
+        # Membuat list opsi dropdown secara dinamis
+        if batas_maksimal > 0:
+            pilihan_durasi = [f"{i} Tahun ke depan" for i in range(1, batas_maksimal + 1)]
+            is_durasi_disabled = False
+        else:
+            pilihan_durasi = ["Menunggu Data Valid"]
+            is_durasi_disabled = True
+            
+        durasi = st.selectbox(
+            "Durasi Prediksi", 
+            options=pilihan_durasi, 
+            index=0, 
+            key="k_durasi", 
+            disabled=is_durasi_disabled
+        )
         active_durasi = durasi
     
     with c_spacer:
@@ -613,9 +638,9 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
         <div class="metric-card card-purple">
             <div class="metric-icon"><span class="material-symbols-rounded">track_changes</span></div>
             <div class="metric-content">
-                <div class="metric-title">Tingkat Error (MAPE)</div>
-                <div class="metric-value">{res['mape']:.2f}%</div>
-                <div class="metric-desc">Rata-rata persentase penyimpangan</div>
+                <div class="metric-title">Tingkat Akurasi</div>
+                <div class="metric-value">{res['akurasi']:.2f}%</div>
+                <div class="metric-desc">Margin Error (MAPE): {res['mape']:.2f}%</div>
             </div>
         </div>
         """, unsafe_allow_html=True)
