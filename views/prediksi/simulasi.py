@@ -1119,8 +1119,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                             st.markdown(f'<span class="mobile-action-marker table-t1-marker {kelas_akhir}"></span>', unsafe_allow_html=True)
                             st.markdown(f'''
                             <div class="expanded-row-container">
-                                <div class="expanded-row-item"><span>Tahun:</span> <strong>{row['tahun']}</strong></div>
-                                <div class="expanded-row-item"><span>Produktivitas:</span> <strong>{row['produktivitas']:.2f} Ton/Ha</strong></div>
+                                <!-- Tahun dan Produktivitas dihapus karena sudah ada di header baris -->
                                 <div class="expanded-row-item"><span>Estimasi Pesimis:</span> <strong>{val_pesimis} {'' if val_pesimis=='-' else 'Ton/Ha'}</strong></div>
                                 <div class="expanded-row-item"><span>Estimasi Optimis:</span> <strong>{val_optimis} {'' if val_optimis=='-' else 'Ton/Ha'}</strong></div>
                                 <div class="expanded-row-item no-mb"><span>Tren YoY:</span> {tren_badge}</div>
@@ -1212,8 +1211,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                             st.markdown(f'<span class="mobile-action-marker table-t2-marker {kelas_akhir}"></span>', unsafe_allow_html=True)
                             st.markdown(f'''
                             <div class="expanded-row-container">
-                                <div class="expanded-row-item"><span>Tahun:</span> <strong>{row['tahun']}</strong></div>
-                                <div class="expanded-row-item"><span>Produktivitas Aktual:</span> <strong>{row['produktivitas']:.2f} Ton/Ha</strong></div>
+                                <!-- Tahun dan Produktivitas Aktual dihapus karena sudah ada di header baris -->
                                 <div class="expanded-row-item no-mb"><span>Tren YoY:</span> {tren_badge}</div>
                             </div>
                             ''', unsafe_allow_html=True)
@@ -1312,9 +1310,8 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                             st.markdown(f'<span class="mobile-action-marker table-t3-marker {kelas_akhir}"></span>', unsafe_allow_html=True)
                             st.markdown(f'''
                             <div class="expanded-row-container">
-                                <div class="expanded-row-item"><span>Tahun:</span> <strong>{row['tahun']}</strong></div>
+                                <!-- Tahun dan Produktivitas dihapus karena sudah ada di header baris -->
                                 <div class="expanded-row-item"><span>Konteks Data:</span> {konteks_badge}</div>
-                                <div class="expanded-row-item"><span>Produktivitas:</span> <strong>{row['produktivitas']:.2f} Ton/Ha</strong></div>
                                 <div class="expanded-row-item"><span>Batas Bawah:</span> <strong>{val_pesimis} {'' if val_pesimis=='-' else 'Ton/Ha'}</strong></div>
                                 <div class="expanded-row-item"><span>Batas Atas:</span> <strong>{val_optimis} {'' if val_optimis=='-' else 'Ton/Ha'}</strong></div>
                                 <div class="expanded-row-item no-mb"><span>Tren YoY:</span> {tren_badge}</div>

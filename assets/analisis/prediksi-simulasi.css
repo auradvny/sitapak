@@ -692,18 +692,21 @@ div[data-testid="stTabs"] div[data-baseweb="tab-list"] {
     background-color: transparent !important;
     border: none !important;
     padding: 0 !important;
-    display: inline-flex !important;
+    display: flex !important; /* PERBAIKAN: Ubah inline-flex menjadi flex */
+    width: 100% !important;   /* PERBAIKAN: Lebar penuh mengikuti parent */
     gap: 0 !important; 
-    margin-bottom: 0px !important; /* PERBAIKAN: Diubah dari 20px menjadi 0px agar turun menempel ke tabel */
+    margin-bottom: 0px !important;
 }
 
 /* 4. Gaya Dasar Semua Tab (Kotak Siku) */
 div[data-testid="stTabs"] button[data-baseweb="tab"] {
-    background-color: #f8fafc !important; /* Abu-abu sangat muda */
-    border: 1px solid #cbd5e1 !important; /* Border abu-abu solid */
-    border-radius: 0 !important; /* Paksa kotak siku untuk semua tab (default) */
-    padding: 8px 24px !important;
-    font-size: 13.5px !important;
+    flex: 1 !important; /* PERBAIKAN: Membagi ruang secara rata ke semua tab */
+    justify-content: center !important; /* PERBAIKAN: Memusatkan teks di dalam tab */
+    background-color: #f8fafc !important; 
+    border: 1px solid #cbd5e1 !important; 
+    border-radius: 0 !important; 
+    padding: 8px 8px !important; /* PERBAIKAN: Kurangi horizontal padding agar aman di layar sempit */
+    font-size: clamp(11.5px, 3vw, 13.5px) !important; /* PERBAIKAN: Font dinamis, mengecil otomatis di HP */
     font-weight: 500 !important;
     color: #64748b !important;
     margin: 0 !important; 
@@ -713,6 +716,7 @@ div[data-testid="stTabs"] button[data-baseweb="tab"] {
     position: relative !important; 
     z-index: 1 !important;
     transition: all 0.2s !important;
+    white-space: nowrap !important; /* PERBAIKAN: Mencegah teks patah/turun ke bawah */
 }
 
 /* PERBAIKAN 3: KUNCI OVERLAP BORDER */
@@ -1079,7 +1083,21 @@ div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-test
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t2-marker) > div[data-testid="stColumn"]:nth-child(4),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t3-marker) > div[data-testid="stColumn"]:nth-child(7) { display: none !important; }
     
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) { display: block !important; }
+    /* PERBAIKAN: Menyamakan desain expanded row saat sidebar terbuka dengan versi mobile murni */
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) { 
+        display: block !important; 
+        background-color: #f8fafc !important; 
+        border-bottom: 1px solid #cbd5e1 !important; 
+        padding: 0 !important; 
+    }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker.baris-terakhir) { 
+        border-bottom: none !important; 
+        border-bottom-left-radius: 11px !important; 
+        border-bottom-right-radius: 11px !important; 
+    }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stLayoutWrapper"]:has(.row-expanded) { 
+        background-color: #ffffff !important; 
+    }
     
     /* Styling panah dan radius */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-expand-marker) button { background-color: transparent !important; border: none !important; box-shadow: none !important; height: 28px !important; width: 100% !important; padding: 0 !important; }
