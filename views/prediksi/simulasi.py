@@ -818,6 +818,8 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
             height=380
         )
         
+        st.markdown('<span class="chart-wrapper-marker" style="display:none;"></span>', unsafe_allow_html=True)
+        
         st.plotly_chart(fig, use_container_width=True, config={'displayModeBar': False})
         
         st.markdown("""
@@ -1114,7 +1116,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
 
                     if is_expanded:
                         with st.container():
-                            st.markdown(f'<span class="mobile-action-marker {kelas_akhir}"></span>', unsafe_allow_html=True)
+                            st.markdown(f'<span class="mobile-action-marker table-t1-marker {kelas_akhir}"></span>', unsafe_allow_html=True)
                             st.markdown(f'''
                             <div class="expanded-row-container">
                                 <div class="expanded-row-item"><span>Tahun:</span> <strong>{row['tahun']}</strong></div>
@@ -1207,7 +1209,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
 
                     if is_expanded:
                         with st.container():
-                            st.markdown(f'<span class="mobile-action-marker {kelas_akhir}"></span>', unsafe_allow_html=True)
+                            st.markdown(f'<span class="mobile-action-marker table-t2-marker {kelas_akhir}"></span>', unsafe_allow_html=True)
                             st.markdown(f'''
                             <div class="expanded-row-container">
                                 <div class="expanded-row-item"><span>Tahun:</span> <strong>{row['tahun']}</strong></div>
@@ -1306,7 +1308,8 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
 
                     if is_expanded:
                         with st.container():
-                            st.markdown(f'<span class="mobile-action-marker {kelas_akhir}"></span>', unsafe_allow_html=True)
+                            # PERBAIKAN: Menambahkan table-t3-marker agar bisa di-target oleh CSS khusus Tab 3
+                            st.markdown(f'<span class="mobile-action-marker table-t3-marker {kelas_akhir}"></span>', unsafe_allow_html=True)
                             st.markdown(f'''
                             <div class="expanded-row-container">
                                 <div class="expanded-row-item"><span>Tahun:</span> <strong>{row['tahun']}</strong></div>
