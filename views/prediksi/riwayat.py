@@ -30,16 +30,25 @@ except:
 def get_detail_data(sim_id):
     try:
         conn = st.connection("mysql", type="sql")
+        # PERBAIKAN: Hapus filter jenis_data = 'Proyeksi ARIMA' agar semua data historis dan proyeksi muncul
         query = """
             SELECT tahun as 'Tahun', 
-                   produktivitas as 'Prediksi Produktivitas', 
+                   jenis_data as 'Keterangan / Konteks Data',
+                   produktivitas as 'Produktivitas', 
                    batas_bawah as 'Batas Bawah (Pessimistic)', 
                    batas_atas as 'Batas Atas (Optimistic)'
             FROM tb_detail_prediksi
-            WHERE simulasi_id = :sim_id AND jenis_data = 'Proyeksi ARIMA' AND is_banned = 0
+            WHERE simulasi_id = :sim_id AND is_banned = 0
             ORDER BY tahun ASC
         """
-        return conn.query(query, params={"sim_id": int(sim_id)}, ttl=0)
+        df = conn.query(query, params={"sim_id": int(sim_id)}, ttl=0)
+        
+        # PERBAIKAN: Cast kolom Tahun menjadi integer (lalu string) agar tidak muncul sebagai float (2026.0) di tabel dan export
+        if not df.empty:
+            df['Tahun'] = df['Tahun'].fillna(0).astype(int).astype(str)
+            df['Tahun'] = df['Tahun'].replace('0', '-')
+            
+        return df
     except Exception as e:
         return pd.DataFrame()
 
@@ -85,10 +94,13 @@ def generate_excel_prediksi(df_export_data, row_data):
     model_arima = row_data.get('model_arima', '-')
     periode_hist = row_data.get('periode_historis', '-')
     periode_pred = row_data.get('periode_prediksi', '-')
-    mape = row_data.get('mape', 0)
-    rmse = row_data.get('rmse', 0)
+    mape = row_data.get('mape', None)
+    rmse = row_data.get('rmse', None)
     tren = row_data.get('proyeksi_tren', '-')
     status = row_data.get('status_persetujuan', '-')
+    
+    # PERBAIKAN: Hitung akurasi
+    akurasi_val = (100 - mape) if pd.notna(mape) else None
     
     with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
         df_export_data.to_excel(writer, index_label="No", startrow=10, sheet_name='Data')
@@ -117,8 +129,9 @@ def generate_excel_prediksi(df_export_data, row_data):
         worksheet.write('D7', 'Periode Prediksi', meta_label); worksheet.write('E7', f': {periode_pred}', meta_val)
         
         worksheet.write('G4', 'Evaluasi & Hasil', meta_label)
-        worksheet.write('G5', 'MAPE (%)', meta_label); worksheet.write('H5', f': {mape:.2f}%' if pd.notna(mape) else ': -', meta_val)
-        worksheet.write('G6', 'RMSE', meta_label); worksheet.write('H6', f': {rmse:.2f}' if pd.notna(rmse) else ': -', meta_val)
+        # PERBAIKAN: Ubah label MAPE menjadi Akurasi dan set unit RMSE
+        worksheet.write('G5', 'Akurasi (%)', meta_label); worksheet.write('H5', f': {akurasi_val:.2f}%' if akurasi_val is not None else ': -', meta_val)
+        worksheet.write('G6', 'RMSE (Ton/Ha)', meta_label); worksheet.write('H6', f': {rmse:.2f}' if pd.notna(rmse) else ': -', meta_val)
         worksheet.write('G7', 'Proyeksi Tren', meta_label); worksheet.write('H7', f': {tren}', meta_val)
         
         for col_num, value in enumerate(df_export_data.columns.insert(0, 'No')):
@@ -131,8 +144,8 @@ def generate_excel_prediksi(df_export_data, row_data):
                 worksheet.write(row_num + 11, col_idx + 1, str(val) if pd.notna(val) else "-", cell_format)
                 
         worksheet.set_column('A:A', 5)
-        worksheet.set_column('B:B', 22)
-        worksheet.set_column('C:E', 20)
+        worksheet.set_column('B:B', 15)
+        worksheet.set_column('C:E', 25) # Disesuaikan karena ada penambahan string jenis data
         worksheet.set_column('F:H', 18)
         
     return excel_buffer.getvalue()
@@ -151,10 +164,13 @@ def generate_pdf_prediksi(df_export_data, row_data):
     model_arima = row_data.get('model_arima', '-')
     periode_hist = row_data.get('periode_historis', '-')
     periode_pred = row_data.get('periode_prediksi', '-')
-    mape = row_data.get('mape', 0)
-    rmse = row_data.get('rmse', 0)
+    mape = row_data.get('mape', None)
+    rmse = row_data.get('rmse', None)
     tren = row_data.get('proyeksi_tren', '-')
     status = row_data.get('status_persetujuan', '-')
+    
+    # PERBAIKAN: Hitung Akurasi
+    akurasi_val = (100 - mape) if pd.notna(mape) else None
     
     class PDF(FPDF):
         def header(self):
@@ -177,14 +193,16 @@ def generate_pdf_prediksi(df_export_data, row_data):
     pdf.cell(60, 6, f': {pengaju}', border=0)
     pdf.cell(35, 6, 'Model ARIMA', border=0)
     pdf.cell(50, 6, f': {model_arima}', border=0)
-    pdf.cell(30, 6, 'MAPE (%)', border=0)
-    pdf.cell(0, 6, f': {mape:.2f}%' if pd.notna(mape) else ': -', border=0, ln=1)
+    # PERBAIKAN: Teks Label dan Variabel Akurasi
+    pdf.cell(30, 6, 'Akurasi (%)', border=0)
+    pdf.cell(0, 6, f': {akurasi_val:.2f}%' if akurasi_val is not None else ': -', border=0, ln=1)
     
     pdf.cell(35, 6, 'Komoditas', border=0)
     pdf.cell(60, 6, f': {komoditas}', border=0)
     pdf.cell(35, 6, 'Periode Historis', border=0)
     pdf.cell(50, 6, f': {periode_hist}', border=0)
-    pdf.cell(30, 6, 'RMSE', border=0)
+    # PERBAIKAN: Tambah satuan ke label RMSE
+    pdf.cell(30, 6, 'RMSE (Ton/Ha)', border=0)
     pdf.cell(0, 6, f': {rmse:.2f}' if pd.notna(rmse) else ': -', border=0, ln=1)
     
     pdf.cell(35, 6, 'Tanggal Simulasi', border=0)
@@ -201,7 +219,8 @@ def generate_pdf_prediksi(df_export_data, row_data):
     pdf.set_fill_color(248, 250, 252) 
     pdf.set_font("Arial", 'B', 9)
     
-    col_widths = [15, 30, 70, 70, 70]
+    # PERBAIKAN: Sesuaikan lebar kolom untuk menampung kolom Keterangan / Konteks Data
+    col_widths = [10, 20, 50, 65, 65, 65]
     cols = ['No'] + list(df_export_data.columns)
     
     for i, header in enumerate(cols):
@@ -212,10 +231,11 @@ def generate_pdf_prediksi(df_export_data, row_data):
     for i in range(len(df_export_data)):
         pdf.cell(col_widths[0], 8, str(i + 1), border=1, align='C')
         for j in range(len(df_export_data.columns)):
-            align = 'C' if j == 0 else 'R'
+            align = 'C' if j in [0, 1] else 'R' # Tahun dan Jenis Data di tengah
             val = df_export_data.iloc[i, j]
             
-            if isinstance(val, (int, float)) and j in [1, 2, 3]:
+            # Format angka untuk float produktivitas dll
+            if isinstance(val, (int, float)) and j in [2, 3, 4]:
                 text_val = f"{val:,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.')
             else:
                 text_val = str(val) if pd.notna(val) else "-"
@@ -570,24 +590,27 @@ def modal_detail(row_data):
 
     mape_val = row_data['mape']
     rmse_val = row_data['rmse']
-    mape_str = f"{mape_val:.2f}%" if pd.notna(mape_val) else "-"
+    
+    akurasi_val = (100 - mape_val) if pd.notna(mape_val) else None
+    
+    akurasi_str = f"{akurasi_val:.2f}%" if akurasi_val is not None else "-"
     rmse_str = f"{rmse_val:.2f}" if pd.notna(rmse_val) else "-"
 
     st.markdown(f"""
     <div class="eval-container">
         <div class="eval-card">
             <div class="ec-content">
-                <div class="ec-title">Mean Absolute Percentage Error</div>
+                <div class="ec-title">Tingkat Akurasi Model</div>
                 <div class="ec-val-row">
-                    <span class="ec-value">{mape_str}</span>
-                    <span class="ec-badge eb-green">MAPE</span>
+                    <span class="ec-value">{akurasi_str}</span>
+                    <span class="ec-badge eb-green">AKURASI</span>
                 </div>
                 <div class="ec-desc">Tingkat akurasi / error dalam persen</div>
             </div>
         </div>
         <div class="eval-card">
             <div class="ec-content">
-                <div class="ec-title">Root Mean Square Error</div>
+                <div class="ec-title">Root Mean Square Error (Ton/Ha)</div>
                 <div class="ec-val-row">
                     <span class="ec-value">{rmse_str}</span>
                     <span class="ec-badge eb-blue">RMSE</span>
@@ -599,24 +622,29 @@ def modal_detail(row_data):
     """, unsafe_allow_html=True)
 
     # BAGIAN B: TABEL HASIL PREDIKSI (Horizontal Scroll)
-    st.markdown('<div class="section-title-with-icon">Tabel Hasil Prediksi</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title-with-icon">Tabel Data Lengkap (Semua Data)</div>', unsafe_allow_html=True)
     
     df_detail = get_detail_data(row_data['id'])
     
     html_trs = ""
     if not df_detail.empty:
         for _, r in df_detail.iterrows():
-            prd = f"{r['Prediksi Produktivitas']:,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.')
-            bb = f"{r['Batas Bawah (Pessimistic)']:,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.')
-            ba = f"{r['Batas Atas (Optimistic)']:,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.')
+            tahun = str(r['Tahun'])
+            jenis_str = str(r['Keterangan / Konteks Data']) if pd.notna(r['Keterangan / Konteks Data']) else "-"
+            
+            prd = f"{r['Produktivitas']:,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.') if pd.notna(r['Produktivitas']) else "-"
+            bb = f"{r['Batas Bawah (Pessimistic)']:,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.') if pd.notna(r['Batas Bawah (Pessimistic)']) else "-"
+            ba = f"{r['Batas Atas (Optimistic)']:,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.') if pd.notna(r['Batas Atas (Optimistic)']) else "-"
+            
             html_trs += f"""<tr>
-                <td style="font-weight:600;">{r['Tahun']}</td>
+                <td style="font-weight:600;">{tahun}</td>
+                <td>{jenis_str}</td>
                 <td class="text-right" style="color:#0f172a; font-weight:700;">{prd}</td>
                 <td class="text-right">{bb}</td>
                 <td class="text-right">{ba}</td>
             </tr>"""
     else:
-        html_trs = "<tr><td colspan='4' class='text-center'>Data detail tidak ditemukan</td></tr>"
+        html_trs = "<tr><td colspan='5' class='text-center'>Data detail tidak ditemukan</td></tr>"
 
     st.markdown(f"""
     <div class="table-ringkasan-wrapper">
@@ -624,7 +652,8 @@ def modal_detail(row_data):
             <thead>
                 <tr>
                     <th>Tahun</th>
-                    <th class="text-right">Prediksi Produktivitas (Utama)</th>
+                    <th>Jenis Data</th>
+                    <th class="text-right">Produktivitas</th>
                     <th class="text-right">Batas Bawah (Pessimistic)</th>
                     <th class="text-right">Batas Atas (Optimistic)</th>
                 </tr>
@@ -725,7 +754,14 @@ with st.container():
         
     with c_f3:
         if "filter_p_tgl" not in st.session_state: st.session_state.filter_p_tgl = [] 
-        val_tgl = st.date_input("Filter Tanggal", key="filter_p_tgl", value=st.session_state.filter_p_tgl, format="DD/MM/YYYY")
+        
+        val_tgl = st.date_input(
+            "Filter Tanggal", 
+            key="filter_p_tgl", 
+            value=st.session_state.filter_p_tgl, 
+            max_value=datetime.now().date(), 
+            format="DD/MM/YYYY"
+        )
         
     # LOGIKA FILTER TABLE
     if not df_table.empty:
@@ -780,7 +816,9 @@ with st.container():
                 st.markdown("<div class='export-format-label'>Pilih Format:</div>", unsafe_allow_html=True)
                 
                 df_export_main = df_table[['created_at', 'pengaju', 'komoditas', 'periode_prediksi', 'mape', 'status_persetujuan']].copy()
-                df_export_main.columns = ['Tanggal Simulasi', 'Pengaju', 'Komoditas', 'Periode', 'MAPE (%)', 'Status Persetujuan']
+                df_export_main['mape'] = df_export_main['mape'].apply(lambda x: 100 - x if pd.notna(x) else None)
+                df_export_main.columns = ['Tanggal Simulasi', 'Pengaju', 'Komoditas', 'Periode', 'Akurasi (%)', 'Status Persetujuan']
+                
                 df_export_main['Tanggal Simulasi'] = df_export_main['Tanggal Simulasi'].apply(format_tgl)
                 df_export_main.index = range(1, len(df_export_main) + 1)
                 
@@ -823,7 +861,7 @@ with st.container():
         hc[2].markdown("<div class='header-text'>Pengaju</div>", unsafe_allow_html=True)
         hc[3].markdown("<div class='header-text'>Komoditas</div>", unsafe_allow_html=True)
         hc[4].markdown("<div class='header-text center'>Periode Prediksi</div>", unsafe_allow_html=True)
-        hc[5].markdown("<div class='header-text center'>MAPE (%)</div>", unsafe_allow_html=True)
+        hc[5].markdown("<div class='header-text center'>Akurasi (%)</div>", unsafe_allow_html=True)
         hc[6].markdown("<div class='header-text center'>Status</div>", unsafe_allow_html=True)
         hc[7].markdown("<div class='header-text center'>Aksi</div>", unsafe_allow_html=True)
 
@@ -859,14 +897,16 @@ with st.container():
                 pengaju_str = row['pengaju'] if pd.notna(row['pengaju']) else "-"
                 komoditas_str = row['komoditas'] if pd.notna(row['komoditas']) else "-"
                 periode_str = row['periode_prediksi'] if pd.notna(row['periode_prediksi']) else "-"
-                mape_str = f"{row['mape']:.2f}%" if pd.notna(row['mape']) else "-"
+                
+                akurasi_val = 100 - row['mape'] if pd.notna(row['mape']) else None
+                akurasi_str = f"{akurasi_val:.2f}%" if akurasi_val is not None else "-"
 
                 c[0].markdown(f"<div class='row-text center table-row-marker {kelas_akhir}'>{nomor_urut}</div>", unsafe_allow_html=True)                
                 c[1].markdown(f"<div class='row-text'>{format_tgl(row['created_at'])}</div>", unsafe_allow_html=True)
                 c[2].markdown(f"<div class='row-text'>{pengaju_str}</div>", unsafe_allow_html=True)
                 c[3].markdown(f"<div class='row-text'>{komoditas_str}</div>", unsafe_allow_html=True)
                 c[4].markdown(f"<div class='row-text center'>{periode_str}</div>", unsafe_allow_html=True)
-                c[5].markdown(f"<div class='row-text center'>{mape_str}</div>", unsafe_allow_html=True)
+                c[5].markdown(f"<div class='row-text center'>{akurasi_str}</div>", unsafe_allow_html=True)
                 c[6].markdown(f"<div class='row-text center'>{badge}</div>", unsafe_allow_html=True)
 
                 with c[7]:
@@ -901,7 +941,8 @@ with st.container():
             
     with col_pag:
         if total_pages > 1:
-            st.markdown('<span class="pagination-marker" style="display:none;"></span>', unsafe_allow_html=True)
+            # PERBAIKAN: Menghapus style="display:none;"
+            st.markdown('<span class="pagination-marker"></span>', unsafe_allow_html=True)
             
             max_visible = 3
             if total_pages <= max_visible:

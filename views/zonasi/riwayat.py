@@ -740,7 +740,14 @@ with st.container():
     with c_f3:
         if "filter_tgl" not in st.session_state:
             st.session_state.filter_tgl = [] 
-        val_tgl = st.date_input("Filter Tanggal", key="filter_tgl", value=st.session_state.filter_tgl, format="DD/MM/YYYY")
+        
+        val_tgl = st.date_input(
+            "Filter Tanggal", 
+            key="filter_tgl", 
+            value=st.session_state.filter_tgl, 
+            max_value=datetime.now().date(),
+            format="DD/MM/YYYY"
+        )
         
     # LOGIKA FILTER
     if not df_table.empty:
@@ -948,7 +955,7 @@ with st.container():
             
     with col_pag:
         if total_pages > 1:
-            st.markdown('<span class="pagination-marker" style="display:none;"></span>', unsafe_allow_html=True)
+            st.markdown('<span class="pagination-marker"></span>', unsafe_allow_html=True)
             
             max_visible = 3
             
