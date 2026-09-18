@@ -1,4 +1,3 @@
-# prediksi/simulasi.py
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -133,7 +132,6 @@ def generate_arima_pdf(df_export, komoditas_name, min_year, max_year, order, aku
             pdf.cell(col_widths[5], 8, str(row['Tren Pertumbuhan']), border=1, align='C')
             pdf.cell(col_widths[6], 8, str(row['Keterangan']), border=1, align='C')
         else:
-            # Jika Batas Bawah dan Atas dihapus, langsung print Tren dan Keterangan
             pdf.cell(col_widths[3], 8, str(row['Tren Pertumbuhan']), border=1, align='C')
             pdf.cell(col_widths[4], 8, str(row['Keterangan']), border=1, align='C')
         pdf.ln()
@@ -153,13 +151,11 @@ if 'arima_result' not in st.session_state:
 def reset_arima_process():
     st.session_state.is_arima_processed = False
     st.session_state.arima_result = None
-    # Reset juga inputan UI kembali ke default nya
     st.session_state.k_komoditas = None
     st.session_state.k_durasi = "1 Tahun ke depan"
 
 def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
     try:
-        # Ekstrak angka tahun dari string (misal: "3 Tahun ke depan" -> 3)
         n_periods = int(durasi_str.split(" ")[0])
         
         conn = st.connection("mysql", type="sql")
@@ -181,21 +177,16 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
             st.error("Gagal memuat data dari database.")
             return False
             
-        # PERBAIKAN 1: Pelindung Pembagian Nol (Mencegah Infinity/Crash)
         df_raw['Produktivitas'] = np.where(df_raw['luas'] == 0, 0, df_raw['prod'] / df_raw['luas'])
         df_raw.set_index('tahun', inplace=True)
         
-        # Reindex untuk memastikan rentang tahun lengkap (agar yang kosong jadi NaN lalu diinterpolasi)
         full_index = pd.Index(range(min_year, max_year + 1), name='tahun')
         df_ts = df_raw.reindex(full_index)
         
-        # Interpolasi (KONDISI 2: Menambal data bolong)
         df_ts['Produktivitas'] = df_ts['Produktivitas'].interpolate(method='linear', limit_direction='both')
         
-        # Eksekusi Auto-ARIMA (Tambahkan .values agar aman dari error index statsmodels)
         model_arima = auto_arima(df_ts['Produktivitas'].values, seasonal=False, stepwise=True, suppress_warnings=True, error_action="ignore", trace=False)
         
-        # Evaluasi
         pred_hist = model_arima.predict_in_sample()
         actual = df_ts['Produktivitas'].values
         
@@ -203,10 +194,8 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
         akurasi_val = 100 - mape_val
         rmse_val = np.sqrt(mean_squared_error(actual, pred_hist))
         
-        # Peramalan Masa Depan
         pred_future, conf_int = model_arima.predict(n_periods=n_periods, return_conf_int=True)
         
-        # PERBAIKAN 1: Gunakan [-1] biasa (bukan .iloc[-1]) karena pred_future sekarang adalah Numpy Array
         trend_diff = pred_future[-1] - actual[-1]
         if trend_diff > 0.05:
             macro_trend = ("Cenderung Naik", "trending_up", "card-green")
@@ -215,11 +204,9 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
         else:
             macro_trend = ("Cenderung Stabil", "trending_flat", "card-orange")
             
-        # Persiapan Data Tabel (Historis + Proyeksi)
         tabel_data = []
         last_val = None 
         
-        # 1. Loop Data Historis (df_ts masih berbentuk Pandas, jadi .items() tetap aman)
         for year, val in df_ts['Produktivitas'].items():
             if last_val is None:
                 status, color, icon = "-", "#64748b", "remove"
@@ -242,12 +229,10 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
             })
             last_val = val
             
-        # PERBAIKAN 2: Kita buat list tahun masa depan secara manual karena Array tidak punya index tahun
         pred_years = [max_year + j + 1 for j in range(n_periods)]
         
-        # 2. Loop Data Proyeksi (Gunakan enumerate biasa, bukan .items())
         for i, val in enumerate(pred_future):
-            year = pred_years[i] # Ambil tahun dari list yang kita buat di atas
+            year = pred_years[i] 
             if val > last_val:
                 status, color, icon = "Naik", "#10b981", "trending_up"
             elif val < last_val:
@@ -267,14 +252,13 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
             })
             last_val = val
             
-        # Simpan ke session_state
         st.session_state.arima_result = {
             "komoditas": komoditas_terpilih,
             "min_year": min_year,
             "max_year": max_year,
             "hist_x": df_ts.index.tolist(),
             "hist_y": df_ts['Produktivitas'].tolist(),
-            "pred_x": pred_years,   # PERBAIKAN 3: Gunakan list manual (bukan pred_future.index)
+            "pred_x": pred_years,   
             "pred_y": pred_future.tolist(),
             "upper_y": [c[1] for c in conf_int],
             "lower_y": [c[0] for c in conf_int],
@@ -286,7 +270,7 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
             "tabel_data": tabel_data
         }
         
-        # --- Notifikasi ---
+        # Mengganti Emoji dengan format yang dikenali jika toast dipanggil
         st.session_state.notif_toast = {
             "pesan": f"Peramalan berhasil! Sistem menggunakan model ARIMA{model_arima.order}.", 
             "icon": ":material/auto_awesome:"
@@ -341,19 +325,18 @@ st.markdown(f"""
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet" />
 <div class="breadcrumb-container">
     <span class="bc-menu">{menu_category.title()}</span>
-    <span class="bc-separator"><i class="fa-solid fa-chevron-right"></i></span>
+    <span class="bc-separator"><span class="material-symbols-rounded">chevron_right</span></span>
     <span class="bc-submenu">{page_title}</span>
 </div>
 <div class="welcome-banner">
     <div class="welcome-logo-container">{logo_html}</div>
     <div class="welcome-text">
         <div class="welcome-title">{page_title}</div>
-<div class="welcome-subtitle">Lakukan peramalan produktivitas tanaman pangan menggunakan algoritma ARIMA (AutoRegressive Integrated Moving Average).</div>
+        <div class="welcome-subtitle">Lakukan peramalan produktivitas tanaman pangan menggunakan algoritma ARIMA (AutoRegressive Integrated Moving Average).</div>
     </div>
 </div>
 """, unsafe_allow_html=True)
 
-# --- TAMPILKAN TOAST NOTIFIKASI SIMPAN ---
 if "notif_toast" in st.session_state:
     st.toast(st.session_state.notif_toast["pesan"], icon=st.session_state.notif_toast["icon"])
     del st.session_state.notif_toast
@@ -365,7 +348,6 @@ komoditas_list = []
 try:
     conn = st.connection("mysql", type="sql")
     with conn.session as s:
-        # Mengambil SEMUA komoditas yang aktif (is_banned = 0) agar user tidak kebingungan
         kom_rows = s.execute(text("SELECT nama FROM tb_komoditas WHERE is_banned=0 ORDER BY nama ASC")).fetchall()
         komoditas_list = [r[0] for r in kom_rows]
 except Exception:
@@ -374,19 +356,15 @@ except Exception:
 if len(komoditas_list) == 0:
     komoditas_list = ["(Tidak Ada Komoditas)"]
 
-# Tentukan komoditas terpilih saat ini (None digunakan sebagai placeholder default)
-# --- PERBAIKAN: MEMPERTAHANKAN STATE SAAT PINDAH HALAMAN ---
 default_kom_index = None
 if st.session_state.get('is_arima_processed') and st.session_state.get('arima_result'):
     saved_kom = st.session_state.arima_result.get('komoditas')
     if saved_kom in komoditas_list:
         default_kom_index = komoditas_list.index(saved_kom)
 
-# Tentukan komoditas terpilih saat ini (Prioritas: Widget Session -> Saved Session -> None)
 if "k_komoditas" in st.session_state:
     selected_kom = st.session_state["k_komoditas"]
 else:
-    # Jika widget hilang (karena pindah halaman), gunakan komoditas hasil perhitungan terakhir
     selected_kom = komoditas_list[default_kom_index] if default_kom_index is not None else None
 
 # ==========================================
@@ -430,7 +408,6 @@ if selected_kom not in [None, "(Tidak Ada Komoditas Individu Valid)"]:
     except Exception as e:
         pass
 
-# --- LOGIKA PENENTUAN KONDISI DERET WAKTU ---
 min_year = 0
 max_year = 0
 rentang = 0
@@ -438,14 +415,13 @@ jeda_count = 0
 is_valid_for_arima = False
 
 if selected_kom in [None, "(Tidak Ada Komoditas Individu Valid)"]:
-    condition = 4 # Menunggu Pilihan
+    condition = 4 
 elif valid_years:
     valid_years.sort()
     latest_segment = [valid_years[0]]
     
     for i in range(1, len(valid_years)):
         diff = valid_years[i] - valid_years[i-1]
-        # PERBAIKAN 3: Batas toleransi diperketat menjadi 3
         if diff >= 3: 
             latest_segment = [valid_years[i]]
         else:
@@ -459,16 +435,15 @@ elif valid_years:
     if rentang >= 5:
         is_valid_for_arima = True
         if jumlah_baris == rentang:
-            condition = 1 # Berurutan Sempurna
+            condition = 1 
         else:
-            condition = 2 # Diinterpolasi (bolong maksimal 1)
+            condition = 2 
             jeda_count = rentang - jumlah_baris
     else:
-        condition = 3 # Rentang data terlalu singkat (< 5 tahun)
+        condition = 3 
 else:
-    condition = 3 # Tidak ada data
+    condition = 3 
 
-# --- SETUP TEMA & TEKS KARTU ---
 if condition == 1:
     theme_class = "theme-success"
     icon_name = "check"
@@ -519,7 +494,6 @@ else:
 teks_komoditas_val = str(selected_kom) if condition != 4 else "-"
 teks_komoditas_sub = "(Komoditas Terpilih)" if condition != 4 else "(Menunggu)"
 
-# HTML Render yang Jauh Lebih Bersih:
 st.markdown(f"""
 <div class="status-card-container {theme_class}">
     <div class="status-left">
@@ -566,7 +540,6 @@ with st.container():
     c1, c2, c_spacer, c3, c4 = st.columns([2, 2, 0.4, 1.2, 2.0], vertical_alignment="bottom")
     
     with c1:
-        # Menambahkan parameter index dari state yang tersimpan (jika ada) agar tidak reset saat kembali ke halaman
         komoditas = st.selectbox(
             "Pilih Komoditas", 
             options=komoditas_list, 
@@ -577,24 +550,19 @@ with st.container():
         active_komoditas = komoditas
             
     with c2:
-        # --- LOGIKA PEMBATASAN PREDIKSI DINAMIS (Aturan h <= n/2) ---
-        # Menentukan batas maksimal tahun prediksi berdasarkan ketersediaan data historis
         if rentang >= 6:
             batas_maksimal = 3
         elif rentang == 5:
             batas_maksimal = 2
         else:
-            batas_maksimal = 0 # Data tidak valid (di bawah 5 tahun)
+            batas_maksimal = 0 
             
-        # Membuat list opsi dropdown secara dinamis
         default_durasi_index = 0
         if batas_maksimal > 0:
             pilihan_durasi = [f"{i} Tahun ke depan" for i in range(1, batas_maksimal + 1)]
             is_durasi_disabled = False
             
-            # --- PERBAIKAN: KEMBALIKAN DURASI YANG TERSIMPAN ---
             if st.session_state.get('is_arima_processed') and st.session_state.get('arima_result'):
-                # Pastikan user belum mengubah komoditas lain
                 if active_komoditas == st.session_state.arima_result.get('komoditas'):
                     n_periods = len(st.session_state.arima_result.get('pred_x', []))
                     saved_durasi_str = f"{n_periods} Tahun ke depan"
@@ -622,10 +590,7 @@ with st.container():
         
     with c4:
         st.markdown('<span class="btn-run-marker"></span>', unsafe_allow_html=True)
-        # Tombol akan dikunci (disabled) jika user belum memilih komoditas sama sekali (bernilai None)
         is_btn_disabled = not is_valid_for_arima or active_komoditas in [None, "(Tidak Ada Komoditas Individu Valid)"]
-        
-        # Jangan gunakan on_click untuk task yang lama agar tidak blur screen, gunakan eksekusi top-down
         jalankan_btn = st.button("Jalankan ARIMA", type="primary", icon=":material/play_arrow:", use_container_width=True, disabled=is_btn_disabled)
         
     st.markdown("""
@@ -637,11 +602,10 @@ with st.container():
     </div>
     """, unsafe_allow_html=True)
     
-    # --- EKSEKUSI PROSES ALGORITMA DI LUAR ON_CLICK ---
     if jalankan_btn:
         sukses = run_arima_calculation(active_komoditas, active_durasi, min_year, max_year)
         if sukses:
-            st.rerun() # Refresh instan untuk memuat hasil di bawahnya
+            st.rerun()
 
 
 # ==========================================
@@ -691,13 +655,11 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
         """, unsafe_allow_html=True)
 
         mt = res['macro_trend']
-        mt = res['macro_trend']
         m4.markdown(f"""
         <div class="metric-card {mt[2]}">
             <div class="metric-icon"><span class="material-symbols-rounded">{mt[1]}</span></div>
             <div class="metric-content">
                 <div class="metric-title">Proyeksi Tren Makro</div>
-                <!-- Tambahkan class metric-value-text di sini -->
                 <div class="metric-value metric-value-text">{mt[0]}</div>
                 <div class="metric-desc">Secara agregat ke masa depan</div>
             </div>
@@ -766,11 +728,9 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
         
         fig = go.Figure()
         
-        # Boundary / Confidence Interval
         pred_x_ci = res['pred_x'] + res['pred_x'][::-1]
         pred_y_ci = res['upper_y'] + res['lower_y'][::-1]
         
-        # Tambahkan titik sambungan dari tahun aktual terakhir
         sambungan_x = [res['hist_x'][-1]] + res['pred_x']
         sambungan_y = [res['hist_y'][-1]] + res['pred_y']
         
@@ -781,7 +741,6 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
             name='Rentang Keyakinan (95%)', hoverinfo="skip"
         ))
         
-        # Garis Historis
         fig.add_trace(go.Scatter(
             x=res['hist_x'], y=res['hist_y'],
             mode='lines+markers+text',
@@ -793,7 +752,6 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
             textfont=dict(color="#1e293b", size=11)
         ))
         
-        # Garis Prediksi
         fig.add_trace(go.Scatter(
             x=sambungan_x, y=sambungan_y,
             mode='lines+markers+text',
@@ -805,7 +763,6 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
             textfont=dict(color="#1e293b", size=11)
         ))
 
-        # Kalkulasi range Y dinamis
         min_y_axis = min(min(res['hist_y']), min(res['lower_y'])) * 0.95
         max_y_axis = max(max(res['hist_y']), max(res['upper_y'])) * 1.05
 
@@ -834,7 +791,6 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
         st.markdown('<div class="section-title">Rincian Proyeksi Tahunan</div>', unsafe_allow_html=True)
         
-        # Toolbar Tabel
         c_filter, c_spacer, c_save, c_export = st.columns([2.5, 2.0, 1.6, 1.2], vertical_alignment="bottom")
         
         with c_filter:
@@ -843,12 +799,10 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
         with c_spacer:
             st.markdown('<span class="spacer-marker"></span>', unsafe_allow_html=True)
             
-        # Logika Pengurutan
         tabel_data = res['tabel_data'].copy()
         if filter_tahun == "Tahun Terbaru ke Terlama":
             tabel_data.reverse()
             
-        # Persiapan Data Export Dasar
         df_export = pd.DataFrame({
             "Tahun": [row["tahun"] for row in tabel_data],
             "Produktivitas (Ton/Ha)": [row["produktivitas"] for row in tabel_data],
@@ -858,12 +812,9 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
             "Keterangan": [row["keterangan"] for row in tabel_data]
         })
             
-        # --- Fungsi Simpan Prediksi ---
         with c_save:
             st.markdown('<span class="btn-save-marker"></span>', unsafe_allow_html=True)
             
-            # --- PROTEKSI DUPLIKASI (Signature) ---
-            # Membuat signature unik dari hasil prediksi saat ini
             sim_signature = f"{res['komoditas']}_{res['min_year']}_{res['max_year']}_{res['order']}_{res['mape']:.4f}"
             is_already_saved_in_ui = (st.session_state.get('saved_arima_signature') == sim_signature)
             
@@ -871,7 +822,6 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                 try:
                     conn = st.connection("mysql", type="sql")
                     with conn.session as s:
-                        # 1. Format Periode Historis & Prediksi
                         periode_historis = f"{res['min_year']} - {res['max_year']}"
                         
                         pred_years = res['pred_x']
@@ -882,10 +832,8 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                         else:
                             periode_prediksi = "-"
                             
-                        # Format Orde ARIMA ke bentuk string (contoh: ARIMA(1,0,1))
                         model_arima_str = f"ARIMA{res['order']}"
 
-                        # 2. CEK DUPLIKASI DI DATABASE SEBELUM MENYIMPAN
                         cek_duplikat = text("""
                             SELECT id FROM tb_simulasi_prediksi 
                             WHERE komoditas_id = (SELECT id FROM tb_komoditas WHERE nama = :nama LIMIT 1)
@@ -906,7 +854,6 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                         }).fetchone()
 
                         if ada_duplikat:
-                            # Jika data identik sudah ada di database
                             st.session_state.saved_arima_signature = sim_signature
                             st.session_state.notif_toast = {
                                 "pesan": "Dibatalkan: Hasil peramalan identik sudah pernah disimpan di riwayat!", 
@@ -915,10 +862,8 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                             st.rerun()
                         
                         else:
-                            # 3. PROSES PENYIMPANAN DATA BARU
                             id_user = st.session_state.get('user_id', 1) 
                             
-                            # Cari komoditas_id
                             kom_id = None
                             kom_result = s.execute(
                                 text("SELECT id FROM tb_komoditas WHERE nama = :nama LIMIT 1"),
@@ -930,7 +875,6 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                             else:
                                 raise Exception("Komoditas tidak valid atau tidak ditemukan.")
                                 
-                            # Insert Tabel Header (Ubah 'menunggu' menjadi 'Draft')
                             insert_simulasi = text("""
                                 INSERT INTO tb_simulasi_prediksi 
                                 (id_user_pengaju, komoditas_id, periode_historis, periode_prediksi, model_arima, mape, rmse, proyeksi_tren, status_persetujuan, catatan_kabid, created_at, updated_at, is_banned) 
@@ -950,7 +894,6 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                             
                             id_simulasi = result_simulasi.lastrowid
                             
-                            # Insert Tabel Detail (tb_detail_prediksi)
                             insert_detail = text("""
                                 INSERT INTO tb_detail_prediksi 
                                 (simulasi_id, tahun, produktivitas, batas_bawah, batas_atas, jenis_data, created_at, updated_at, is_banned) 
@@ -973,7 +916,6 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                                 
                             s.commit()
                             
-                            # Kunci tombol di UI dan beri notifikasi sukses
                             st.session_state.saved_arima_signature = sim_signature
                             st.session_state.notif_toast = {
                                 "pesan": "Hasil proyeksi berhasil disimpan ke Draft!", 
@@ -989,26 +931,20 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                 with st.popover("Export", icon=":material/download:", use_container_width=True):
                     st.markdown("<div class='export-format-label' style='margin-bottom:8px;'>Pilih Data & Format:</div>", unsafe_allow_html=True)
                     
-                    # --- OPSI FILTER DATA SEBELUM EXPORT ---
                     jenis_export = st.radio("Pilih Data", ["Semua Data", "Khusus Proyeksi", "Khusus Aktual"], label_visibility="collapsed")
                     
-                    # Menyaring DataFrame sesuai opsi yang dipilih
                     df_to_export = df_export.copy()
                     if jenis_export == "Khusus Proyeksi":
                         df_to_export = df_to_export[df_to_export['Keterangan'] == 'Proyeksi ARIMA']
                     elif jenis_export == "Khusus Aktual":
                         df_to_export = df_to_export[df_to_export['Keterangan'] == 'Data Aktual']
-                        # PERBAIKAN: Hapus kolom batas jika yang diexport khusus Data Aktual
                         df_to_export = df_to_export.drop(columns=['Estimasi Pesimis (Batas Bawah)', 'Estimasi Optimis (Batas Atas)'])
                         
-                    # --- PENAMAAN FILE DINAMIS ---
                     file_suffix = jenis_export.replace(" ", "_")
                     nama_file_base = f"Draft_ARIMA_{res['komoditas']}_{file_suffix}"
                     
-                    # INI SOLUSI PERBAIKAN JARAK GARISNYA
                     st.markdown("<hr class='export-divider'>", unsafe_allow_html=True)
                     
-                    # --- TOMBOL DOWNLOAD EXCEL & PDF ---
                     excel_data = generate_arima_excel(df_to_export, res['komoditas'], res['min_year'], res['max_year'], res['order'], res['akurasi'])
                     st.download_button(
                         label="Excel (.xlsx)", 
@@ -1034,8 +970,6 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
             else:
                 st.button("Export", disabled=True, icon=":material/download:", use_container_width=True)
 
-
-        # --- FUNGSI BADGE BANTUAN ---
         def get_tren_badge(status):
             if status == "Naik": 
                 return "<span class='badge badge-naik'><span class='material-symbols-rounded' style='font-size:14px; margin-right:2px; vertical-align:middle;'>trending_up</span> Naik</span>"
@@ -1049,15 +983,12 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
             if keterangan == "Data Aktual": return "<span class='badge badge-aktual'>Aktual</span>"
             return "<span class='badge badge-prediksi'>Prediksi</span>"
 
-        # --- PEMBAGIAN TAMPILAN KE DALAM 3 TAB ---
-        # HAPUS: st.markdown("<div class='mt-16'></div>", unsafe_allow_html=True) <-- Hapus baris ini
         tab1, tab2, tab3 = st.tabs(["Proyeksi", "Aktual", "Semua Data"])
         
         # ==========================================
         # TAB 1: KHUSUS HASIL PROYEKSI
         # ==========================================
         with tab1:
-            # HAPUS: st.markdown("<div style='margin-bottom: 8px;'></div>", unsafe_allow_html=True) <-- Hapus baris ini
             if "expanded_t1" not in st.session_state: st.session_state.expanded_t1 = None
             
             df_t1 = [r for r in tabel_data if r['keterangan'] == 'Proyeksi ARIMA']
@@ -1067,7 +998,6 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                 hc_ratios_t1 = [0.8, 1.5, 1.5, 1.5, 1.2, 0.4] 
                 hc = st.columns(hc_ratios_t1)
                 
-                # --- HEADER TABEL TAB 1 ---
                 hc[0].markdown("<div class='header-text center table-header-marker table-t1-marker'>Tahun</div>", unsafe_allow_html=True)        
                 hc[1].markdown("<div class='header-text center'><div class='th-wrapper'>Produktivitas<br><span class='th-sub'>(Ton/Ha)</span></div></div>", unsafe_allow_html=True)
                 hc[2].markdown("<div class='header-text center'><div class='th-wrapper'>Estimasi Pesimis<br><span class='th-sub'>(Batas Bawah)</span></div></div>", unsafe_allow_html=True)
@@ -1099,7 +1029,6 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                     val_optimis = f"{row['optimis']:.2f}" if isinstance(row['optimis'], (int, float)) else str(row['optimis'])
                     tren_badge = get_tren_badge(row['status'])
                     
-                    # --- BARIS DATA TAB 1 ---
                     c = st.columns(hc_ratios_t1)
                     c[0].markdown(f"<div class='row-text center table-row-marker table-t1-marker {kelas_akhir} {kelas_expanded} fw-500'>{row['tahun']}</div>", unsafe_allow_html=True)                
                     c[1].markdown(f"<div class='row-text center'>{row['produktivitas']:.2f}</div>", unsafe_allow_html=True)
@@ -1119,14 +1048,12 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                             st.markdown(f'<span class="mobile-action-marker table-t1-marker {kelas_akhir}"></span>', unsafe_allow_html=True)
                             st.markdown(f'''
                             <div class="expanded-row-container">
-                                <!-- Tahun dan Produktivitas dihapus karena sudah ada di header baris -->
                                 <div class="expanded-row-item"><span>Estimasi Pesimis:</span> <strong>{val_pesimis} {'' if val_pesimis=='-' else 'Ton/Ha'}</strong></div>
                                 <div class="expanded-row-item"><span>Estimasi Optimis:</span> <strong>{val_optimis} {'' if val_optimis=='-' else 'Ton/Ha'}</strong></div>
                                 <div class="expanded-row-item no-mb"><span>Tren YoY:</span> {tren_badge}</div>
                             </div>
                             ''', unsafe_allow_html=True)
             
-            # Pagination Footer Tab 1
             col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
             with col_info:
                 if total_data_tampil > 0:
@@ -1166,7 +1093,6 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                 hc_ratios_t2 = [0.8, 1.8, 1.5, 0.4] 
                 hc = st.columns(hc_ratios_t2)
                 
-                # --- HEADER TABEL TAB 2 ---
                 hc[0].markdown("<div class='header-text center table-header-marker table-t2-marker'>Tahun</div>", unsafe_allow_html=True)        
                 hc[1].markdown("<div class='header-text center'><div class='th-wrapper'>Produktivitas Aktual<br><span class='th-sub'>(Ton/Ha)</span></div></div>", unsafe_allow_html=True)
                 hc[2].markdown("<div class='header-text center'><div class='th-wrapper'>Tren YoY<br><span class='th-sub'>(Year over Year)</span></div></div>", unsafe_allow_html=True)
@@ -1193,7 +1119,6 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                     kelas_expanded = "row-expanded" if is_expanded else ""
                     tren_badge = get_tren_badge(row['status'])
                     
-                    # --- BARIS DATA TAB 2 ---
                     c = st.columns(hc_ratios_t2)
                     c[0].markdown(f"<div class='row-text center table-row-marker table-t2-marker {kelas_akhir} {kelas_expanded} fw-500'>{row['tahun']}</div>", unsafe_allow_html=True)                
                     c[1].markdown(f"<div class='row-text center'>{row['produktivitas']:.2f}</div>", unsafe_allow_html=True)
@@ -1211,12 +1136,10 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                             st.markdown(f'<span class="mobile-action-marker table-t2-marker {kelas_akhir}"></span>', unsafe_allow_html=True)
                             st.markdown(f'''
                             <div class="expanded-row-container">
-                                <!-- Tahun dan Produktivitas Aktual dihapus karena sudah ada di header baris -->
                                 <div class="expanded-row-item no-mb"><span>Tren YoY:</span> {tren_badge}</div>
                             </div>
                             ''', unsafe_allow_html=True)
             
-            # Pagination Footer Tab 2
             col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
             with col_info:
                 if total_data_tampil > 0:
@@ -1254,7 +1177,6 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                 hc_ratios_t3 = [0.6, 1.0, 1.2, 1.2, 1.2, 1.0, 0.4] 
                 hc = st.columns(hc_ratios_t3)
                 
-                # --- HEADER TABEL TAB 3 ---
                 hc[0].markdown("<div class='header-text center table-header-marker table-t3-marker'>Tahun</div>", unsafe_allow_html=True)        
                 hc[1].markdown("<div class='header-text center'>Konteks Data</div>", unsafe_allow_html=True)
                 hc[2].markdown("<div class='header-text center'><div class='th-wrapper'>Produktivitas<br><span class='th-sub'>(Ton/Ha)</span></div></div>", unsafe_allow_html=True)
@@ -1288,7 +1210,6 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                     tren_badge = get_tren_badge(row['status'])
                     konteks_badge = get_konteks_badge(row['keterangan'])
                     
-                    # --- BARIS DATA TAB 3 ---
                     c = st.columns(hc_ratios_t3)
                     c[0].markdown(f"<div class='row-text center table-row-marker table-t3-marker {kelas_akhir} {kelas_expanded} fw-500'>{row['tahun']}</div>", unsafe_allow_html=True)                
                     c[1].markdown(f"<div class='row-text center'>{konteks_badge}</div>", unsafe_allow_html=True)
@@ -1306,11 +1227,9 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
 
                     if is_expanded:
                         with st.container():
-                            # PERBAIKAN: Menambahkan table-t3-marker agar bisa di-target oleh CSS khusus Tab 3
                             st.markdown(f'<span class="mobile-action-marker table-t3-marker {kelas_akhir}"></span>', unsafe_allow_html=True)
                             st.markdown(f'''
                             <div class="expanded-row-container">
-                                <!-- Tahun dan Produktivitas dihapus karena sudah ada di header baris -->
                                 <div class="expanded-row-item"><span>Konteks Data:</span> {konteks_badge}</div>
                                 <div class="expanded-row-item"><span>Batas Bawah:</span> <strong>{val_pesimis} {'' if val_pesimis=='-' else 'Ton/Ha'}</strong></div>
                                 <div class="expanded-row-item"><span>Batas Atas:</span> <strong>{val_optimis} {'' if val_optimis=='-' else 'Ton/Ha'}</strong></div>
@@ -1318,7 +1237,6 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                             </div>
                             ''', unsafe_allow_html=True)
             
-            # Pagination Footer Tab 3
             col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
             with col_info:
                 if total_data_tampil > 0:

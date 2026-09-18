@@ -86,6 +86,7 @@ def generate_excel_zonasi(df_export_data, row_data):
     sil_score = row_data.get('silhouette_score', 0)
     dbi_score = row_data.get('davies_bouldin_index', 0)
     status = row_data.get('status_persetujuan', '-')
+    catatan_kabid = row_data.get('catatan_kabid', '-')
     
     with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
         df_export_data.to_excel(writer, index_label="No", startrow=9, sheet_name='Data')
@@ -98,6 +99,7 @@ def generate_excel_zonasi(df_export_data, row_data):
         date_format = workbook.add_format({'italic': True, 'font_size': 10, 'color': '#64748b'})
         header_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#f8fafc', 'align': 'center'})
         cell_format = workbook.add_format({'border': 1})
+        reject_format = workbook.add_format({'font_size': 11, 'color': 'red', 'bold': True, 'italic': True})
         
         worksheet.write('A1', f'LAPORAN DETAIL SIMULASI ZONASI (ID: #{id_simulasi})', title_format)
         worksheet.write('A2', f'Diunduh pada: {waktu_sekarang}', date_format)
@@ -106,6 +108,10 @@ def generate_excel_zonasi(df_export_data, row_data):
         worksheet.write('A5', 'Pengaju', meta_label); worksheet.write('B5', f': {pengaju}', meta_val)
         worksheet.write('A6', 'Tanggal Simulasi', meta_label); worksheet.write('B6', f': {tgl_simulasi}', meta_val)
         worksheet.write('A7', 'Status Dokumen', meta_label); worksheet.write('B7', f': {status}', meta_val)
+        
+        if status == 'Ditolak':
+            if pd.isna(catatan_kabid) or catatan_kabid == '': catatan_kabid = '-'
+            worksheet.write('A8', 'Catatan Kabid', meta_label); worksheet.write('B8', f': {catatan_kabid}', reject_format)
         
         worksheet.write('D4', 'Parameter Algoritma', meta_label)
         worksheet.write('D5', 'Tahun Basis Data', meta_label); worksheet.write('E5', f': {basis_data}', meta_val)
@@ -122,7 +128,19 @@ def generate_excel_zonasi(df_export_data, row_data):
             worksheet.write(row_num + 10, 0, row_num + 1, cell_format)
             for col_idx in range(len(df_export_data.columns)):
                 val = df_export_data.iloc[row_num, col_idx]
-                worksheet.write(row_num + 10, col_idx + 1, str(val) if pd.notna(val) else "-", cell_format)
+                
+                if pd.isna(val) or str(val).lower() == "nan":
+                    final_val = "-"
+                else:
+                    if col_idx in [1, 2, 3]:
+                        try:
+                            final_val = round(float(val), 2)
+                        except ValueError:
+                            final_val = str(val)
+                    else:
+                        final_val = str(val)
+                        
+                worksheet.write(row_num + 10, col_idx + 1, final_val, cell_format)
                 
         worksheet.set_column('A:A', 5)
         worksheet.set_column('B:B', 22)
@@ -145,6 +163,7 @@ def generate_pdf_zonasi(df_export_data, row_data):
     sil_score = row_data.get('silhouette_score', 0)
     dbi_score = row_data.get('davies_bouldin_index', 0)
     status = row_data.get('status_persetujuan', '-')
+    catatan_kabid = row_data.get('catatan_kabid', '-')
     
     class PDF(FPDF):
         def header(self):
@@ -179,6 +198,14 @@ def generate_pdf_zonasi(df_export_data, row_data):
     
     pdf.cell(35, 6, 'Status Dokumen', border=0)
     pdf.cell(0, 6, f': {status}', border=0, ln=1)
+    
+    if status == 'Ditolak':
+        if pd.isna(catatan_kabid) or catatan_kabid == '': catatan_kabid = '-'
+        pdf.cell(35, 6, 'Catatan Kabid', border=0)
+        pdf.set_text_color(255, 0, 0)
+        pdf.cell(0, 6, f': {catatan_kabid}', border=0, ln=1)
+        pdf.set_text_color(0, 0, 0)
+        
     pdf.ln(6)
     
     pdf.set_fill_color(248, 250, 252) 
@@ -198,10 +225,12 @@ def generate_pdf_zonasi(df_export_data, row_data):
             align = 'L' if j == 0 else 'C'
             val = df_export_data.iloc[i, j]
             
-            if isinstance(val, float) and j in [1, 2, 3]:
+            if pd.isna(val) or str(val).lower() == "nan":
+                text_val = "-"
+            elif isinstance(val, float) and j in [1, 2, 3]:
                 text_val = f"{val:,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.')
             else:
-                text_val = str(val) if pd.notna(val) else "-"
+                text_val = str(val)
                 
             pdf.cell(col_widths[j+1], 8, text_val, border=1, align=align)
         pdf.ln()
@@ -241,7 +270,20 @@ def generate_excel_riwayat(df_export_data, page_title_val, filter_teks=""):
         for row_num in range(len(df_export_data)):
             worksheet.write(row_num + 4 + offset, 0, row_num + 1, cell_format)
             for c in range(len(df_export_data.columns)):
-                worksheet.write(row_num + 4 + offset, c + 1, str(df_export_data.iloc[row_num, c]), cell_format)
+                val = df_export_data.iloc[row_num, c]
+                
+                if pd.isna(val) or str(val).lower() == "nan":
+                    final_val = "-"
+                else:
+                    if c in [2, 3, 4]: # Indeks kolom untuk Model (k), Silhouette Score, DBI
+                        try:
+                            final_val = round(float(val), 3) if c in [3, 4] else int(val)
+                        except ValueError:
+                            final_val = str(val)
+                    else:
+                        final_val = str(val)
+                        
+                worksheet.write(row_num + 4 + offset, c + 1, final_val, cell_format)
                 
         worksheet.set_column('A:A', 6)
         worksheet.set_column('B:B', 20)

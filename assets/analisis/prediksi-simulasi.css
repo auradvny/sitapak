@@ -1,8 +1,6 @@
-/* prediksi-simulasi.css */
 /* ==========================================
    BREADCRUMB & WELCOME BANNER SECTION
    ========================================== */
-/* BREADCRUMB */
 .breadcrumb-container {
     margin-top: -10px;
     margin-bottom: 15px;
@@ -19,8 +17,12 @@
 }
 
 .bc-separator {
-    font-size: 10px;
-    color: #cbd5e1;
+    display: flex; 
+    align-items: center; 
+    color: #cbd5e1; 
+}
+.bc-separator span {
+    font-size: 16px !important;
 }
 
 .bc-submenu {
@@ -33,7 +35,6 @@
     color: #10b981;
 }
 
-/* WELCOME BANNER */
 .welcome-banner {
     background: linear-gradient(135deg, #f0fdf4 0%, #d1fae5 100%); 
     border: 1px solid #e6f2ea;
@@ -108,6 +109,7 @@
     color: #0f766e; 
     font-weight: 500;
 }
+
 /* ==========================================
    GLOBAL LAYOUT & SECTION TITLE
    ========================================== */
@@ -129,7 +131,7 @@ div[data-testid="stElementContainer"]:has(.btn-export-marker),
 div[data-testid="stElementContainer"]:has(.spacer-marker),
 div[data-testid="stElementContainer"]:has(.vis-row-1-marker),
 div[data-testid="stElementContainer"]:has(.vis-row-2-marker),
-div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) { /* KODE BARU */
+div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) { 
     display: none !important; 
     position: absolute !important; 
     width: 0 !important; 
@@ -184,24 +186,10 @@ div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"]:has(.
 }
 
 .status-text-area { display: flex; flex-direction: column; gap: 4px; }
-.status-title {
-    font-size: 16px;
-    font-weight: 700;
-    color: #065f46;
-}
+.status-title { font-size: 16px; font-weight: 700; color: #065f46; }
+.status-desc { font-size: 13px; color: #475569; line-height: 1.5; }
 
-.status-desc {
-    font-size: 13px;
-    color: #475569;
-    line-height: 1.5;
-}
-
-.status-divider {
-    width: 1px;
-    height: 80px;
-    background-color: #e2e8f0;
-    margin: 0 16px;
-}
+.status-divider { width: 1px; height: 80px; background-color: #e2e8f0; margin: 0 16px; }
 
 .status-right {
     display: flex;
@@ -212,46 +200,11 @@ div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"]:has(.
     min-width: 350px;
 }
 
-.status-stat {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-}
-
-.stat-icon {
-    font-size: 24px !important;
-    color: #059669;
-    margin-bottom: 8px;
-}
-
-.stat-title {
-    font-size: 12px;
-    font-weight: 700;
-    color: #1e293b;
-    margin-bottom: 4px;
-}
-
-.stat-value {
-    font-size: 16px;
-    font-weight: 700;
-    color: #0f172a;
-    line-height: 1.2;
-}
-
-.stat-sub {
-    font-size: 12px;
-    color: #64748b;
-    margin-top: 2px;
-}
-
-/* Utility */
-.text-green { color: #10b981 !important; }
-.bg-green-light { background-color: #ecfdf5 !important; }
-.text-blue { color: #3b82f6 !important; }
-.bg-blue-light { background-color: #eff6ff !important; }
-.text-orange { color: #f59e0b !important; }
-.bg-orange-light { background-color: #fffbeb !important; }
+.status-stat { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.stat-icon { font-size: 24px !important; color: #059669; margin-bottom: 8px; }
+.stat-title { font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+.stat-value { font-size: 16px; font-weight: 700; color: #0f172a; line-height: 1.2; }
+.stat-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
 
 /* ==========================================
    INFO BOX & INPUT
@@ -277,15 +230,14 @@ div[data-baseweb="select"] { min-height: 42px !important; border-radius: 8px !im
 /* Buttons Customization */
 div[data-testid="stColumn"]:has(.btn-outline-marker) button { background-color: #ffffff !important; border-color: #cbd5e1 !important; color: #475569 !important; min-height: 42px; display: flex; justify-content: center; align-items: center;}
 div[data-testid="stColumn"]:has(.btn-outline-marker) button:hover { border-color: #94a3b8 !important; color: #1e293b !important; }
+
 div[data-testid="stColumn"]:has(.btn-run-marker) button { background-color: #166534 !important; border-color: #166534 !important; color: #ffffff !important; min-height: 42px; display: flex; justify-content: center; align-items: center;}
 div[data-testid="stColumn"]:has(.btn-run-marker) button:hover { background-color: #14532d !important; border-color: #14532d !important; }
 
-/* Tombol Save (Hijau) */
 div[data-testid="stColumn"]:has(.btn-save-marker) button { background-color: #166534 !important; border-color: #166534 !important; color: #ffffff !important; min-height: 42px; display: flex; justify-content: center; align-items: center;}
 div[data-testid="stColumn"]:has(.btn-save-marker) button:hover { background-color: #14532d !important; border-color: #14532d !important; color: #ffffff !important; }
 div[data-testid="stColumn"]:has(.btn-save-marker) button span { white-space: nowrap !important; }
 
-/* Tombol Export (Outline Hijau) */
 .export-format-label { font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px; }
 
 div[data-testid="stColumn"]:has(.btn-export-marker) button { background-color: #ffffff !important; border-color: #166534 !important; color: #166534 !important; min-height: 42px; display: flex; justify-content: center; align-items: center;}
@@ -294,7 +246,6 @@ div[data-testid="stColumn"]:has(.btn-export-marker) button * { color: #166534 !i
 div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] { background-color: #f8fafc !important; border-color: #cbd5e1 !important; cursor: not-allowed !important; }
 div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] * { color: #94a3b8 !important; }
 
-/* Menghilangkan teks kepotong untuk button */
 div[data-testid="stColumn"]:has(.btn-outline-marker) button p,
 div[data-testid="stColumn"]:has(.btn-outline-marker) button span,
 div[data-testid="stColumn"]:has(.btn-run-marker) button p,
@@ -302,9 +253,8 @@ div[data-testid="stColumn"]:has(.btn-run-marker) button span {
     white-space: nowrap !important;
 }
 
-
 /* ==========================================
-   EMPTY STATE CONTAINER (ARIMA MOCKUP)
+   EMPTY STATE CONTAINER
    ========================================== */
 .empty-state-container {
     display: flex;
@@ -335,19 +285,8 @@ div[data-testid="stColumn"]:has(.btn-run-marker) button span {
     font-size: 40px !important; 
 }
 
-.empty-state-title { 
-    font-size: 18px; 
-    font-weight: 700; 
-    color: #1e293b; 
-    margin-bottom: 8px; 
-}
-
-.empty-state-desc { 
-    font-size: 14px; 
-    color: #64748b; 
-    max-width: 550px; 
-    line-height: 1.5; 
-}
+.empty-state-title { font-size: 18px; font-weight: 700; color: #1e293b; margin-bottom: 8px; }
+.empty-state-desc { font-size: 14px; color: #64748b; max-width: 550px; line-height: 1.5; }
 
 
 /* ==========================================
@@ -422,17 +361,8 @@ div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stMarkdownContain
     flex-wrap: wrap; 
 }
 
-.metric-value-text {
-    font-size: clamp(15px, 1.5vw, 18px); 
-}
-
-.metric-value-sub {
-    font-size: 14px;
-    color: #64748b;
-    font-weight: normal;
-    margin-left: 4px;
-}
-
+.metric-value-text { font-size: clamp(15px, 1.5vw, 18px); }
+.metric-value-sub { font-size: 14px; color: #64748b; font-weight: normal; margin-left: 4px; }
 .metric-desc {
     font-size: clamp(11px, 1vw, 13px);
     color: #94a3b8;
@@ -444,7 +374,6 @@ div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stMarkdownContain
     overflow: hidden;
 }
 
-/* Metric Cards Colors */
 .metric-card.card-green { background-color: #f0fdf4; border-color: #bbf7d0; }
 .metric-card.card-green .metric-icon { background-color: #d1fae5; color: #059669; }
 
@@ -528,13 +457,8 @@ div[data-testid="stHorizontalBlock"]:has(.table-header-marker) {
     border-top-right-radius: 11px !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:first-child {
-    border-top-left-radius: 11px !important;
-}
-
-div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:last-child {
-    border-top-right-radius: 11px !important;
-}
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:first-child { border-top-left-radius: 11px !important; }
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:last-child { border-top-right-radius: 11px !important; }
 
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker) {
     border-bottom: 1px solid #cbd5e1 !important; 
@@ -547,13 +471,8 @@ div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.r
     border-bottom-right-radius: 11px !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded)) > div[data-testid="stColumn"]:first-child {
-    border-bottom-left-radius: 11px !important;
-}
-
-div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded)) > div[data-testid="stColumn"]:last-child {
-    border-bottom-right-radius: 11px !important;
-}
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded)) > div[data-testid="stColumn"]:first-child { border-bottom-left-radius: 11px !important; }
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded)) > div[data-testid="stColumn"]:last-child { border-bottom-right-radius: 11px !important; }
 
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker.baris-terakhir) {
     border-bottom: none !important;
@@ -561,9 +480,7 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
     border-bottom-right-radius: 11px !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
-    background-color: transparent !important;
-}
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] { background-color: transparent !important; }
 
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"],
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
@@ -572,20 +489,12 @@ div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid
     flex-direction: column !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
-    padding: 14px 16px 22px 16px !important; 
-}
-
-div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] {
-    padding: 8px 16px !important; 
-}
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] { padding: 14px 16px 22px 16px !important; }
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] { padding: 8px 16px !important; }
 
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:last-child,
-div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:last-child {
-    border-right: none !important;
-}
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:last-child { border-right: none !important; }
 
-/* Flex alignment per baris (Penting agar teks presisi di tengah) */
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"],
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] {
     display: flex !important;
@@ -675,38 +584,26 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
 /* ==========================================
    CUSTOM TABS (Segmented Control / Nempel Sempurna)
    ========================================== */
-/* 1. Sembunyikan garis panjang horizontal bawaan Streamlit */
-div[data-testid="stTabs"] div[data-baseweb="tab-border"] {
-    display: none !important;
-    background-color: transparent !important;
-}
-
-/* 2. Sembunyikan garis indikator di bawah tab aktif */
-div[data-testid="stTabs"] div[data-baseweb="tab-highlight"] {
-    display: none !important;
-    background-color: transparent !important;
-}
-
-/* 3. Styling Container (Wadah Luar) */
+div[data-testid="stTabs"] div[data-baseweb="tab-border"] { display: none !important; background-color: transparent !important; }
+div[data-testid="stTabs"] div[data-baseweb="tab-highlight"] { display: none !important; background-color: transparent !important; }
 div[data-testid="stTabs"] div[data-baseweb="tab-list"] {
     background-color: transparent !important;
     border: none !important;
     padding: 0 !important;
-    display: flex !important; /* PERBAIKAN: Ubah inline-flex menjadi flex */
-    width: 100% !important;   /* PERBAIKAN: Lebar penuh mengikuti parent */
+    display: flex !important; 
+    width: 100% !important;  
     gap: 0 !important; 
     margin-bottom: 0px !important;
 }
 
-/* 4. Gaya Dasar Semua Tab (Kotak Siku) */
 div[data-testid="stTabs"] button[data-baseweb="tab"] {
-    flex: 1 !important; /* PERBAIKAN: Membagi ruang secara rata ke semua tab */
-    justify-content: center !important; /* PERBAIKAN: Memusatkan teks di dalam tab */
+    flex: 1 !important; 
+    justify-content: center !important; 
     background-color: #f8fafc !important; 
     border: 1px solid #cbd5e1 !important; 
     border-radius: 0 !important; 
-    padding: 8px 8px !important; /* PERBAIKAN: Kurangi horizontal padding agar aman di layar sempit */
-    font-size: clamp(11.5px, 3vw, 13.5px) !important; /* PERBAIKAN: Font dinamis, mengecil otomatis di HP */
+    padding: 8px 8px !important; 
+    font-size: clamp(11.5px, 3vw, 13.5px) !important; 
     font-weight: 500 !important;
     color: #64748b !important;
     margin: 0 !important; 
@@ -716,16 +613,11 @@ div[data-testid="stTabs"] button[data-baseweb="tab"] {
     position: relative !important; 
     z-index: 1 !important;
     transition: all 0.2s !important;
-    white-space: nowrap !important; /* PERBAIKAN: Mencegah teks patah/turun ke bawah */
+    white-space: nowrap !important; 
 }
 
-/* PERBAIKAN 3: KUNCI OVERLAP BORDER */
-/* Semua tab (kecuali yang paling kiri) ditarik ke kiri 1px agar garisnya menyatu/nempel dan tidak dobel tebal */
-div[data-testid="stTabs"] button[data-baseweb="tab"]:not(:first-of-type) {
-    margin-left: -1px !important; 
-}
+div[data-testid="stTabs"] button[data-baseweb="tab"]:not(:first-of-type) { margin-left: -1px !important; }
 
-/* Memastikan teks di dalam tab mewarisi warnanya */
 div[data-testid="stTabs"] button[data-baseweb="tab"] p {
     margin: 0 !important;
     padding: 0 !important;
@@ -733,65 +625,44 @@ div[data-testid="stTabs"] button[data-baseweb="tab"] p {
     color: inherit !important;
 }
 
-/* 5. Khusus Tab Paling Kiri (Lengkung Kiri Saja) */
-div[data-testid="stTabs"] button[data-baseweb="tab"]:first-of-type {
-    border-radius: 8px 0 0 8px !important;
-}
+div[data-testid="stTabs"] button[data-baseweb="tab"]:first-of-type { border-radius: 8px 0 0 8px !important; }
+div[data-testid="stTabs"] button[data-baseweb="tab"]:last-of-type { border-radius: 0 8px 8px 0 !important; }
 
-/* 6. Khusus Tab Paling Kanan (Lengkung Kanan Saja) */
-div[data-testid="stTabs"] button[data-baseweb="tab"]:last-of-type {
-    border-radius: 0 8px 8px 0 !important;
-}
-
-/* 7. Efek Hover untuk Tab Tidak Aktif */
 div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="false"]:hover {
-    background-color: #e2e8f0 !important; /* Abu-abu menegas saat disentuh mouse */
+    background-color: #e2e8f0 !important; 
     color: #1e293b !important;
-    z-index: 2 !important; /* Naikkan layernya ke atas agar border terlihat utuh */
+    z-index: 2 !important; 
 }
 
-/* 8. Gaya Tab Aktif (Hijau Cerah yang Bergeser) */
 div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
-    background-color: #10b981 !important; /* Hijau Emerald Cerah */
-    border-color: #10b981 !important; /* Ubah border jadi hijau juga */
+    background-color: #10b981 !important; 
+    border-color: #10b981 !important; 
     color: #ffffff !important;
     font-weight: 600 !important;
-    z-index: 3 !important; /* Harus paling depan agar menimpa border abu sebelahnya */
-    box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3) !important; /* Efek glowing shadow */
+    z-index: 3 !important; 
+    box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3) !important; 
 }
 
-/* 9. Menghilangkan padding atas ekstra dari konten tabel di bawahnya */
 div[data-testid="stTabs"] div[data-baseweb="tab-panel"] {
     padding-top: 0 !important;
-    margin-top: 8px !important; /* TAMBAHAN: Trik menarik kontainer tabel sedikit lebih ke atas menempel ke tab */
+    margin-top: 8px !important; 
 }
 
 /* ==========================================
-   TAMBAHAN: CLEANUP INLINE CSS DARI PYTHON
+   UTILITY INLINE CSS
    ========================================== */
-
-/* 1. Export Line Divider (Menyeimbangkan posisi HR ke tengah) */
-.export-divider {
-    border: none;
-    border-top: 1px solid #e2e8f0;
-    margin-top: 4px !important;    /* Diperkecil agar mendekat ke Radio */
-    margin-bottom: 20px !important; /* Diperbesar agar menjauh dari tombol Excel */
-}
-
-/* 2. Chart Legend */
+.export-divider { border: none; border-top: 1px solid #e2e8f0; margin-top: 4px !important; margin-bottom: 20px !important; }
 .chart-legend-wrapper { display: flex; justify-content: center; gap: 20px; margin-top: -10px; margin-bottom: 10px; }
 .legend-box { padding: 4px 20px; border-radius: 4px; font-size: 13px; font-weight: 500; }
 .legend-hist { background-color: #eff6ff; color: #1d4ed8; }
 .legend-pred { background-color: #fef2f2; color: #b91c1c; }
 
-/* 3. Utility Spacing & Typography */
 .mb-8 { margin-bottom: 8px; }
 .mt-16 { margin-top: 16px; }
 .th-wrapper { line-height: 1.2; }
 .th-sub { font-weight: normal; font-size: 11px; }
 .fw-500 { font-weight: 500; }
 
-/* 4. Badges (Tren & Konteks) */
 .badge { font-weight: 600; padding: 4px 10px; border-radius: 12px; font-size: 11px; }
 .badge-icon { font-size: 12px; }
 .badge-naik { color: #10b981; background-color: #ecfdf5; }
@@ -801,7 +672,6 @@ div[data-testid="stTabs"] div[data-baseweb="tab-panel"] {
 .badge-aktual { color: #475569; background-color: #f1f5f9; }
 .badge-prediksi { color: #6366f1; background-color: #e0e7ff; }
 
-/* 5. Status Card Themes (Warna Dinamis) */
 .theme-success { background-color: #f0fdf4; border-color: #a7f3d0; }
 .theme-success .status-icon-large { background-color: #059669; border-color: #d1fae5; color: #ffffff; }
 .theme-success .status-title { color: #065f46; }
@@ -829,47 +699,31 @@ div[data-testid="stTabs"] div[data-baseweb="tab-panel"] {
 /* ==========================================
    VISUALISASI PROYEKSI (SCROLLABLE CHART MOBILE)
    ========================================== */
-/* 1. Target kontainer utama agar memiliki fungsi scroll */
 div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-testid="stElementContainer"] {
     overflow-x: auto !important;
     overflow-y: hidden !important;
-    padding-bottom: 12px !important; /* Memberi ruang untuk scrollbar */
+    padding-bottom: 12px !important; 
     width: 100% !important;
 }
 
-/* 2. Target pembungkus dalam (stPlotlyChart) agar Streamlit mendeteksi kelebarannya */
 div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-testid="stElementContainer"] > div {
-    min-width: 600px !important; /* Memaksa Plotly menggambar grafik selebar minimal 600px */
+    min-width: 600px !important; 
     width: 100% !important;
     margin: 0 auto !important;
 }
 
-/* 3. Target iframe Plotly agar mengikuti pembungkusnya */
 div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-testid="stElementContainer"] iframe {
     width: 100% !important;
 }
 
-/* 4. Kustomisasi desain Scrollbar agar rapi */
-div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-testid="stElementContainer"]::-webkit-scrollbar {
-    height: 6px;
-}
-div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-testid="stElementContainer"]::-webkit-scrollbar-track {
-    background: #f1f5f9;
-    border-radius: 4px;
-}
-div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-testid="stElementContainer"]::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 4px;
-}
-div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-testid="stElementContainer"]::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
-}
+div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-testid="stElementContainer"]::-webkit-scrollbar { height: 6px; }
+div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-testid="stElementContainer"]::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-testid="stElementContainer"]::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-testid="stElementContainer"]::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
 /* ==========================================
    RESPONSIVE LAYOUT (TERPADU UNTUK SEMUA TAB)
    ========================================== */
-
-/* --- 1. LAYOUT UTAMA & METRIK KARTU --- */
 @media screen and (max-width: 1360px) {
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-card-container { flex-direction: column; }
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-left { padding-right: 0; flex-direction: column; text-align: center; }
@@ -962,7 +816,6 @@ div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-test
 
 /* --- 2. RESPONSIVE TABEL (DESKTOP) --- */
 @media screen and (min-width: 993px) {
-    /* Sembunyikan tombol dropdown dan kontainer expanded di desktop */
     div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(6),
     div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(4),
     div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(7),
@@ -970,21 +823,18 @@ div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-test
         display: none !important;
     }
 
-    /* Hilangkan border kanan di kolom terakhir sebelum dropdown */
     div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(5),
     div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(3),
     div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(6) {
         border-right: none !important;
     }
     
-    /* Radius tabel header desktop */
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t1-marker) > div[data-testid="stColumn"]:nth-child(5),
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t2-marker) > div[data-testid="stColumn"]:nth-child(3),
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t3-marker) > div[data-testid="stColumn"]:nth-child(6) {
         border-top-right-radius: 11px !important;
     }
     
-    /* Radius tabel baris terakhir desktop */
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t1-marker) > div[data-testid="stColumn"]:nth-child(5),
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t2-marker) > div[data-testid="stColumn"]:nth-child(3),
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t3-marker) > div[data-testid="stColumn"]:nth-child(6) {
@@ -994,7 +844,6 @@ div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-test
 
 /* --- 3. RESPONSIVE TABEL (MOBILE LAYAR KECIL <= 992px) --- */
 @media screen and (max-width: 992px) {
-    /* Reset General Flex Tabel (Satu Baris Lurus) */
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker),
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) { flex-wrap: nowrap !important; flex-direction: row !important; }
 
@@ -1004,7 +853,6 @@ div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-test
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] { padding: 12px 6px 16px 6px !important; }
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] { padding: 8px 6px !important; }
 
-    /* Sembunyikan kolom tidak penting */
     div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(3),
     div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(4),
     div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(5),
@@ -1014,22 +862,18 @@ div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-test
     div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(5),
     div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(6) { display: none !important; }
 
-    /* Atur lebar kolom TAHUN */
     div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(1),
     div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(1),
     div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(1) { width: 25% !important; flex: 0 0 25% !important; display: flex !important; }
     
-    /* Atur lebar kolom PRODUKTIVITAS */
     div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(2),
     div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(2),
     div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(3) { width: 60% !important; flex: 0 0 60% !important; border-right: none !important; display: flex !important; }
     
-    /* Atur lebar kolom DROPDOWN PANAH */
     div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(6),
     div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(4),
     div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(7) { width: 15% !important; flex: 0 0 15% !important; padding: 0 !important; display: flex !important; justify-content: center !important; }
 
-    /* Sembunyikan judul header dropdown, tampilkan isi dropdown jika diklik */
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t1-marker) > div[data-testid="stColumn"]:nth-child(6),
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t2-marker) > div[data-testid="stColumn"]:nth-child(4),
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t3-marker) > div[data-testid="stColumn"]:nth-child(7) { display: none !important; }
@@ -1038,7 +882,6 @@ div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-test
     div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker.baris-terakhir) { border-bottom: none !important; border-bottom-left-radius: 11px !important; border-bottom-right-radius: 11px !important; }
     div[data-testid="stLayoutWrapper"]:has(.row-expanded) { background-color: #ffffff !important; }
 
-    /* Styling panah dan radius */
     div[data-testid="stColumn"]:has(.btn-expand-marker) button { background-color: transparent !important; border: none !important; box-shadow: none !important; height: 28px !important; width: 100% !important; padding: 0 !important; }
     div[data-testid="stColumn"]:has(.btn-expand-marker) button span { color: #1e293b !important; font-size: 22px !important; }
     
@@ -1053,7 +896,6 @@ div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-test
 
 /* --- 4. RESPONSIVE TABEL OVERRIDE (SAAT SIDEBAR TERBUKA DI 1024px) --- */
 @media screen and (min-width: 993px) and (max-width: 1024px) {
-    /* Sembunyikan kolom tidak penting */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(3),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(4),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(5),
@@ -1063,27 +905,22 @@ div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-test
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(5),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(6) { display: none !important; }
 
-    /* Atur lebar kolom TAHUN */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(1),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(1),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(1) { width: 25% !important; flex: 0 0 25% !important; display: flex !important; }
     
-    /* Atur lebar kolom PRODUKTIVITAS */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(2),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(2),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(3) { width: 60% !important; flex: 0 0 60% !important; border-right: none !important; display: flex !important; }
     
-    /* Atur lebar kolom DROPDOWN PANAH */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(6),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(4),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(7) { width: 15% !important; flex: 0 0 15% !important; padding: 0 !important; display: flex !important; justify-content: center !important; }
 
-    /* Sembunyikan judul header dropdown, tampilkan isi dropdown jika diklik */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t1-marker) > div[data-testid="stColumn"]:nth-child(6),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t2-marker) > div[data-testid="stColumn"]:nth-child(4),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t3-marker) > div[data-testid="stColumn"]:nth-child(7) { display: none !important; }
     
-    /* PERBAIKAN: Menyamakan desain expanded row saat sidebar terbuka dengan versi mobile murni */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) { 
         display: block !important; 
         background-color: #f8fafc !important; 
@@ -1099,7 +936,6 @@ div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-test
         background-color: #ffffff !important; 
     }
     
-    /* Styling panah dan radius */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-expand-marker) button { background-color: transparent !important; border: none !important; box-shadow: none !important; height: 28px !important; width: 100% !important; padding: 0 !important; }
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-expand-marker) button span { color: #1e293b !important; font-size: 22px !important; }
     

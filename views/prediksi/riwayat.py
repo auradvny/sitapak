@@ -98,6 +98,7 @@ def generate_excel_prediksi(df_export_data, row_data):
     rmse = row_data.get('rmse', None)
     tren = row_data.get('proyeksi_tren', '-')
     status = row_data.get('status_persetujuan', '-')
+    catatan_kabid = row_data.get('catatan_kabid', '-')
     
     # PERBAIKAN: Hitung akurasi
     akurasi_val = (100 - mape) if pd.notna(mape) else None
@@ -113,6 +114,7 @@ def generate_excel_prediksi(df_export_data, row_data):
         date_format = workbook.add_format({'italic': True, 'font_size': 10, 'color': '#64748b'})
         header_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#f8fafc', 'align': 'center'})
         cell_format = workbook.add_format({'border': 1})
+        reject_format = workbook.add_format({'font_size': 11, 'color': 'red', 'bold': True, 'italic': True})
         
         worksheet.write('A1', f'LAPORAN DETAIL SIMULASI PREDIKSI (ID: #{id_simulasi})', title_format)
         worksheet.write('A2', f'Diunduh pada: {waktu_sekarang}', date_format)
@@ -123,13 +125,17 @@ def generate_excel_prediksi(df_export_data, row_data):
         worksheet.write('A7', 'Tanggal Simulasi', meta_label); worksheet.write('B7', f': {tgl_simulasi}', meta_val)
         worksheet.write('A8', 'Status Dokumen', meta_label); worksheet.write('B8', f': {status}', meta_val)
         
+        # PERBAIKAN: Injeksi Catatan Kabid jika Ditolak
+        if status == 'Ditolak':
+            if pd.isna(catatan_kabid) or catatan_kabid == '': catatan_kabid = '-'
+            worksheet.write('A9', 'Catatan Kabid', meta_label); worksheet.write('B9', f': {catatan_kabid}', reject_format)
+        
         worksheet.write('D4', 'Parameter Model (ARIMA)', meta_label)
         worksheet.write('D5', 'Model', meta_label); worksheet.write('E5', f': {model_arima}', meta_val)
         worksheet.write('D6', 'Periode Historis', meta_label); worksheet.write('E6', f': {periode_hist}', meta_val)
         worksheet.write('D7', 'Periode Prediksi', meta_label); worksheet.write('E7', f': {periode_pred}', meta_val)
         
         worksheet.write('G4', 'Evaluasi & Hasil', meta_label)
-        # PERBAIKAN: Ubah label MAPE menjadi Akurasi dan set unit RMSE
         worksheet.write('G5', 'Akurasi (%)', meta_label); worksheet.write('H5', f': {akurasi_val:.2f}%' if akurasi_val is not None else ': -', meta_val)
         worksheet.write('G6', 'RMSE (Ton/Ha)', meta_label); worksheet.write('H6', f': {rmse:.2f}' if pd.notna(rmse) else ': -', meta_val)
         worksheet.write('G7', 'Proyeksi Tren', meta_label); worksheet.write('H7', f': {tren}', meta_val)
@@ -141,11 +147,24 @@ def generate_excel_prediksi(df_export_data, row_data):
             worksheet.write(row_num + 11, 0, row_num + 1, cell_format)
             for col_idx in range(len(df_export_data.columns)):
                 val = df_export_data.iloc[row_num, col_idx]
-                worksheet.write(row_num + 11, col_idx + 1, str(val) if pd.notna(val) else "-", cell_format)
+                
+                # PERBAIKAN: Validasi nan permanen & Casting Numerik
+                if pd.isna(val) or str(val).lower() == "nan":
+                    final_val = "-"
+                else:
+                    if col_idx in [2, 3, 4]: # Produktivitas, Batas Bawah, Batas Atas
+                        try:
+                            final_val = round(float(val), 2)
+                        except ValueError:
+                            final_val = str(val)
+                    else:
+                        final_val = str(val)
+                        
+                worksheet.write(row_num + 11, col_idx + 1, final_val, cell_format)
                 
         worksheet.set_column('A:A', 5)
         worksheet.set_column('B:B', 15)
-        worksheet.set_column('C:E', 25) # Disesuaikan karena ada penambahan string jenis data
+        worksheet.set_column('C:E', 25) 
         worksheet.set_column('F:H', 18)
         
     return excel_buffer.getvalue()
@@ -168,6 +187,7 @@ def generate_pdf_prediksi(df_export_data, row_data):
     rmse = row_data.get('rmse', None)
     tren = row_data.get('proyeksi_tren', '-')
     status = row_data.get('status_persetujuan', '-')
+    catatan_kabid = row_data.get('catatan_kabid', '-')
     
     # PERBAIKAN: Hitung Akurasi
     akurasi_val = (100 - mape) if pd.notna(mape) else None
@@ -193,7 +213,6 @@ def generate_pdf_prediksi(df_export_data, row_data):
     pdf.cell(60, 6, f': {pengaju}', border=0)
     pdf.cell(35, 6, 'Model ARIMA', border=0)
     pdf.cell(50, 6, f': {model_arima}', border=0)
-    # PERBAIKAN: Teks Label dan Variabel Akurasi
     pdf.cell(30, 6, 'Akurasi (%)', border=0)
     pdf.cell(0, 6, f': {akurasi_val:.2f}%' if akurasi_val is not None else ': -', border=0, ln=1)
     
@@ -201,7 +220,6 @@ def generate_pdf_prediksi(df_export_data, row_data):
     pdf.cell(60, 6, f': {komoditas}', border=0)
     pdf.cell(35, 6, 'Periode Historis', border=0)
     pdf.cell(50, 6, f': {periode_hist}', border=0)
-    # PERBAIKAN: Tambah satuan ke label RMSE
     pdf.cell(30, 6, 'RMSE (Ton/Ha)', border=0)
     pdf.cell(0, 6, f': {rmse:.2f}' if pd.notna(rmse) else ': -', border=0, ln=1)
     
@@ -214,12 +232,20 @@ def generate_pdf_prediksi(df_export_data, row_data):
 
     pdf.cell(35, 6, 'Status Dokumen', border=0)
     pdf.cell(0, 6, f': {status}', border=0, ln=1)
+    
+    # PERBAIKAN: Injeksi Catatan Kabid jika Ditolak
+    if status == 'Ditolak':
+        if pd.isna(catatan_kabid) or catatan_kabid == '': catatan_kabid = '-'
+        pdf.cell(35, 6, 'Catatan Kabid', border=0)
+        pdf.set_text_color(255, 0, 0)
+        pdf.cell(0, 6, f': {catatan_kabid}', border=0, ln=1)
+        pdf.set_text_color(0, 0, 0)
+
     pdf.ln(6)
     
     pdf.set_fill_color(248, 250, 252) 
     pdf.set_font("Arial", 'B', 9)
     
-    # PERBAIKAN: Sesuaikan lebar kolom untuk menampung kolom Keterangan / Konteks Data
     col_widths = [10, 20, 50, 65, 65, 65]
     cols = ['No'] + list(df_export_data.columns)
     
@@ -234,11 +260,17 @@ def generate_pdf_prediksi(df_export_data, row_data):
             align = 'C' if j in [0, 1] else 'R' # Tahun dan Jenis Data di tengah
             val = df_export_data.iloc[i, j]
             
-            # Format angka untuk float produktivitas dll
-            if isinstance(val, (int, float)) and j in [2, 3, 4]:
-                text_val = f"{val:,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.')
+            # PERBAIKAN: Validasi nan permanen
+            if pd.isna(val) or str(val).lower() == "nan":
+                text_val = "-"
             else:
-                text_val = str(val) if pd.notna(val) else "-"
+                if j in [2, 3, 4]:
+                    try:
+                        text_val = f"{float(val):,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.')
+                    except:
+                        text_val = str(val)
+                else:
+                    text_val = str(val)
                 
             pdf.cell(col_widths[j+1], 8, text_val, border=1, align=align)
         pdf.ln()
@@ -387,7 +419,7 @@ st.markdown(f"""
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet" />
 <div class="breadcrumb-container">
     <span class="bc-menu">{menu_category.title()}</span>
-    <span class="bc-separator"><i class="fa-solid fa-chevron-right"></i></span>
+    <span class="bc-separator"><span class="material-symbols-rounded">chevron_right</span></span>
     <span class="bc-submenu">{page_title}</span>
 </div>
 <div class="welcome-banner">
@@ -438,7 +470,7 @@ st.markdown(f"""
 <div class="new-stats-container">
     <div class="n-card n-card-semua">
         <div class="n-card-body">
-            <div class="n-icon-wrapper i-semua"><i class="fa-solid fa-clock-rotate-left"></i></div>
+            <div class="n-icon-wrapper i-semua"><span class="material-symbols-rounded">update</span></div>
             <div class="n-text-wrapper">
                 <div class="n-title">Semua Riwayat</div>
                 <div class="n-value">{jml_semua}</div>
@@ -447,7 +479,7 @@ st.markdown(f"""
     </div>
     <div class="n-card n-card-menunggu">
         <div class="n-card-body">
-            <div class="n-icon-wrapper i-menunggu"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div class="n-icon-wrapper i-menunggu"><span class="material-symbols-rounded">hourglass_empty</span></div>
             <div class="n-text-wrapper">
                 <div class="n-title">Menunggu Persetujuan</div>
                 <div class="n-value">{jml_menunggu}</div>
@@ -456,7 +488,7 @@ st.markdown(f"""
     </div>
     <div class="n-card n-card-disetujui">
         <div class="n-card-body">
-            <div class="n-icon-wrapper i-disetujui"><i class="fa-solid fa-check-circle"></i></div>
+            <div class="n-icon-wrapper i-disetujui"><span class="material-symbols-rounded">check_circle</span></div>
             <div class="n-text-wrapper">
                 <div class="n-title">Disetujui</div>
                 <div class="n-value">{jml_disetujui}</div>
@@ -465,7 +497,7 @@ st.markdown(f"""
     </div>
     <div class="n-card n-card-ditolak">
         <div class="n-card-body">
-            <div class="n-icon-wrapper i-ditolak"><i class="fa-solid fa-circle-xmark"></i></div>
+            <div class="n-icon-wrapper i-ditolak"><span class="material-symbols-rounded">cancel</span></div>
             <div class="n-text-wrapper">
                 <div class="n-title">Ditolak</div>
                 <div class="n-value">{jml_ditolak}</div>
@@ -632,9 +664,18 @@ def modal_detail(row_data):
             tahun = str(r['Tahun'])
             jenis_str = str(r['Keterangan / Konteks Data']) if pd.notna(r['Keterangan / Konteks Data']) else "-"
             
-            prd = f"{r['Produktivitas']:,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.') if pd.notna(r['Produktivitas']) else "-"
-            bb = f"{r['Batas Bawah (Pessimistic)']:,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.') if pd.notna(r['Batas Bawah (Pessimistic)']) else "-"
-            ba = f"{r['Batas Atas (Optimistic)']:,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.') if pd.notna(r['Batas Atas (Optimistic)']) else "-"
+            # PERBAIKAN: Validasi super ketat Pemusnahan nan
+            def format_angka(val):
+                if pd.isna(val) or str(val).lower() == "nan":
+                    return "-"
+                try:
+                    return f"{float(val):,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.')
+                except:
+                    return "-"
+
+            prd = format_angka(r['Produktivitas'])
+            bb = format_angka(r['Batas Bawah (Pessimistic)'])
+            ba = format_angka(r['Batas Atas (Optimistic)'])
             
             html_trs += f"""<tr>
                 <td style="font-weight:600;">{tahun}</td>
@@ -941,7 +982,6 @@ with st.container():
             
     with col_pag:
         if total_pages > 1:
-            # PERBAIKAN: Menghapus style="display:none;"
             st.markdown('<span class="pagination-marker"></span>', unsafe_allow_html=True)
             
             max_visible = 3

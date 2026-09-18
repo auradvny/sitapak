@@ -1,4 +1,3 @@
-# profil.py
 import streamlit as st
 import os
 import base64
@@ -114,7 +113,8 @@ if not img_src:
 # ==========================================
 @st.dialog("Tampilan Foto Profil")
 def modal_lihat_foto(img_b64):
-    st.markdown(f'<img src="{img_b64}" style="width:100%; border-radius:12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px;">', unsafe_allow_html=True)
+    # PERBAIKAN: Memindahkan inline css gambar ke file CSS (modal-profile-img)
+    st.markdown(f'<img src="{img_b64}" class="modal-profile-img">', unsafe_allow_html=True)
     if st.button("Tutup", use_container_width=True):
         st.rerun()
 
@@ -225,7 +225,7 @@ st.markdown(f"""
 
 <div class="breadcrumb-container">
     <span class="bc-menu">{menu_category.title()}</span>
-    <span class="bc-separator"><i class="fa-solid fa-chevron-right"></i></span>
+    <span class="bc-separator"><span class="material-symbols-rounded bc-icon">chevron_right</span></span>
     <span class="bc-submenu">{page_title}</span>
 </div>
 
@@ -259,7 +259,7 @@ with col_kiri:
         </div>
         <div class="page-profile-name">{nama}</div>
         <div class="profile-role-badge">
-            <i class="fa-solid fa-shield-halved"></i> {role_name}
+            <span class="material-symbols-rounded role-icon">shield</span> {role_name}
         </div>
         """, unsafe_allow_html=True)
 
@@ -278,7 +278,7 @@ with col_kiri:
         st.markdown(f"""
         <div class="profile-summary-box">
             <div class="summary-item">
-                <i class="fa-regular fa-calendar summary-icon"></i>
+                <span class="material-symbols-rounded summary-icon">calendar_month</span>
                 <div class="summary-text">
                     <span class="summary-label">Bergabung Sejak</span>
                     <span class="summary-value">{tgl_bergabung}</span>
@@ -298,7 +298,7 @@ with col_kanan:
         
         st.markdown("""
         <div class="section-header-custom">
-            <div class="sh-icon-box"><i class="fa-solid fa-user"></i></div>
+            <div class="sh-icon-box"><span class="material-symbols-rounded">person</span></div>
             <div>
                 <div class="sh-title">Informasi Akun</div>
                 <div class="sh-desc">Perbarui informasi akun yang Anda gunakan untuk login ke sistem.</div>
@@ -378,7 +378,7 @@ with col_kanan:
         
         st.markdown("""
         <div class="section-header-custom">
-            <div class="sh-icon-box"><i class="fa-regular fa-id-badge"></i></div>
+            <div class="sh-icon-box"><span class="material-symbols-rounded">badge</span></div>
             <div>
                 <div class="sh-title">Informasi Pegawai</div>
                 <div class="sh-desc">Informasi identitas pegawai sesuai data kepegawaian.</div>
@@ -407,18 +407,18 @@ with col_kanan:
             st.text_input("NIP", value=nip, key=f"val_nip_{rk_p}")
             
             st.markdown(f"""
-            <div style="display: flex; gap: 12px; margin-bottom: 1rem;">
-                <div class="custom-readonly-field" style="flex: 1; margin-bottom: 0;">
+            <div class="readonly-row">
+                <div class="custom-readonly-field readonly-col">
                     <label>Role</label>
-                    <div class="readonly-box" style="padding: 10px;">
-                        <span class="material-symbols-rounded text-focus" style="font-size: 16px;">admin_panel_settings</span>
+                    <div class="readonly-box compact-box">
+                        <span class="material-symbols-rounded text-focus icon-16">admin_panel_settings</span>
                         <span class="text-focus">{role_name}</span>
                     </div>
                 </div>
-                <div class="custom-readonly-field" style="flex: 1; margin-bottom: 0;">
+                <div class="custom-readonly-field readonly-col">
                     <label>Status Akun</label>
-                    <div class="readonly-box" style="padding: 10px;">
-                        <span class="material-symbols-rounded text-focus" style="font-size: 16px;">check_circle</span>
+                    <div class="readonly-box compact-box">
+                        <span class="material-symbols-rounded text-focus icon-16">check_circle</span>
                         <span class="text-focus">{status_akun}</span>
                     </div>
                 </div>
@@ -476,7 +476,7 @@ with col_kanan:
         
         st.markdown("""
         <div class="section-header-custom">
-            <div class="sh-icon-box"><i class="fa-solid fa-lock"></i></div>
+            <div class="sh-icon-box"><span class="material-symbols-rounded">lock</span></div>
             <div>
                 <div class="sh-title">Keamanan Akun</div>
                 <div class="sh-desc">Ubah kata sandi akun Anda secara berkala untuk menjaga keamanan data.</div>
@@ -572,12 +572,12 @@ with col_kanan:
             
         with ck2:
             st.markdown("""
-            <div class="password-rules-box" style="margin-top: 10px; height: calc(100% - 10px);">
+            <div class="password-rules-box">
                 <div class="pr-title">Ketentuan Password:</div>
                 <ul class="pr-list">
-                    <li><i class="fa-solid fa-check"></i> Minimal 8 karakter</li>
-                    <li><i class="fa-solid fa-check"></i> Kombinasi huruf besar dan huruf kecil</li>
-                    <li><i class="fa-solid fa-check"></i> Mengandung angka dan simbol (disarankan)</li>
+                    <li><span class="material-symbols-rounded pr-icon">check</span> Minimal 8 karakter</li>
+                    <li><span class="material-symbols-rounded pr-icon">check</span> Kombinasi huruf besar dan huruf kecil</li>
+                    <li><span class="material-symbols-rounded pr-icon">check</span> Mengandung angka dan simbol (disarankan)</li>
                 </ul>
             </div>
             """, unsafe_allow_html=True)
