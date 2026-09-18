@@ -30,7 +30,6 @@ except:
 def get_detail_data(sim_id):
     try:
         conn = st.connection("mysql", type="sql")
-        # PERBAIKAN: Hapus filter jenis_data = 'Proyeksi ARIMA' agar semua data historis dan proyeksi muncul
         query = """
             SELECT tahun as 'Tahun', 
                    jenis_data as 'Keterangan / Konteks Data',
@@ -43,7 +42,6 @@ def get_detail_data(sim_id):
         """
         df = conn.query(query, params={"sim_id": int(sim_id)}, ttl=0)
         
-        # PERBAIKAN: Cast kolom Tahun menjadi integer (lalu string) agar tidak muncul sebagai float (2026.0) di tabel dan export
         if not df.empty:
             df['Tahun'] = df['Tahun'].fillna(0).astype(int).astype(str)
             df['Tahun'] = df['Tahun'].replace('0', '-')
@@ -100,7 +98,6 @@ def generate_excel_prediksi(df_export_data, row_data):
     status = row_data.get('status_persetujuan', '-')
     catatan_kabid = row_data.get('catatan_kabid', '-')
     
-    # PERBAIKAN: Hitung akurasi
     akurasi_val = (100 - mape) if pd.notna(mape) else None
     
     with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
@@ -125,7 +122,6 @@ def generate_excel_prediksi(df_export_data, row_data):
         worksheet.write('A7', 'Tanggal Simulasi', meta_label); worksheet.write('B7', f': {tgl_simulasi}', meta_val)
         worksheet.write('A8', 'Status Dokumen', meta_label); worksheet.write('B8', f': {status}', meta_val)
         
-        # PERBAIKAN: Injeksi Catatan Kabid jika Ditolak
         if status == 'Ditolak':
             if pd.isna(catatan_kabid) or catatan_kabid == '': catatan_kabid = '-'
             worksheet.write('A9', 'Catatan Kabid', meta_label); worksheet.write('B9', f': {catatan_kabid}', reject_format)
@@ -148,7 +144,6 @@ def generate_excel_prediksi(df_export_data, row_data):
             for col_idx in range(len(df_export_data.columns)):
                 val = df_export_data.iloc[row_num, col_idx]
                 
-                # PERBAIKAN: Validasi nan permanen & Casting Numerik
                 if pd.isna(val) or str(val).lower() == "nan":
                     final_val = "-"
                 else:
@@ -189,7 +184,6 @@ def generate_pdf_prediksi(df_export_data, row_data):
     status = row_data.get('status_persetujuan', '-')
     catatan_kabid = row_data.get('catatan_kabid', '-')
     
-    # PERBAIKAN: Hitung Akurasi
     akurasi_val = (100 - mape) if pd.notna(mape) else None
     
     class PDF(FPDF):
@@ -233,7 +227,6 @@ def generate_pdf_prediksi(df_export_data, row_data):
     pdf.cell(35, 6, 'Status Dokumen', border=0)
     pdf.cell(0, 6, f': {status}', border=0, ln=1)
     
-    # PERBAIKAN: Injeksi Catatan Kabid jika Ditolak
     if status == 'Ditolak':
         if pd.isna(catatan_kabid) or catatan_kabid == '': catatan_kabid = '-'
         pdf.cell(35, 6, 'Catatan Kabid', border=0)
@@ -257,10 +250,9 @@ def generate_pdf_prediksi(df_export_data, row_data):
     for i in range(len(df_export_data)):
         pdf.cell(col_widths[0], 8, str(i + 1), border=1, align='C')
         for j in range(len(df_export_data.columns)):
-            align = 'C' if j in [0, 1] else 'R' # Tahun dan Jenis Data di tengah
+            align = 'C' if j in [0, 1] else 'R' 
             val = df_export_data.iloc[i, j]
             
-            # PERBAIKAN: Validasi nan permanen
             if pd.isna(val) or str(val).lower() == "nan":
                 text_val = "-"
             else:
@@ -279,7 +271,7 @@ def generate_pdf_prediksi(df_export_data, row_data):
     pdf_bytes = pdf_out.encode('latin-1') if isinstance(pdf_out, str) else bytes(pdf_out)
     return pdf_bytes
 
-# EXCEL & PDF RIWAYAT (TABEL UTAMA)
+# EXCEL & PDF RIWAYAT
 def generate_excel_riwayat(df_export_data, page_title_val, filter_teks=""):
     waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
     excel_buffer = io.BytesIO()
@@ -436,7 +428,7 @@ if "notif_toast" in st.session_state:
     del st.session_state.notif_toast
 
 # ==========================================
-# MENGAMBIL DATA DATABASE (REAL DATA)
+# DATABASE
 # ==========================================
 df_riwayat = pd.DataFrame()
 try:
@@ -464,7 +456,7 @@ jml_disetujui = len(df_riwayat[df_riwayat['status_persetujuan'] == 'Disetujui'])
 jml_ditolak = len(df_riwayat[df_riwayat['status_persetujuan'] == 'Ditolak']) if not df_riwayat.empty else 0
 
 # ==========================================
-# STATISTIC CARDS (SERAGAM DENGAN ZONASI)
+# STATISTIC CARDS
 # ==========================================
 st.markdown(f"""
 <div class="new-stats-container">
@@ -524,7 +516,7 @@ def modal_ajukan(sim_id):
             st.rerun()
 
 # ==========================================
-# MODAL DETAIL PREDIKSI
+# MODAL DETAIL
 # ==========================================
 @st.dialog(" ", width="large")
 def modal_detail(row_data):
@@ -653,7 +645,7 @@ def modal_detail(row_data):
     </div>
     """, unsafe_allow_html=True)
 
-    # BAGIAN B: TABEL HASIL PREDIKSI (Horizontal Scroll)
+    # BAGIAN B: TABEL HASIL PREDIKSI
     st.markdown('<div class="section-title-with-icon">Tabel Data Lengkap (Semua Data)</div>', unsafe_allow_html=True)
     
     df_detail = get_detail_data(row_data['id'])
@@ -664,7 +656,6 @@ def modal_detail(row_data):
             tahun = str(r['Tahun'])
             jenis_str = str(r['Keterangan / Konteks Data']) if pd.notna(r['Keterangan / Konteks Data']) else "-"
             
-            # PERBAIKAN: Validasi super ketat Pemusnahan nan
             def format_angka(val):
                 if pd.isna(val) or str(val).lower() == "nan":
                     return "-"
@@ -778,7 +769,7 @@ with st.container():
 
     st.markdown('<div class="table-title-container">Data Riwayat Prediksi</div>', unsafe_allow_html=True)
     
-    # KONTROL FILTER (Identik dengan Zonasi)
+    # FILTER
     st.markdown('<div class="table-filter-marker"></div>', unsafe_allow_html=True)
     c_f1, c_f2, c_f3, c_reset, c_exp = st.columns([1.5, 1.5, 1.5, 1.2, 1.2], vertical_alignment="bottom")
     
@@ -804,7 +795,7 @@ with st.container():
             format="DD/MM/YYYY"
         )
         
-    # LOGIKA FILTER TABLE
+    # FILTER
     if not df_table.empty:
         if val_status == "Semua Status":
             df_table = df_table[df_table['status_persetujuan'] != 'Diarsipkan']
@@ -872,7 +863,7 @@ with st.container():
         else:
             st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
 
-    # Pagination Logic
+    # Pagination 
     pageSize = 10  
     total_data_tampil = len(df_table)
     if total_data_tampil > 0:
@@ -890,7 +881,7 @@ with st.container():
         total_pages = 1
         nomor_urut = 1
 
-    # TABLE RENDER 
+    # TABLE  
     with st.container():
         st.markdown('<span class="table-wrapper-marker" style="display:none;"></span>', unsafe_allow_html=True)
         
@@ -973,7 +964,7 @@ with st.container():
         else:
             st.markdown("<div class='empty-filter-msg'>Data riwayat tidak ditemukan berdasarkan filter yang dipilih.</div>", unsafe_allow_html=True)
 
-    # FOOTER & KONTROL PAGINATION
+    # FOOTER & PAGINATION
     col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
     
     with col_info:

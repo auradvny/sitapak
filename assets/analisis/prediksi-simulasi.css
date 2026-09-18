@@ -111,7 +111,7 @@
 }
 
 /* ==========================================
-   GLOBAL LAYOUT & SECTION TITLE
+   SECTION TITLE
    ========================================== */
 .section-title { font-size: 18px; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; margin-top: 0px !important; }
 div[data-testid="stElementContainer"]:has(.section-title) { margin-top: 0px !important; }
@@ -121,7 +121,6 @@ div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-t
 }
 div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) > div { gap: 0.4rem !important; }
 
-/* Sembunyikan Marker secara Global */
 div[data-testid="stElementContainer"]:has(.unified-card-marker), 
 div[data-testid="stElementContainer"]:has(.table-wrapper-marker), 
 div[data-testid="stElementContainer"]:has(.btn-outline-marker), 
@@ -142,7 +141,7 @@ div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) {
 }
 
 /* ==========================================
-   STATUS KESIAPAN DERET WAKTU
+   KESIAPAN DERET WAKTU
    ========================================== */
 div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"]:has(.status-card-container) {
     gap: 0px !important;
@@ -227,7 +226,6 @@ div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"]:has(.
 
 div[data-baseweb="select"] { min-height: 42px !important; border-radius: 8px !important; }
 
-/* Buttons Customization */
 div[data-testid="stColumn"]:has(.btn-outline-marker) button { background-color: #ffffff !important; border-color: #cbd5e1 !important; color: #475569 !important; min-height: 42px; display: flex; justify-content: center; align-items: center;}
 div[data-testid="stColumn"]:has(.btn-outline-marker) button:hover { border-color: #94a3b8 !important; color: #1e293b !important; }
 
@@ -393,7 +391,7 @@ div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stMarkdownContain
 .metric-card.card-red .metric-icon { background-color: #fee2e2; color: #dc2626; }
 
 /* ==========================================
-   DETAIL PROSES ALGORITMA (HORIZONTAL STEPPER)
+   DETAIL PROSES ALGORITMA
    ========================================== */
 .horizontal-stepper-container { padding: 10px 0; width: 100%; }
 .horizontal-stepper { display: flex; align-items: flex-start; justify-content: space-between; width: 100%; position: relative; }
@@ -418,7 +416,7 @@ div[data-testid="stColumn"]:has(.metric-card) div[data-testid="stMarkdownContain
 .step-desc { font-size: 12px; color: #64748b; line-height: 1.4; }
 
 /* ==========================================
-   TABLE CUSTOM (PROYEKSI)
+   TABLE CUSTOM
    ========================================== */
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) {
     border: 1px solid #e2e8f0 !important;
@@ -543,7 +541,6 @@ div[data-testid="stHorizontalBlock"]:has(.table-header-marker) .stMarkdown {
 .row-text.bold { color: #0f172a; font-weight: 500; }
 .center { justify-content: center; text-align: center; }
 
-/* Expanded Mobile Content */
 .expanded-row-container { padding: 12px 16px 20px 16px; font-size: 13px; color: #475569; }
 .expanded-row-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .expanded-row-item.no-mb { margin-bottom: 0; }
@@ -582,7 +579,7 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
 div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] * { color: #94a3b8 !important; }
 
 /* ==========================================
-   CUSTOM TABS (Segmented Control / Nempel Sempurna)
+   CUSTOM TABS
    ========================================== */
 div[data-testid="stTabs"] div[data-baseweb="tab-border"] { display: none !important; background-color: transparent !important; }
 div[data-testid="stTabs"] div[data-baseweb="tab-highlight"] { display: none !important; background-color: transparent !important; }
@@ -697,7 +694,7 @@ div[data-testid="stTabs"] div[data-baseweb="tab-panel"] {
 .theme-error .stat-icon { color: #dc2626; }
 
 /* ==========================================
-   VISUALISASI PROYEKSI (SCROLLABLE CHART MOBILE)
+   VISUALISASI PROYEKSI 
    ========================================== */
 div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-testid="stElementContainer"] {
     overflow-x: auto !important;
@@ -722,7 +719,7 @@ div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-test
 div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-testid="stElementContainer"]::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
 /* ==========================================
-   RESPONSIVE LAYOUT (TERPADU UNTUK SEMUA TAB)
+   RESPONSIVE LAYOUT
    ========================================== */
 @media screen and (max-width: 1360px) {
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .status-card-container { flex-direction: column; }
@@ -760,141 +757,6 @@ div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-test
     .step-content { align-items: flex-start; }
 }
 
-@media screen and (max-width: 992px) {
-    .status-card-container { flex-direction: column; padding: 16px; }
-    .status-left { padding-right: 0; flex-direction: column; text-align: center; }
-    .status-divider { width: 100%; height: 1px; margin: 16px 0; }
-    .status-right { width: 100%; padding-left: 0; justify-content: center; gap: 32px; flex-wrap: wrap; }
-
-    div[data-testid="stHorizontalBlock"]:has(.btn-run-marker) { flex-direction: column !important; gap: 12px !important; }
-    div[data-testid="stHorizontalBlock"]:has(.btn-run-marker) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; }
-    
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-save-marker) button p,
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button p { display: none !important; }
-    
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-save-marker) button,
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button { width: 42px !important; min-width: 42px !important; padding: 0 !important; display: flex !important; justify-content: center !important; align-items: center !important; margin: 0 !important; }
-    
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-save-marker),
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) { flex: 0 0 42px !important; width: 42px !important; min-width: 42px !important; }
-    
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-save-marker) button > div,
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button > div,
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-save-marker) button span,
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button span { gap: 0 !important; margin: 0 !important; justify-content: center !important; }
-
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.metric-card) { flex-direction: column !important; gap: 16px !important; }
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.metric-card) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; flex: 0 0 100% !important; }
-}
-
-@media screen and (min-width: 641px) and (max-width: 992px) {
-    div[data-testid="stColumn"]:has(.btn-save-marker) button p, div[data-testid="stColumn"]:has(.btn-export-marker) button p { display: none !important; }
-    div[data-testid="stColumn"]:has(.btn-save-marker) button, div[data-testid="stColumn"]:has(.btn-export-marker) button { width: 42px !important; min-width: 42px !important; padding: 0 !important; display: flex !important; justify-content: center !important; align-items: center !important; margin: 0 !important; }
-    div[data-testid="stColumn"]:has(.btn-save-marker), div[data-testid="stColumn"]:has(.btn-export-marker) { flex: 0 0 42px !important; width: 42px !important; min-width: 42px !important; }
-    div[data-testid="stColumn"]:has(.btn-save-marker) button > div, div[data-testid="stColumn"]:has(.btn-export-marker) button > div, div[data-testid="stColumn"]:has(.btn-save-marker) button span, div[data-testid="stColumn"]:has(.btn-export-marker) button span { gap: 0 !important; margin: 0 !important; justify-content: center !important; }
-}
-
-@media screen and (max-width: 768px) {
-    .welcome-banner { padding: 20px; gap: 12px; }
-    .welcome-logo-container { width: 50px; height: 50px; }
-    .welcome-title { font-size: 18px; }
-    .welcome-banner::after { display: none; } 
-    div[data-testid="stHorizontalBlock"]:has(.metric-card) { display: flex !important; flex-direction: column !important; gap: 16px !important; }
-    div[data-testid="stHorizontalBlock"]:has(.metric-card) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; flex: 0 0 100% !important; }
-}
-
-@media screen and (max-width: 640px) {
-    .footer-info-text { justify-content: center !important; text-align: center !important; margin-bottom: 6px !important; }
-    div[data-testid="stHorizontalBlock"]:has(.footer-info-text) { flex-direction: column !important; gap: 8px !important; align-items: center !important; }
-    div[data-testid="stHorizontalBlock"]:has(.footer-info-text) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; display: flex !important; justify-content: center !important; }
-    div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] { justify-content: center !important; }
-    
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.footer-info-text) { flex-direction: column !important; gap: 8px !important; align-items: center !important; }
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.footer-info-text) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; display: flex !important; justify-content: center !important; }
-    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] { justify-content: center !important; }
-}
-
-/* --- 2. RESPONSIVE TABEL (DESKTOP) --- */
-@media screen and (min-width: 993px) {
-    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(6),
-    div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(4),
-    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(7),
-    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) {
-        display: none !important;
-    }
-
-    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(5),
-    div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(3),
-    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(6) {
-        border-right: none !important;
-    }
-    
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t1-marker) > div[data-testid="stColumn"]:nth-child(5),
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t2-marker) > div[data-testid="stColumn"]:nth-child(3),
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t3-marker) > div[data-testid="stColumn"]:nth-child(6) {
-        border-top-right-radius: 11px !important;
-    }
-    
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t1-marker) > div[data-testid="stColumn"]:nth-child(5),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t2-marker) > div[data-testid="stColumn"]:nth-child(3),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t3-marker) > div[data-testid="stColumn"]:nth-child(6) {
-        border-bottom-right-radius: 11px !important;
-    }
-}
-
-/* --- 3. RESPONSIVE TABEL (MOBILE LAYAR KECIL <= 992px) --- */
-@media screen and (max-width: 992px) {
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) { flex-wrap: nowrap !important; flex-direction: row !important; }
-
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"],
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] { min-width: 0 !important; }
-
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] { padding: 12px 6px 16px 6px !important; }
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] { padding: 8px 6px !important; }
-
-    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(3),
-    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(4),
-    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(5),
-    div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(3),
-    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(2),
-    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(4),
-    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(5),
-    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(6) { display: none !important; }
-
-    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(1),
-    div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(1),
-    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(1) { width: 25% !important; flex: 0 0 25% !important; display: flex !important; }
-    
-    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(2),
-    div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(2),
-    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(3) { width: 60% !important; flex: 0 0 60% !important; border-right: none !important; display: flex !important; }
-    
-    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(6),
-    div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(4),
-    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(7) { width: 15% !important; flex: 0 0 15% !important; padding: 0 !important; display: flex !important; justify-content: center !important; }
-
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t1-marker) > div[data-testid="stColumn"]:nth-child(6),
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t2-marker) > div[data-testid="stColumn"]:nth-child(4),
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t3-marker) > div[data-testid="stColumn"]:nth-child(7) { display: none !important; }
-    
-    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) { display: block !important; background-color: #f8fafc !important; border-bottom: 1px solid #cbd5e1 !important; padding: 0 !important; }
-    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker.baris-terakhir) { border-bottom: none !important; border-bottom-left-radius: 11px !important; border-bottom-right-radius: 11px !important; }
-    div[data-testid="stLayoutWrapper"]:has(.row-expanded) { background-color: #ffffff !important; }
-
-    div[data-testid="stColumn"]:has(.btn-expand-marker) button { background-color: transparent !important; border: none !important; box-shadow: none !important; height: 28px !important; width: 100% !important; padding: 0 !important; }
-    div[data-testid="stColumn"]:has(.btn-expand-marker) button span { color: #1e293b !important; font-size: 22px !important; }
-    
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t1-marker) > div[data-testid="stColumn"]:nth-child(2),
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t2-marker) > div[data-testid="stColumn"]:nth-child(2),
-    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t3-marker) > div[data-testid="stColumn"]:nth-child(3) { border-top-right-radius: 11px !important; }
-    
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t1-marker) > div[data-testid="stColumn"]:nth-child(6),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t2-marker) > div[data-testid="stColumn"]:nth-child(4),
-    div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t3-marker) > div[data-testid="stColumn"]:nth-child(7) { border-bottom-right-radius: 11px !important; }
-}
-
-/* --- 4. RESPONSIVE TABEL OVERRIDE (SAAT SIDEBAR TERBUKA DI 1024px) --- */
 @media screen and (min-width: 993px) and (max-width: 1024px) {
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(3),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(4),
@@ -947,3 +809,135 @@ div[data-testid="stElementContainer"]:has(.chart-wrapper-marker) + div[data-test
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t2-marker) > div[data-testid="stColumn"]:nth-child(4),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t3-marker) > div[data-testid="stColumn"]:nth-child(7) { border-bottom-right-radius: 11px !important; }
 }
+
+@media screen and (min-width: 993px) {
+    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(6),
+    div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(4),
+    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(7),
+    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) {
+        display: none !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(5),
+    div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(6) {
+        border-right: none !important;
+    }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t1-marker) > div[data-testid="stColumn"]:nth-child(5),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t2-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t3-marker) > div[data-testid="stColumn"]:nth-child(6) {
+        border-top-right-radius: 11px !important;
+    }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t1-marker) > div[data-testid="stColumn"]:nth-child(5),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t2-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t3-marker) > div[data-testid="stColumn"]:nth-child(6) {
+        border-bottom-right-radius: 11px !important;
+    }
+}
+
+@media screen and (max-width: 992px) {
+    .status-card-container { flex-direction: column; padding: 16px; }
+    .status-left { padding-right: 0; flex-direction: column; text-align: center; }
+    .status-divider { width: 100%; height: 1px; margin: 16px 0; }
+    .status-right { width: 100%; padding-left: 0; justify-content: center; gap: 32px; flex-wrap: wrap; }
+
+    div[data-testid="stHorizontalBlock"]:has(.btn-run-marker) { flex-direction: column !important; gap: 12px !important; }
+    div[data-testid="stHorizontalBlock"]:has(.btn-run-marker) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-save-marker) button p,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button p { display: none !important; }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-save-marker) button,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button { width: 42px !important; min-width: 42px !important; padding: 0 !important; display: flex !important; justify-content: center !important; align-items: center !important; margin: 0 !important; }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-save-marker),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) { flex: 0 0 42px !important; width: 42px !important; min-width: 42px !important; }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-save-marker) button > div,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button > div,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-save-marker) button span,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button span { gap: 0 !important; margin: 0 !important; justify-content: center !important; }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.metric-card) { flex-direction: column !important; gap: 16px !important; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.metric-card) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; flex: 0 0 100% !important; }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) { flex-wrap: nowrap !important; flex-direction: row !important; }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"],
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] { min-width: 0 !important; }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] { padding: 12px 6px 16px 6px !important; }
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] { padding: 8px 6px !important; }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(4),
+    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(5),
+    div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(2),
+    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(4),
+    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(5),
+    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(6) { display: none !important; }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(1),
+    div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(1),
+    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(1) { width: 25% !important; flex: 0 0 25% !important; display: flex !important; }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(2),
+    div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(2),
+    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(3) { width: 60% !important; flex: 0 0 60% !important; border-right: none !important; display: flex !important; }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-t1-marker) > div[data-testid="stColumn"]:nth-child(6),
+    div[data-testid="stHorizontalBlock"]:has(.table-t2-marker) > div[data-testid="stColumn"]:nth-child(4),
+    div[data-testid="stHorizontalBlock"]:has(.table-t3-marker) > div[data-testid="stColumn"]:nth-child(7) { width: 15% !important; flex: 0 0 15% !important; padding: 0 !important; display: flex !important; justify-content: center !important; }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t1-marker) > div[data-testid="stColumn"]:nth-child(6),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t2-marker) > div[data-testid="stColumn"]:nth-child(4),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t3-marker) > div[data-testid="stColumn"]:nth-child(7) { display: none !important; }
+    
+    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) { display: block !important; background-color: #f8fafc !important; border-bottom: 1px solid #cbd5e1 !important; padding: 0 !important; }
+    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker.baris-terakhir) { border-bottom: none !important; border-bottom-left-radius: 11px !important; border-bottom-right-radius: 11px !important; }
+    div[data-testid="stLayoutWrapper"]:has(.row-expanded) { background-color: #ffffff !important; }
+
+    div[data-testid="stColumn"]:has(.btn-expand-marker) button { background-color: transparent !important; border: none !important; box-shadow: none !important; height: 28px !important; width: 100% !important; padding: 0 !important; }
+    div[data-testid="stColumn"]:has(.btn-expand-marker) button span { color: #1e293b !important; font-size: 22px !important; }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t1-marker) > div[data-testid="stColumn"]:nth-child(2),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t2-marker) > div[data-testid="stColumn"]:nth-child(2),
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker.table-t3-marker) > div[data-testid="stColumn"]:nth-child(3) { border-top-right-radius: 11px !important; }
+    
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t1-marker) > div[data-testid="stColumn"]:nth-child(6),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t2-marker) > div[data-testid="stColumn"]:nth-child(4),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker.baris-terakhir:not(.row-expanded).table-t3-marker) > div[data-testid="stColumn"]:nth-child(7) { border-bottom-right-radius: 11px !important; }
+}
+
+@media screen and (min-width: 641px) and (max-width: 992px) {
+    div[data-testid="stColumn"]:has(.btn-save-marker) button p, div[data-testid="stColumn"]:has(.btn-export-marker) button p { display: none !important; }
+    div[data-testid="stColumn"]:has(.btn-save-marker) button, div[data-testid="stColumn"]:has(.btn-export-marker) button { width: 42px !important; min-width: 42px !important; padding: 0 !important; display: flex !important; justify-content: center !important; align-items: center !important; margin: 0 !important; }
+    div[data-testid="stColumn"]:has(.btn-save-marker), div[data-testid="stColumn"]:has(.btn-export-marker) { flex: 0 0 42px !important; width: 42px !important; min-width: 42px !important; }
+    div[data-testid="stColumn"]:has(.btn-save-marker) button > div, div[data-testid="stColumn"]:has(.btn-export-marker) button > div, div[data-testid="stColumn"]:has(.btn-save-marker) button span, div[data-testid="stColumn"]:has(.btn-export-marker) button span { gap: 0 !important; margin: 0 !important; justify-content: center !important; }
+}
+
+@media screen and (max-width: 768px) {
+    .welcome-banner { padding: 20px; gap: 12px; }
+    .welcome-logo-container { width: 50px; height: 50px; }
+    .welcome-title { font-size: 18px; }
+    .welcome-banner::after { display: none; } 
+    div[data-testid="stHorizontalBlock"]:has(.metric-card) { display: flex !important; flex-direction: column !important; gap: 16px !important; }
+    div[data-testid="stHorizontalBlock"]:has(.metric-card) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; flex: 0 0 100% !important; }
+}
+
+@media screen and (max-width: 640px) {
+    .footer-info-text { justify-content: center !important; text-align: center !important; margin-bottom: 6px !important; }
+    div[data-testid="stHorizontalBlock"]:has(.footer-info-text) { flex-direction: column !important; gap: 8px !important; align-items: center !important; }
+    div[data-testid="stHorizontalBlock"]:has(.footer-info-text) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; display: flex !important; justify-content: center !important; }
+    div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] { justify-content: center !important; }
+    
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.footer-info-text) { flex-direction: column !important; gap: 8px !important; align-items: center !important; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.footer-info-text) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; display: flex !important; justify-content: center !important; }
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] { justify-content: center !important; }
+}
+
+

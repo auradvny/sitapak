@@ -95,15 +95,14 @@ def generate_arima_pdf(df_export, komoditas_name, min_year, max_year, order, aku
     pdf.set_text_color(0, 0, 0)
     pdf.set_font("Arial", 'B', 8)
     
-    # --- LOGIKA DINAMIS PENGHAPUSAN KOLOM ---
     has_bounds = 'Estimasi Pesimis (Batas Bawah)' in df_export.columns
     
     if has_bounds:
         columns = ['No', 'Tahun', 'Produktivitas', 'Batas Bawah', 'Batas Atas', 'Tren YoY', 'Keterangan']
-        col_widths = [10, 15, 30, 28, 28, 35, 44] # Total lebar 190
+        col_widths = [10, 15, 30, 28, 28, 35, 44] 
     else:
         columns = ['No', 'Tahun', 'Produktivitas', 'Tren YoY', 'Keterangan']
-        col_widths = [15, 25, 40, 45, 65] # Dilebarkan agar memenuhi kertas (Total 190)
+        col_widths = [15, 25, 40, 45, 65]
     
     total_width = sum(col_widths)
     margin_left = (210 - total_width) / 2
@@ -141,7 +140,7 @@ def generate_arima_pdf(df_export, komoditas_name, min_year, max_year, order, aku
 
 
 # ==========================================
-# INISIALISASI SESSION STATE & FUNGSI PROSES
+# INISIALISASI SESSION STATE
 # ==========================================
 if 'is_arima_processed' not in st.session_state:
     st.session_state.is_arima_processed = False
@@ -270,7 +269,6 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
             "tabel_data": tabel_data
         }
         
-        # Mengganti Emoji dengan format yang dikenali jika toast dipanggil
         st.session_state.notif_toast = {
             "pesan": f"Peramalan berhasil! Sistem menggunakan model ARIMA{model_arima.order}.", 
             "icon": ":material/auto_awesome:"
@@ -342,7 +340,7 @@ if "notif_toast" in st.session_state:
     del st.session_state.notif_toast
 
 # ==========================================
-# PRE-FETCH KOMODITAS VALID (Otomatis Saat Halaman Dimuat)
+# PRE-FETCH KOMODITAS
 # ==========================================
 komoditas_list = []
 try:
@@ -368,7 +366,7 @@ else:
     selected_kom = komoditas_list[default_kom_index] if default_kom_index is not None else None
 
 # ==========================================
-# SECTION 0: STATUS KESIAPAN DERET WAKTU
+# STATUS KESIAPAN DERET WAKTU
 # ==========================================
 jml_kec = 0
 jml_kom = 0
@@ -531,7 +529,7 @@ st.markdown(f"""
 
 
 # ==========================================
-# SECTION 1: KONFIGURASI PARAMETER
+# KONFIGURASI PARAMETER
 # ==========================================
 with st.container():
     st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
@@ -609,12 +607,12 @@ with st.container():
 
 
 # ==========================================
-# CONDITIONAL RENDERING (Hasil & Evaluasi)
+# CONDITIONAL RENDERING
 # ==========================================
 if st.session_state.is_arima_processed and st.session_state.arima_result is not None:
     res = st.session_state.arima_result
 
-    # --- 2. RINGKASAN EVALUASI ---
+    # --- RINGKASAN EVALUASI ---
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
         st.markdown('<div class="section-title title-evaluasi">Ringkasan Evaluasi</div>', unsafe_allow_html=True)
@@ -666,7 +664,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
         </div>
         """, unsafe_allow_html=True)
 
-    # --- 3. DETAIL PROSES ALGORITMA ---
+    # --- DETAIL PROSES ALGORITMA ---
     with st.expander("Klik di sini untuk melihat log detail proses algoritma"):
         st.markdown('<div class="section-title">Detail Proses Algoritma</div>', unsafe_allow_html=True)
         st.markdown("""
@@ -718,7 +716,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
         </div>
         """, unsafe_allow_html=True)
 
-    # --- 4. VISUALISASI PERAMALAN ---
+    # --- VISUALISASI PERAMALAN ---
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
         
@@ -786,7 +784,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
         </div>
         """, unsafe_allow_html=True)
 
-    # --- 5. HASIL PROYEKSI TAHUNAN ---
+    # --- HASIL PROYEKSI TAHUNAN ---
     with st.container():
         st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
         st.markdown('<div class="section-title">Rincian Proyeksi Tahunan</div>', unsafe_allow_html=True)
@@ -986,7 +984,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
         tab1, tab2, tab3 = st.tabs(["Proyeksi", "Aktual", "Semua Data"])
         
         # ==========================================
-        # TAB 1: KHUSUS HASIL PROYEKSI
+        # TAB 1: HASIL PROYEKSI
         # ==========================================
         with tab1:
             if "expanded_t1" not in st.session_state: st.session_state.expanded_t1 = None
