@@ -1,39 +1,83 @@
+# components/navbar.py
 import streamlit as st
+import base64
+import os
+
+def get_image_base64(img_path):
+    with open(img_path, "rb") as img_file:
+        return base64.b64encode(img_file.read()).decode()
 
 def show_navbar():
+    # 1. SUNTIKKAN CSS LANGSUNG (Menjamin style selalu dimuat bersama navbar)
+    st.markdown("""
+        <style>
+        .logo-img {
+            width: 42px !important;
+            height: 42px !important;
+            min-width: 42px !important;
+            max-width: 42px !important;
+            min-height: 42px !important;
+            max-height: 42px !important;
+            object-fit: contain !important;
+            border-radius: 4px !important;
+            margin-right: 12px !important;
+            display: block !important;
+            flex-shrink: 0 !important;
+        }
+        </style>
+    """, unsafe_allow_html=True)
+
+    # ==========================================
+    # LOGIKA LOGO DINAMIS
+    # ==========================================
+    logo_path = "assets/images/logo.png"
+
+    if os.path.exists(logo_path):
+        logo_base64 = get_image_base64(logo_path)
+        # 2. TAMBAHKAN ATRIBUT width & height SEBAGAI FALLBACK
+        logo_html = f'<img width="42" height="42" class="logo-img" src="data:image/png;base64,{logo_base64}">'
+    else:
+        # 2. TAMBAHKAN ATRIBUT width & height SEBAGAI FALLBACK
+        logo_html = '<svg width="42" height="42" class="logo-img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#a3e635" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8"/><path d="M12 12c-2 0-3-1-3-3"/><path d="M12 16c-2.5 0-4-1.5-4-3"/></svg>'
+
     # ==========================================
     # 1. NAVBAR DESKTOP
     # ==========================================
-    # Kita menggunakan 8 kolom (Logo, Spacer Kiri, 4 Menu, Spacer Kanan, Login)
-    col_logo, spacer1, col_m1, col_m2, col_m3, col_m4, spacer2, col_login = st.columns(
-        [2, 2, 1, 1.2, 1, 1.3, 2, 1.5],
+    col_logo, spacer1, col_m1, col_m2, col_m3, spacer2, col_login = st.columns(
+        [3, 2, 1, 1.4, 1.6, 3, 1.5],
         vertical_alignment="center"
     )
 
     with col_logo:
-        st.markdown('<div class="navbar-logo">🌾 SITAPAK</div>', unsafe_allow_html=True)
+        st.markdown(f'''
+            <div class="navbar-logo-container">
+                <div class="navbar-logo">
+                    {logo_html}
+                    <div class="logo-text-wrapper">
+                        <span class="logo-title">SITAPAK</span>
+                        <span class="logo-subtitle">Kabupaten Banyumas</span>
+                    </div>
+                </div>
+            </div>
+        ''', unsafe_allow_html=True)
         
     with spacer1:
-        st.empty() # Spacer Kiri (Kolom ke-2)
+        st.empty() 
 
     with col_m1:
         if st.button("Beranda", key="beranda", use_container_width=True):
             st.switch_page("views/landing/beranda.py")
-            
-    # with col_m2:
-    #     if st.button("Data Komoditas", key="komoditas", use_container_width=True):
-    #         st.switch_page("views/landing/komoditas.py") 
 
-    with col_m3:
-        if st.button("Zonasi Wilayah", key="zonasi", use_container_width=True):
+    with col_m2:
+        if st.button("Zonasi", key="zonasi", use_container_width=True):
             st.switch_page("views/landing/zonasi.py")
 
-    with col_m4:
-        if st.button("Prediksi Produksi", key="prediksi", use_container_width=True):
+    with col_m3:
+        if st.button("Proyeksi", key="prediksi", use_container_width=True):
             st.switch_page("views/landing/prediksi.py")
             
     with spacer2:
-        st.empty() # Spacer Kanan (Kolom ke-7)
+        st.empty() 
 
     with col_login:
         if st.button("Login Admin", key="login", type="primary", use_container_width=True):
@@ -43,21 +87,18 @@ def show_navbar():
     # 2. HAMBURGER MENU (MOBILE)
     # ==========================================
     with st.sidebar:
-        st.markdown("<h2 style='color:#163A2E; margin-bottom:20px;'>🌾 SIPANGAN</h2>", unsafe_allow_html=True)
+        st.markdown(f"<h2 style='color:#163A2E; margin-bottom:20px; display:flex; align-items:center;'>{logo_html} SITAPAK</h2>", unsafe_allow_html=True)
         
-        if st.button("🏠 Beranda", key="mob_beranda", use_container_width=True):
+        if st.button("Beranda", key="mob_beranda", use_container_width=True):
             st.switch_page("views/landing/beranda.py")
             
-        # if st.button("📦 Data Komoditas", key="mob_komoditas", use_container_width=True):
-        #     st.switch_page("views/landing/komoditas.py")
-            
-        if st.button("🗺️ Zonasi Wilayah", key="mob_zonasi", use_container_width=True):
+        if st.button("Zonasi", key="mob_zonasi", use_container_width=True):
             st.switch_page("views/landing/zonasi.py")
             
-        if st.button("📈 Prediksi Produksi", key="mob_prediksi", use_container_width=True):
+        if st.button("Proyeksi", key="mob_prediksi", use_container_width=True):
             st.switch_page("views/landing/prediksi.py")
             
         st.markdown("<hr style='margin: 15px 0;'>", unsafe_allow_html=True)
         
-        if st.button("🔒 Login Admin", key="mob_login", type="primary", use_container_width=True):
+        if st.button("Login Admin", key="mob_login", type="primary", use_container_width=True):
             st.switch_page("auth/login.py")

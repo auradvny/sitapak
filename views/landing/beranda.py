@@ -1,3 +1,4 @@
+# landing/beranda.py
 import sys
 import os
 import pandas as pd
@@ -22,7 +23,7 @@ def show_beranda():
         <div class="hero-wrapper">
             <div class="hero-left">
                 <div class="hero-title">SITAPAK<br><span class="subtitle">Kabupaten Banyumas</span></div>
-                <p class="hero-desc">Platform digital untuk memvisualisasikan potensi pertanian dan memproyeksikan tren produksi komoditas pangan mendatang guna mendukung kebijakan strategis pemerintah daerah.</p>                
+                <p class="hero-desc">Platform digital untuk memetakan karakteristik wilayah dan memproyeksikan tren produktivitas tanaman pangan guna mendukung strategi ketahanan pangan daerah.</p>                
                 <a href="/zonasi" class="hero-btn" target="_self">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
                     Eksplorasi Zonasi
