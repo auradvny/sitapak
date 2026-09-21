@@ -1,3 +1,4 @@
+/* zonasi.css */
 /* ========================================================
    COLOR PALETTE
 ======================================================== */
@@ -92,7 +93,7 @@
     font-weight: 900;
     color: var(--hero-title-color) !important; 
     line-height: 1.05; 
-    margin-bottom: 12px; 
+    margin-bottom: 6px; 
     margin-top: 0;
     text-transform: uppercase;
 }
@@ -114,73 +115,6 @@
     margin-bottom: 20px; 
     font-weight: 400;
     max-width: 98%; 
-}
-
-/* ========================================================
-   FILTER SECTION
-======================================================== */
-div[data-testid="stHorizontalBlock"]:has(.stSelectbox) {
-    background-color: var(--white);
-    padding: 14px clamp(16px, 2vw, 24px) 14px clamp(16px, 2vw, 24px) !important;    
-    border-radius: 16px !important; 
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03) !important; 
-    margin-left: clamp(20px, 4vw, 60px) !important;
-    margin-right: clamp(20px, 4vw, 60px) !important;
-    margin-bottom: 15px !important;
-    width: calc(100% - (clamp(20px, 4vw, 60px) * 2)) !important; 
-    box-sizing: border-box !important;
-    overflow: hidden !important;
-}
-
-div[data-testid="stHorizontalBlock"]:has(.stSelectbox) > div {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-}
-
-div[data-testid="stSelectbox"] label p {
-    font-size: 15px !important;
-    font-weight: 800 !important;
-    color: var(--hero-title-color) !important;
-    margin-bottom: 4px !important;
-}
-
-div[data-testid="stButton"] {
-    padding-top: 32px !important; 
-}
-
-div[data-testid="stButton"] button {
-    background-color: var(--green-primary) !important; 
-    color: var(--white) !important;
-    border-radius: 8px !important; 
-    border: none !important;
-    box-shadow: 0 4px 10px rgba(22, 163, 74, 0.2) !important;
-    transition: all 0.3s ease !important;
-    height: 38px !important; 
-    white-space: nowrap !important; 
-    min-width: max-content !important;
-    display: flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-    margin-top: 0 !important; 
-}
-
-div[data-testid="stButton"] button:hover {
-    background-color: var(--green-primary-hover) !important; 
-    box-shadow: 0 6px 15px rgba(21, 128, 61, 0.35) !important;
-    transform: translateY(-2px) !important; 
-    color: var(--white) !important;
-}
-
-div[data-testid="stButton"] button p {
-    font-weight: 600 !important; 
-    font-size: 14px !important; 
-}
-
-div[data-testid="stHorizontalBlock"]:has(.stSelectbox) > div {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end; 
 }
 
 /* ========================================================
@@ -219,12 +153,22 @@ div[data-testid="stColumn"]:has(.summary-wrapper) div[data-testid="stMarkdownCon
 }
 
 .map-title {
-    margin: 0 0 12px 0 !important;  
+    margin: 0 0 4px 0 !important;  
     padding-top: 0 !important;
     font-size: 24px !important; 
     color: var(--hero-title-color) !important;
     font-weight: 800 !important;
     line-height: 1.2 !important;
+}
+
+/* SUB-JUDUL MAP (META DATA) */
+.map-subtitle {
+    font-size: 14px;
+    color: #64748b;
+    margin-top: 0px;
+    margin-bottom: 16px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
 }
 
 /* SUMMARY */
@@ -296,13 +240,10 @@ div[data-testid="stColumn"]:has(.summary-wrapper) div[data-testid="stMarkdownCon
     height: clamp(16px, 1.8vw, 22px) !important;
 }
 
-.bg-tinggi { 
-    background-color: var(--green-primary); 
-}
-
-.bg-rendah { 
-    background-color: var(--red-danger); 
-}
+/* Warga Background Baru */
+.bg-tinggi { background-color: var(--green-primary); }
+.bg-menengah { background-color: #f59e0b; }
+.bg-rendah { background-color: var(--red-danger); }
 
 .zona-name { 
     margin: 0 0 2px 0 !important; 
@@ -327,22 +268,22 @@ div[data-testid="stColumn"]:has(.summary-wrapper) div[data-testid="stMarkdownCon
     justify-content: center; 
 }
 
-.item-value .lbl { 
-    margin: 0 0 2px 0 !important; 
-    padding: 0 !important; 
-    text-align: right !important; 
-    font-size: clamp(10.5px, 1vw, 13px) !important; 
-    color: var(--text-slate-600) !important; 
-    line-height: 1.0 !important; 
-}
-
 .item-value .val { 
-    margin: 0 !important; 
+    margin: 0 0 2px 0 !important; 
     padding: 0 !important; 
     text-align: right !important; 
     font-size: clamp(14px, 1.6vw, 18px) !important; 
     font-weight: 900 !important; 
     color: var(--text-slate-800) !important; 
+    line-height: 1.0 !important; 
+}
+
+.item-value .lbl { 
+    margin: 0 !important; 
+    padding: 0 !important; 
+    text-align: right !important; 
+    font-size: clamp(10.5px, 1vw, 13px) !important; 
+    color: var(--text-slate-600) !important; 
     line-height: 1.0 !important; 
 }
 
@@ -458,40 +399,6 @@ div[data-testid="stColumn"]:has(.summary-wrapper) div[data-testid="stMarkdownCon
     .hero-wrapper .hero-left .hero-title .subtitle { 
         font-size: 28px !important; 
     }
-    
-    /* FILTER SECTION */
-    div[data-testid="stHorizontalBlock"]:has(.stSelectbox) {
-        margin-left: 20px !important;
-        margin-right: 20px !important;
-        width: calc(100% - 40px) !important;
-        padding: 16px !important;
-        flex-direction: column !important; 
-        gap: 4px !important; 
-        margin-bottom: 20px !important; 
-    }
-    div[data-testid="stHorizontalBlock"]:has(.stSelectbox) > div { 
-        width: 100% !important; 
-        padding: 0 !important; 
-    }
-    
-    div[data-testid="stSelectbox"] { 
-        margin-bottom: 0 !important; 
-    }
-    
-    div[data-testid="stButton"] { 
-        padding-top: 8px !important; 
-        margin-bottom: 8px !important; 
-    }
-    
-    div[data-testid="stSelectbox"] label { 
-        margin-bottom: 0px !important; 
-        min-height: 0 !important; 
-    }
-    
-    div[data-testid="stSelectbox"] label p { 
-        margin-bottom: 0 !important; 
-        padding-bottom: 0 !important; 
-    }
 
     /* MAIN LAYOUT */
     div[data-testid="stHorizontalBlock"]:has(.summary-wrapper) {
@@ -569,7 +476,6 @@ div[data-testid="stColumn"]:has(.summary-wrapper) div[data-testid="stMarkdownCon
     
     .item-text p { 
         font-size: clamp(11px, 2.8vw, 13px) !important; 
-    
     }
     
     .item-value .lbl { 

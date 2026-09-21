@@ -1,3 +1,4 @@
+# zonasi.py
 import streamlit as st
 import folium
 from streamlit_folium import st_folium
@@ -19,9 +20,40 @@ def show_zonasi():
     show_navbar()
 
     # ==========================================
+    # AMBIL DATA SIMULASI TERBARU (HANYA 1 DATA)
+    # ==========================================
+    conn = st.connection('mysql', type='sql')
+
+    simulasi_query = """
+        SELECT id, tahun_basis_data, updated_at
+        FROM tb_simulasi_zonasi
+        WHERE is_banned = 0 
+          AND is_published = 1 
+          AND status_persetujuan = 'Disetujui'
+        ORDER BY updated_at DESC
+        LIMIT 1
+    """
+    df_simulasi = conn.query(simulasi_query, ttl=0)
+
+    if df_simulasi.empty:
+        st.warning("Belum ada data simulasi zonasi yang diterbitkan.")
+        show_footer()
+        return
+
+    # Ekstraksi variabel untuk Meta Data Sub-Judul
+    simulasi_id = df_simulasi.iloc[0]['id']
+    tahun_basis = df_simulasi.iloc[0]['tahun_basis_data']
+    
+    # Format Tanggal Publish dengan aman
+    try:
+        tanggal_publish = pd.to_datetime(df_simulasi.iloc[0]['updated_at']).strftime('%d %B %Y')
+    except:
+        tanggal_publish = str(df_simulasi.iloc[0]['updated_at'])
+
+    # ==========================================
     # 1. HERO SECTION
     # ==========================================
-    st.markdown("""
+    st.markdown(f"""
         <div class="hero-wrapper">
             <div class="hero-left">
                 <div class="hero-badge">
@@ -33,75 +65,96 @@ def show_zonasi():
                     PEMETAAN ZONASI
                 </div>
                 <div class="hero-title">Peta Zonasi<br><span class="subtitle">Potensi Pertanian</span></div>
-                <p class="hero-desc">"Eksplorasi pengelompokan wilayah kecamatan berdasarkan kemiripan karakteristik luas lahan, tingkat produktivitas, dan elevasi geografis menggunakan algoritma K-Medoids</p>                
+                <p class="hero-desc">Eksplorasi pengelompokan wilayah kecamatan berdasarkan kemiripan karakteristik luas lahan, tingkat produktivitas, dan elevasi geografis menggunakan algoritma K-Medoids.</p>                
             </div>
         </div>
     """, unsafe_allow_html=True)
-
-    # ==========================================
-    # 2. FILTER SECTION
-    # ==========================================
-    col1, col2, col3, col4 = st.columns([1.2, 1.2, 1.2, 1])
-
-    with col1:
-        komoditas = st.selectbox("Filter Komoditas", ["Semua Komoditas","Padi Sawah", "Jagung", "Kedelai", "Ubi Kayu", "Ubi Jalar", "Padi Ladang"])
-    with col2:
-        tahun = st.selectbox("Pilih Tahun", ["2025", "2024", "2023", "2022", "2021"])
-    with col3:
-        zona = st.selectbox("Pilih Zona", ["Semua Zona", "Zona Potensial Tinggi", "Zona Potensial Rendah"])
-    with col4:
-        st.button("Terapkan Filter", icon=":material/filter_alt:", use_container_width=True, type="primary")    
         
     # ==========================================
-    # 3. MAIN LAYOUT
+    # 2. MAIN LAYOUT
     # ==========================================
     map_col, summary_col = st.columns([5.6, 4.4], gap="small")
 
     with map_col:
         st.markdown(f'''
             <div class="map-card-marker"></div>
-            <div class="map-title">Distribusi Zonasi Potensi {komoditas} Tahun {tahun}</div>
+            <div class="map-title">Peta Distribusi Zonasi Wilayah Kabupaten Banyumas</div>
+            <div class="map-subtitle">Model: K-Medoids | Basis Data Historis: {tahun_basis} | Diterbitkan: {tanggal_publish}</div>
         ''', unsafe_allow_html=True)
         
         m = folium.Map(location=[-7.4500, 109.1667], zoom_start=10.5, tiles="CartoDB positron")
         st_folium(m, width="100%", height=310)
 
     with summary_col:
+        # ==========================================
+        # AGREGASI DATA TAHAP 3 SQL UNTUK KLASTER
+        # ==========================================
+        agg_query = """
+            SELECT 
+                nama_klaster, 
+                COUNT(kecamatan_id) as jumlah_kecamatan, 
+                AVG(produktivitas) as rata_produktivitas
+            FROM tb_detail_zonasi
+            WHERE simulasi_id = :simulasi_id AND is_banned = 0
+            GROUP BY nama_klaster
+            ORDER BY rata_produktivitas DESC
+        """
+        df_klaster = conn.query(agg_query, params={"simulasi_id": simulasi_id}, ttl=0)
+        
+        total_kecamatan = df_klaster['jumlah_kecamatan'].sum() if not df_klaster.empty else 0
+
+        # Rendering Data HTML Dinamis berdasarkan Klaster
+        klaster_html = ""
+        for i, row in df_klaster.iterrows():
+            klaster_ke = i + 1
+            jml_kec = row['jumlah_kecamatan']
+            persen = (jml_kec / total_kecamatan * 100) if total_kecamatan > 0 else 0
+            rata_prod = row['rata_produktivitas']
+
+            # Logika Klaster Utama vs Menengah/Rendah
+            if klaster_ke == 1:
+                label = "Klaster 1 (Potensi Utama)"
+                icon_svg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>'
+                bg_class = "bg-tinggi"
+            else:
+                # Cek jika k=3 maka Klaster 2=Menengah, 3=Rendah
+                if len(df_klaster) == 3 and klaster_ke == 2:
+                    label = "Klaster 2 (Potensi Menengah)"
+                    bg_class = "bg-menengah"
+                elif len(df_klaster) == 3 and klaster_ke == 3:
+                    label = "Klaster 3 (Potensi Rendah)"
+                    bg_class = "bg-rendah"
+                else:
+                    label = f"Klaster {klaster_ke} (Potensi Rendah)"
+                    bg_class = "bg-rendah"
+                    
+                icon_svg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>'
+
+            klaster_html += f"""
+            <div class="summary-item">
+                <div class="item-left">
+                    <div class="icon-circle {bg_class}">
+                        {icon_svg}
+                    </div>
+                    <div class="item-text">
+                        <div class="zona-name">{label}</div>
+                        <p>{jml_kec} Kecamatan ({persen:.1f}%)</p>
+                    </div>
+                </div>
+                <div class="item-value">
+                    <p class="val">{rata_prod:.2f} Ton/Ha</p>
+                    <p class="lbl">Rata-rata Produktivitas</p>
+                </div>
+            </div>
+            """
+
+        # Pembungkus UI Klaster
         st.markdown(f"""
             <div class="summary-wrapper">
                 <div class="summary-main-card">
-                    <div class="summary-title">Ringkasan Zona</div>
-                    <p class="summary-subtitle">Komoditas: {komoditas} • Tahun: {tahun}</p>
-                    <div class="summary-item">
-                        <div class="item-left">
-                            <div class="icon-circle bg-tinggi">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
-                            </div>
-                            <div class="item-text">
-                                <div class="zona-name">Zona Potensi Tinggi</div>
-                                <p>9 Kecamatan (33.33%)</p>
-                            </div>
-                        </div>
-                        <div class="item-value">
-                            <p class="lbl">Produksi</p>
-                            <p class="val">512.300 Ton</p>
-                        </div>
-                    </div>
-                    <div class="summary-item">
-                        <div class="item-left">
-                            <div class="icon-circle bg-rendah">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                            </div>
-                            <div class="item-text">
-                                <div class="zona-name">Zona Potensi Rendah</div>
-                                <p>18 Kecamatan (66.67%)</p>
-                            </div>
-                        </div>
-                        <div class="item-value">
-                            <p class="lbl">Produksi</p>
-                            <p class="val">300.900 Ton</p>
-                        </div>
-                    </div>
+                    <div class="summary-title">Profil Klaster</div>
+                    <p class="summary-subtitle">Total Analisis: {total_kecamatan} Kecamatan</p>
+                    {klaster_html}
                     <div class="info-card">
                         <div class="info-header">
                             <div class="info-icon">
@@ -109,7 +162,7 @@ def show_zonasi():
                             </div>
                             <div class="info-title">Informasi</div>
                         </div>
-                        <p class="info-text">Zona potensi diperoleh dari hasil clustering menggunakan metode K-Medoids berdasarkan variabel produksi, luas panen, dan produktivitas.</p>
+                        <p class="info-text">Pengelompokan wilayah ini (clustering) dikalkulasi menggunakan algoritma K-Medoids berdasarkan tiga variabel penentu: Tingkat Produktivitas (Ton/Ha), Total Luas Lahan (Ha), dan Elevasi/Ketinggian Wilayah (mdpl).</p>
                         <div class="info-bg-plant">
                             <svg width="55" height="55" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M12 22C12 22 12 14 17 11C17 11 19 16 12 22Z" fill="#c8e6c9" stroke="#a5d6a7" stroke-width="1"/>
@@ -122,10 +175,10 @@ def show_zonasi():
                     </div>
                 </div>
             </div>
-                """, unsafe_allow_html=True)
+        """, unsafe_allow_html=True)
         
     # ==========================================
-    # 4. ALERT SECTION
+    # 3. ALERT SECTION
     # ==========================================
     st.markdown("""
     <div class="alert-card">
@@ -134,7 +187,7 @@ def show_zonasi():
         </div>
         <div class="alert-content">
             <p class="alert-title">Catatan Visualisasi</p>
-            <p class="alert-text">Warna pada area menunjukkan tingkat potensi produksi tanaman pangan. <br>Klik pada wilayah kecamatan untuk melihat detail data dan karakteristik pada zona tersebut.</p>
+            <p class="alert-text">Warna pada peta membedakan karakteristik dan tingkat potensi pertanian antar wilayah kecamatan.<br>Silakan arahkan kursor atau klik pada area kecamatan di peta untuk melihat detail metrik (Produktivitas, Luas Lahan, & Ketinggian) serta status klaster wilayah tersebut.</p>
         </div>
     </div>
     """, unsafe_allow_html=True)
