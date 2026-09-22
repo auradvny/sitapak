@@ -242,6 +242,78 @@ div[data-testid="stSelectbox"] svg {
     fill: #64748b !important; /* Mewarnai icon panah ke bawah menjadi abu-abu tebal */
 }
 
+/* ==========================================
+   THEMED ACTIVE CARDS (ZONASI & PROYEKSI)
+   ========================================== */
+/* Tema Warna Hijau untuk Zonasi */
+.active-card-zonasi { 
+    background-color: #f0fdf4 !important; 
+    border-color: #bbf7d0 !important; 
+}
+.active-card-zonasi .active-card-header, 
+.active-card-zonasi .active-card-metrics { 
+    border-color: #d1fae5 !important; 
+}
+.active-card-zonasi .metric-box { 
+    border-color: #d1fae5 !important; 
+}
+.active-card-zonasi .active-card-footer { 
+    background-color: #ecfdf5 !important; 
+    border-top: 1px solid #d1fae5 !important; 
+}
+
+/* Tema Warna Oranye/Kuning untuk Proyeksi */
+.active-card-proyeksi { 
+    background-color: #fffbeb !important; 
+    border-color: #fde68a !important; 
+}
+.active-card-proyeksi .active-card-header, 
+.active-card-proyeksi .active-card-metrics { 
+    border-color: #fef3c7 !important; 
+}
+.active-card-proyeksi .active-card-footer { 
+    background-color: #fef3c7 !important; 
+    border-top: 1px solid #fde68a !important; 
+}
+
+/* ==========================================
+   REFACTORED UTILITIES UNTUK PROYEKSI CARD
+   ========================================== */
+.proyeksi-overlay-card { 
+    margin-top: -75px; 
+}
+.proyeksi-dropdown-spacer { 
+    height: 42px; 
+    width: 100%; 
+}
+.empty-active-card { 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    min-height: 250px; 
+}
+
+/* Grid Metrics Proyeksi (Merapikan Garis Border Dalam) */
+.metrics-grid-4 { 
+    border-bottom: none !important; 
+}
+.metrics-grid-4 .metric-box-sm { 
+    border-bottom: 1px solid #f1f5f9; 
+    border-right: 1px solid #f1f5f9; 
+}
+/* Hapus garis kanan untuk kolom genap (item ke-2 dan ke-4) */
+.metrics-grid-4 .metric-box-sm:nth-child(2n) { 
+    border-right: none; 
+}
+/* Hapus garis bawah untuk 2 item terakhir (item ke-3 dan ke-4) */
+.metrics-grid-4 .metric-box-sm:nth-last-child(-n+2) { 
+    border-bottom: none; 
+}
+/* Menyesuaikan warna border metrik proyeksi mengikuti tema kuning/oranye */
+.active-card-proyeksi .metrics-grid-4 .metric-box-sm { 
+    border-color: #fde68a; 
+}
+
 /* Responsive Media Queries */
 @media screen and (min-width: 769px) and (max-width: 1360px) {
     .stats-inner-grid { grid-template-columns: repeat(2, 1fr); }

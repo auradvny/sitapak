@@ -287,10 +287,12 @@ try:
             df_tampil = []
 
         # ----------------------------------------------------
-        # B. DYNAMIC STATUS PUBLIKASI PORTAL
+        # B. DYNAMIC STATUS PUBLIKASI PORTAL (EVALUASI PRIORITAS)
         # ----------------------------------------------------
         status_publikasi_html = ""
+        has_any_data = False
 
+        # --- Evaluasi Modul Peta Zonasi ---
         q_cek_zonasi = text("""
             SELECT
                 z.status_persetujuan,
@@ -299,34 +301,61 @@ try:
                 z.updated_at
             FROM tb_simulasi_zonasi z
             INNER JOIN tb_user u ON z.id_user_pengaju = u.id
-            WHERE z.is_banned = 0 AND u.is_banned = 0
-            ORDER BY z.updated_at DESC LIMIT 1
+            WHERE z.is_banned = 0 AND u.is_banned = 0 AND z.status_persetujuan != 'Diarsipkan'
         """)
-        res_z = s.execute(q_cek_zonasi).fetchone()
+        res_z_all = s.execute(q_cek_zonasi).fetchall()
+        
+        best_z = None
+        best_z_prio = 99
 
-        if res_z:
-            status_persetujuan = res_z[0]
-            is_published = res_z[1]
-            k_aktif = res_z[2]
-            tgl_z_update = res_z[3]
+        for rz in res_z_all:
+            z_stat = rz[0]
+            z_pub = rz[1]
+            z_date = rz[3]
 
-            if status_persetujuan == 'Disetujui' and is_published == 1:
-                badge_html = f'<span class="badge-status badge-tayang">Tayang ({k_aktif} Klaster)</span>'
-                desc_html = f"Diperbarui: {format_tgl(tgl_z_update)}"
-            elif status_persetujuan == 'Menunggu':
+            if z_pub == 1 and z_stat == 'Disetujui':
+                prio = 1
+            elif z_stat == 'Menunggu':
+                prio = 2
+            elif z_stat == 'Ditolak':
+                prio = 3
+            else:
+                prio = 4
+
+            if best_z is None:
+                best_z = rz
+                best_z_prio = prio
+            else:
+                if prio < best_z_prio:
+                    best_z = rz
+                    best_z_prio = prio
+                elif prio == best_z_prio:
+                    curr_date = best_z[3]
+                    if z_date and curr_date and z_date > curr_date:
+                        best_z = rz
+                        best_z_prio = prio
+                    elif z_date and not curr_date:
+                        best_z = rz
+                        best_z_prio = prio
+
+        # Jika ada record zonasi yang aktif (tidak dibanned/diarsipkan)
+        if best_z and best_z_prio < 5:
+            has_any_data = True
+            z_stat, z_pub, z_k, z_date = best_z
+            if best_z_prio == 1:
+                badge_html = f'<span class="badge-status badge-tayang">Tayang ({z_k} Klaster)</span>'
+                desc_html = f"Diperbarui: {format_tgl(z_date)}"
+            elif best_z_prio == 2:
                 badge_html = '<span class="badge-status badge-menunggu">Menunggu Review</span>'
                 desc_html = "Ada di tabel antrean"
-            elif status_persetujuan == 'Disetujui' and (is_published == 0 or is_published is None):
-                badge_html = '<span class="badge-status badge-lupa">Lupa Dipublish</span>'
-                desc_html = "Persetujuan selesai"
+            elif best_z_prio == 3:
+                badge_html = '<span class="badge-status" style="background-color: #fee2e2; color: #ef4444; border: 1px solid #fca5a5; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">Ditolak (Perlu Revisi)</span>'
+                desc_html = "Dikembalikan ke Staf"
             else:
-                badge_html = '<span class="badge-status badge-draft">Sedang Dikerjakan</span>'
+                badge_html = '<span class="badge-status badge-draft">Sedang Disusun</span>'
                 desc_html = "Masih di-draft oleh Staf"
-        else:
-            badge_html = '<span class="badge-status badge-draft">Sedang Dikerjakan</span>'
-            desc_html = "Belum ada data diajukan"
 
-        status_publikasi_html += f"""<div class="status-item-container">
+            status_publikasi_html += f"""<div class="status-item-container">
 <div class="status-item-title">Peta Zonasi (K-Medoids)</div>
 <div class="status-item-info">
 {badge_html}
@@ -334,7 +363,15 @@ try:
 </div>
 </div>
 """
+        else:
+            # Tampilan bersih jika data zonasi kosong / belum ada
+            status_publikasi_html += f"""<div class="status-item-container" style="justify-content: center; text-align: center; padding: 14px 10px;">
+<span style="font-size: 12px; color: #64748b; font-style: italic;">Belum ada Peta Zonasi wilayah yang diterbitkan.</span>
+</div>
+"""
 
+        # --- Evaluasi Komoditas Proyeksi ---
+        # INNER JOIN secara otomatis MEMBUANG komoditas yang datanya kosong atau belum dikonfigurasi sama sekali.
         q_komoditas_status = text("""
             SELECT 
                 k.nama,
@@ -343,46 +380,70 @@ try:
                 p.updated_at,
                 p.proyeksi_tren
             FROM tb_simulasi_prediksi p
-            INNER JOIN tb_komoditas k ON p.komoditas_id = k.id
+            INNER JOIN tb_komoditas k ON p.komoditas_id = k.id 
             INNER JOIN tb_user u ON p.id_user_pengaju = u.id
             WHERE p.is_banned = 0 AND k.is_banned = 0 AND u.is_banned = 0
-            ORDER BY p.updated_at DESC
+              AND p.status_persetujuan != 'Diarsipkan'
         """)
-        res_k = s.execute(q_komoditas_status).fetchall()
+        res_k_all = s.execute(q_komoditas_status).fetchall()
 
-        seen_komoditas = set()
-        komoditas_list = []
+        komoditas_dict = {}
 
-        for row in res_k:
+        for row in res_k_all:
             nama_kom = row[0]
-            if nama_kom in seen_komoditas:
-                continue
-            seen_komoditas.add(nama_kom)
-
             status_persetujuan = row[1]
             is_published = row[2]
             tgl_update = row[3]
             tren = row[4]
 
-            if status_persetujuan == 'Disetujui' and is_published == 1:
+            if is_published == 1 and status_persetujuan == 'Disetujui':
+                prio = 1
+            elif status_persetujuan == 'Menunggu':
+                prio = 2
+            elif status_persetujuan == 'Ditolak':
+                prio = 3
+            else:
+                prio = 4
+                
+            current = komoditas_dict.get(nama_kom)
+            if not current:
+                komoditas_dict[nama_kom] = (prio, status_persetujuan, is_published, tgl_update, tren)
+            else:
+                curr_prio = current[0]
+                curr_date = current[3]
+
+                if prio < curr_prio:
+                    komoditas_dict[nama_kom] = (prio, status_persetujuan, is_published, tgl_update, tren)
+                elif prio == curr_prio:
+                    if tgl_update and curr_date and tgl_update > curr_date:
+                        komoditas_dict[nama_kom] = (prio, status_persetujuan, is_published, tgl_update, tren)
+                    elif tgl_update and not curr_date:
+                        komoditas_dict[nama_kom] = (prio, status_persetujuan, is_published, tgl_update, tren)
+
+        komoditas_list = []
+        for nama_kom, data in komoditas_dict.items():
+            prio, status_persetujuan, is_published, tgl_update, tren = data
+            
+            if prio == 1:
                 tren_teks = f" ({tren})" if tren else ""
                 badge_html = f'<span class="badge-status badge-tayang">Tayang{tren_teks}</span>'
                 desc_html = f"Diperbarui: {format_tgl(tgl_update)}"
-            elif status_persetujuan == 'Menunggu':
+            elif prio == 2:
                 badge_html = '<span class="badge-status badge-menunggu">Menunggu Review</span>'
                 desc_html = "Ada di tabel antrean"
-            elif status_persetujuan == 'Disetujui' and (is_published == 0 or is_published is None):
-                badge_html = '<span class="badge-status badge-lupa">Lupa Dipublish</span>'
-                desc_html = "Menunggu dipublish"
+            elif prio == 3:
+                badge_html = '<span class="badge-status" style="background-color: #fee2e2; color: #ef4444; border: 1px solid #fca5a5; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">Ditolak (Perlu Revisi)</span>'
+                desc_html = "Dikembalikan ke Staf"
             else:
                 badge_html = '<span class="badge-status badge-draft">Sedang Disusun</span>'
                 desc_html = "Masih di-draft oleh Staf"
-            
+                
             komoditas_list.append((nama_kom, badge_html, desc_html))
         
-        komoditas_list.sort(key=lambda x: x[0])
+        komoditas_list.sort(key=lambda x: x[0]) 
 
         for item in komoditas_list:
+            has_any_data = True
             status_publikasi_html += f"""<div class="status-item-container">
 <div class="status-item-title">Proyeksi {item[0]}</div>
 <div class="status-item-info">
@@ -391,6 +452,12 @@ try:
 </div>
 </div>
 """
+
+        # Jika benar-benar kosong total (Tidak ada Zonasi & Tidak ada Proyeksi sama sekali)
+        if not has_any_data and not best_z and not komoditas_list:
+            status_publikasi_html = """<div style="display: flex; align-items: center; justify-content: center; height: 100%; min-height: 180px;">
+<span style="font-size: 13px; color: #64748b; font-style: italic;">Belum ada publikasi portal yang diajukan oleh Staf.</span>
+</div>"""
 
 except Exception as e:
     st.markdown(f'<div class="error-notice"><i class="fa-solid fa-triangle-exclamation"></i> Gagal memuat antrean dan status portal: {str(e)}</div>', unsafe_allow_html=True)
@@ -462,7 +529,6 @@ st.markdown(f"""
 </div>
 </div>
 """, unsafe_allow_html=True)
-
 
 # ==========================================
 # BOTTOM GRID (HASIL ANALISIS TERAKHIR)
@@ -539,9 +605,9 @@ except Exception as e:
 # TAMPILKAN KE UI MENGGUNAKAN NATIVE STREAMLIT CONTAINER CARD
 with st.container(border=True):
     st.markdown("""
-    <div style="margin-bottom: 20px;">
-        <div style="font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">Performa Model Terpublikasi (Statistik)</div>
-        <div style="font-size: 12px; color: #64748b;">Ringkasan hasil simulasi yang telah disetujui dan berlaku saat ini.</div>
+    <div class="mb-20">
+        <div class="card-title mb-1">Performa Model Terpublikasi (Statistik)</div>
+        <div class="card-desc">Ringkasan hasil simulasi yang telah disetujui dan berlaku saat ini.</div>
     </div>
     """, unsafe_allow_html=True)
     
@@ -549,7 +615,7 @@ with st.container(border=True):
     
     with col_z:
         st.markdown(f"""
-        <div class="active-card h-100">
+        <div class="active-card active-card-zonasi h-100">
             <div class="active-card-header">
                 <div class="active-card-header-inner">
                     <div class="active-card-icon icon-bg-green">
@@ -587,28 +653,22 @@ with st.container(border=True):
                 </div>
             </div>
             <div class="active-card-footer">
-                <a href="/publikasi-zonasi" target="_self">Lihat Publikasi Zonasi &gt;</a>
+                <a href="/publikasi-zonasi" target="_self">Lihat Publikasi Zonasi <i class="fa-solid fa-chevron-right" style="font-size: 10px; margin-left: 4px;"></i></a>
             </div>
         </div>
         """, unsafe_allow_html=True)
         
     with col_p:
         if komoditas_opts:
-            # Prefix komoditas opsi supaya Dropdown berfungsi persis sebagai judul statis sebelumnya
             kom_options = [f"ARIMA - {k}" for k in komoditas_opts]
-            
-            # Selectbox native akan dilayang ke atas oleh class css kita
             selected_kom_raw = st.selectbox("Pilih Komoditas", kom_options, label_visibility="collapsed")
             selected_kom = selected_kom_raw.replace("ARIMA - ", "")
-            
             data_p = pred_dict[selected_kom]
             
-            # 1. Membersihkan bug teks redundan ARIMA
             p_model_raw = str(data_p["model"]).strip() if data_p["model"] else ""
             p_model_clean = re.sub(r'^ARIMA\s*', '', p_model_raw, flags=re.IGNORECASE).strip()
             p_model_display = f"ARIMA {p_model_clean}" if p_model_clean and p_model_clean != "-" else "-"
             
-            # 2. Perhitungan MAPE (Tingkat Error) Menjadi Akurasi
             if data_p['mape'] is not None:
                 mape_val = float(data_p['mape'])
                 akurasi_val = 100 - mape_val
@@ -630,7 +690,6 @@ with st.container(border=True):
             p_periode = data_p["periode"] if data_p["periode"] else "-"
             p_tgl = format_tgl(data_p["tgl"])
 
-            # Penyesuaian Icon dan Warna Berdasarkan Tren
             if "Naik" in p_tren:
                 tren_class = "text-dark-green"
                 tren_icon = '<i class="fa-solid fa-arrow-trend-up"></i>'
@@ -641,10 +700,8 @@ with st.container(border=True):
                 tren_class = "text-dark"
                 tren_icon = '<i class="fa-solid fa-minus"></i>'
                 
-            # Kartu menggunakan margin-top negatif untuk menarik layout-nya menutupi selectbox yang telah disamarkan
-            # margin-top diatur -75px untuk menyesuaikan posisi rapi agar tidak menabrak teks "Berlaku hingga"
             st.markdown(f"""
-            <div class="active-card h-100" style="margin-top: -75px;">
+            <div class="active-card active-card-proyeksi proyeksi-overlay-card h-100">
                 <div class="active-card-header">
                     <div class="active-card-header-inner">
                         <div class="active-card-icon icon-bg-orange">
@@ -652,21 +709,21 @@ with st.container(border=True):
                         </div>
                         <div style="width: 100%;">
                             <div class="active-card-meta-title">PROYEKSI AKTIF</div>
-                            <!-- Ruang kosong ini diisi paksa oleh Dropdown Streamlit warna abu-abu dari atas -->
-                            <div style="height: 42px;"></div>
+                            <!-- Ruang kosong pengisi Dropdown -->
+                            <div class="proyeksi-dropdown-spacer"></div>
                             <div class="active-card-subtitle">Disetujui: <strong>{p_tgl}</strong></div>
                             <div class="active-card-badge-wrap"><span class="badge-light-orange fw-500">Berlaku hingga ada pembaruan</span></div>
                         </div>
                     </div>
                     <div class="badge-disetujui orange">Disetujui</div>
                 </div>
-                <div class="active-card-metrics" style="border-bottom: none;">
-                    <div class="metric-box-sm" style="border-bottom: 1px solid #f1f5f9;">
+                <div class="active-card-metrics metrics-grid-4">
+                    <div class="metric-box-sm">
                         <div class="metric-title">Model Terbaik</div>
                         <div class="metric-val-md">{p_model_display}</div>
                         <div class="metric-sub">Orde Optimal</div>
                     </div>
-                    <div class="metric-box-sm" style="border-bottom: 1px solid #f1f5f9; border-right: none;">
+                    <div class="metric-box-sm">
                         <div class="metric-title">Tingkat Akurasi</div>
                         <div class="metric-val-md">{p_akurasi}</div>
                         <div class="metric-sub">{p_akurasi_label}</div>
@@ -676,20 +733,20 @@ with st.container(border=True):
                         <div class="metric-val-md {tren_class}">{p_tren} {tren_icon}</div>
                         <div class="metric-sub">Periode: {p_periode}</div>
                     </div>
-                    <div class="metric-box-sm" style="border-right: none;">
+                    <div class="metric-box-sm">
                         <div class="metric-title">Tingkat Error (RMSE)</div>
                         <div class="metric-val-md">{p_rmse}</div>
                         <div class="metric-sub">Ton/Ha</div>
                     </div>
                 </div>
                 <div class="active-card-footer">
-                    <a href="/publikasi-proyeksi" target="_self">Lihat Publikasi Proyeksi &gt;</a>
+                    <a href="/publikasi-proyeksi" target="_self">Lihat Publikasi Proyeksi <i class="fa-solid fa-chevron-right" style="font-size: 10px; margin-left: 4px;"></i></a>
                 </div>
             </div>
             """, unsafe_allow_html=True)
         else:
             st.markdown("""
-            <div class="active-card h-100" style="display: flex; align-items: center; justify-content: center; min-height: 250px;">
+            <div class="active-card active-card-proyeksi empty-active-card h-100">
                 <div class="text-muted" style="font-size: 13px;">Belum ada proyeksi terpublikasi.</div>
             </div>
             """, unsafe_allow_html=True)
