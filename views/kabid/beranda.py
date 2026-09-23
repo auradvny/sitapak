@@ -287,7 +287,7 @@ try:
             df_tampil = []
 
         # ----------------------------------------------------
-        # B. DYNAMIC STATUS PUBLIKASI PORTAL (EVALUASI PRIORITAS)
+        # B. DYNAMIC STATUS PUBLIKASI PORTAL
         # ----------------------------------------------------
         status_publikasi_html = ""
         has_any_data = False
@@ -338,7 +338,6 @@ try:
                         best_z = rz
                         best_z_prio = prio
 
-        # Jika ada record zonasi yang aktif (tidak dibanned/diarsipkan)
         if best_z and best_z_prio < 5:
             has_any_data = True
             z_stat, z_pub, z_k, z_date = best_z
@@ -364,14 +363,12 @@ try:
 </div>
 """
         else:
-            # Tampilan bersih jika data zonasi kosong / belum ada
             status_publikasi_html += f"""<div class="status-item-container" style="justify-content: center; text-align: center; padding: 14px 10px;">
 <span style="font-size: 12px; color: #64748b; font-style: italic;">Belum ada Peta Zonasi wilayah yang diterbitkan.</span>
 </div>
 """
 
         # --- Evaluasi Komoditas Proyeksi ---
-        # INNER JOIN secara otomatis MEMBUANG komoditas yang datanya kosong atau belum dikonfigurasi sama sekali.
         q_komoditas_status = text("""
             SELECT 
                 k.nama,
@@ -453,7 +450,6 @@ try:
 </div>
 """
 
-        # Jika benar-benar kosong total (Tidak ada Zonasi & Tidak ada Proyeksi sama sekali)
         if not has_any_data and not best_z and not komoditas_list:
             status_publikasi_html = """<div style="display: flex; align-items: center; justify-content: center; height: 100%; min-height: 180px;">
 <span style="font-size: 13px; color: #64748b; font-style: italic;">Belum ada publikasi portal yang diajukan oleh Staf.</span>
@@ -555,13 +551,10 @@ try:
             q_kec = text("SELECT COUNT(id) FROM tb_detail_zonasi WHERE simulasi_id = :sid AND is_banned = 0")
             z_kec = s.execute(q_kec, {"sid": z_id}).scalar() or 0
         else:
-            z_k = "-"
-            z_tgl = "-"
-            z_sil = "-"
-            z_dbi = "-"
+            z_k = z_tgl = z_sil = z_dbi = "-"
             z_kec = 0
             
-        # --- D. FETCH DATA PROYEKSI AKTIF ---
+        # --- D. FETCH DATA PROYEKSI AKTIF TERBARU (HANYA 1) ---
         q_pred_perf = text("""
             SELECT 
                 k.nama as komoditas, 
@@ -576,177 +569,200 @@ try:
             INNER JOIN tb_user u ON p.id_user_pengaju = u.id
             WHERE p.is_published = 1 AND p.status_persetujuan = 'Disetujui' 
               AND p.is_banned = 0 AND k.is_banned = 0 AND u.is_banned = 0
-            ORDER BY p.updated_at DESC
+            ORDER BY p.updated_at DESC LIMIT 1
         """)
-        res_pred_perf = s.execute(q_pred_perf).fetchall()
+        res_pred_perf = s.execute(q_pred_perf).fetchone()
         
-        pred_dict = {}
-        for row in res_pred_perf:
-            kom = row[0]
-            if kom not in pred_dict:
-                pred_dict[kom] = {
-                    "model": row[1],
-                    "mape": row[2],
-                    "rmse": row[3],
-                    "tren": row[4],
-                    "periode": row[5],
-                    "tgl": row[6]
-                }
-                
-        komoditas_opts = list(pred_dict.keys())
+        data_p = None
+        selected_kom = None
+        if res_pred_perf:
+            selected_kom = res_pred_perf[0]
+            data_p = {
+                "model": res_pred_perf[1],
+                "mape": res_pred_perf[2],
+                "rmse": res_pred_perf[3],
+                "tren": res_pred_perf[4],
+                "periode": res_pred_perf[5],
+                "tgl": res_pred_perf[6]
+            }
         
 except Exception as e:
     z_k = z_tgl = z_sil = z_dbi = "-"
     z_kec = 0
-    komoditas_opts = []
-    pred_dict = {}
+    data_p = None
+    selected_kom = None
+    res_zon_perf = None
     st.error(f"Gagal memuat data performa model: {str(e)}")
 
-# TAMPILKAN KE UI MENGGUNAKAN NATIVE STREAMLIT CONTAINER CARD
-with st.container(border=True):
+
+# ==========================================
+# RENDER KE UI (FULL HTML)
+# ==========================================
+
+# 1. BUNGKUS SEMUA DALAM CONTAINER STREAMLIT
+with st.container():
+    # Inject CSS pintar untuk membidik container Streamlit INI
     st.markdown("""
-    <div class="mb-20">
-        <div class="card-title mb-1">Performa Model Terpublikasi (Statistik)</div>
-        <div class="card-desc">Ringkasan hasil simulasi yang telah disetujui dan berlaku saat ini.</div>
-    </div>
+    <style>
+    div[data-testid="stVerticalBlock"]:has(> div.element-container .marker-card-performa) {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        margin-bottom: 24px;
+    }
+    </style>
+    <div class="marker-card-performa"></div>
     """, unsafe_allow_html=True)
     
-    col_z, col_p = st.columns(2)
-    
-    with col_z:
-        st.markdown(f"""
-        <div class="active-card active-card-zonasi h-100">
-            <div class="active-card-header">
-                <div class="active-card-header-inner">
-                    <div class="active-card-icon icon-bg-green">
-                        <i class="fa-solid fa-layer-group"></i>
-                    </div>
-                    <div>
-                        <div class="active-card-meta-title">ZONASI AKTIF</div>
-                        <div class="active-card-title">K-Medoids (k = {z_k})</div>
-                        <div class="active-card-subtitle">Disetujui: <strong>{z_tgl}</strong></div>
-                        <div class="active-card-badge-wrap"><span class="badge-light-green fw-500">Berlaku hingga ada pembaruan</span></div>
-                    </div>
-                </div>
-                <div class="badge-disetujui">Disetujui</div>
+    # 2. RENDER HEADER (TANPA KOLOM DROPDOWN)
+    st.markdown("""
+    <div class="card-header-text" style="padding-top: 4px; padding-bottom: 12px;">
+        <div class="card-title mb-1">Performa Model Terpublikasi (Statistik)</div>
+        <div class="card-desc" style="margin-bottom: 0;">Ringkasan hasil simulasi yang telah disetujui dan berlaku saat ini.</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # 3. RENDER KARTU HTML
+    html_zonasi = ""
+    if res_zon_perf: 
+        html_zonasi = f"""
+<div class="active-card active-card-zonasi h-100">
+    <div class="active-card-header">
+        <div class="active-card-header-inner">
+            <div class="active-card-icon icon-bg-green">
+                <i class="fa-solid fa-layer-group"></i>
             </div>
-            <div class="active-card-metrics">
-                <div class="metric-box">
-                    <div class="metric-title">Silhouette Score</div>
-                    <div class="metric-val">{z_sil}</div>
-                    <div class="metric-sub">Kualitas Klaster</div>
-                </div>
-                <div class="metric-box">
-                    <div class="metric-title">Davies-Bouldin Index (DBI)</div>
-                    <div class="metric-val">{z_dbi}</div>
-                    <div class="metric-sub">Tingkat Pemisahan</div>
-                </div>
-                <div class="metric-box full-width">
-                    <div class="text-center">
-                        <div class="metric-val">{z_kec} Kecamatan</div>
-                        <div class="metric-sub">Total Wilayah</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="metric-val">{z_k} Klaster</div>
-                        <div class="metric-sub">Tingkat Zonasi</div>
-                    </div>
-                </div>
-            </div>
-            <div class="active-card-footer">
-                <a href="/publikasi-zonasi" target="_self">Lihat Publikasi Zonasi <i class="fa-solid fa-chevron-right" style="font-size: 10px; margin-left: 4px;"></i></a>
+            <div>
+                <div class="active-card-meta-title">ZONASI AKTIF</div>
+                <div class="active-card-title">K-Medoids (k = {z_k})</div>
+                <div class="active-card-subtitle">Disetujui: <strong>{z_tgl}</strong></div>
             </div>
         </div>
-        """, unsafe_allow_html=True)
-        
-    with col_p:
-        if komoditas_opts:
-            kom_options = [f"ARIMA - {k}" for k in komoditas_opts]
-            selected_kom_raw = st.selectbox("Pilih Komoditas", kom_options, label_visibility="collapsed")
-            selected_kom = selected_kom_raw.replace("ARIMA - ", "")
-            data_p = pred_dict[selected_kom]
-            
-            p_model_raw = str(data_p["model"]).strip() if data_p["model"] else ""
-            p_model_clean = re.sub(r'^ARIMA\s*', '', p_model_raw, flags=re.IGNORECASE).strip()
-            p_model_display = f"ARIMA {p_model_clean}" if p_model_clean and p_model_clean != "-" else "-"
-            
-            if data_p['mape'] is not None:
-                mape_val = float(data_p['mape'])
-                akurasi_val = 100 - mape_val
-                p_akurasi = f"{akurasi_val:.2f}%"
-                if mape_val < 10:
-                    p_akurasi_label = "Sangat Baik"
-                elif mape_val <= 20:
-                    p_akurasi_label = "Baik"
-                elif mape_val <= 50:
-                    p_akurasi_label = "Cukup / Layak"
-                else:
-                    p_akurasi_label = "Buruk / Tidak Akurat"
-            else:
-                p_akurasi = "-"
-                p_akurasi_label = "-"
-                
-            p_rmse = f"{data_p['rmse']:.2f}" if data_p["rmse"] is not None else "-"
-            p_tren = data_p["tren"] if data_p["tren"] else "-"
-            p_periode = data_p["periode"] if data_p["periode"] else "-"
-            p_tgl = format_tgl(data_p["tgl"])
+        <div class="badge-disetujui">Disetujui</div>
+    </div>
+    <div class="active-card-metrics metrics-grid-4">
+        <div class="metric-box-sm">
+            <div class="metric-title">Silhouette Score</div>
+            <div class="metric-val-md">{z_sil}</div>
+            <div class="metric-sub">Kualitas Klaster</div>
+        </div>
+        <div class="metric-box-sm">
+            <div class="metric-title">Davies-Bouldin Index</div>
+            <div class="metric-val-md">{z_dbi}</div>
+            <div class="metric-sub">Tingkat Pemisahan</div>
+        </div>
+        <div class="metric-box-sm">
+            <div class="metric-title">Total Wilayah</div>
+            <div class="metric-val-md">{z_kec} Kecamatan</div>
+            <div class="metric-sub">Cakupan Area</div>
+        </div>
+        <div class="metric-box-sm">
+            <div class="metric-title">Tingkat Zonasi</div>
+            <div class="metric-val-md">{z_k} Klaster</div>
+            <div class="metric-sub">Jumlah Kelompok</div>
+        </div>
+    </div>
+    <div class="active-card-footer">
+        <a href="/publikasi-zonasi" target="_self">Lihat Publikasi Zonasi <i class="fa-solid fa-chevron-right" style="font-size: 10px; margin-left: 4px;"></i></a>
+    </div>
+</div>
+"""
+    else:
+        html_zonasi = """
+<div class="active-card active-card-zonasi empty-active-card h-100">
+    <div class="text-muted" style="font-size: 13px;">Belum ada Peta Zonasi terpublikasi.</div>
+</div>
+"""
 
-            if "Naik" in p_tren:
-                tren_class = "text-dark-green"
-                tren_icon = '<i class="fa-solid fa-arrow-trend-up"></i>'
-            elif "Turun" in p_tren:
-                tren_class = "text-orange"
-                tren_icon = '<i class="fa-solid fa-arrow-trend-down"></i>'
+    html_proyeksi = ""
+    if selected_kom and data_p:
+        p_model_raw = str(data_p["model"]).strip() if data_p["model"] else ""
+        p_model_clean = re.sub(r'^ARIMA\s*', '', p_model_raw, flags=re.IGNORECASE).strip()
+        p_model_display = f"ARIMA {p_model_clean}" if p_model_clean and p_model_clean != "-" else "-"
+        
+        if data_p['mape'] is not None:
+            mape_val = float(data_p['mape'])
+            akurasi_val = 100 - mape_val
+            p_akurasi = f"{akurasi_val:.2f}%"
+            if mape_val < 10:
+                p_akurasi_label = "Sangat Baik"
+            elif mape_val <= 20:
+                p_akurasi_label = "Baik"
+            elif mape_val <= 50:
+                p_akurasi_label = "Cukup / Layak"
             else:
-                tren_class = "text-dark"
-                tren_icon = '<i class="fa-solid fa-minus"></i>'
-                
-            st.markdown(f"""
-            <div class="active-card active-card-proyeksi proyeksi-overlay-card h-100">
-                <div class="active-card-header">
-                    <div class="active-card-header-inner">
-                        <div class="active-card-icon icon-bg-orange">
-                            <i class="fa-solid fa-chart-line"></i>
-                        </div>
-                        <div style="width: 100%;">
-                            <div class="active-card-meta-title">PROYEKSI AKTIF</div>
-                            <!-- Ruang kosong pengisi Dropdown -->
-                            <div class="proyeksi-dropdown-spacer"></div>
-                            <div class="active-card-subtitle">Disetujui: <strong>{p_tgl}</strong></div>
-                            <div class="active-card-badge-wrap"><span class="badge-light-orange fw-500">Berlaku hingga ada pembaruan</span></div>
-                        </div>
-                    </div>
-                    <div class="badge-disetujui orange">Disetujui</div>
-                </div>
-                <div class="active-card-metrics metrics-grid-4">
-                    <div class="metric-box-sm">
-                        <div class="metric-title">Model Terbaik</div>
-                        <div class="metric-val-md">{p_model_display}</div>
-                        <div class="metric-sub">Orde Optimal</div>
-                    </div>
-                    <div class="metric-box-sm">
-                        <div class="metric-title">Tingkat Akurasi</div>
-                        <div class="metric-val-md">{p_akurasi}</div>
-                        <div class="metric-sub">{p_akurasi_label}</div>
-                    </div>
-                    <div class="metric-box-sm">
-                        <div class="metric-title">Proyeksi Tren</div>
-                        <div class="metric-val-md {tren_class}">{p_tren} {tren_icon}</div>
-                        <div class="metric-sub">Periode: {p_periode}</div>
-                    </div>
-                    <div class="metric-box-sm">
-                        <div class="metric-title">Tingkat Error (RMSE)</div>
-                        <div class="metric-val-md">{p_rmse}</div>
-                        <div class="metric-sub">Ton/Ha</div>
-                    </div>
-                </div>
-                <div class="active-card-footer">
-                    <a href="/publikasi-proyeksi" target="_self">Lihat Publikasi Proyeksi <i class="fa-solid fa-chevron-right" style="font-size: 10px; margin-left: 4px;"></i></a>
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
+                p_akurasi_label = "Buruk / Tidak Akurat"
         else:
-            st.markdown("""
-            <div class="active-card active-card-proyeksi empty-active-card h-100">
-                <div class="text-muted" style="font-size: 13px;">Belum ada proyeksi terpublikasi.</div>
+            p_akurasi = "-"
+            p_akurasi_label = "-"
+            
+        p_rmse = f"{data_p['rmse']:.2f}" if data_p["rmse"] is not None else "-"
+        p_tren = data_p["tren"] if data_p["tren"] else "-"
+        p_periode = data_p["periode"] if data_p["periode"] else "-"
+        p_tgl = format_tgl(data_p["tgl"])
+
+        if "Naik" in p_tren:
+            tren_class = "text-dark-green"
+        elif "Turun" in p_tren:
+            tren_class = "text-orange"
+        else:
+            tren_class = "text-dark"
+            
+        html_proyeksi = f"""
+<div class="active-card active-card-proyeksi h-100">
+    <div class="active-card-header">
+        <div class="active-card-header-inner">
+            <div class="active-card-icon icon-bg-orange">
+                <i class="fa-solid fa-chart-line"></i>
             </div>
-            """, unsafe_allow_html=True)
+            <div style="width: 100%;">
+                <div class="active-card-meta-title">PROYEKSI AKTIF</div>
+                <div class="active-card-title">Komoditas {selected_kom}</div>
+                <div class="active-card-subtitle">Disetujui: <strong>{p_tgl}</strong></div>
+            </div>
+        </div>
+        <div class="badge-disetujui orange">Disetujui</div>
+    </div>
+    <div class="active-card-metrics metrics-grid-4">
+        <div class="metric-box-sm">
+            <div class="metric-title">Model Terbaik</div>
+            <div class="metric-val-md">{p_model_display}</div>
+            <div class="metric-sub">Orde Optimal</div>
+        </div>
+        <div class="metric-box-sm">
+            <div class="metric-title">Tingkat Akurasi</div>
+            <div class="metric-val-md">{p_akurasi}</div>
+            <div class="metric-sub">{p_akurasi_label}</div>
+        </div>
+        <div class="metric-box-sm">
+            <div class="metric-title">Proyeksi Tren</div>
+            <div class="metric-val-md {tren_class}">{p_tren}</div>
+            <div class="metric-sub">Periode: {p_periode}</div>
+        </div>
+        <div class="metric-box-sm">
+            <div class="metric-title">Tingkat Error (RMSE)</div>
+            <div class="metric-val-md">{p_rmse}</div>
+            <div class="metric-sub">Ton/Ha</div>
+        </div>
+    </div>
+    <div class="active-card-footer">
+        <a href="/publikasi-proyeksi" target="_self">Lihat Publikasi Proyeksi <i class="fa-solid fa-chevron-right" style="font-size: 10px; margin-left: 4px;"></i></a>
+    </div>
+</div>
+"""
+    else:
+        html_proyeksi = """
+<div class="active-card active-card-proyeksi empty-active-card h-100">
+    <div class="text-muted" style="font-size: 13px;">Belum ada proyeksi terpublikasi.</div>
+</div>
+"""
+
+    # 4. RENDER GRID UNTUK DUA KARTU TERSEBUT
+    st.markdown(f"""
+<div class="dashboard-grid-2" style="margin-top: 12px; margin-bottom: 16px;">
+    {html_zonasi}
+    {html_proyeksi}
+</div>
+""", unsafe_allow_html=True)
