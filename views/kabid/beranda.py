@@ -201,7 +201,7 @@ st.markdown(f"""
 <div class="stat-box-inner bg-card-yellow">
 <div class="stat-icon icon-yellow"><i class="fa-solid fa-chart-line"></i></div>
 <div>
-<div class="stat-label">Antrean Proyeksi (ARIMA)</div>
+<div class="stat-label">Antrean Prediksi (ARIMA)</div>
 <div><span class="stat-num">{jml_antrean_prediksi}</span> <span class="stat-desc">Dokumen</span></div>
 <div class="stat-desc desc-muted">Dokumen menunggu evaluasi</div>
 </div>
@@ -217,7 +217,7 @@ st.markdown(f"""
 <div class="stat-box-inner bg-card-yellow">
 <div class="stat-icon icon-yellow"><i class="fa-solid fa-bullhorn"></i></div>
 <div>
-<div class="stat-label">Proyeksi Publikasi Aktif</div>
+<div class="stat-label">Prediksi Publikasi Aktif</div>
 <div><span class="stat-num">{teks_proyeksi_utama}</span> <span class="stat-desc">{teks_proyeksi_satuan}</span></div>
 <div class="stat-desc desc-muted">{teks_proyeksi_sub}</div>
 </div>
@@ -701,7 +701,7 @@ with st.container():
 <i class="fa-solid fa-chart-line"></i>
 </div>
 <div>
-<div class="active-card-meta-title">PROYEKSI AKTIF</div>
+<div class="active-card-meta-title">PREDIKSI AKTIF</div>
 <div class="active-card-title">Komoditas {selected_kom}</div>
 <div class="active-card-subtitle">Disetujui: <strong>{p_tgl}</strong></div>
 </div>

@@ -149,3 +149,10 @@ def load_kabid_beranda_css():
             st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
     except FileNotFoundError:
         st.warning("File assets/kabid_beranda.css tidak ditemukan.")
+
+def load_persetujuan_zonasi_css():
+    try:
+        with open("assets/persetujuan/zonasi.css", encoding="utf-8") as f:
+            st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+    except FileNotFoundError:
+        pass
