@@ -18,20 +18,37 @@ except:
     pass
 
 # ==========================================
-# FUNGSI DATABASE & AKSI
+# DATABASE
 # ==========================================
 def aksi_evaluasi(sim_id, status, catatan):
     try:
         conn = st.connection("mysql", type="sql")
         with conn.session as s:
-            query = text("""
+            query_update = text("""
                 UPDATE tb_simulasi_zonasi 
                 SET status_persetujuan = :status, 
                     catatan_kabid = :catatan, 
                     updated_at = NOW() 
                 WHERE id = :id
             """)
-            s.execute(query, {"status": status, "catatan": catatan, "id": sim_id})
+            s.execute(query_update, {"status": status, "catatan": catatan, "id": sim_id})
+            
+            if status == 'Disetujui':
+                query_get_tahun = text("SELECT tahun_basis_data FROM tb_simulasi_zonasi WHERE id = :id")
+                row_thn = s.execute(query_get_tahun, {"id": sim_id}).fetchone()
+                
+                if row_thn:
+                    thn_basis = row_thn[0]
+                    query_arsip = text("""
+                        UPDATE tb_simulasi_zonasi 
+                        SET status_persetujuan = 'Diarsipkan', 
+                            updated_at = NOW() 
+                        WHERE tahun_basis_data = :thn 
+                          AND status_persetujuan = 'Ditolak' 
+                          AND id != :id
+                    """)
+                    s.execute(query_arsip, {"thn": thn_basis, "id": sim_id})
+
             s.commit()
             
         pesan = "Disetujui" if status == 'Disetujui' else "Dikembalikan ke Staf"
@@ -44,9 +61,20 @@ def arsipkan_simulasi(sim_id):
     try:
         conn = st.connection("mysql", type="sql")
         with conn.session as s:
-            s.execute(text("UPDATE tb_simulasi_zonasi SET status_persetujuan = 'Diarsipkan', updated_at = NOW() WHERE id = :id"), {"id": sim_id})
+            query = text("""
+                UPDATE tb_simulasi_zonasi 
+                SET status_persetujuan = 'Diarsipkan', 
+                    is_published = 0, 
+                    updated_at = NOW() 
+                WHERE id = :id
+            """)
+            s.execute(query, {"id": sim_id})
             s.commit()
-        st.session_state.notif_toast = {"pesan": "Dokumen berhasil diarsipkan!", "icon": ":material/archive:"}
+            
+        st.session_state.notif_toast = {
+            "pesan": "Dokumen berhasil diarsipkan dan diturunkan dari publikasi portal!", 
+            "icon": ":material/archive:"
+        }
     except Exception as e:
         st.error(f"Gagal mengarsipkan dokumen: {e}")
 
@@ -77,7 +105,7 @@ def get_detail_data(sim_id):
         return pd.DataFrame()
 
 # ==========================================
-# FUNGSI EXPORT (Sama seperti di Riwayat)
+# EXPORT DETAIL KLASTER
 # ==========================================
 def generate_excel_zonasi(df_export_data, row_data):
     waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
@@ -133,18 +161,14 @@ def generate_excel_zonasi(df_export_data, row_data):
             worksheet.write(row_num + 10, 0, row_num + 1, cell_format)
             for col_idx in range(len(df_export_data.columns)):
                 val = df_export_data.iloc[row_num, col_idx]
-                
                 if pd.isna(val) or str(val).lower() == "nan":
                     final_val = "-"
                 else:
                     if col_idx in [1, 2, 3]:
-                        try:
-                            final_val = round(float(val), 2)
-                        except ValueError:
-                            final_val = str(val)
+                        try: final_val = round(float(val), 2)
+                        except ValueError: final_val = str(val)
                     else:
                         final_val = str(val)
-                        
                 worksheet.write(row_num + 10, col_idx + 1, final_val, cell_format)
                 
         worksheet.set_column('A:A', 5)
@@ -155,9 +179,7 @@ def generate_excel_zonasi(df_export_data, row_data):
     return excel_buffer.getvalue()
 
 def generate_pdf_zonasi(df_export_data, row_data):
-    if 'FPDF' not in globals():
-        return None
-        
+    if 'FPDF' not in globals(): return None
     waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
     
     id_simulasi = row_data.get('id', '-')
@@ -241,8 +263,89 @@ def generate_pdf_zonasi(df_export_data, row_data):
         pdf.ln()
         
     pdf_out = pdf.output(dest='S')
-    pdf_bytes = pdf_out.encode('latin-1') if isinstance(pdf_out, str) else bytes(pdf_out)
-    return pdf_bytes
+    return pdf_out.encode('latin-1') if isinstance(pdf_out, str) else bytes(pdf_out)
+
+# ==========================================
+# EXPORT TABEL
+# ==========================================
+def generate_excel_persetujuan_main(df_export_data, filter_teks=""):
+    waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
+    excel_buffer = io.BytesIO()
+    with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
+        offset = 1 if filter_teks != "" else 0
+        df_export_data.to_excel(writer, index_label="No", startrow=3 + offset, sheet_name='Data')
+        workbook = writer.book
+        worksheet = writer.sheets['Data']
+        
+        title_format = workbook.add_format({'bold': True, 'font_size': 14})
+        filter_format = workbook.add_format({'font_size': 11, 'color': '#0369a1', 'italic': True})
+        date_format = workbook.add_format({'italic': True, 'font_size': 11, 'color': '#64748b'})
+        header_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#f8fafc', 'align': 'center'})
+        cell_format = workbook.add_format({'border': 1})
+        
+        worksheet.write('A1', 'DATA ANTREAN PERSETUJUAN ZONASI', title_format)
+        
+        row_idx = 1
+        if filter_teks:
+            worksheet.write(row_idx, 0, filter_teks, filter_format)
+            row_idx += 1
+            
+        worksheet.write(row_idx, 0, f'Tanggal Tarikan: {waktu_sekarang}', date_format)
+        
+        for col_num, value in enumerate(df_export_data.columns.insert(0, 'No')):
+            worksheet.write(3 + offset, col_num, value, header_format)
+            
+        for row_num in range(len(df_export_data)):
+            worksheet.write(row_num + 4 + offset, 0, row_num + 1, cell_format)
+            for c in range(len(df_export_data.columns)):
+                val = df_export_data.iloc[row_num, c]
+                final_val = str(val) if pd.notna(val) else "-"
+                worksheet.write(row_num + 4 + offset, c + 1, final_val, cell_format)
+                
+        worksheet.set_column('A:A', 6)
+        worksheet.set_column('B:E', 25)
+    return excel_buffer.getvalue()
+
+def generate_pdf_persetujuan_main(df_export_data, filter_teks=""):
+    if 'FPDF' not in globals(): return None
+    waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
+    
+    class PDF(FPDF):
+        def header(self):
+            self.set_font('Arial', 'B', 14)
+            self.cell(0, 8, 'DATA ANTREAN PERSETUJUAN ZONASI', ln=1, align='L')
+            if filter_teks:
+                self.set_font('Arial', 'I', 11)
+                self.set_text_color(3, 105, 161) 
+                self.cell(0, 6, filter_teks, ln=1, align='L')
+                self.ln(2)
+            self.set_font('Arial', 'I', 11)
+            self.set_text_color(100, 116, 139) 
+            self.cell(0, 8, f'Tanggal Tarikan: {waktu_sekarang}', ln=1, align='L')
+            self.ln(4)
+            
+    pdf = PDF(orientation='L')
+    pdf.add_page()
+    pdf.set_fill_color(248, 250, 252) 
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Arial", 'B', 9)
+    
+    col_widths = [15, 60, 60, 40, 50]
+    cols = ['No'] + list(df_export_data.columns)
+    for i, header in enumerate(cols):
+        pdf.cell(col_widths[i], 8, header, border=1, fill=True, align='C')
+    pdf.ln()
+    
+    pdf.set_font("Arial", size=9)
+    for i in range(len(df_export_data)):
+        pdf.cell(col_widths[0], 8, str(i + 1), border=1, align='C')
+        pdf.cell(col_widths[1], 8, str(df_export_data.iloc[i, 0]), border=1, align='C')
+        pdf.cell(col_widths[2], 8, str(df_export_data.iloc[i, 1]), border=1, align='C') 
+        pdf.cell(col_widths[3], 8, str(df_export_data.iloc[i, 2]), border=1, align='C')
+        pdf.cell(col_widths[4], 8, str(df_export_data.iloc[i, 3]), border=1, align='C', ln=1)
+        
+    pdf_out = pdf.output(dest='S')
+    return pdf_out.encode('latin-1') if isinstance(pdf_out, str) else bytes(pdf_out)
 
 
 # ==========================================
@@ -304,7 +407,7 @@ if "notif_toast" in st.session_state:
     del st.session_state.notif_toast
 
 # ==========================================
-# AMBIL DATA
+# DATA
 # ==========================================
 df_pengajuan = pd.DataFrame()
 try:
@@ -323,23 +426,27 @@ except Exception as e:
     st.error(f"Gagal memuat data: {e}")
 
 # ==========================================
-# STATISTIK KARTU KABID
+# STATISTIK KARTU
 # ==========================================
 now = datetime.now()
 jml_menunggu = 0
-jml_disetujui_bulan_ini = 0
-jml_ditolak = 0
+jml_disetujui_tahun_ini = 0
+jml_ditolak_tahun_ini = 0
 
 if not df_pengajuan.empty:
     jml_menunggu = len(df_pengajuan[df_pengajuan['status_persetujuan'] == 'Menunggu'])
-    jml_ditolak = len(df_pengajuan[df_pengajuan['status_persetujuan'] == 'Ditolak'])
     
-    # Hitung disetujui bulan ini
+    # Hitung disetujui tahun ini
     df_setuju = df_pengajuan[df_pengajuan['status_persetujuan'] == 'Disetujui'].copy()
     if not df_setuju.empty:
         df_setuju['updated_at'] = pd.to_datetime(df_setuju['updated_at'])
-        df_bulan_ini = df_setuju[(df_setuju['updated_at'].dt.month == now.month) & (df_setuju['updated_at'].dt.year == now.year)]
-        jml_disetujui_bulan_ini = len(df_bulan_ini)
+        jml_disetujui_tahun_ini = len(df_setuju[df_setuju['updated_at'].dt.year == now.year])
+        
+    # Hitung ditolak tahun ini
+    df_tolak = df_pengajuan[df_pengajuan['status_persetujuan'] == 'Ditolak'].copy()
+    if not df_tolak.empty:
+        df_tolak['updated_at'] = pd.to_datetime(df_tolak['updated_at'])
+        jml_ditolak_tahun_ini = len(df_tolak[df_tolak['updated_at'].dt.year == now.year])
 
 st.markdown(f"""
 <div class="kabid-stats-container">
@@ -356,8 +463,8 @@ st.markdown(f"""
         <div class="k-card-body">
             <div class="k-icon-wrapper i-disetujui"><span class="material-symbols-rounded">task_alt</span></div>
             <div class="k-text-wrapper">
-                <div class="k-title">Disetujui (Bulan Ini)</div>
-                <div class="k-value">{jml_disetujui_bulan_ini}</div>
+                <div class="k-title">Disetujui (Tahun Ini)</div>
+                <div class="k-value">{jml_disetujui_tahun_ini}</div>
             </div>
         </div>
     </div>
@@ -365,14 +472,13 @@ st.markdown(f"""
         <div class="k-card-body">
             <div class="k-icon-wrapper i-ditolak"><span class="material-symbols-rounded">assignment_return</span></div>
             <div class="k-text-wrapper">
-                <div class="k-title">Dikembalikan / Ditolak</div>
-                <div class="k-value">{jml_ditolak}</div>
+                <div class="k-title">Ditolak (Tahun Ini)</div>
+                <div class="k-value">{jml_ditolak_tahun_ini}</div>
             </div>
         </div>
     </div>
 </div>
 """, unsafe_allow_html=True)
-
 
 # ==========================================
 # MODAL TINJAU & EVALUASI
@@ -455,7 +561,6 @@ def modal_tinjau(row):
         </div>
         """, unsafe_allow_html=True)
 
-    # Info Algoritma
     sil_score = row.get('silhouette_score')
     dbi_score = row.get('davies_bouldin_index')
     sil_str = f"{sil_score:.3f}" if pd.notna(sil_score) else "-"
@@ -487,7 +592,6 @@ def modal_tinjau(row):
     </div>
     """, unsafe_allow_html=True)
 
-    # Ambil detail klaster
     st.markdown('<div class="section-title-with-icon">Ringkasan Anggota Klaster</div>', unsafe_allow_html=True)
     df_detail = pd.DataFrame()
     try:
@@ -546,27 +650,22 @@ def modal_tinjau(row):
     </div>""", unsafe_allow_html=True)
 
     st.markdown('<div class="modal-footer-spacing"></div>', unsafe_allow_html=True)
-    
-    # Ambil data export untuk tombol Unduh Detail
     df_export = get_detail_data(sim_id)
     
-    # PERBAIKAN: Logika Form (FOOTER KABID)
     if status_val == 'Menunggu':
-        # Menampilkan hr hanya untuk status menunggu
-        st.markdown('<div class="modal-divider"></div>', unsafe_allow_html=True)
-        st.markdown("### Formulir Persetujuan")
         
-        # PERBAIKAN: Error diletakkan di bawah text_area
+        st.markdown("""
+        <div class="modal-divider"></div>
+        <div class="form-heading">Formulir Persetujuan</div>
+        """, unsafe_allow_html=True)
+        
         catatan_input = st.text_area("Catatan Tambahan (Wajib diisi jika dikembalikan ke staf):", 
                                      value=row['catatan_kabid'] if pd.notna(row['catatan_kabid']) else "")
         
-        if "error_catatan" in st.session_state and st.session_state.error_catatan:
-            st.error("Catatan harus diisi untuk mengembalikan draf ke staf!")
-            st.session_state.error_catatan = False
+        placeholder_error = st.empty()
             
-        st.markdown("<div style='margin-bottom: 20px;'></div>", unsafe_allow_html=True)
+        st.markdown("<div class='spacer-20'></div>", unsafe_allow_html=True)
         
-        # Kolom tombol disamakan
         c_dl, c_tolak, c_setuju, c_tutup = st.columns([2.5, 3, 3, 2])
         
         with c_dl:
@@ -583,21 +682,24 @@ def modal_tinjau(row):
 
         with c_tolak:
             st.markdown('<span class="btn-tolak-marker"></span>', unsafe_allow_html=True)
-            if st.button("Kembalikan", icon=":material/assignment_return:", use_container_width=True, key=f"tolak_{sim_id}"):
-                if not catatan_input.strip():
-                    st.session_state.error_catatan = True
-                    st.rerun()
-                else:
-                    st.session_state.error_catatan = False
-                    aksi_evaluasi(sim_id, "Ditolak", catatan_input)
-                    st.rerun()
+            with st.popover("Kembalikan", icon=":material/assignment_return:", use_container_width=True):
+                st.markdown("**Konfirmasi Penolakan**")
+                st.warning("Draf akan dikembalikan ke staf.")
+                if st.button("Ya, Kembalikan", use_container_width=True, type="primary", key=f"ya_tolak_{sim_id}"):
+                    if not catatan_input.strip():
+                        st.error("Silakan tutup kotak ini dan isi Catatan Tambahan di form utama!")
+                    else:
+                        aksi_evaluasi(sim_id, "Ditolak", catatan_input)
+                        st.rerun()
                     
         with c_setuju:
             st.markdown('<span class="btn-setuju-marker"></span>', unsafe_allow_html=True)
-            if st.button("Setujui Draf", icon=":material/check_circle:", use_container_width=True, key=f"setuju_{sim_id}"):
-                st.session_state.error_catatan = False
-                aksi_evaluasi(sim_id, "Disetujui", catatan_input)
-                st.rerun()
+            with st.popover("Setujui Draf", icon=":material/check_circle:", use_container_width=True):
+                st.markdown("**Konfirmasi Persetujuan**")
+                st.warning("Draf simulasi lain pada tahun yang sama otomatis diarsipkan.")
+                if st.button("Ya, Setujui", use_container_width=True, type="primary", key=f"ya_setuju_{sim_id}"):
+                    aksi_evaluasi(sim_id, "Disetujui", catatan_input)
+                    st.rerun()
 
         with c_tutup:
             st.markdown('<span class="btn-tutup-marker"></span>', unsafe_allow_html=True)
@@ -605,14 +707,12 @@ def modal_tinjau(row):
                 st.rerun()
                 
     else:
-        # Tampilkan riwayat catatan jika ada
-        if pd.notna(row['catatan_kabid']) and str(row['catatan_kabid']).strip():
+        if status_val != 'Ditolak' and pd.notna(row['catatan_kabid']) and str(row['catatan_kabid']).strip():
             st.markdown("### Catatan Persetujuan")
             st.info(row['catatan_kabid'])
             
-        st.markdown("<div style='margin-bottom: 20px;'></div>", unsafe_allow_html=True)
+        st.markdown("<div class='spacer-20'></div>", unsafe_allow_html=True)
         
-        # Tombol Aksi (Unduh Detail + Arsipkan/Tutup)
         if status_val == 'Disetujui':
             c_dl, c_arsip, c_tutup = st.columns([3, 3, 2])
             
@@ -630,9 +730,12 @@ def modal_tinjau(row):
             
             with c_arsip:
                 st.markdown('<span class="btn-arsip-marker"></span>', unsafe_allow_html=True)
-                if st.button("Arsipkan", icon=":material/archive:", use_container_width=True):
-                    arsipkan_simulasi(sim_id)
-                    st.rerun()
+                with st.popover("Arsipkan", icon=":material/archive:", use_container_width=True):
+                    st.markdown("**Konfirmasi Pengarsipan**")
+                    st.warning("Dokumen ini akan diturunkan dari publikasi portal.")
+                    if st.button("Ya, Arsipkan", use_container_width=True, type="primary", key=f"ya_arsip_{sim_id}"):
+                        arsipkan_simulasi(sim_id)
+                        st.rerun()
                     
             with c_tutup:
                 st.markdown('<span class="btn-tutup-marker"></span>', unsafe_allow_html=True)
@@ -660,30 +763,109 @@ def modal_tinjau(row):
 
 
 # ==========================================
-# MAIN TABLE
+# TABLE
 # ==========================================
 with st.container():
     st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
     st.markdown('<div class="table-title-container">Antrean Persetujuan Zonasi</div>', unsafe_allow_html=True)
     
-    # Filter Default Setup
-    if "filter_status_kabid" not in st.session_state:
-        st.session_state.filter_status_kabid = "Menunggu" 
-        
-    c_f1, c_f2 = st.columns([2, 2], vertical_alignment="bottom")
-    with c_f1:
-        status_opts = ["Semua Status", "Menunggu", "Disetujui", "Ditolak", "Diarsipkan"]
-        idx = status_opts.index(st.session_state.filter_status_kabid)
-        val_status = st.selectbox("Filter Status", status_opts, index=idx, key="filter_status_kabid")
+    st.markdown('<div class="table-filter-marker"></div>', unsafe_allow_html=True)
     
+    c_f1, c_f2, c_reset, c_exp = st.columns([2, 2, 1.2, 1.2], vertical_alignment="bottom")
+    
+    with c_f1:
+        if "filter_status_kabid" not in st.session_state:
+            st.session_state.filter_status_kabid = "Menunggu" 
+        status_opts = ["Semua Status", "Menunggu", "Disetujui", "Ditolak", "Diarsipkan"]
+        idx = status_opts.index(st.session_state.filter_status_kabid) if st.session_state.filter_status_kabid in status_opts else 0
+        val_status = st.selectbox("Filter Status", status_opts, index=idx, key="filter_status_kabid")
+        st.markdown('<span class="filter-col-marker d-none"></span>', unsafe_allow_html=True)
+        
+    with c_f2:
+        if "filter_tgl_kabid" not in st.session_state:
+            st.session_state.filter_tgl_kabid = []
+            
+        val_tgl = st.date_input(
+            "Filter Tanggal", 
+            key="filter_tgl_kabid", 
+            value=st.session_state.filter_tgl_kabid, 
+            max_value=datetime.now().date(), 
+            format="DD/MM/YYYY"
+        )
+
+    # FILTER
     df_table = df_pengajuan.copy()
     if not df_table.empty:
         if val_status == "Semua Status":
             df_table = df_table[df_table['status_persetujuan'] != 'Diarsipkan']
         else:
             df_table = df_table[df_table['status_persetujuan'] == val_status]
+            
+        if val_tgl:
+            if isinstance(val_tgl, tuple) and len(val_tgl) == 2:
+                df_table['date_only'] = pd.to_datetime(df_table['created_at']).dt.date
+                df_table = df_table[(df_table['date_only'] >= val_tgl[0]) & (df_table['date_only'] <= val_tgl[1])]
+            elif isinstance(val_tgl, tuple) and len(val_tgl) == 1:
+                df_table['date_only'] = pd.to_datetime(df_table['created_at']).dt.date
+                df_table = df_table[df_table['date_only'] == val_tgl[0]]
+            elif hasattr(val_tgl, 'year'): 
+                df_table['date_only'] = pd.to_datetime(df_table['created_at']).dt.date
+                df_table = df_table[df_table['date_only'] == val_tgl]
 
-    # Pagination
+    active_filters = []
+    if val_status != "Semua Status": active_filters.append(f"Status: {val_status}")
+    if val_tgl:
+        if isinstance(val_tgl, tuple) and len(val_tgl) == 2:
+            active_filters.append(f"Tanggal: {val_tgl[0].strftime('%d/%m/%Y')} - {val_tgl[1].strftime('%d/%m/%Y')}")
+        elif isinstance(val_tgl, tuple) and len(val_tgl) == 1:
+            active_filters.append(f"Tanggal: {val_tgl[0].strftime('%d/%m/%Y')}")
+        elif hasattr(val_tgl, 'strftime'):
+            active_filters.append(f"Tanggal: {val_tgl.strftime('%d/%m/%Y')}")
+            
+    filter_teks = f"(Filter Aktif: {', '.join(active_filters)})" if active_filters else ""
+
+    with c_reset:
+        st.markdown('<span class="btn-reset-filter"></span>', unsafe_allow_html=True)
+        def reset_filter():
+            st.session_state.filter_status_kabid = "Menunggu"
+            st.session_state.filter_tgl_kabid = [] 
+        st.button("Reset Filter", on_click=reset_filter, use_container_width=True, icon=":material/refresh:")
+        
+    with c_exp:
+        st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
+        if not df_table.empty:
+            with st.popover("Export", icon=":material/download:", use_container_width=True):
+                st.markdown("<div class='export-format-label'>Pilih Format:</div>", unsafe_allow_html=True)
+                
+                df_export_main = df_table[['created_at', 'pengaju', 'jumlah_k', 'status_persetujuan']].copy()
+                df_export_main.columns = ['Tanggal Pengajuan', 'Nama Pengaju', 'Model (k)', 'Status Persetujuan']
+                df_export_main['Tanggal Pengajuan'] = df_export_main['Tanggal Pengajuan'].apply(format_tgl)
+                df_export_main.index = range(1, len(df_export_main) + 1)
+                
+                excel_data_main = generate_excel_persetujuan_main(df_export_main, filter_teks)
+                st.download_button(
+                    label="Excel (.xlsx)", 
+                    icon=":material/table:",
+                    data=excel_data_main, 
+                    file_name="Data_Persetujuan_Zonasi.xlsx", 
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    use_container_width=True
+                )
+                
+                pdf_data_main = generate_pdf_persetujuan_main(df_export_main, filter_teks)
+                if pdf_data_main:
+                    st.download_button(
+                        label="PDF (.pdf)", 
+                        icon=":material/picture_as_pdf:",
+                        data=pdf_data_main, 
+                        file_name="Data_Persetujuan_Zonasi.pdf", 
+                        mime="application/pdf",
+                        use_container_width=True
+                    )
+        else:
+            st.button("Export", disabled=True, use_container_width=True, icon=":material/download:")
+
+    # Pagination 
     pageSize = 10  
     total_data_tampil = len(df_table)
     if total_data_tampil > 0:
@@ -702,57 +884,61 @@ with st.container():
         nomor_urut = 1
 
     # TABLE GRID
-    st.markdown('<span class="table-wrapper-marker" style="display:none;"></span>', unsafe_allow_html=True)
-    hc_ratios = [0.5, 2, 2, 1.5, 1.5, 1.5]
-    hc = st.columns(hc_ratios)
+    with st.container():
+        st.markdown('<span class="table-wrapper-marker d-none"></span>', unsafe_allow_html=True)
+        hc_ratios = [0.5, 2, 2, 1.5, 1.5, 1.5]
+        hc = st.columns(hc_ratios)
+        
+        hc[0].markdown("<div class='header-text center table-header-marker'>No.</div>", unsafe_allow_html=True)        
+        hc[1].markdown("<div class='header-text'>Tanggal Simulasi</div>", unsafe_allow_html=True)
+        hc[2].markdown("<div class='header-text'>Nama Pengaju (Staf)</div>", unsafe_allow_html=True)
+        hc[3].markdown("<div class='header-text center'>Detail Model</div>", unsafe_allow_html=True)
+        hc[4].markdown("<div class='header-text center'>Status</div>", unsafe_allow_html=True)
+        hc[5].markdown("<div class='header-text center'>Aksi</div>", unsafe_allow_html=True)
     
-    hc[0].markdown("<div class='header-text center table-header-marker'>No.</div>", unsafe_allow_html=True)        
-    hc[1].markdown("<div class='header-text'>Tanggal Pengajuan</div>", unsafe_allow_html=True)
-    hc[2].markdown("<div class='header-text'>Nama Pengaju (Staf)</div>", unsafe_allow_html=True)
-    hc[3].markdown("<div class='header-text center'>Detail Model</div>", unsafe_allow_html=True)
-    hc[4].markdown("<div class='header-text center'>Status</div>", unsafe_allow_html=True)
-    hc[5].markdown("<div class='header-text center'>Aksi</div>", unsafe_allow_html=True)
+        if not df_paged.empty:
+            iterasi = 0 
+            for _, row in df_paged.iterrows():
+                c = st.columns(hc_ratios)
+                kelas_akhir = "baris-terakhir" if iterasi == (len(df_paged) - 1) else ""
+                
+                # Badge Status
+                status_val = row['status_persetujuan']
+                if status_val == 'Disetujui':
+                    badge = '<span class="status-badge badge-lengkap"><span class="material-symbols-rounded">check_circle</span> Disetujui</span>'
+                elif status_val == 'Ditolak':
+                    badge = '<span class="status-badge badge-belum"><span class="material-symbols-rounded">cancel</span> Ditolak</span>'
+                elif status_val == 'Diarsipkan':
+                    badge = '<span class="status-badge badge-diarsipkan"><span class="material-symbols-rounded">archive</span> Diarsipkan</span>'
+                else:
+                    badge = '<span class="status-badge badge-menunggu"><span class="material-symbols-rounded">pending_actions</span> Menunggu</span>'
+    
+                tgl_str = format_tgl(row['created_at'])
+                pengaju_str = row['pengaju'] if pd.notna(row['pengaju']) else "-"
+                
+                c[0].markdown(f"<div class='row-text center table-row-marker {kelas_akhir}'>{nomor_urut}</div>", unsafe_allow_html=True)                
+                c[1].markdown(f"<div class='row-text'>{tgl_str}</div>", unsafe_allow_html=True)
+                c[2].markdown(f"<div class='row-text'>{pengaju_str}</div>", unsafe_allow_html=True)
+                c[3].markdown(f"<div class='row-text center'>K-Medoids (k={row['jumlah_k']})</div>", unsafe_allow_html=True)
+                c[4].markdown(f"<div class='row-text center'>{badge}</div>", unsafe_allow_html=True)
+    
+                with c[5]:
+                    b_cols = st.columns([1])
+                    with b_cols[0]:
+                        st.markdown('<span class="btn-tinjau-col-marker d-none"></span>', unsafe_allow_html=True)
+                        btn_label = "Tinjau & Evaluasi" if status_val == 'Menunggu' else "Lihat Detail"
+                        icon_btn = ":material/plagiarism:" if status_val == 'Menunggu' else ":material/visibility:"
+                        if st.button(btn_label, icon=icon_btn, key=f"tinjau_{row['id']}", use_container_width=True):
+                            modal_tinjau(row)
+    
+                iterasi += 1
+                nomor_urut += 1
+        else:
+            st.markdown("<div class='empty-filter-msg'>Tidak ada data pengajuan dalam status ini.</div>", unsafe_allow_html=True)
 
-    if not df_paged.empty:
-        iterasi = 0 
-        for _, row in df_paged.iterrows():
-            c = st.columns(hc_ratios)
-            kelas_akhir = "baris-terakhir" if iterasi == (len(df_paged) - 1) else ""
-            
-            # Badge Status
-            status_val = row['status_persetujuan']
-            if status_val == 'Disetujui':
-                badge = '<span class="status-badge badge-lengkap"><span class="material-symbols-rounded">check_circle</span> Disetujui</span>'
-            elif status_val == 'Ditolak':
-                badge = '<span class="status-badge badge-belum"><span class="material-symbols-rounded">cancel</span> Ditolak</span>'
-            elif status_val == 'Diarsipkan':
-                badge = '<span class="status-badge badge-diarsipkan"><span class="material-symbols-rounded">archive</span> Diarsipkan</span>'
-            else:
-                badge = '<span class="status-badge badge-menunggu"><span class="material-symbols-rounded">pending_actions</span> Menunggu</span>'
-
-            # Text
-            tgl_str = format_tgl(row['updated_at'] if status_val != 'Menunggu' else row['created_at'])
-            
-            c[0].markdown(f"<div class='row-text center table-row-marker {kelas_akhir}'>{nomor_urut}</div>", unsafe_allow_html=True)                
-            c[1].markdown(f"<div class='row-text'>{tgl_str}</div>", unsafe_allow_html=True)
-            c[2].markdown(f"<div class='row-text'>{row['pengaju']}</div>", unsafe_allow_html=True)
-            c[3].markdown(f"<div class='row-text center'>K-Medoids (k={row['jumlah_k']})</div>", unsafe_allow_html=True)
-            c[4].markdown(f"<div class='row-text center'>{badge}</div>", unsafe_allow_html=True)
-
-            with c[5]:
-                st.markdown('<span class="btn-tinjau-col-marker" style="display:none;"></span>', unsafe_allow_html=True)
-                btn_label = "Tinjau & Evaluasi" if status_val == 'Menunggu' else "Lihat Detail"
-                icon_btn = ":material/plagiarism:" if status_val == 'Menunggu' else ":material/visibility:"
-                if st.button(btn_label, icon=icon_btn, key=f"tinjau_{row['id']}", use_container_width=True):
-                    modal_tinjau(row)
-
-            iterasi += 1
-            nomor_urut += 1
-    else:
-        st.markdown("<div class='empty-filter-msg'>Tidak ada data pengajuan dalam status ini.</div>", unsafe_allow_html=True)
-
-    # Footer Pagination
+    # FOOTER & PAGINATION 
     col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
+    
     with col_info:
         if total_data_tampil > 0:
             st.markdown(f'<div class="footer-info-text">Menampilkan {start_idx + 1} - {end_idx} dari {total_data_tampil} data</div>', unsafe_allow_html=True)
@@ -760,12 +946,41 @@ with st.container():
     with col_pag:
         if total_pages > 1:
             st.markdown('<span class="pagination-marker"></span>', unsafe_allow_html=True)
-            p_cols = st.columns(5)
-            with p_cols[1]:
-                if st.button("", icon=":material/chevron_left:", disabled=(st.session_state.page_persetujuan == 1)):
-                    st.session_state.page_persetujuan -= 1; st.rerun()
-            with p_cols[2]:
-                st.button(f"{st.session_state.page_persetujuan}", type="primary")
-            with p_cols[3]:
-                if st.button("", icon=":material/chevron_right:", disabled=(st.session_state.page_persetujuan == total_pages)):
-                    st.session_state.page_persetujuan += 1; st.rerun()
+            
+            max_visible = 3
+            if total_pages <= max_visible:
+                start_page = 1
+                end_page = total_pages
+            else:
+                if st.session_state.page_persetujuan <= 2:
+                    start_page = 1
+                    end_page = 3
+                elif st.session_state.page_persetujuan >= total_pages - 1:
+                    start_page = total_pages - 2
+                    end_page = total_pages
+                else:
+                    start_page = st.session_state.page_persetujuan - 1
+                    end_page = st.session_state.page_persetujuan + 1
+            
+            visible_pages = list(range(start_page, end_page + 1))
+            total_columns = len(visible_pages) + 2
+            
+            p_cols = st.columns(total_columns)
+            
+            with p_cols[0]:
+                if st.button("", icon=":material/chevron_left:", key="prev_page_p", disabled=(st.session_state.page_persetujuan == 1)):
+                    st.session_state.page_persetujuan -= 1
+                    st.rerun()
+            
+            for idx, i in enumerate(visible_pages):
+                with p_cols[idx + 1]:
+                    is_active = (i == st.session_state.page_persetujuan)
+                    btn_type = "primary" if is_active else "secondary"
+                    if st.button(str(i), key=f"page_p_{i}", type=btn_type):
+                        st.session_state.page_persetujuan = i
+                        st.rerun()
+                        
+            with p_cols[-1]:
+                if st.button("", icon=":material/chevron_right:", key="next_page_p", disabled=(st.session_state.page_persetujuan == total_pages)):
+                    st.session_state.page_persetujuan += 1
+                    st.rerun()
