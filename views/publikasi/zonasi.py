@@ -1,13 +1,11 @@
-# publikasi/zonasi.py
 import streamlit as st
 import pandas as pd
 import os
 import io
-import json # Tambahkan library json
+import json
 import plotly.express as px
 from sqlalchemy import text
 from datetime import datetime
-# Tambahkan ini di bagian atas file zonasi.py Anda bersama import lainnya
 from components.maps import render_peta_zonasi
 
 try:
@@ -151,6 +149,10 @@ try:
         ORDER BY s.is_published DESC, s.updated_at DESC
     """
     df_publikasi = conn.query(query, ttl=0)
+    
+    if not df_publikasi.empty:
+        df_publikasi = df_publikasi.sort_values(by=['is_published', 'updated_at'], ascending=[False, False]).reset_index(drop=True)
+        
 except Exception as e:
     st.error(f"Gagal memuat data: {e}")
 
@@ -209,7 +211,7 @@ def modal_tinjau(row):
     k_str = row.get('jumlah_k', '-')
     updated_str = format_tgl(row.get('updated_at'))
 
-    # 1. BAGIAN ATAS (Header)
+    # PERBAIKAN: Layout Header Modal disamakan dengan persetujuan (tanggal pindah ke bawah, ada pill mobile)
     st.markdown(f"""
     <div class="modal-header-custom">
         <div class="mh-left">
@@ -219,12 +221,16 @@ def modal_tinjau(row):
                 <div class="mh-subtitle-row">
                     <div class="mh-subtitle">
                         <span class="sub-item">Model: K-Medoids (k={k_str})</span>
-                        <span class="sub-separator">&nbsp;|&nbsp;</span>
-                        <span class="sub-item">Tanggal ACC: {updated_str}</span>
                     </div>
                     <div class="mh-pill-desktop">
                         <span class="status-pill {badge_class}"><span class="material-symbols-rounded">{icon_status}</span> {status_text}</span>
                     </div>
+                </div>
+                <div class="mh-date">
+                    <span class="date-item">Tanggal ACC: <b>{updated_str}</b></span>
+                </div>
+                <div class="mh-pill-mobile">
+                    <span class="status-pill {badge_class}"><span class="material-symbols-rounded">{icon_status}</span> {status_text}</span>
                 </div>
             </div>
         </div>
@@ -233,15 +239,11 @@ def modal_tinjau(row):
 
     df_detail = get_detail_data(sim_id)
 
-    # 2. BAGIAN TENGAH (Visualisasi Peta & Kinerja Model 70% : 30%)
     if not df_detail.empty:
         c_viz, c_metrik = st.columns([7, 3], vertical_alignment="top")
 
-        # Di dalam fungsi modal_tinjau(row):
         with c_viz:
-            st.markdown('<div class="section-title-with-icon"><span class="material-symbols-rounded">map</span> Pemetaan Wilayah Zonasi</div>', unsafe_allow_html=True)
-            
-            # Panggil komponen peta dengan satu baris sakti!
+            st.markdown('<div class="section-title-with-icon">Pemetaan Wilayah Zonasi</div>', unsafe_allow_html=True)
             render_peta_zonasi(df_detail)
 
         with c_metrik:
@@ -250,7 +252,7 @@ def modal_tinjau(row):
             sil_str = f"{sil_score:.3f}" if pd.notna(sil_score) else "-"
             dbi_str = f"{dbi_score:.3f}" if pd.notna(dbi_score) else "-"
 
-            st.markdown('<div class="section-title-with-icon"><span class="material-symbols-rounded">analytics</span> Kinerja Model</div>', unsafe_allow_html=True)
+            st.markdown('<div class="section-title-with-icon">Kinerja Model</div>', unsafe_allow_html=True)
             st.markdown(f"""
             <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 8px;">
                 <div class="eval-card-small" style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px; width: 100%;">
@@ -258,14 +260,13 @@ def modal_tinjau(row):
                     <div class="ec-value" style="font-size: 24px;">{sil_str}</div>
                 </div>
                 <div class="eval-card-small" style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px; width: 100%;">
-                    <div class="ec-title" style="margin-bottom: 0;">Davies-Bouldin</div>
+                    <div class="ec-title" style="margin-bottom: 0;">Davies-Bouldin Index</div>
                     <div class="ec-value" style="font-size: 24px;">{dbi_str}</div>
                 </div>
             </div>
             """, unsafe_allow_html=True)
 
-    # 3. BAGIAN BAWAH (Tabel Anggota Klaster)
-    st.markdown('<div class="section-title-with-icon"><span class="material-symbols-rounded">format_list_bulleted</span> Anggota Klaster</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title-with-icon">Anggota Klaster</div>', unsafe_allow_html=True)
 
     html_trs = ""
     if not df_detail.empty:
@@ -308,7 +309,6 @@ def modal_tinjau(row):
     </table>
     </div>""", unsafe_allow_html=True)
 
-    # 4. BAGIAN KAKI (Footer)
     st.markdown('<div class="modal-footer-spacing"></div>', unsafe_allow_html=True)
 
     c_space, c_dl, c_tutup = st.columns([4, 2.5, 1.5])
@@ -386,7 +386,7 @@ with st.container():
                     badge = '<span class="status-badge badge-internal"><span class="material-symbols-rounded">visibility_off</span> Internal</span>'
 
                 tgl_str = format_tgl(row['updated_at'])
-                basis_data = f"Periode: {row['tahun_basis_data']}"
+                basis_data = str(row['tahun_basis_data'])
 
                 c[0].markdown(f"<div class='row-text center table-row-marker {kelas_akhir}'>{nomor_urut}</div>", unsafe_allow_html=True)                
                 c[1].markdown(f"<div class='row-text'>{tgl_str}</div>", unsafe_allow_html=True)
@@ -402,11 +402,12 @@ with st.container():
                             modal_tinjau(row)
 
                     with b_cols[1]:
-                        st.markdown('<span class="btn-pub-col-marker d-none"></span>', unsafe_allow_html=True)
                         if is_pub == 1:
+                            st.markdown('<span class="btn-pub-col-marker btn-tarik d-none"></span>', unsafe_allow_html=True)
                             if st.button("Tarik Portal", icon=":material/cloud_off:", key=f"btn_unpub_{row['id']}", use_container_width=True):
                                 modal_tarik(row['id'])
                         else:
+                            st.markdown('<span class="btn-pub-col-marker btn-terbit d-none"></span>', unsafe_allow_html=True)
                             if st.button("Terbitkan", icon=":material/campaign:", key=f"btn_pub_{row['id']}", use_container_width=True):
                                 modal_terbitkan(row['id'], row['tahun_basis_data'])
 

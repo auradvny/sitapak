@@ -230,7 +230,7 @@ div[data-testid="stElementContainer"]:has(.btn-pub-col-marker) + div[data-testid
     margin: 0 !important; 
 }
 
-/* Warna Tombol Detail */
+/* Warna Tombol Detail (Tetap Outline Biru) */
 div[data-testid="stElementContainer"]:has(.btn-tinjau-col-marker) + div[data-testid="stElementContainer"] button { 
     color: #3b82f6 !important; background-color: #eff6ff !important; border: 1px solid #bfdbfe !important; 
 }
@@ -238,44 +238,75 @@ div[data-testid="stElementContainer"]:has(.btn-tinjau-col-marker) + div[data-tes
     background-color: #dbeafe !important; 
 }
 
-/* Warna Tombol Tarik/Terbitkan */
-div[data-testid="stElementContainer"]:has(.btn-pub-col-marker) + div[data-testid="stElementContainer"] button { 
-    color: #475569 !important; background-color: #f8fafc !important; border: 1px solid #cbd5e1 !important; 
+/* Warna Tombol Tarik Portal (Merah Solid - Danger) */
+div[data-testid="stElementContainer"]:has(.btn-tarik) + div[data-testid="stElementContainer"] button { 
+    color: #ffffff !important; background-color: #ef4444 !important; border: 1px solid #dc2626 !important; 
 }
-div[data-testid="stElementContainer"]:has(.btn-pub-col-marker) + div[data-testid="stElementContainer"] button:hover { 
-    background-color: #f1f5f9 !important; border-color: #94a3b8 !important; 
+div[data-testid="stElementContainer"]:has(.btn-tarik) + div[data-testid="stElementContainer"] button:hover { 
+    background-color: #dc2626 !important; border-color: #b91c1c !important; 
+}
+div[data-testid="stElementContainer"]:has(.btn-tarik) + div[data-testid="stElementContainer"] button p,
+div[data-testid="stElementContainer"]:has(.btn-tarik) + div[data-testid="stElementContainer"] button span {
+    color: #ffffff !important; 
 }
 
-.empty-filter-msg { padding: 20px; text-align: center; color: #64748b; font-style: italic; }
+/* Warna Tombol Terbitkan (Hijau Solid - Success) */
+div[data-testid="stElementContainer"]:has(.btn-terbit) + div[data-testid="stElementContainer"] button { 
+    color: #ffffff !important; background-color: #10b981 !important; border: 1px solid #059669 !important; 
+}
+div[data-testid="stElementContainer"]:has(.btn-terbit) + div[data-testid="stElementContainer"] button:hover { 
+    background-color: #059669 !important; border-color: #047857 !important; 
+}
+div[data-testid="stElementContainer"]:has(.btn-terbit) + div[data-testid="stElementContainer"] button p,
+div[data-testid="stElementContainer"]:has(.btn-terbit) + div[data-testid="stElementContainer"] button span {
+    color: #ffffff !important; 
+}
 
 /* ==========================================
    MODAL EVALUASI & DETAIL GRAFIK
    ========================================== */
-.modal-header-custom { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid #f1f5f9; margin-bottom: 12px; margin-top: -12px; }
+/* PERBAIKAN: Clamp sizes dan struktur identik dengan halaman Persetujuan */
+.modal-header-custom { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid #f1f5f9; margin-bottom: 8px; margin-top: -12px; padding-right: 40px; }
 .mh-left { display: flex; gap: 16px; align-items: flex-start; width: 100%; }
-.mh-icon { width: 44px; height: 44px; background-color: #e6f6ec; color: #059669; border-radius: 12px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
-.mh-icon span { font-size: 24px; }
-.mh-title { font-size: 18px; font-weight: 700; color: #1e293b; margin: 0 0 4px 0; }
-.mh-subtitle-row { display: flex; justify-content: space-between; align-items: center; width: 100%; }
-.mh-subtitle { font-size: 13px; color: #64748b; }
-.status-pill { padding: 4px 10px; border-radius: 24px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
-.status-pill span { font-size: 14px; }
+.mh-icon { width: clamp(40px, 5vw, 52px); height: clamp(40px, 5vw, 52px); background-color: #e6f6ec; color: #059669; border-radius: 12px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; margin-top: 2px; }
+.mh-icon span { font-size: clamp(20px, 3vw, 28px); }
+.mh-text { display: flex; flex-direction: column; width: 100%; gap: 0; }
+.mh-title { font-size: clamp(18px, 3vw, 22px); font-weight: 700; color: #1e293b; margin: 0 0 6px 0; line-height: 1.2; }
+.mh-subtitle-row { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 4px; }
+.mh-subtitle { font-size: clamp(12px, 1.5vw, 13px); color: #64748b; line-height: 1.4; margin: 0; display: flex; flex-wrap: wrap; align-items: center; }
+.sub-item { display: inline-block; }
+.sub-separator { display: inline-block; margin: 0 2px; }
+.mh-date { font-size: clamp(11px, 1.2vw, 12px); color: #64748b; margin-top: 2px; line-height: 1.4; }
+.date-item { display: inline-block; margin-right: 4px; }
+
+.mh-pill-desktop { display: block; flex-shrink: 0; margin-left: 12px; }
+.mh-pill-mobile { display: none !important; }
+.status-pill { padding: 4px 10px; border-radius: 24px; font-size: clamp(10px, 1.2vw, 11px); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+.status-pill span { font-size: clamp(12px, 1.5vw, 14px); }
 .p-aktif-publik { background-color: #059669; color: #ffffff; border: 1px solid #047857; } 
 .p-internal { background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
 
-.section-title-with-icon { font-size: 15px; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; margin-top: 16px; }
-.section-title-with-icon span { color: #10b981; font-size: 20px; }
+.section-title-with-icon { font-size: clamp(14px, 2.5vw, 16px); font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; margin-top: 8px; }
+.section-title-with-icon span { color: #10b981; font-size: clamp(18px, 3vw, 22px); }
 
 .eval-container-small { display: flex; gap: 16px; margin-bottom: 16px; }
 .eval-card-small { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 16px; display: flex; align-items: center; gap: 8px; }
-.eval-card-small .ec-title { font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; }
+.eval-card-small .ec-title { font-size: 12px; font-weight: 600; color: #64748b; text-transform: none; }
 .eval-card-small .ec-value { font-size: 16px; font-weight: 700; color: #0f172a; }
 
-/* PERBAIKAN: CSS Tabel disamakan sepenuhnya dengan form persetujuan */
 .table-ringkasan-wrapper { border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; margin-bottom: 16px; display: block; background-color: #ffffff; line-height: 1.4; }
 .table-ringkasan { width: 100%; min-width: 550px; border-collapse: collapse; font-size: clamp(11px, 1.5vw, 13px); margin: 0 !important; border-spacing: 0; }
 .table-ringkasan th { background-color: #f4f5f7; color: #1e293b; font-weight: 700; text-align: left; padding: 12px 16px; border-bottom: 2px solid #cbd5e1; border-right: 1px solid #e2e8f0; }
-.table-ringkasan td { padding: 10px 16px; border-bottom: 1px solid #cbd5e1; color: #334155; vertical-align: middle; border-right: 1px solid #e2e8f0; }
+.table-ringkasan td { 
+    padding: 10px 16px; 
+    border-bottom: 1px solid #cbd5e1; 
+    color: #334155; 
+    vertical-align: middle; 
+    border-right: 1px solid #e2e8f0; 
+    white-space: normal;
+    word-wrap: break-word;
+    word-break: break-word;
+}
 .table-ringkasan th:last-child, .table-ringkasan td:last-child { border-right: none; }
 .table-ringkasan tbody tr:last-child td { border-bottom: none; }
 .table-ringkasan tfoot td { font-weight: 700; color: #0f172a; background-color: #f8fafc; border-top: 1px solid #cbd5e1; border-bottom: none; }
@@ -287,7 +318,7 @@ div[data-testid="stElementContainer"]:has(.btn-tutup-marker) { display: none !im
 div[data-testid="stColumn"]:has(.btn-tutup-marker) button { background-color: #ffffff !important; border: 1px solid #cbd5e1 !important; color: #475569 !important; font-weight: 600 !important; border-radius: 8px !important; height: 38px !important; min-height: 38px !important; }
 
 /* ==========================================
-   RESPONSIVE ADJUSTMENTS (5 KOLOM)
+   RESPONSIVE DESIGN
    ========================================== */
 @media screen and (max-width: 1360px) {
     div[data-testid="stElementContainer"]:has(.btn-tinjau-col-marker) + div[data-testid="stElementContainer"] button p,
@@ -349,6 +380,7 @@ div[data-testid="stColumn"]:has(.btn-tutup-marker) button { background-color: #f
     .welcome-title { font-size: 18px; }
     .welcome-banner::after { display: none; }
 
+
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4) { display: none !important; }
 
@@ -368,6 +400,12 @@ div[data-testid="stColumn"]:has(.btn-tutup-marker) button { background-color: #f
     
     div[data-testid="stElementContainer"]:has(.btn-tinjau-col-marker) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
     div[data-testid="stElementContainer"]:has(.btn-pub-col-marker) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] { gap: 0 !important; }
+
+        /* PERBAIKAN: Responsif Modal Pill diturunkan saat layar tablet/HP */
+    .mh-pill-desktop { display: none !important; }
+    .mh-pill-mobile { display: block !important; margin-top: 8px; }
+    .mh-subtitle-row { display: block; }
+
 }
 
 @media screen and (max-width: 640px) {
@@ -382,4 +420,9 @@ div[data-testid="stColumn"]:has(.btn-tutup-marker) button { background-color: #f
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2), div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) { width: 55% !important; flex: 0 0 55% !important; max-width: 55% !important; }
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5) { width: 30% !important; flex: 0 0 30% !important; max-width: 30% !important; }
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5) { width: 30% !important; flex: 0 0 30% !important; max-width: 30% !important; padding: 8px 4px !important; }
+
+    /* PERBAIKAN: Subtitle Modal patah (stack) di layar sangat kecil */
+    .mh-subtitle { flex-direction: column !important; align-items: flex-start !important; gap: 4px; }
+    .sub-separator { display: none !important; }
+    .date-item { display: block !important; margin-top: 2px; }
 }

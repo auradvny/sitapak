@@ -817,7 +817,20 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             y_axis = st.selectbox("Pilih Indikator Sumbu Y", ["Produktivitas", "Luas Lahan", "Ketinggian"])
         with t3:
             legend_html = '<div class="custom-legend-container">'
-            colors = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ef4444', '#14b8a6', '#f97316']
+            
+            colors = [
+                '#ef4444', # Klaster 1 (Merah)
+                '#3b82f6', # Klaster 2 (Biru)
+                '#10b981', # Klaster 3 (Hijau)
+                '#f59e0b', # Klaster 4 (Kuning)
+                '#8b5cf6', # Klaster 5 (Ungu)
+                '#14b8a6', # Klaster 6 (Teal)
+                '#f97316', # Klaster 7 (Oranye)
+                '#ec4899', # Klaster 8 (Pink)
+                '#0ea5e9', # Klaster 9 (Biru Langit)
+                '#64748b'  # Klaster 10 (Abu-abu Biru)
+            ]
+            
             for i in range(1, res['best_k'] + 1):
                 c = colors[(i-1) % len(colors)]
                 legend_html += f'<div class="legend-item"><span class="dot" style="background-color:{c};"></span> Klaster {i}</div>'
