@@ -1,3 +1,4 @@
+# persetujuan/prediksi.py
 import streamlit as st
 import pandas as pd
 import os
@@ -18,7 +19,7 @@ except:
     pass
 
 # ==========================================
-# DATABASE LOGIC
+# DATABASE
 # ==========================================
 def aksi_evaluasi(sim_id, status, catatan):
     try:
@@ -350,8 +351,6 @@ def generate_pdf_persetujuan_main(df_export_data, filter_teks=""):
     pdf.set_text_color(0, 0, 0)
     pdf.set_font("Arial", 'B', 9)
     
-    # PERBAIKAN: Menambahkan 1 nilai width lagi agar pas 7 kolom
-    # Urutan: No(10), Tgl(40), Pengaju(45), Komoditas(40), Tahun(40), Akurasi(25), Status(40)
     col_widths = [10, 40, 45, 40, 40, 25, 40]
     cols = ['No'] + list(df_export_data.columns)
     
@@ -361,7 +360,6 @@ def generate_pdf_persetujuan_main(df_export_data, filter_teks=""):
     
     pdf.set_font("Arial", size=9)
     for i in range(len(df_export_data)):
-        # PERBAIKAN: Menambahkan baris cetak untuk index [5] (Kolom Status)
         pdf.cell(col_widths[0], 8, str(i + 1), border=1, align='C')
         pdf.cell(col_widths[1], 8, str(df_export_data.iloc[i, 0]), border=1, align='C')
         pdf.cell(col_widths[2], 8, str(df_export_data.iloc[i, 1]), border=1, align='L') 
@@ -415,7 +413,7 @@ st.markdown(f"""
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet" />
 <div class="breadcrumb-container">
     <span class="bc-menu">{menu_category.title()}</span>
-    <span class="bc-separator"><i class="fa-solid fa-chevron-right"></i></span>
+    <span class="bc-separator"><span class="material-symbols-rounded">chevron_right</span></span>
     <span class="bc-submenu">{page_title}</span>
 </div>
 <div class="welcome-banner">
@@ -503,7 +501,6 @@ st.markdown(f"""
     </div>
 </div>
 """, unsafe_allow_html=True)
-
 
 # ==========================================
 # MODAL TINJAU & EVALUASI
@@ -598,7 +595,7 @@ def modal_tinjau(row):
     
     st.markdown('<div class="section-title-with-icon">Parameter & Evaluasi Model</div>', unsafe_allow_html=True)
     st.markdown(f"""
-    <div style="font-size:13px; color:#475569; margin-bottom: 12px; margin-top:-4px;">
+    <div class="param-eval-subtitle">
         Periode Historis: <b>{hist_str}</b> &nbsp;|&nbsp; Proyeksi Tren: <b>{tren_str}</b>
     </div>
     """, unsafe_allow_html=True)
@@ -612,7 +609,7 @@ def modal_tinjau(row):
                     <span class="ec-value">{akurasi_str}</span>
                     <span class="ec-badge eb-green">AKURASI</span>
                 </div>
-                <div class="ec-desc">Tingkat akurasi / error (100 - MAPE)</div>
+                <div class="ec-desc">Persentase ketepatan model (berdasarkan 100% - nilai MAPE)</div>
             </div>
         </div>
         <div class="eval-card">
@@ -622,7 +619,7 @@ def modal_tinjau(row):
                     <span class="ec-value">{rmse_str}</span>
                     <span class="ec-badge eb-blue">RMSE</span>
                 </div>
-                <div class="ec-desc">Deviasi rata-rata dari nilai aktual</div>
+                <div class="ec-desc">Estimasi rentang penyimpangan data hasil prediksi terhadap data asli</div>
             </div>
         </div>
     </div>
@@ -647,9 +644,9 @@ def modal_tinjau(row):
             ba = format_angka(r['Batas Atas (Optimistic)'])
             
             html_trs += f"""<tr>
-                <td style="font-weight:600;">{tahun}</td>
+                <td class="col-tahun">{tahun}</td>
                 <td>{jenis_str}</td>
-                <td class="text-right" style="color:#0f172a; font-weight:700;">{prd}</td>
+                <td class="text-right col-produktivitas">{prd}</td>
                 <td class="text-right">{bb}</td>
                 <td class="text-right">{ba}</td>
             </tr>"""
@@ -901,7 +898,6 @@ with st.container():
     # TABLE GRID
     with st.container():
         st.markdown('<span class="table-wrapper-marker d-none"></span>', unsafe_allow_html=True)
-        # Rasio disesuaikan untuk 7 kolom
         hc_ratios = [0.5, 1.7, 1.8, 2.2, 1.2, 1.4, 1.4]
         hc = st.columns(hc_ratios)
         

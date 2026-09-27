@@ -1,3 +1,4 @@
+# publikasi/zonasi.py
 import streamlit as st
 import pandas as pd
 import os
@@ -19,6 +20,172 @@ try:
     load_publikasi_zonasi_css()
 except:
     pass
+
+# ==========================================
+# EXPORT DETAIL KLASTER
+# ==========================================
+def generate_excel_zonasi(df_export_data, row_data):
+    waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
+    excel_buffer = io.BytesIO()
+    
+    id_simulasi = row_data.get('id', '-')
+    pengaju = row_data.get('pengaju', '-')
+    tgl_simulasi = format_tgl(row_data.get('created_at', '-'))
+    basis_data = row_data.get('tahun_basis_data', '-')
+    k_val = row_data.get('jumlah_k', '-')
+    sil_score = row_data.get('silhouette_score', 0)
+    dbi_score = row_data.get('davies_bouldin_index', 0)
+    status = row_data.get('status_persetujuan', '-')
+    catatan_kabid = row_data.get('catatan_kabid', '-')
+    
+    with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
+        df_export_data.to_excel(writer, index_label="No", startrow=9, sheet_name='Data')
+        workbook = writer.book
+        worksheet = writer.sheets['Data']
+        
+        title_format = workbook.add_format({'bold': True, 'font_size': 14})
+        meta_label = workbook.add_format({'bold': True, 'font_size': 11, 'color': '#475569'})
+        meta_val = workbook.add_format({'font_size': 11, 'color': '#0f172a'})
+        date_format = workbook.add_format({'italic': True, 'font_size': 10, 'color': '#64748b'})
+        header_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#f8fafc', 'align': 'center'})
+        cell_format = workbook.add_format({'border': 1})
+        reject_format = workbook.add_format({'font_size': 11, 'color': 'red', 'bold': True, 'italic': True})
+        
+        worksheet.write('A1', f'LAPORAN DETAIL SIMULASI ZONASI (ID: #{id_simulasi})', title_format)
+        worksheet.write('A2', f'Diunduh pada: {waktu_sekarang}', date_format)
+        
+        worksheet.write('A4', 'Informasi Umum', meta_label)
+        worksheet.write('A5', 'Pengaju', meta_label); worksheet.write('B5', f': {pengaju}', meta_val)
+        worksheet.write('A6', 'Tanggal Simulasi', meta_label); worksheet.write('B6', f': {tgl_simulasi}', meta_val)
+        worksheet.write('A7', 'Status Dokumen', meta_label); worksheet.write('B7', f': {status}', meta_val)
+        
+        if status == 'Ditolak':
+            if pd.isna(catatan_kabid) or catatan_kabid == '': catatan_kabid = '-'
+            worksheet.write('A8', 'Catatan Kabid', meta_label); worksheet.write('B8', f': {catatan_kabid}', reject_format)
+        
+        worksheet.write('D4', 'Parameter Algoritma', meta_label)
+        worksheet.write('D5', 'Tahun Basis Data', meta_label); worksheet.write('E5', f': {basis_data}', meta_val)
+        worksheet.write('D6', 'Jumlah Klaster (k)', meta_label); worksheet.write('E6', f': {k_val}', meta_val)
+        
+        worksheet.write('G4', 'Hasil Evaluasi', meta_label)
+        worksheet.write('G5', 'Silhouette Score', meta_label); worksheet.write('H5', f': {sil_score:.3f}' if pd.notna(sil_score) else ': -', meta_val)
+        worksheet.write('G6', 'Davies-Bouldin', meta_label); worksheet.write('H6', f': {dbi_score:.3f}' if pd.notna(dbi_score) else ': -', meta_val)
+        
+        for col_num, value in enumerate(df_export_data.columns.insert(0, 'No')):
+            worksheet.write(9, col_num, value, header_format)
+            
+        for row_num in range(len(df_export_data)):
+            worksheet.write(row_num + 10, 0, row_num + 1, cell_format)
+            for col_idx in range(len(df_export_data.columns)):
+                val = df_export_data.iloc[row_num, col_idx]
+                if pd.isna(val) or str(val).lower() == "nan":
+                    final_val = "-"
+                else:
+                    if col_idx in [1, 2, 3]:
+                        try: final_val = round(float(val), 2)
+                        except ValueError: final_val = str(val)
+                    else:
+                        final_val = str(val)
+                worksheet.write(row_num + 10, col_idx + 1, final_val, cell_format)
+                
+        worksheet.set_column('A:A', 5)
+        worksheet.set_column('B:B', 22)
+        worksheet.set_column('C:E', 18)
+        worksheet.set_column('F:H', 15)
+        
+    return excel_buffer.getvalue()
+
+def generate_pdf_zonasi(df_export_data, row_data):
+    if 'FPDF' not in globals(): return None
+    waktu_sekarang = datetime.now().strftime("%d %B %Y, %H:%M WIB")
+    
+    id_simulasi = row_data.get('id', '-')
+    pengaju = row_data.get('pengaju', '-')
+    tgl_simulasi = format_tgl(row_data.get('created_at', '-'))
+    basis_data = row_data.get('tahun_basis_data', '-')
+    k_val = row_data.get('jumlah_k', '-')
+    sil_score = row_data.get('silhouette_score', 0)
+    dbi_score = row_data.get('davies_bouldin_index', 0)
+    status = row_data.get('status_persetujuan', '-')
+    catatan_kabid = row_data.get('catatan_kabid', '-')
+    
+    class PDF(FPDF):
+        def header(self):
+            self.set_font('Arial', 'B', 14)
+            self.cell(0, 8, f'LAPORAN DETAIL SIMULASI ZONASI (ID: #{id_simulasi})', ln=1, align='L')
+            self.set_font('Arial', 'I', 10)
+            self.set_text_color(100, 116, 139) 
+            self.cell(0, 6, f'Diunduh pada: {waktu_sekarang}', ln=1, align='L')
+            self.ln(4)
+            
+    pdf = PDF(orientation='L')
+    pdf.add_page()
+    
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Arial", 'B', 10)
+    pdf.cell(0, 6, 'INFORMASI SIMULASI', ln=1)
+    pdf.set_font("Arial", '', 10)
+    
+    pdf.cell(35, 6, 'Pengaju', border=0)
+    pdf.cell(60, 6, f': {pengaju}', border=0)
+    pdf.cell(35, 6, 'Tahun Basis Data', border=0)
+    pdf.cell(40, 6, f': {basis_data}', border=0)
+    pdf.cell(35, 6, 'Silhouette Score', border=0)
+    pdf.cell(0, 6, f': {sil_score:.3f}' if pd.notna(sil_score) else ': -', border=0, ln=1)
+    
+    pdf.cell(35, 6, 'Tanggal Simulasi', border=0)
+    pdf.cell(60, 6, f': {tgl_simulasi}', border=0)
+    pdf.cell(35, 6, 'Jumlah Klaster (k)', border=0)
+    pdf.cell(40, 6, f': {k_val}', border=0)
+    pdf.cell(35, 6, 'Davies-Bouldin', border=0)
+    pdf.cell(0, 6, f': {dbi_score:.3f}' if pd.notna(dbi_score) else ': -', border=0, ln=1)
+    
+    pdf.cell(35, 6, 'Status Dokumen', border=0)
+    pdf.cell(0, 6, f': {status}', border=0, ln=1)
+    
+    if status == 'Ditolak':
+        if pd.isna(catatan_kabid) or catatan_kabid == '': catatan_kabid = '-'
+        pdf.cell(35, 6, 'Catatan Kabid', border=0)
+        pdf.set_text_color(255, 0, 0)
+        pdf.cell(0, 6, f': {catatan_kabid}', border=0, ln=1)
+        pdf.set_text_color(0, 0, 0)
+        
+    pdf.ln(6)
+    
+    pdf.set_fill_color(248, 250, 252) 
+    pdf.set_font("Arial", 'B', 9)
+    
+    col_widths = [10, 45, 35, 45, 35, 25, 35]
+    cols = ['No'] + list(df_export_data.columns)
+    
+    # PERBAIKAN: Penanganan aman (safeguard) jika jumlah kolom di database bertambah di masa depan
+    while len(col_widths) < len(cols):
+        col_widths.append(25)
+    
+    for i, header in enumerate(cols):
+        pdf.cell(col_widths[i], 8, header, border=1, fill=True, align='C')
+    pdf.ln()
+    
+    pdf.set_font("Arial", size=9)
+    for i in range(len(df_export_data)):
+        pdf.cell(col_widths[0], 8, str(i + 1), border=1, align='C')
+        for j in range(len(df_export_data.columns)):
+            align = 'L' if j == 0 else 'C'
+            val = df_export_data.iloc[i, j]
+            
+            if pd.isna(val) or str(val).lower() == "nan":
+                text_val = "-"
+            elif isinstance(val, float) and j in [1, 2, 3]:
+                text_val = f"{val:,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.')
+            else:
+                text_val = str(val)
+                
+            pdf.cell(col_widths[j+1], 8, text_val, border=1, align=align)
+        pdf.ln()
+        
+    pdf_out = pdf.output(dest='S')
+    return pdf_out.encode('latin-1') if isinstance(pdf_out, str) else bytes(pdf_out)
+
 
 # ==========================================
 # DATABASE ACTIONS
@@ -142,7 +309,7 @@ try:
     query = """
         SELECT s.id, s.id_user_pengaju, u.nama AS pengaju, s.tahun_basis_data, 
                s.jumlah_k, s.silhouette_score, s.davies_bouldin_index, 
-               s.status_persetujuan, s.is_published, s.updated_at
+               s.status_persetujuan, s.is_published, s.catatan_kabid, s.created_at, s.updated_at
         FROM tb_simulasi_zonasi s
         LEFT JOIN tb_user u ON s.id_user_pengaju = u.id
         WHERE s.status_persetujuan = 'Disetujui' AND s.is_banned = 0
@@ -211,7 +378,6 @@ def modal_tinjau(row):
     k_str = row.get('jumlah_k', '-')
     updated_str = format_tgl(row.get('updated_at'))
 
-    # PERBAIKAN: Layout Header Modal disamakan dengan persetujuan (tanggal pindah ke bawah, ada pill mobile)
     st.markdown(f"""
     <div class="modal-header-custom">
         <div class="mh-left">
@@ -219,15 +385,17 @@ def modal_tinjau(row):
             <div class="mh-text">
                 <div class="mh-title">Detail Hasil Zonasi ({basis_data_str})</div>
                 <div class="mh-subtitle-row">
-                    <div class="mh-subtitle">
-                        <span class="sub-item">Model: K-Medoids (k={k_str})</span>
+                    <div class="mh-subtitle-group">
+                        <div class="mh-subtitle">
+                            <span class="sub-item">Model: K-Medoids (k={k_str})</span>
+                        </div>
+                        <div class="mh-date">
+                            <span class="date-item">Tanggal ACC: <b>{updated_str}</b></span>
+                        </div>
                     </div>
                     <div class="mh-pill-desktop">
                         <span class="status-pill {badge_class}"><span class="material-symbols-rounded">{icon_status}</span> {status_text}</span>
                     </div>
-                </div>
-                <div class="mh-date">
-                    <span class="date-item">Tanggal ACC: <b>{updated_str}</b></span>
                 </div>
                 <div class="mh-pill-mobile">
                     <span class="status-pill {badge_class}"><span class="material-symbols-rounded">{icon_status}</span> {status_text}</span>
@@ -235,7 +403,7 @@ def modal_tinjau(row):
             </div>
         </div>
     </div>
-    """, unsafe_allow_html=True)
+    """.replace('\n', ''), unsafe_allow_html=True)
 
     df_detail = get_detail_data(sim_id)
 
@@ -243,7 +411,7 @@ def modal_tinjau(row):
         c_viz, c_metrik = st.columns([7, 3], vertical_alignment="top")
 
         with c_viz:
-            st.markdown('<div class="section-title-with-icon">Pemetaan Wilayah Zonasi</div>', unsafe_allow_html=True)
+            st.markdown('<div class="section-title-with-icon">Pemetaan Wilayah Zonasi</div><span class="map-wrapper-marker d-none"></span>', unsafe_allow_html=True)
             render_peta_zonasi(df_detail)
 
         with c_metrik:
@@ -253,20 +421,22 @@ def modal_tinjau(row):
             dbi_str = f"{dbi_score:.3f}" if pd.notna(dbi_score) else "-"
 
             st.markdown('<div class="section-title-with-icon">Kinerja Model</div>', unsafe_allow_html=True)
+            
             st.markdown(f"""
-            <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 8px;">
-                <div class="eval-card-small" style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px; width: 100%;">
-                    <div class="ec-title" style="margin-bottom: 0;">Silhouette Score</div>
-                    <div class="ec-value" style="font-size: 24px;">{sil_str}</div>
+            <div class="eval-cards-container">
+                <div class="eval-card-small">
+                    <div class="ec-title">Silhouette Score</div>
+                    <div class="ec-value">{sil_str}</div>
                 </div>
-                <div class="eval-card-small" style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px; width: 100%;">
-                    <div class="ec-title" style="margin-bottom: 0;">Davies-Bouldin Index</div>
-                    <div class="ec-value" style="font-size: 24px;">{dbi_str}</div>
+                <div class="eval-card-small">
+                    <div class="ec-title">Davies-Bouldin Index</div>
+                    <div class="ec-value">{dbi_str}</div>
                 </div>
             </div>
-            """, unsafe_allow_html=True)
+            """.replace('\n', ''), unsafe_allow_html=True)
 
-    st.markdown('<div class="section-title-with-icon">Anggota Klaster</div>', unsafe_allow_html=True)
+    # PERBAIKAN: Menambahkan class "title-anggota" agar jarak atasnya bisa diatur di CSS saat layar 992px
+    st.markdown('<div class="section-title-with-icon title-anggota">Anggota Klaster</div>', unsafe_allow_html=True)
 
     html_trs = ""
     if not df_detail.empty:
@@ -311,12 +481,21 @@ def modal_tinjau(row):
 
     st.markdown('<div class="modal-footer-spacing"></div>', unsafe_allow_html=True)
 
+    df_export = get_detail_data(sim_id)
+
     c_space, c_dl, c_tutup = st.columns([4, 2.5, 1.5])
 
     with c_dl:
         st.markdown('<span class="btn-dl-marker"></span>', unsafe_allow_html=True)
-        if st.button("Unduh Laporan", icon=":material/download:", use_container_width=True, key=f"dl_{sim_id}"):
-            pass 
+        with st.popover("Unduh Laporan", icon=":material/download:", use_container_width=True):
+            st.markdown("<div class='export-format-label'>Pilih Format:</div>", unsafe_allow_html=True)
+            
+            excel_data = generate_excel_zonasi(df_export, row.to_dict())
+            st.download_button(label="Excel (.xlsx)", data=excel_data, file_name=f"Data_Zonasi_{sim_id}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True, key=f"dl_xl_{sim_id}")
+            
+            pdf_data = generate_pdf_zonasi(df_export, row.to_dict())
+            if pdf_data:
+                st.download_button(label="PDF (.pdf)", data=pdf_data, file_name=f"Data_Zonasi_{sim_id}.pdf", mime="application/pdf", use_container_width=True, key=f"dl_pdf_{sim_id}")
 
     with c_tutup:
         st.markdown('<span class="btn-tutup-marker"></span>', unsafe_allow_html=True)
@@ -361,6 +540,25 @@ with st.container():
 
     df_table = df_publikasi.copy()
 
+    # Pagination 
+    pageSize = 10  
+    total_data_tampil = len(df_table)
+    if total_data_tampil > 0:
+        import math
+        total_pages = math.ceil(total_data_tampil / pageSize)
+        if "page_publikasi" not in st.session_state: st.session_state.page_publikasi = 1
+        if st.session_state.page_publikasi > total_pages: st.session_state.page_publikasi = 1
+            
+        start_idx = (st.session_state.page_publikasi - 1) * pageSize
+        end_idx = min(start_idx + pageSize, total_data_tampil)
+        df_paged = df_table.reset_index(drop=True).iloc[start_idx:end_idx]
+        nomor_urut = start_idx + 1
+    else:
+        df_paged = pd.DataFrame()
+        total_pages = 1
+        nomor_urut = 1
+
+    # TABLE GRID
     with st.container():
         st.markdown('<span class="table-wrapper-marker d-none"></span>', unsafe_allow_html=True)
         hc_ratios = [0.8, 2, 2.5, 2, 2.7] 
@@ -372,12 +570,11 @@ with st.container():
         hc[3].markdown("<div class='header-text center'>Status Tayang</div>", unsafe_allow_html=True)
         hc[4].markdown("<div class='header-text center'>Aksi Publikasi</div>", unsafe_allow_html=True)
 
-        if not df_table.empty:
+        if not df_paged.empty:
             iterasi = 0 
-            nomor_urut = 1
-            for _, row in df_table.iterrows():
+            for _, row in df_paged.iterrows():
                 c = st.columns(hc_ratios)
-                kelas_akhir = "baris-terakhir" if iterasi == (len(df_table) - 1) else ""
+                kelas_akhir = "baris-terakhir" if iterasi == (len(df_paged) - 1) else ""
 
                 is_pub = row['is_published']
                 if is_pub == 1:
@@ -415,3 +612,52 @@ with st.container():
                 nomor_urut += 1
         else:
             st.markdown("<div class='empty-filter-msg'>Tidak ada data peta yang telah disetujui.</div>", unsafe_allow_html=True)
+
+    # FOOTER & PAGINATION 
+    col_info, col_pag = st.columns([1, 1], vertical_alignment="center")
+    
+    with col_info:
+        if total_data_tampil > 0:
+            st.markdown(f'<div class="footer-info-text">Menampilkan {start_idx + 1} - {end_idx} dari {total_data_tampil} data</div>', unsafe_allow_html=True)
+            
+    with col_pag:
+        if total_pages > 1:
+            st.markdown('<span class="pagination-marker"></span>', unsafe_allow_html=True)
+            
+            max_visible = 3
+            if total_pages <= max_visible:
+                start_page = 1
+                end_page = total_pages
+            else:
+                if st.session_state.page_publikasi <= 2:
+                    start_page = 1
+                    end_page = 3
+                elif st.session_state.page_publikasi >= total_pages - 1:
+                    start_page = total_pages - 2
+                    end_page = total_pages
+                else:
+                    start_page = st.session_state.page_publikasi - 1
+                    end_page = st.session_state.page_publikasi + 1
+            
+            visible_pages = list(range(start_page, end_page + 1))
+            total_columns = len(visible_pages) + 2
+            
+            p_cols = st.columns(total_columns)
+            
+            with p_cols[0]:
+                if st.button("", icon=":material/chevron_left:", key="prev_page_pub", disabled=(st.session_state.page_publikasi == 1)):
+                    st.session_state.page_publikasi -= 1
+                    st.rerun()
+            
+            for idx, i in enumerate(visible_pages):
+                with p_cols[idx + 1]:
+                    is_active = (i == st.session_state.page_publikasi)
+                    btn_type = "primary" if is_active else "secondary"
+                    if st.button(str(i), key=f"page_pub_{i}", type=btn_type):
+                        st.session_state.page_publikasi = i
+                        st.rerun()
+                        
+            with p_cols[-1]:
+                if st.button("", icon=":material/chevron_right:", key="next_page_pub", disabled=(st.session_state.page_publikasi == total_pages)):
+                    st.session_state.page_publikasi += 1
+                    st.rerun()

@@ -64,15 +64,23 @@ def render_peta_zonasi(df_detail):
                 'Klaster 10': '#64748b'  # Abu-abu Biru
             },
             mapbox_style="open-street-map",         
-            zoom=9.5,                              
+            zoom=9.2,                               
             center={"lat": -7.4500, "lon": 109.1500}, 
             opacity=0.65,                           
             hover_name='Kecamatan', 
-            hover_data={'Klaster': True, 'Kecamatan_Clean': False, 'Kecamatan': False},
-            height=350,
+            hover_data={
+                'Klaster': True, 
+                'Status': True,            
+                'Luas Lahan (Ha)': True,   
+                'Produktivitas (Ku/Ha)': True, 
+                'Ketinggian (mdpl)': True,
+                'Kecamatan_Clean': False, 
+                'Kecamatan': False
+            },
+            height=520,
         )
         
-        fig_map.update_layout(margin=dict(l=0, r=0, t=20, b=20), showlegend=False)
+        fig_map.update_layout(margin=dict(l=0, r=0, t=0, b=0), showlegend=False)
         st.plotly_chart(fig_map, use_container_width=True)
         
     except Exception as e:

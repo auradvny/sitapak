@@ -427,7 +427,7 @@ except Exception as e:
     st.error(f"Gagal memuat data: {e}")
 
 # ==========================================
-# STATISTIK KARTU
+# STATISTIK
 # ==========================================
 now = datetime.now()
 jml_menunggu = 0

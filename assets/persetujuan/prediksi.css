@@ -1,10 +1,11 @@
-/* prediksi.css */
+/* persetujuan/prediksi.css */
 
 /* ==========================================
    UTILITIES
    ========================================== */
 .d-none { display: none !important; }
 .spacer-20 { margin-bottom: 20px; }
+.text-center { text-align: center; }
 
 /* ==========================================
    BREADCRUMB & WELCOME BANNER SECTION
@@ -26,8 +27,13 @@
 }
 
 .bc-separator {
-    font-size: 10px;
+    display: flex;
+    align-items: center;
     color: #cbd5e1;
+}
+
+.bc-separator .material-symbols-rounded {
+    font-size: 16px !important;
 }
 
 .bc-submenu {
@@ -84,12 +90,6 @@
     box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15); 
     border: 1px solid #d1fae5;
     z-index: 2; 
-}
-
-.welcome-img {
-    width: 75%; 
-    height: 75%; 
-    object-fit: contain;
 }
 
 .welcome-text {
@@ -217,7 +217,7 @@ div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="s
 .badge-diarsipkan { background-color: #eef2ff; color: #4f46e5; border: 1px solid #c7d2fe; }
 .p-aktif-publik { background-color: #059669; color: #ffffff; border: 1px solid #047857; } 
 
-/* Tombol Aksi dalam Kolom Tabel */
+/* Tombol Aksi */
 div[data-testid="stElementContainer"]:has(.btn-tinjau-col-marker) { 
     display: none !important; position: absolute !important; 
 }
@@ -280,7 +280,7 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
 .empty-filter-msg { padding: 20px; text-align: center; color: #64748b; font-style: italic; }
 
 /* ==========================================
-   MODAL EVALUASI KABID 
+   MODAL EVALUASI 
    ========================================== */
 div[data-testid="stDialog"] div[data-testid="stVerticalBlock"] { gap: 1rem !important; }
 .modal-footer-spacing { margin-top: 16px; }
@@ -332,6 +332,14 @@ div[data-testid="stDialog"] header button { position: absolute !important; top: 
 
 .section-title-with-icon { font-size: clamp(14px, 2.5vw, 16px); font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; margin-top: 8px; }
 .section-title-with-icon span { color: #10b981; font-size: clamp(18px, 3vw, 22px); }
+
+.param-eval-subtitle { 
+    font-size: 13px; 
+    color: #475569; 
+    margin-bottom: 12px; 
+    margin-top: -4px; 
+}
+
 .eval-container { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 2vw, 16px); margin-bottom: 16px; }
 .eval-card { background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: clamp(12px, 2vw, 16px) clamp(16px, 2vw, 20px); box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
 .ec-title { font-size: clamp(11px, 1.5vw, 12px); font-weight: 700; color: #64748b; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
@@ -342,13 +350,64 @@ div[data-testid="stDialog"] header button { position: absolute !important; top: 
 .eb-blue { background-color: #dbeafe; color: #1d4ed8; }
 .ec-desc { font-size: clamp(10px, 1.2vw, 11px); color: #94a3b8; } 
 
-.table-ringkasan-wrapper { border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; overflow-y: auto; max-height: 350px; margin-bottom: 16px; display: block; background-color: #ffffff; line-height: 1.4; }
-.table-ringkasan { width: 100%; min-width: 550px; border-collapse: separate; font-size: clamp(11px, 1.5vw, 13px); margin: 0 !important; border-spacing: 0; }
-.table-ringkasan th { position: sticky; top: 0; z-index: 10; background-color: #f4f5f7; color: #1e293b; font-weight: 700; text-align: left; padding: 12px 16px; border-bottom: none; box-shadow: inset 0 -2px 0 #cbd5e1; border-right: 1px solid #e2e8f0; }
-.table-ringkasan td { padding: 10px 16px; border-bottom: 1px solid #cbd5e1; color: #334155; vertical-align: middle; border-right: 1px solid #e2e8f0; }
-.table-ringkasan th:last-child, .table-ringkasan td:last-child { border-right: none; }
-.table-ringkasan tbody tr:last-child td { border-bottom: none; }
-.table-ringkasan th.text-right, .table-ringkasan td.text-right { text-align: right; }
+
+.table-ringkasan-wrapper { 
+    border: 1px solid #e2e8f0; 
+    border-radius: 8px; 
+    overflow-x: auto; 
+    overflow-y: auto; 
+    max-height: 350px; 
+    margin-bottom: 16px; 
+    display: block; 
+    background-color: #ffffff; 
+    line-height: 1.4; 
+}
+
+.table-ringkasan { 
+    width: 100%; 
+    min-width: 550px; 
+    border-collapse: separate; 
+    font-size: clamp(11px, 1.5vw, 13px); 
+    margin: 0 !important; 
+    border-spacing: 0; 
+}
+
+.table-ringkasan th { 
+    position: sticky;
+    top: 0;          
+    z-index: 10;      
+    background-color: #f4f5f7; 
+    color: #1e293b; 
+    font-weight: 700; 
+    text-align: left; 
+    padding: 12px 16px; 
+    border-bottom: none; 
+    box-shadow: inset 0 -2px 0 #cbd5e1;
+    border-right: 1px solid #e2e8f0; 
+}
+
+.table-ringkasan td { 
+    padding: 10px 16px; 
+    border-bottom: 1px solid #cbd5e1; 
+    color: #334155; 
+    vertical-align: middle; 
+    border-right: 1px solid #e2e8f0; 
+}
+
+.col-tahun { font-weight: 600; }
+.col-produktivitas { color: #0f172a; font-weight: 700; }
+
+.table-ringkasan th:last-child, .table-ringkasan td:last-child { 
+    border-right: none; 
+}
+
+.table-ringkasan tbody tr:last-child td { 
+    border-bottom: none; 
+}
+
+.table-ringkasan th.text-right, .table-ringkasan td.text-right { 
+    text-align: right; 
+}
 
 /* ==========================================
    TOMBOL FOOTER & EXPORT
@@ -381,7 +440,6 @@ div[data-testid="stColumn"] button p, div[data-testid="stColumn"] button span { 
    RESPONSIVE DESIGN (7 COLUMNS)
    ========================================== */
 @media screen and (max-width: 1360px) {
-    /* Hiding Column 3 (Pengaju) and Column 5 (Akurasi) */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5),
@@ -420,7 +478,6 @@ div[data-testid="stColumn"] button p, div[data-testid="stColumn"] button span { 
     div[data-testid="stColumn"]:has(.btn-export-marker) button span[data-has-shortcut="false"],
     div[data-testid="stColumn"]:has(.btn-reset-filter) button span[data-has-shortcut="false"] { display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; margin: 0 !important; gap: 0 !important; }
     
-    /* Layout table if sidebar open (Show No, Detail Prediksi, Aksi) */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5),
@@ -442,7 +499,6 @@ div[data-testid="stColumn"] button p, div[data-testid="stColumn"] button span { 
     
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.table-filter-marker) { display: none !important; }
     
-    /* Toolbar stacked if sidebar open */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) { flex-direction: column !important; gap: 12px !important; margin-top: -4px !important; }
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; margin-left: 0 !important; }
 
