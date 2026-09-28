@@ -141,7 +141,7 @@ try:
             teks_zonasi_satuan = "(Belum ada)"
             teks_zonasi_sub = "Menunggu persetujuan & publikasi"
             
-        # 4. Proyeksi Publikasi Terakhir
+        # 4. Prediksi Publikasi Terakhir
         q_total_komoditas = text("""
             SELECT COUNT(DISTINCT p.komoditas_id) 
             FROM tb_simulasi_prediksi p
@@ -217,7 +217,7 @@ st.markdown(f"""
 <div class="stat-box-inner bg-card-yellow">
 <div class="stat-icon icon-yellow"><i class="fa-solid fa-bullhorn"></i></div>
 <div>
-<div class="stat-label">Prediksi Publikasi Aktif</div>
+<div class="stat-label">Publikasi Prediksi Aktif</div>
 <div><span class="stat-num">{teks_proyeksi_utama}</span> <span class="stat-desc">{teks_proyeksi_satuan}</span></div>
 <div class="stat-desc desc-muted">{teks_proyeksi_sub}</div>
 </div>
@@ -368,7 +368,7 @@ try:
 </div>
 """
 
-        # --- Evaluasi Komoditas Proyeksi ---
+        # --- Evaluasi Komoditas Prediksi ---
         q_komoditas_status = text("""
             SELECT 
                 k.nama,
@@ -435,30 +435,46 @@ try:
                 badge_html = '<span class="badge-status badge-draft">Sedang Disusun</span>'
                 desc_html = "Masih di-draft oleh Staf"
                 
-            komoditas_list.append((nama_kom, badge_html, desc_html))
+            komoditas_list.append((nama_kom, badge_html, desc_html, tgl_update))
         
-        komoditas_list.sort(key=lambda x: x[0]) 
+        # Sortir Prediksi Berdasarkan Tanggal Terbaru
+        komoditas_list.sort(key=lambda x: pd.to_datetime(x[3]) if pd.notna(x[3]) else pd.Timestamp.min, reverse=True) 
 
-        for item in komoditas_list:
+        # Hitung Total Status (Zonasi + Semua Komoditas Prediksi)
+        total_status_items = (1 if best_z else 0) + len(komoditas_list)
+
+        # Batasi hanya 2 Prediksi Teratas
+        komoditas_tampil = komoditas_list[:2]
+        sisa_komoditas = len(komoditas_list) - 2
+
+        for item in komoditas_tampil:
             has_any_data = True
             status_publikasi_html += f"""<div class="status-item-container">
-<div class="status-item-title">Proyeksi {item[0]}</div>
+<div class="status-item-title">Prediksi {item[0]}</div>
 <div class="status-item-info">
 {item[1]}
 <span class="status-item-desc">{item[2]}</span>
 </div>
 </div>
 """
+        
+        # Indikator sisa data
+        if sisa_komoditas > 0:
+            status_publikasi_html += f"""<div style="text-align: center; margin-top: 10px; margin-bottom: 5px;">
+<span style="font-size: 11px; color: #64748b; font-style: italic;">+ {sisa_komoditas} komoditas lainnya...</span>
+</div>"""
 
         if not has_any_data and not best_z and not komoditas_list:
             status_publikasi_html = """<div class="empty-portal-container">
 <span class="empty-status-text">Belum ada publikasi portal yang diajukan oleh Staf.</span>
 </div>"""
+            total_status_items = 0
 
 except Exception as e:
     st.markdown(f'<div class="error-notice"><i class="fa-solid fa-triangle-exclamation"></i> Gagal memuat antrean dan status portal: {str(e)}</div>', unsafe_allow_html=True)
     df_tampil = []
     total_antrean = 0
+    total_status_items = 0 
     status_publikasi_html = '<div class="error-notice"><i class="fa-solid fa-triangle-exclamation"></i> Data gagal dimuat.</div>'
 
 # Tabel
@@ -472,7 +488,7 @@ if df_tampil:
         
         jenis = str(row['jenis_simulasi'])
         if "Proyeksi" in jenis:
-            tag_html = f'<span class="tag-proyeksi">Proyeksi</span><br><span class="tag-sub">ARIMA</span>'
+            tag_html = f'<span class="tag-proyeksi">Prediksi</span><br><span class="tag-sub">ARIMA</span>'
             url_tinjau = f'/persetujuan-proyeksi?id={row["id"]}'
         else:
             tag_html = f'<span class="tag-zonasi">Zonasi</span><br><span class="tag-sub">K-Medoids</span>'
@@ -517,6 +533,7 @@ st.markdown(f"""
 <div class="dashboard-card h-100 flex-column middle-card-right">
 <div class="card-title mb-1">
 <span>Status Publikasi Portal</span>
+<span class="badge-light-orange">{total_status_items} Total</span>
 </div>
 <div class="card-desc mb-20">Ringkasan modul dan komoditas yang saat ini tayang di publik.</div>
 <div class="status-list-container">
@@ -554,7 +571,7 @@ try:
             z_k = z_tgl = z_sil = z_dbi = "-"
             z_kec = 0
             
-        # --- DATA PROYEKSI AKTIF TERBARU (HANYA 1) ---
+        # --- DATA PREDIKSI AKTIF TERBARU (HANYA 1) ---
         q_pred_perf = text("""
             SELECT 
                 k.nama as komoditas, 
@@ -642,9 +659,9 @@ with st.container():
 <div class="metric-sub">Cakupan Area</div>
 </div>
 <div class="metric-box-sm">
-<div class="metric-title">Tingkat Zonasi</div>
+<div class="metric-title">Jumlah Klaster</div>
 <div class="metric-val-md">{z_k} Klaster</div>
-<div class="metric-sub">Jumlah Kelompok</div>
+<div class="metric-sub">Pembagian Wilayah</div>
 </div>
 </div>
 <div class="active-card-footer">
@@ -731,14 +748,14 @@ with st.container():
 </div>
 </div>
 <div class="active-card-footer">
-<a href="/publikasi-proyeksi" target="_self">Lihat Publikasi Proyeksi <i class="fa-solid fa-chevron-right btn-link-icon"></i></a>
+<a href="/publikasi-proyeksi" target="_self">Lihat Publikasi Prediksi <i class="fa-solid fa-chevron-right btn-link-icon"></i></a>
 </div>
 </div>
 """
     else:
         html_proyeksi = """
 <div class="active-card active-card-proyeksi empty-active-card h-100">
-<div class="text-muted empty-status-text">Belum ada proyeksi terpublikasi.</div>
+<div class="text-muted empty-status-text">Belum ada prediksi terpublikasi.</div>
 </div>
 """
 
