@@ -4,7 +4,7 @@ import plotly.express as px
 import os
 import json
 
-def render_peta_zonasi(df_detail):
+def render_peta_zonasi(df_detail, tahun_basis_data=""):
     if df_detail.empty:
         st.warning("Data kosong, tidak dapat menampilkan peta.")
         return
@@ -82,12 +82,17 @@ def render_peta_zonasi(df_detail):
         
         fig_map.update_layout(margin=dict(l=0, r=0, t=20, b=20), showlegend=False)
         
-        # 5. Konfigurasi agar Hasil Download Lebar
+        if tahun_basis_data:
+            nama_file_download = f'Peta_Zonasi_Banyumas({tahun_basis_data})'
+        else:
+            nama_file_download = 'Peta_Zonasi_Banyumas'
+
+        # 5. Konfigurasi Hasil Download
         peta_config = {
             'displayModeBar': True,
             'toImageButtonOptions': {
                 'format': 'png', 
-                'filename': 'Peta_Zonasi_Banyumas',
+                'filename': nama_file_download,
                 'height': 600, 
                 'width': 1000, 
                 'scale': 2     

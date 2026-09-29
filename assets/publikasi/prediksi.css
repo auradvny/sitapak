@@ -155,9 +155,9 @@ div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="
     flex: 1 1 0% !important; width: auto !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"]:nth-child(3),
-div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"]:nth-child(4) {
-    flex: 0 0 auto !important; width: auto !important; min-width: 0 !important;
+/* PERBAIKAN: Hapus nth-child(4) dan tambahkan margin-left: auto pada nth-child(3) untuk mendorongnya ke batas kanan penuh */
+div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"]:nth-child(3) {
+    flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; margin-left: auto !important;
 }
 
 /* Styling Tombol Reset */
@@ -387,6 +387,20 @@ div[data-testid="stElementContainer"]:has(.btn-terbit) + div[data-testid="stElem
 .eval-card .eb-blue { background-color: #dbeafe; color: #1d4ed8; }
 .eval-card .ec-desc { font-size: clamp(10px, 1.2vw, 11px); color: #94a3b8; } 
 
+/* PERUBAHAN: Tambahan styling baru untuk card evaluasi sederhana dan pembungkus grafik */
+.eval-cards-container { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; }
+.eval-card-small { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 4px !important; padding: 16px !important; width: 100% !important; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; }
+.eval-card-small .ec-title { font-size: 13px; font-weight: 600; color: #64748b; margin-bottom: 0 !important; }
+.eval-card-small .ec-value { font-size: 24px; font-weight: 700; color: #0f172a; }
+
+/* Pembungkus untuk container grafik agar jarak atas selaras */
+div[data-testid="stColumn"]:has(.map-wrapper-marker) div.js-plotly-plot { 
+    border-radius: 8px; border: 1px solid #e2e8f0; 
+}
+div[data-testid="stElementContainer"]:has(.map-wrapper-marker) + div[data-testid="stElementContainer"] { 
+    margin-top: -8px !important; 
+}
+
 .modal-footer-spacing { height: 16px; }
 
 .table-ringkasan-wrapper { 
@@ -538,6 +552,13 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .footer-info-text { justify-content: center !important; text-align: center !important; margin-bottom: 6px !important; }
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] { justify-content: center !important; }
 
+    /* PERUBAHAN: Mengubah layout kolom grafik & metrik menjadi susun bawah */
+    div[data-testid="stHorizontalBlock"]:has(.map-wrapper-marker) { flex-direction: column !important; gap: 4px !important; }
+    div[data-testid="stHorizontalBlock"]:has(.map-wrapper-marker) > div[data-testid="stColumn"] { width: 100% !important; min-width: 100% !important; }
+    
+    .eval-cards-container { flex-direction: row !important; justify-content: space-between !important; margin-top: 0 !important; }
+    .eval-card-small { width: 48% !important; }
+
     /* Sidebar Tertutup */
     :is([data-testid="stSidebar"][aria-expanded="false"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="false"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5) { 
         width: 25% !important; flex: 0 0 25% !important; max-width: 25% !important; padding: 8px 4px !important; 
@@ -660,15 +681,11 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     /* FILTER RESET */
     div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) { flex-direction: column !important; gap: 12px !important; margin-top: -4px !important; }
 
+    /* PERBAIKAN: Hapus nth-child(4) */
     div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"],
-    div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"]:nth-child(3),
-    div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"]:nth-child(4) { width: 100% !important; min-width: 100% !important; margin-left: 0 !important; }
+    div[data-testid="stHorizontalBlock"]:has(.filter-col-marker) > div[data-testid="stColumn"]:nth-child(3) { width: 100% !important; min-width: 100% !important; margin-left: 0 !important; }
 
     div[data-testid="stColumn"]:has(.btn-reset-filter) button p { display: block !important; }
-
-    div[data-testid="stColumn"]:has(.btn-reset-filter) button { width: 100% !important; height: 42px !important; min-height: 42px !important; padding: 0 16px !important; display: flex !important; justify-content: center !important; align-items: center !important; margin-bottom: 0px !important; }
-    
-    div[data-testid="stColumn"]:has(.btn-reset-filter) button span[data-has-shortcut="false"] { gap: 8px !important; }
 
 }
 

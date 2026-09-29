@@ -411,7 +411,7 @@ def modal_tinjau(row):
 
         with c_viz:
             st.markdown('<div class="section-title-with-icon">Pemetaan Wilayah Zonasi</div><span class="map-wrapper-marker d-none"></span>', unsafe_allow_html=True)
-            render_peta_zonasi(df_detail)
+            render_peta_zonasi(df_detail, tahun_basis_data=basis_data_str)
 
         with c_metrik:
             sil_score = row.get('silhouette_score')

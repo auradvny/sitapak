@@ -8,6 +8,9 @@ import plotly.express as px
 from sqlalchemy import text
 from datetime import datetime
 
+# IMPOR KOMPONEN GRAFIK
+from components.charts import render_grafik_prediksi
+
 try:
     from fpdf import FPDF
 except ImportError:
@@ -424,93 +427,51 @@ def modal_tinjau(row):
     </div>
     """.replace('\n', ''), unsafe_allow_html=True)
 
-    mape_val = row['mape']
-    rmse_val = row['rmse']
-    akurasi_val = (100 - mape_val) if pd.notna(mape_val) else None
-    
-    akurasi_str = f"{akurasi_val:.2f}%" if akurasi_val is not None else "-"
-    rmse_str = f"{rmse_val:.2f}" if pd.notna(rmse_val) else "-"
-    hist_str = row.get('periode_historis', '-')
-    tren_str = row.get('proyeksi_tren', '-')
-    
-    st.markdown('<div class="section-title-with-icon">Parameter & Evaluasi Model</div>', unsafe_allow_html=True)
-    st.markdown(f"""
-    <div class="param-eval-subtitle">
-        Periode Historis: <b>{hist_str}</b> &nbsp;|&nbsp; Proyeksi Tren: <b>{tren_str}</b>
-    </div>
-    """, unsafe_allow_html=True)
-    
-    st.markdown(f"""
-    <div class="eval-container">
-        <div class="eval-card">
-            <div class="ec-content">
-                <div class="ec-title">Tingkat Akurasi Model</div>
-                <div class="ec-val-row">
-                    <span class="ec-value">{akurasi_str}</span>
-                    <span class="ec-badge eb-green">AKURASI</span>
-                </div>
-                <div class="ec-desc">Persentase ketepatan model (berdasarkan 100% - nilai MAPE)</div>
-            </div>
-        </div>
-        <div class="eval-card">
-            <div class="ec-content">
-                <div class="ec-title">Root Mean Square Error (Ton/Ha)</div>
-                <div class="ec-val-row">
-                    <span class="ec-value">{rmse_str}</span>
-                    <span class="ec-badge eb-blue">RMSE</span>
-                </div>
-                <div class="ec-desc">Estimasi rentang penyimpangan data hasil prediksi terhadap data asli</div>
-            </div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown('<div class="section-title-with-icon">Tabel Proyeksi Data Lengkap</div>', unsafe_allow_html=True)
+    # Mengambil detail data untuk grafik
     df_detail = get_detail_data(sim_id)
-    
-    html_trs = ""
+
     if not df_detail.empty:
-        for _, r in df_detail.iterrows():
-            tahun = str(r['Tahun'])
-            jenis_str = str(r['Keterangan / Konteks Data']) if pd.notna(r['Keterangan / Konteks Data']) else "-"
-            
-            def format_angka(val):
-                if pd.isna(val) or str(val).lower() == "nan": return "-"
-                try: return f"{float(val):,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.')
-                except: return "-"
+        # PERUBAHAN: Membagi layout menjadi 2 kolom mengikuti gaya zonasi
+        c_viz, c_metrik = st.columns([7, 3], vertical_alignment="top")
 
-            prd = format_angka(r['Produktivitas'])
-            bb = format_angka(r['Batas Bawah (Pessimistic)'])
-            ba = format_angka(r['Batas Atas (Optimistic)'])
+        with c_viz:
+            st.markdown('<div class="section-title-with-icon">Grafik Proyeksi Data</div><span class="map-wrapper-marker d-none"></span>', unsafe_allow_html=True)
+            # PERUBAHAN: Panggil fungsi dari components
+            render_grafik_prediksi(df_detail, komoditas_str)
+
+        with c_metrik:
+            mape_val = row.get('mape')
+            rmse_val = row.get('rmse')
+            akurasi_val = (100 - mape_val) if pd.notna(mape_val) else None
             
-            html_trs += f"""<tr>
-                <td class="col-tahun">{tahun}</td>
-                <td>{jenis_str}</td>
-                <td class="text-right col-produktivitas">{prd}</td>
-                <td class="text-right">{bb}</td>
-                <td class="text-right">{ba}</td>
-            </tr>"""
+            akurasi_str = f"{akurasi_val:.2f}%" if akurasi_val is not None else "-"
+            rmse_str = f"{rmse_val:.2f}" if pd.notna(rmse_val) else "-"
+            hist_str = row.get('periode_historis', '-')
+            tren_str = row.get('proyeksi_tren', '-')
+
+            st.markdown('<div class="section-title-with-icon">Kinerja Model</div>', unsafe_allow_html=True)
+            st.markdown(f"""
+            <div class="param-eval-subtitle" style="margin-bottom: 8px;">
+                Tren: <b>{tren_str}</b>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            # PERUBAHAN: Menyederhanakan Card Evaluasi mengikuti gaya zonasi
+            st.markdown(f"""
+            <div class="eval-cards-container">
+                <div class="eval-card-small">
+                    <div class="ec-title">Tingkat Akurasi</div>
+                    <div class="ec-value">{akurasi_str}</div>
+                </div>
+                <div class="eval-card-small">
+                    <div class="ec-title">RMSE (Ton/Ha)</div>
+                    <div class="ec-value">{rmse_str}</div>
+                </div>
+            </div>
+            """.replace('\n', ''), unsafe_allow_html=True)
+
     else:
-        html_trs = "<tr><td colspan='5' class='center'>Data detail tidak ditemukan</td></tr>"
-
-    st.markdown(f"""
-    <div class="table-ringkasan-wrapper">
-        <table class="table-ringkasan">
-            <thead>
-                <tr>
-                    <th>Tahun</th>
-                    <th>Jenis Data</th>
-                    <th class="text-right">Produktivitas</th>
-                    <th class="text-right">Batas Bawah</th>
-                    <th class="text-right">Batas Atas</th>
-                </tr>
-            </thead>
-            <tbody>
-                {html_trs}
-            </tbody>
-        </table>
-    </div>
-    """, unsafe_allow_html=True)
+        st.warning("Data detail prediksi tidak ditemukan.")
 
     st.markdown('<div class="modal-footer-spacing"></div>', unsafe_allow_html=True)
 
@@ -576,7 +537,8 @@ with st.container():
     # --- START FILTER DROPDOWN ---
     if not df_table.empty:
         st.markdown('<div class="filter-row-marker"></div>', unsafe_allow_html=True)
-        col_f1, col_f2, col_reset, col_space = st.columns([2, 2, 1, 1], vertical_alignment="bottom")
+        # PERBAIKAN: Hapus col_space dan gunakan 3 kolom saja
+        col_f1, col_f2, col_reset = st.columns([2, 2, 1], vertical_alignment="bottom")
         
         with col_f1:
             if "filter_kom_pub_prd" not in st.session_state:
