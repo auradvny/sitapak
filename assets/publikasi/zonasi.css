@@ -116,7 +116,7 @@
 }
 
 /* ==========================================
-   STATS CARDS (Total, Publik, Internal)
+   STATS CARDS
    ========================================== */
 .kabid-stats-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 1.5vw, 20px); margin-bottom: 24px; }
 .k-card { border-radius: 12px; overflow: hidden; display: flex; background-color: #ffffff; border: 1px solid #e2e8f0; height: 100%; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
@@ -163,7 +163,7 @@ div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="s
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:last-child, 
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:last-child { border-right: none !important; }
 
-/* Memaksa konten di kolom ke-5 (Aksi Publikasi) untuk selalu berada di tengah secara horizontal */
+
 div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5),
 div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5) {
     align-items: center !important;
@@ -173,13 +173,13 @@ div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="s
     color: #1e293b; font-weight: 700; font-size: 13px; margin: 0 !important; 
     padding-bottom: 3px !important; display: flex; align-items: center; 
     width: 100%; height: 100%; 
-    white-space: nowrap !important; /* Tambahan: Mengunci teks agar tidak patah baris */
+    white-space: nowrap !important; 
 }
 .row-text { 
     color: #334155; font-size: 13px; margin: 0 !important; padding: 0 !important; 
     display: flex; align-items: center; width: 100%; height: 100% !important; 
     min-height: 28px !important; line-height: 1.2 !important; 
-    white-space: nowrap !important; /* Tambahan: Mengunci teks agar tidak patah baris */
+    white-space: nowrap !important; 
 }
 .center { justify-content: center; text-align: center; }
 
@@ -197,7 +197,6 @@ div[data-testid="stElementContainer"]:has(.btn-pub-col-marker) {
     display: none !important; position: absolute !important; 
 }
 
-/* 1. Target Container Utama Kolom Tombol */
 div[data-testid="stColumn"]:has(.btn-tinjau-col-marker),
 div[data-testid="stColumn"]:has(.btn-pub-col-marker) {
     display: flex !important;
@@ -205,7 +204,6 @@ div[data-testid="stColumn"]:has(.btn-pub-col-marker) {
     justify-content: center !important;
 }
 
-/* 2. Target Inner Horizontal Block (Pembungkus kedua tombol) */
 div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-tinjau-col-marker),
 div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-pub-col-marker) {
     gap: 6px !important; 
@@ -215,7 +213,6 @@ div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] > div[dat
     width: 100% !important; 
 }
 
-/* 3. Pastikan masing-masing kolom pembungkus tombol hanya selebar isinya */
 div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-tinjau-col-marker) > div[data-testid="stColumn"],
 div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-pub-col-marker) > div[data-testid="stColumn"] {
     flex: 0 1 auto !important;
@@ -306,7 +303,6 @@ div[data-testid="stElementContainer"]:has(.btn-terbit) + div[data-testid="stElem
 .mh-subtitle-row { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 4px; }
 .mh-subtitle { font-size: clamp(12px, 1.5vw, 13px); color: #64748b; line-height: 1.4; margin: 0; display: flex; flex-wrap: wrap; align-items: center; }
 .sub-item { display: inline-block; }
-.sub-separator { display: inline-block; margin: 0 2px; }
 .mh-date { font-size: clamp(12px, 1.5vw, 13px); color: #64748b; }
 .date-item { display: inline-block; margin-right: 4px; }
 
@@ -326,16 +322,15 @@ div[data-testid="stElementContainer"]:has(.btn-terbit) + div[data-testid="stElem
     gap: 8px; 
     margin-bottom: 8px; 
     margin-top: 8px; 
-    /* Tambahan untuk mencegah teks tertimpa peta */
     position: relative;
     z-index: 10;
 }
 .section-title-with-icon span { color: #10b981; font-size: clamp(18px, 3vw, 22px); }
 
-.eval-container-small { display: flex; gap: 16px; margin-bottom: 16px; }
-.eval-card-small { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 16px; display: flex; align-items: center; gap: 8px; }
-.eval-card-small .ec-title { font-size: 12px; font-weight: 600; color: #64748b; text-transform: none; }
-.eval-card-small .ec-value { font-size: 16px; font-weight: 700; color: #0f172a; }
+.col-klaster { font-weight: 600; width: 15%; }
+.col-jumlah { width: 20%; }
+.col-persen { width: 15%; }
+.modal-footer-spacing { height: 16px; }
 
 .table-ringkasan-wrapper { border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; margin-bottom: 16px; display: block; background-color: #ffffff; line-height: 1.4; }
 .table-ringkasan { width: 100%; min-width: 550px; border-collapse: collapse; font-size: clamp(11px, 1.5vw, 13px); margin: 0 !important; border-spacing: 0; }
@@ -353,9 +348,6 @@ div[data-testid="stColumn"]:has(.btn-tutup-marker) button { background-color: #f
 
 .export-format-label { font-size: clamp(11px, 1.5vw, 13px); font-weight: 600; color: #475569; margin-bottom: 8px; }
 
-/* ==========================================
-   PERBAIKAN TAMPILAN MODAL DETAIL
-   ========================================== */
 .mh-subtitle-group { display: flex; flex-direction: column; gap: 4px; }
 .mh-subtitle { font-size: clamp(12px, 1.5vw, 13px); color: #64748b; line-height: 1.4; margin: 0; display: flex; align-items: center; }
 div[data-testid="stColumn"]:has(.map-wrapper-marker) iframe { height: 520px !important; min-height: 520px !important; border-radius: 8px; border: 1px solid #e2e8f0; }
@@ -364,7 +356,6 @@ div[data-testid="stColumn"]:has(.map-wrapper-marker) iframe { height: 520px !imp
 .eval-card-small .ec-title { font-size: 13px; font-weight: 600; color: #64748b; margin-bottom: 0 !important; }
 .eval-card-small .ec-value { font-size: 24px; font-weight: 700; color: #0f172a; }
 div[data-testid="stElementContainer"]:has(.map-wrapper-marker) + div[data-testid="stElementContainer"] { 
-    /* Ubah jarak minus agar tidak terlalu menabrak ke atas */
     margin-top: -8px !important; 
 }
 
@@ -426,7 +417,6 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     :is([data-testid="stSidebar"][aria-expanded="false"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="false"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4),
     :is([data-testid="stSidebar"][aria-expanded="false"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="false"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4) { width: 30% !important; flex: 0 0 30% !important; max-width: 30% !important; }
 
-    /* PERBAIKAN: Memisahkan Header dan Row agar padding baris tidak merusak header */
     :is([data-testid="stSidebar"][aria-expanded="false"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="false"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5) { width: 25% !important; flex: 0 0 25% !important; max-width: 25% !important; }
     :is([data-testid="stSidebar"][aria-expanded="false"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="false"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5) { width: 25% !important; flex: 0 0 25% !important; max-width: 25% !important; padding: 8px 4px !important; }
 
@@ -436,7 +426,6 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) { width: 55% !important; flex: 0 0 55% !important; max-width: 55% !important; }
 
-    /* PERBAIKAN: Memisahkan Header dan Row (Sidebar terbuka) */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5) { width: 30% !important; flex: 0 0 30% !important; max-width: 30% !important; }
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5) { width: 30% !important; flex: 0 0 30% !important; max-width: 30% !important; padding: 8px 4px !important;}
 
@@ -445,17 +434,15 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) .footer-info-text { justify-content: center !important; text-align: center !important; margin-bottom: 6px !important; }
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] { justify-content: center !important; }
 
-    /* Sidebar Tertutup */
-:is([data-testid="stSidebar"][aria-expanded="false"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="false"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5) { 
-    width: 25% !important; flex: 0 0 25% !important; max-width: 25% !important; padding: 8px 4px !important; 
-    display: flex !important; justify-content: center !important; align-items: center !important; 
-}
+    :is([data-testid="stSidebar"][aria-expanded="false"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="false"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5) { 
+        width: 25% !important; flex: 0 0 25% !important; max-width: 25% !important; padding: 8px 4px !important; 
+        display: flex !important; justify-content: center !important; align-items: center !important; 
+    }
 
-/* Sidebar Terbuka */
-:is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5) { 
-    width: 30% !important; flex: 0 0 30% !important; max-width: 30% !important; padding: 8px 4px !important; 
-    display: flex !important; justify-content: center !important; align-items: center !important; 
-}
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5) { 
+        width: 30% !important; flex: 0 0 30% !important; max-width: 30% !important; padding: 8px 4px !important; 
+        display: flex !important; justify-content: center !important; align-items: center !important; 
+    }
 }
 
 @media screen and (max-width: 768px) {    
@@ -464,7 +451,6 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     .welcome-title { font-size: 18px; }
     .welcome-banner::after { display: none; }
 
-    /* Memaksa baris tabel merentang penuh */
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker), 
     div[data-testid="stHorizontalBlock"]:has(.table-header-marker) { 
         width: 100% !important; 
@@ -472,7 +458,6 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
         flex-wrap: nowrap !important; 
     }
 
-    /* Sembunyikan kolom 3 dan 4 (Ditambahkan prefix spesifik agar menang dari aturan 992px) */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="false"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div, [data-testid="stSidebar"][aria-expanded="false"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="false"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div, [data-testid="stSidebar"][aria-expanded="false"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="false"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div, [data-testid="stSidebar"][aria-expanded="false"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3),
@@ -480,7 +465,6 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
         display: none !important; 
     }
 
-    /* Lebar pasti untuk kolom 1 dan 2 */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="false"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div, [data-testid="stSidebar"][aria-expanded="false"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(1), 
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="false"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div, [data-testid="stSidebar"][aria-expanded="false"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(1) { 
         width: 15% !important; flex: 0 0 15% !important; max-width: 15% !important; 
@@ -490,7 +474,6 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
         width: 55% !important; flex: 0 0 55% !important; max-width: 55% !important; 
     }
 
-    /* Kolom 5 (Aksi) otomatis mengisi sisa ruang secara penuh */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="false"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div, [data-testid="stSidebar"][aria-expanded="false"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(5),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="false"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div, [data-testid="stSidebar"][aria-expanded="false"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5) { 
         flex: 1 1 0% !important; 
@@ -504,10 +487,7 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
         padding-left: 4px !important;
         padding-right: 4px !important;
     }
-
-    /* ========================================================
-       PERBAIKAN FINAL: POSISI TOMBOL BENAR-BENAR DI TENGAH
-       ======================================================== */
+    
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5) button p { 
         display: none !important; 
     }
@@ -604,7 +584,6 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(5) div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] { flex: 0 1 auto !important; width: auto !important; min-width: 0 !important; display: flex !important; justify-content: center !important; align-items: center !important; }
     
     .mh-subtitle { flex-direction: column !important; align-items: flex-start !important; gap: 4px; }
-    .sub-separator { display: none !important; }
     .date-item { display: block !important; margin-top: 2px; }
 
     .footer-info-text { justify-content: center !important; text-align: center !important; margin-bottom: 6px !important; }

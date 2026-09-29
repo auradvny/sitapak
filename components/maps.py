@@ -20,7 +20,7 @@ def render_peta_zonasi(df_detail):
         with open(file_path, "r", encoding="utf-8") as f:
             geojson_banyumas = json.load(f)
 
-        # 2. Proses Pembersihan Ekstra
+        # 2. Proses Pembersihan 
         df_detail['Kecamatan_Clean'] = df_detail['Kecamatan'].str.upper() \
                                         .str.replace("KECAMATAN", "", regex=False) \
                                         .str.replace("KEC.", "", regex=False) \
@@ -80,8 +80,21 @@ def render_peta_zonasi(df_detail):
             height=520,
         )
         
-        fig_map.update_layout(margin=dict(l=0, r=0, t=0, b=0), showlegend=False)
-        st.plotly_chart(fig_map, use_container_width=True)
+        fig_map.update_layout(margin=dict(l=0, r=0, t=20, b=20), showlegend=False)
+        
+        # 5. Konfigurasi agar Hasil Download Lebar
+        peta_config = {
+            'displayModeBar': True,
+            'toImageButtonOptions': {
+                'format': 'png', 
+                'filename': 'Peta_Zonasi_Banyumas',
+                'height': 600, 
+                'width': 1000, 
+                'scale': 2     
+            }
+        }
+        
+        st.plotly_chart(fig_map, use_container_width=True, config=peta_config)
         
     except Exception as e:
         st.error(f"Komponen Peta gagal dimuat. Error: {e}")

@@ -158,7 +158,6 @@ def generate_pdf_zonasi(df_export_data, row_data):
     col_widths = [10, 45, 35, 45, 35, 25, 35]
     cols = ['No'] + list(df_export_data.columns)
     
-    # PERBAIKAN: Penanganan aman (safeguard) jika jumlah kolom di database bertambah di masa depan
     while len(col_widths) < len(cols):
         col_widths.append(25)
     
@@ -363,7 +362,7 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 # ==========================================
-# MODAL DETAIL & GRAFIK (HUMAS/PRESENTER)
+# MODAL DETAIL 
 # ==========================================
 @st.dialog(" ", width="large")
 def modal_tinjau(row):
@@ -435,7 +434,6 @@ def modal_tinjau(row):
             </div>
             """.replace('\n', ''), unsafe_allow_html=True)
 
-    # PERBAIKAN: Menambahkan class "title-anggota" agar jarak atasnya bisa diatur di CSS saat layar 992px
     st.markdown('<div class="section-title-with-icon title-anggota">Anggota Klaster</div>', unsafe_allow_html=True)
 
     html_trs = ""
@@ -447,16 +445,16 @@ def modal_tinjau(row):
             kec_list = ", ".join(group['Kecamatan'].tolist())
 
             html_trs += f"""<tr>
-            <td style="font-weight:600; width:15%;">{klaster_name}</td>
-            <td style="width:20%;">{jml} Kecamatan</td>
-            <td style="width:15%;">{pct:.2f}%</td>
+            <td class="col-klaster">{klaster_name}</td>
+            <td class="col-jumlah">{jml} Kecamatan</td>
+            <td class="col-persen">{pct:.2f}%</td>
             <td>{kec_list}</td>
             </tr>"""
     else:
-        html_trs = "<tr><td colspan='4' class='text-center'>Data detail tidak ditemukan</td></tr>"
+        html_trs = "<tr><td colspan='4' class='center'>Data detail tidak ditemukan</td></tr>"
 
     st.markdown(f"""<div class="table-ringkasan-wrapper">
-    <table class="table-ringkasan" style="width:100%;">
+    <table class="table-ringkasan">
     <thead>
         <tr>
             <th>Klaster</th>
@@ -536,7 +534,7 @@ def modal_tarik(sim_id):
 # ==========================================
 with st.container():
     st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
-    st.markdown('<div class="table-title-container">Manajemen Publikasi Portal</div>', unsafe_allow_html=True)
+    st.markdown('<div class="table-title-container">Manajemen Publikasi Portal (Zonasi)</div>', unsafe_allow_html=True)
 
     df_table = df_publikasi.copy()
 
