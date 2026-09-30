@@ -52,16 +52,16 @@ def render_peta_zonasi(df_detail, tahun_basis_data=""):
             locations='Kecamatan_Clean',           
             color='Klaster',                       
             color_discrete_map={                   
-                'Klaster 1': '#ef4444',  # Merah (Prioritas 1)
-                'Klaster 2': '#3b82f6',  # Biru  (Prioritas 2)
-                'Klaster 3': '#10b981',  # Hijau (Prioritas 3)
-                'Klaster 4': '#f59e0b',  # Kuning (Prioritas 4)
-                'Klaster 5': '#8b5cf6',  # Ungu  (Prioritas 5)
-                'Klaster 6': '#14b8a6',  # Teal (Hijau Kebiruan)
-                'Klaster 7': '#f97316',  # Oranye
-                'Klaster 8': '#ec4899',  # Pink
-                'Klaster 9': '#0ea5e9',  # Biru Langit
-                'Klaster 10': '#64748b'  # Abu-abu Biru
+                'Klaster 1': '#ef4444',  
+                'Klaster 2': '#3b82f6', 
+                'Klaster 3': '#10b981', 
+                'Klaster 4': '#f59e0b',  
+                'Klaster 5': '#8b5cf6',  
+                'Klaster 6': '#14b8a6', 
+                'Klaster 7': '#f97316',  
+                'Klaster 8': '#ec4899', 
+                'Klaster 9': '#0ea5e9',  
+                'Klaster 10': '#64748b' 
             },
             mapbox_style="open-street-map",         
             zoom=9.2,                               

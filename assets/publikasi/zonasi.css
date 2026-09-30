@@ -343,6 +343,25 @@ div[data-testid="stElementContainer"]:has(.btn-terbit) + div[data-testid="stElem
 div[data-testid="stElementContainer"]:has(.btn-dl-marker) { display: none !important; opacity: 0 !important; }
 div[data-testid="stColumn"]:has(.btn-dl-marker) button { background-color: #f0fdf4 !important; border: 1px solid #10b981 !important; color: #10b981 !important; font-weight: 600 !important; border-radius: 8px !important; height: 38px !important; min-height: 38px !important; }
 
+div[data-testid="stElementContainer"]:has(.btn-aksi-tarik),
+div[data-testid="stElementContainer"]:has(.btn-aksi-terbit) { display: none !important; opacity: 0 !important; }
+
+div[data-testid="stColumn"]:has(.btn-aksi-tarik) button,
+div[data-testid="stColumn"]:has(.btn-aksi-terbit) button {
+    font-weight: 600 !important; 
+    border-radius: 8px !important; 
+    height: 38px !important; 
+    min-height: 38px !important; 
+}
+
+div[data-testid="stColumn"]:has(.btn-aksi-tarik) button { background-color: #ef4444 !important; border: 1px solid #dc2626 !important; color: #ffffff !important; }
+div[data-testid="stColumn"]:has(.btn-aksi-tarik) button:hover { background-color: #dc2626 !important; border-color: #b91c1c !important; }
+div[data-testid="stColumn"]:has(.btn-aksi-tarik) button p, div[data-testid="stColumn"]:has(.btn-aksi-tarik) button span { color: #ffffff !important; }
+
+div[data-testid="stColumn"]:has(.btn-aksi-terbit) button { background-color: #10b981 !important; border: 1px solid #059669 !important; color: #ffffff !important; }
+div[data-testid="stColumn"]:has(.btn-aksi-terbit) button:hover { background-color: #059669 !important; border-color: #047857 !important; }
+div[data-testid="stColumn"]:has(.btn-aksi-terbit) button p, div[data-testid="stColumn"]:has(.btn-aksi-terbit) button span { color: #ffffff !important; }
+
 div[data-testid="stElementContainer"]:has(.btn-tutup-marker) { display: none !important; opacity: 0 !important; }
 div[data-testid="stColumn"]:has(.btn-tutup-marker) button { background-color: #ffffff !important; border: 1px solid #cbd5e1 !important; color: #475569 !important; font-weight: 600 !important; border-radius: 8px !important; height: 38px !important; min-height: 38px !important; }
 

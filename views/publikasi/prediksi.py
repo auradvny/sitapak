@@ -1,4 +1,3 @@
-# publikasi/prediksi.py
 import streamlit as st
 import pandas as pd
 import os
@@ -60,7 +59,6 @@ def toggle_publikasi(sim_id, komoditas_id, target_status):
     try:
         conn = st.connection("mysql", type="sql")
         with conn.session as s:
-            # Jika diterbitkan (1), matikan publikasi prediksi lain dengan komoditas yang sama
             if target_status == 1:
                 query_unpublish_all = text("""
                     UPDATE tb_simulasi_prediksi 
@@ -322,7 +320,6 @@ if "notif_toast" in st.session_state:
 df_publikasi = pd.DataFrame()
 try:
     conn = st.connection("mysql", type="sql")
-    # PERUBAHAN: LEFT JOIN tb_komoditas diubah menjadi JOIN tb_komoditas dan ditambahkan filter k.is_banned = 0
     query = """
         SELECT s.id, s.id_user_pengaju, u.nama AS pengaju, s.komoditas_id, k.nama AS komoditas,
                s.periode_historis, s.periode_prediksi, s.model_arima,
@@ -412,7 +409,7 @@ def modal_tinjau(row):
                             <span class="sub-item">Model: {model_str}</span>
                         </div>
                         <div class="mh-date">
-                            <span class="date-item">Tanggal ACC: <b>{updated_str}</b></span>
+                            <span class="date-item">Terakhir Diperbarui: <b>{updated_str}</b></span>
                         </div>
                     </div>
                     <div class="mh-pill-desktop">
@@ -427,16 +424,13 @@ def modal_tinjau(row):
     </div>
     """.replace('\n', ''), unsafe_allow_html=True)
 
-    # Mengambil detail data untuk grafik
     df_detail = get_detail_data(sim_id)
 
     if not df_detail.empty:
-        # PERUBAHAN: Membagi layout menjadi 2 kolom mengikuti gaya zonasi
         c_viz, c_metrik = st.columns([7, 3], vertical_alignment="top")
 
         with c_viz:
             st.markdown('<div class="section-title-with-icon">Grafik Proyeksi Data</div><span class="map-wrapper-marker d-none"></span>', unsafe_allow_html=True)
-            # PERUBAHAN: Panggil fungsi dari components
             render_grafik_prediksi(df_detail, komoditas_str)
 
         with c_metrik:
@@ -451,12 +445,11 @@ def modal_tinjau(row):
 
             st.markdown('<div class="section-title-with-icon">Kinerja Model</div>', unsafe_allow_html=True)
             st.markdown(f"""
-            <div class="param-eval-subtitle" style="margin-bottom: 8px;">
+            <div class="param-eval-subtitle">
                 Tren: <b>{tren_str}</b>
             </div>
             """, unsafe_allow_html=True)
             
-            # PERUBAHAN: Menyederhanakan Card Evaluasi mengikuti gaya zonasi
             st.markdown(f"""
             <div class="eval-cards-container">
                 <div class="eval-card-small">
@@ -477,7 +470,7 @@ def modal_tinjau(row):
 
     df_export = get_detail_data(sim_id)
 
-    c_space, c_dl, c_tutup = st.columns([4, 2.5, 1.5])
+    c_dl, c_aksi, c_tutup = st.columns([1, 1, 1])
 
     with c_dl:
         st.markdown('<span class="btn-dl-marker"></span>', unsafe_allow_html=True)
@@ -491,16 +484,34 @@ def modal_tinjau(row):
             if pdf_data:
                 st.download_button(label="PDF (.pdf)", data=pdf_data, file_name=f"Data_Prediksi_{sim_id}.pdf", mime="application/pdf", use_container_width=True, key=f"dl_pdf_{sim_id}")
 
+    with c_aksi:
+        if is_pub == 1:
+            st.markdown('<span class="btn-aksi-tarik d-none"></span>', unsafe_allow_html=True)
+            with st.popover("Tarik Portal", icon=":material/cloud_off:", use_container_width=True):
+                st.markdown("**Konfirmasi Penarikan**")
+                st.warning("Data prediksi ini akan disembunyikan dari portal publik masyarakat.")
+                if st.button("Ya, Tarik", use_container_width=True, type="primary", key=f"mdl_ya_tarik_{sim_id}"):
+                    toggle_publikasi(sim_id, None, 0)
+                    st.rerun()
+        else:
+            st.markdown('<span class="btn-aksi-terbit d-none"></span>', unsafe_allow_html=True)
+            with st.popover("Terbitkan", icon=":material/campaign:", use_container_width=True):
+                st.markdown("**Konfirmasi Publikasi**")
+                st.warning(f"Jika ada prediksi lain yang tayang untuk komoditas ini, akan otomatis diturunkan.")
+                if st.button("Ya, Terbitkan", use_container_width=True, type="primary", key=f"mdl_ya_terbit_{sim_id}"):
+                    toggle_publikasi(sim_id, row.get('komoditas_id'), 1)
+                    st.rerun()
+
     with c_tutup:
         st.markdown('<span class="btn-tutup-marker"></span>', unsafe_allow_html=True)
         if st.button("Tutup", use_container_width=True, key=f"ttp_{sim_id}"):
             st.rerun()
 
 # ==========================================
-# MODAL KONFIRMASI PUBLIKASI & PENARIKAN
+# DIALOG UNTUK TABEL UTAMA (Konfirmasi Tanpa Detail)
 # ==========================================
 @st.dialog("Konfirmasi Publikasi")
-def modal_terbitkan(sim_id, komoditas_id, komoditas):
+def modal_terbitkan_luar(sim_id, komoditas_id, komoditas):
     st.info(f"Apakah Anda yakin ingin menayangkan Prediksi Komoditas ({komoditas}) ini? Jika ada prediksi lain yang tayang untuk komoditas ini, akan otomatis diturunkan.")
     
     c1, c2 = st.columns(2)
@@ -513,7 +524,7 @@ def modal_terbitkan(sim_id, komoditas_id, komoditas):
             st.rerun()
 
 @st.dialog("Konfirmasi Penarikan")
-def modal_tarik(sim_id):
+def modal_tarik_luar(sim_id):
     st.warning("Apakah Anda yakin ingin menarik prediksi ini? Data prediksi ini akan disembunyikan dari portal publik masyarakat.")
     
     c1, c2 = st.columns(2)
@@ -526,7 +537,7 @@ def modal_tarik(sim_id):
             st.rerun()
 
 # ==========================================
-# TABLE UTAMA (RINGKAS)
+# TABLE UTAMA 
 # ==========================================
 with st.container():
     st.markdown('<div class="unified-card-marker"></div>', unsafe_allow_html=True)
@@ -534,11 +545,10 @@ with st.container():
 
     df_table = df_publikasi.copy()
     
-    # --- START FILTER DROPDOWN ---
+    # --- FILTER DROPDOWN ---
     if not df_table.empty:
         st.markdown('<div class="filter-row-marker"></div>', unsafe_allow_html=True)
-        # PERBAIKAN: Hapus col_space dan gunakan 3 kolom saja
-        col_f1, col_f2, col_reset = st.columns([2, 2, 1], vertical_alignment="bottom")
+        col_f1, col_f2, col_reset = st.columns([2, 2, 1])
         
         with col_f1:
             if "filter_kom_pub_prd" not in st.session_state:
@@ -566,7 +576,6 @@ with st.container():
                 st.session_state.filter_status_pub_prd = "Semua Status"
             st.button("Reset Filter", on_click=reset_filter_publikasi, use_container_width=True, icon=":material/refresh:")
             
-        # Menerapkan filter ke dalam dataframe table
         if filter_komoditas != "Semua Komoditas":
             df_table = df_table[df_table['komoditas'] == filter_komoditas]
             
@@ -575,8 +584,6 @@ with st.container():
         elif filter_status == "Internal Saja":
             df_table = df_table[df_table['is_published'] == 0]
             
-    # --- END FILTER DROPDOWN ---
-
     # Pagination 
     pageSize = 10  
     total_data_tampil = len(df_table)
@@ -602,7 +609,7 @@ with st.container():
         hc = st.columns(hc_ratios)
 
         hc[0].markdown("<div class='header-text center table-header-marker'>No.</div>", unsafe_allow_html=True)        
-        hc[1].markdown("<div class='header-text'>Tanggal Disetujui</div>", unsafe_allow_html=True)
+        hc[1].markdown("<div class='header-text'>Tanggal Diperbarui</div>", unsafe_allow_html=True)
         hc[2].markdown("<div class='header-text'>Komoditas</div>", unsafe_allow_html=True)
         hc[3].markdown("<div class='header-text center'>Status Tayang</div>", unsafe_allow_html=True)
         hc[4].markdown("<div class='header-text center'>Aksi Publikasi</div>", unsafe_allow_html=True)
@@ -639,11 +646,11 @@ with st.container():
                         if is_pub == 1:
                             st.markdown('<span class="btn-pub-col-marker btn-tarik d-none"></span>', unsafe_allow_html=True)
                             if st.button("Tarik Portal", icon=":material/cloud_off:", key=f"btn_unpub_{row['id']}", use_container_width=True):
-                                modal_tarik(row['id'])
+                                modal_tarik_luar(row['id'])
                         else:
                             st.markdown('<span class="btn-pub-col-marker btn-terbit d-none"></span>', unsafe_allow_html=True)
                             if st.button("Terbitkan", icon=":material/campaign:", key=f"btn_pub_{row['id']}", use_container_width=True):
-                                modal_terbitkan(row['id'], row['komoditas_id'], row['komoditas'])
+                                modal_terbitkan_luar(row['id'], row['komoditas_id'], row['komoditas'])
 
                 iterasi += 1
                 nomor_urut += 1
