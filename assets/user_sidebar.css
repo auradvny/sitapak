@@ -140,7 +140,6 @@
 [data-testid="stPageLink-NavLink"] span, 
 [data-testid="stPageLink-NavLink"] svg {
     color: var(--sb-text-muted) !important;
-    fill: var(--sb-text-muted) !important;
 }
 
 [data-testid="stPageLink-NavLink"]:hover { 
@@ -151,7 +150,6 @@
 [data-testid="stPageLink-NavLink"]:hover span, 
 [data-testid="stPageLink-NavLink"]:hover svg {
     color: var(--sb-text-main) !important;
-    fill: var(--sb-text-main) !important;
 }
 
 /* SUB MENU AKTIF */
@@ -182,7 +180,6 @@
 [data-testid="stPageLink-NavLink"]:not([href]) span,
 [data-testid="stPageLink-NavLink"]:not([href]) svg {
     color: var(--sb-text-main) !important;
-    fill: var(--sb-text-main) !important;
     font-weight: bold !important;
     opacity: 1 !important;
 }
@@ -213,7 +210,6 @@
     font-size: 1rem !important;
     font-weight: 600 !important;
     color: var(--sb-text-muted) !important;
-    fill: var(--sb-text-muted) !important;
 }
 
 [data-testid="stSidebarUserContent"] button:hover { 
@@ -224,7 +220,6 @@
 [data-testid="stSidebarUserContent"] button:hover span,
 [data-testid="stSidebarUserContent"] button:hover svg {
     color: var(--sb-text-main) !important;
-    fill: var(--sb-text-main) !important;
 }
 
 /* =========================================================

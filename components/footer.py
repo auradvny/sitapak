@@ -1,3 +1,4 @@
+# footer.py
 import streamlit as st
 import base64
 import os
@@ -11,22 +12,25 @@ def show_footer():
 
     if os.path.exists(logo_path):
         logo_base64 = get_image_base64(logo_path)
-        logo_html = f'<img src="data:image/png;base64,{logo_base64}" width="36" height="36" style="object-fit: contain; border-radius: 4px;">'
+        logo_html = f'<img src="data:image/png;base64,{logo_base64}" width="32" height="32" style="object-fit: contain;">'
     else:
-        logo_html = '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#a3e635" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8"/><path d="M12 12c-2 0-3-1-3-3"/><path d="M12 16c-2.5 0-4-1.5-4-3"/></svg>'
+        logo_html = '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0f291e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8"/><path d="M12 12c-2 0-3-1-3-3"/><path d="M12 16c-2.5 0-4-1.5-4-3"/></svg>'
+    
     st.markdown(f"""
         <div class="footer-container">
             <div class="footer-top">
                 <div class="footer-col branding-col">
                     <div class="footer-logo">
-                        {logo_html}
+                        <div class="logo-circle">
+                            {logo_html}
+                        </div>
                         <div>
                             <span class="logo-title">SITAPAK</span><br>
                             <span class="logo-subtitle">Sistem Informasi Tanaman Pangan Kabupaten Banyumas</span>
                         </div>
                     </div>
                     <p class="footer-desc">
-                        Mendukung analisis potensi wilayah dan prediksi produksi tanaman pangan untuk perencanaan pertanian yang lebih baik.
+                        Mendukung pemetaan potensi wilayah dan prediksi produktivitas tanaman pangan untuk perencanaan pertanian yang lebih baik
                     </p>
                 </div>
                 <div class="footer-col">
@@ -37,7 +41,7 @@ def show_footer():
                         </div>
                         <div class="item-text">
                             <strong>K-Medoids</strong>
-                            <p>Clustering wilayah berdasarkan karakteristik produksi</p>
+                            <p>Pengelompokan wilayah berdasarkan berbagai indikator data pertanian</p>
                         </div>
                     </div>
                     <div class="footer-item">
@@ -46,7 +50,7 @@ def show_footer():
                         </div>
                         <div class="item-text">
                             <strong>ARIMA</strong>
-                            <p>Prediksi produksi berdasarkan data historis</p>
+                            <p>Prediksi tingkat produktivitas di masa depan berdasarkan data historis</p>
                         </div>
                     </div>
                 </div>

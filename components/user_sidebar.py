@@ -11,7 +11,6 @@ def get_image_base64(image_path):
         return ""
 
 def render_sidebar_header():
-    """Merender Header Logo di bagian Sidebar"""
     logo_path = "assets/images/logo.png"
     
     if os.path.exists(logo_path):
@@ -28,7 +27,6 @@ def render_sidebar_header():
     st.sidebar.markdown(header_html, unsafe_allow_html=True)
 
 def render_logout_button(cookie_manager):
-    """Render tombol logout profesional di bawah sidebar"""
     st.sidebar.markdown('<hr class="sidebar-divider">', unsafe_allow_html=True)
     
     if st.sidebar.button("Keluar", icon=":material/logout:", use_container_width=True):

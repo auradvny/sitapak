@@ -81,9 +81,12 @@ def render_navbar(current_url_path=""):
         img_src = f"https://ui-avatars.com/api/?name={safe_name}&background=10b981&color=fff&bold=true"
 
     # ========================================================
-    # NOTIF & PROFIL
+    # PROFIL
     # ========================================================
     active_class = "active" if current_url_path == profile_url else ""
+
+    if active_class == "active":
+        profile_icon = profile_icon.replace("fa-regular", "fa-solid")
 
     profile_menu_html = ""
     if has_profile_access:
@@ -97,48 +100,6 @@ def render_navbar(current_url_path=""):
         <div class="top-navbar-container">
             <div class="navbar-left"></div>
             <div class="navbar-right">
-                <div class="notif-dropdown" tabindex="0">
-                    <div class="nav-icon-btn" style="margin-left: 5px;">
-                        <i class="fa-regular fa-bell"></i>
-                        <span class="nav-badge">3</span>
-                    </div> 
-                    <div class="notif-dropdown-content">
-                        <div class="notif-header">
-                            <span class="notif-title-header">Notifikasi</span>
-                            <span class="notif-mark-read"><i class="fa-solid fa-check-double"></i> Tandai dibaca</span>
-                        </div>
-                    <div class="notif-list">
-                        <a href="#" class="notif-item unread">
-                            <div class="notif-icon-box success"><i class="fa-solid fa-check"></i></div>
-                            <div class="notif-info">
-                                <div class="notif-title">Sinkronisasi BPS Selesai</div>
-                                <div class="notif-desc">Data produktivitas padi dan jagung Kab. Banyumas berhasil diperbarui.</div>
-                                <div class="notif-time">5 mnt lalu</div>
-                            </div>
-                        </a>
-                        <a href="#" class="notif-item unread">
-                            <div class="notif-icon-box warning"><i class="fa-solid fa-triangle-exclamation"></i></div>
-                            <div class="notif-info">
-                                <div class="notif-title">Anomali Data Ditemukan</div>
-                                <div class="notif-desc">Terdapat missing value pada entri panen kedelai Kecamatan Sumbang.</div>
-                                <div class="notif-time">1 jam lalu</div>
-                            </div>
-                        </a>
-                        <a href="#" class="notif-item">
-                            <div class="notif-icon-box info"><i class="fa-solid fa-database"></i></div>
-                            <div class="notif-info">
-                                <div class="notif-title">Proses ETL Berhasil</div>
-                                <div class="notif-desc">Transformasi dan load data ke data warehouse untuk bulan lalu telah selesai.</div>
-                                <div class="notif-time">Kemarin</div>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="notif-footer">
-                        <a href="#">Lihat Semua Notifikasi</a>
-                    </div>
-                </div>
-            </div>
-            <div class="nav-divider"></div>
                 <div class="profile-dropdown" tabindex="0">
                     <div class="nav-profile">
                         <img src="{img_src}" alt="Profile" class="profile-img">
@@ -150,7 +111,7 @@ def render_navbar(current_url_path=""):
                     </div>
                     <div class="profile-dropdown-content">
                         {profile_menu_html.strip()}
-                        <a href="/?action=logout" target="_self" class="dropdown-item">
+                        <a href="/?action=logout" target="_top" class="dropdown-item">
                             <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar
                         </a>
                     </div>
