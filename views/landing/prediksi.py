@@ -14,7 +14,7 @@ from components.footer import show_footer
 from components.charts import render_grafik_prediksi
 
 # ==========================================
-# FUNGSI HELPER FORMAT ANGKA INDONESIA
+# FUNGSI HELPER FORMAT ANGKA
 # ==========================================
 def format_id(number):
     if pd.isna(number):

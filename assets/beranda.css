@@ -88,7 +88,7 @@
 
 /* DEKORASI KIRI */
 .hero-left { 
-    max-width: 600px; 
+    max-width: 800px; 
     z-index: 2; 
     position: relative; 
 }
@@ -406,46 +406,71 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
 }
 
 /* ========================================================
-   ALERT SECTION
+   ALERT SECTION (UNIFIED BOTTOM CARD DESIGN)
 ======================================================== */
-.alert-card { 
-    background-color: var(--alert-bg); 
-    border-radius: 16px; 
-    padding: 24px; 
-    display: flex; 
-    gap: 20px; 
-    border: 1px solid var(--alert-border); 
-    margin: 20px clamp(20px, 4vw, 60px);
+.alert-card-wrapper {
+    width: 100%;
 }
 
-.alert-icon { 
+.unified-bottom-card {
+    background-color: #dcfce7; 
+    border-radius: 12px;
+    padding: 24px;
+    gap: 20px;
+    display: flex;
+    flex-direction: row;
+    border: 1px solid #bbf7d0;
+    border-left: 6px solid #16a34a;
+    margin: 20px clamp(20px, 4vw, 60px) 40px !important; 
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.unified-bottom-card .icon-circle {
     width: 48px; 
-    height: 48px; 
-    border-radius: 50%; 
-    background-color: var(--alert-icon-bg); 
-    color: white; 
-    display: flex; 
-    justify-content: center; 
-    align-items: center; 
-    flex-shrink: 0; 
+    height: 48px;
+    border-radius: 50%;
+    color: var(--white);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    background-color: #22c55e !important; 
 }
 
-.alert-title { 
-    margin: 0 !important; 
+.unified-bottom-card .icon-circle svg {
+    width: 24px;
+    height: 24px;
+}
+
+.section-title {
     font-size: 16px !important; 
-    font-weight: 800 !important; 
-    color: var(--alert-text); 
+    font-weight: 800 !important;
+    color: #166534; 
+    margin: 0 !important;
 }
 
-.alert-text { 
-    margin: 0 !important; 
+.catatan-text {
     font-size: 15px !important; 
-    color: var(--alert-text); 
+    color: #166534 !important; 
     line-height: 1.6 !important; 
+    font-weight: 400 !important;
+    margin: 0 !important;
 }
 
-.alert-text a {
+.catatan-text a {
     text-decoration: none !important;
+    transition: opacity 0.2s;
+}
+
+.catatan-text a:hover {
+    opacity: 0.8;
 }
 
 /* ========================================================

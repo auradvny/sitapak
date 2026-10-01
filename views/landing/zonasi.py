@@ -170,16 +170,25 @@ def show_zonasi():
     # ALERT SECTION
     # ==========================================
     alert_html = """
-<div class="alert-card">
-    <div class="alert-icon">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+    <div class="alert-card-wrapper">
+        <div class="unified-bottom-card">
+            <div class="interpretasi-section" style="flex: 1;">
+                <div class="section-header">
+                    <div class="icon-circle green-light">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
+                    </div>
+                    <div class="section-title">Catatan Visualisasi</div>
+                </div>
+                <p class="catatan-text">Warna pada peta membedakan pengelompokan (klaster) wilayah berdasarkan karakteristik potensi pertaniannya.</p>
+                <p class="catatan-text" style="margin-top: 8px !important;">Silakan arahkan kursor (hover) pada area kecamatan di peta untuk melihat detail metrik (Produktivitas, Luas Lahan, & Ketinggian) dari wilayah tersebut.</p>
+            </div>
+        </div>
     </div>
-    <div class="alert-content">
-        <p class="alert-title">Catatan Visualisasi</p>
-        <p class="alert-text">Warna pada peta membedakan pengelompokan (klaster) wilayah berdasarkan karakteristik potensi pertaniannya. </br>Silakan arahkan kursor (hover) pada area kecamatan di peta untuk melihat detail metrik (Produktivitas, Luas Lahan, & Ketinggian) dari wilayah tersebut.</p>
-    </div>
-</div>
-"""
+    """
     st.markdown(alert_html, unsafe_allow_html=True)
 
     show_footer()
