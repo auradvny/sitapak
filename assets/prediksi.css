@@ -1,4 +1,3 @@
-/* prediksi.css */
 /* ========================================================
    COLOR PALETTE
 ======================================================== */
@@ -7,31 +6,26 @@
     --primary-green: #1b5e20;     
     --secondary-green: #0b3d17;   
     --tertiary-green: #0f4a22;    
-    
+
     /* --- WARNA TEKS --- */
     --text-dark: #0f172a;       
     --text-main: #1e293b;        
-    --text-list: #334155;        
+    --text-list: #166534; 
     --text-muted: #475569;       
     --text-light: #64748b;        
-    
+
     /* --- WARNA BACKGROUND UTAMA --- */
     --bg-white: #ffffff;
+    --bg-main: #f8fafc; 
     --bg-hero-start: #e0efe1;    
     --bg-hero-end: #bce0bf;    
     --bg-badge: #e8f5e9;          
-    
-    /* --- WARNA AREA FILTER (INFO BOX) --- */
-    --info-bg: #f0fdf4;
-    --info-border: #bbf7d0;
-    --info-icon-bg: #15803d;
-    --info-text: #166534;
-    
+
     /* --- WARNA KARTU BAWAH (BOTTOM CARD) --- */
-    --bottom-card-bg: #f9fdfa;
-    --bottom-card-border: #e2f0e6;
+    --bottom-card-bg: #f0fdf4; 
+    --bottom-card-border: #bbf7d0; 
     --divider-line: #cbd5e1;      
-    
+
     /* --- WARNA INDIKATOR KPI & TREND --- */
     --kpi-actual-start: #a7f3d0;
     --kpi-actual-end: #22c55e;
@@ -40,17 +34,11 @@
     --trend-up: #16a34a;          
     --trend-down: #dc2626;        
     --trend-neutral: #64748b;     
-    
+
     /* --- SHADOWS & TRANSPARENCY --- */
     --shadow-hero: rgba(22, 58, 46, 0.05);
     --shadow-card: rgba(0, 0, 0, 0.04);
     --shadow-icon: rgba(0, 0, 0, 0.08);
-    --shadow-bottom: rgba(0, 0, 0, 0.02);
-    
-    --hero-shape-1: rgba(255, 255, 255, 0.5);
-    --hero-shape-2: rgba(255, 255, 255, 0);
-    --hero-shape-3: rgba(255, 255, 255, 0.7);
-    --hero-shape-4: rgba(255, 255, 255, 0.1);
 }
 
 /* ========================================================
@@ -67,7 +55,7 @@ div.element-container:has(.hero-wrapper) {
     background: linear-gradient(135deg, var(--bg-hero-start) 0%, var(--bg-hero-end) 100%);
     padding: 50px 60px;
     margin-top: 0px !important; 
-    margin-bottom: 30px;
+    margin-bottom: 25px; 
     box-shadow: 0 10px 30px var(--shadow-hero);
     position: relative;
     overflow: hidden;
@@ -81,7 +69,7 @@ div.element-container:has(.hero-wrapper) {
     bottom: -150px;
     width: 650px;
     height: 650px;
-    background: linear-gradient(135deg, var(--hero-shape-1) 0%, var(--hero-shape-2) 100%);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 100%);
     border-radius: 43% 57% 33% 67% / 43% 35% 65% 57%; 
     z-index: 1;
     transform: rotate(-15deg);
@@ -94,7 +82,7 @@ div.element-container:has(.hero-wrapper) {
     top: -100px;
     width: 400px;
     height: 400px;
-    background: linear-gradient(135deg, var(--hero-shape-3) 0%, var(--hero-shape-4) 100%);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.1) 100%);
     border-radius: 56% 44% 63% 37% / 37% 55% 45% 63%;
     z-index: 1;
 }
@@ -149,138 +137,69 @@ div.element-container:has(.hero-wrapper) {
     max-width: 98%; 
 }
 
-
-
 /* ========================================================
    MAIN LAYOUT
 ======================================================== */
-div[data-testid="stHorizontalBlock"]:has(.filter-title) {
-    padding-left: clamp(20px, 4vw, 60px) !important;
-    padding-right: clamp(20px, 4vw, 60px) !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-    gap: clamp(15px, 2vw, 25px) !important;
-    align-items: stretch !important;
+
+div[data-testid="stHorizontalBlock"]:has(.main-dashboard-marker) {
+    padding: 0 clamp(20px, 4vw, 60px) !important;
+    margin-bottom: 0 !important; 
 }
 
-/* KOLOM KIRI */
-div[data-testid="stColumn"]:has(.filter-title) {
+div[data-testid="stColumn"]:has(.main-dashboard-marker) {
     background-color: var(--bg-white) !important;
-    padding: 24px clamp(16px, 2vw, 24px) !important;
+    padding: clamp(20px, 3vw, 30px) clamp(24px, 4vw, 40px) !important;
     border-radius: 16px !important;
     box-shadow: 0 4px 20px var(--shadow-card) !important;
     border: none !important;
-    display: flex !important;
-    flex-direction: column !important;
-    height: auto !important;
 }
 
-.spacer-radio { 
-    height: 20px; 
+div[data-testid="stColumn"]:has(.main-dashboard-marker) > div {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
 }
 
+/* --- BAGIAN 1: FILTER KONTROL --- */
 .filter-title {
-    font-size: clamp(18px, 2vw, 22px);
+    font-size: clamp(20px, 2.5vw, 24px);
     font-weight: 800;
     color: var(--tertiary-green);
-    margin-bottom: 16px;
     margin-top: 0 !important;
+    margin-bottom: 15px;
 }
 
-div[data-testid="stColumn"]:has(.filter-title) div.stSelectbox > label p,
-div[data-testid="stColumn"]:has(.filter-title) div.stRadio > label p {
+div[data-testid="stColumn"]:has(.main-dashboard-marker) div.stSelectbox > label p {
     font-size: clamp(14px, 1.5vw, 16px) !important;
     font-weight: 700 !important;
     color: var(--text-main) !important;
 }
 
-div[data-testid="stColumn"]:has(.filter-title) div[role="radiogroup"] label p {
-    font-size: 14px !important;
-    font-weight: 400 !important; 
-    color: var(--text-list) !important;
+div[data-testid="stColumn"]:has(.main-dashboard-marker) div.stSelectbox {
+    margin-bottom: 30px !important;
 }
 
-div[data-testid="stColumn"]:has(.filter-title) > div[data-testid="stVerticalBlock"] {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-}
-
-div[data-testid="stColumn"]:has(.filter-title) div[data-testid="stMarkdownContainer"]:has(.info-box-wrapper) {
-    margin-top: auto !important;
-}
-
-.info-box {
-    display: flex;
-    align-items: center; 
-    gap: clamp(10px, 1vw, 15px);
-    background-color: var(--info-bg);
-    border: 1px solid var(--info-border);
-    border-radius: 8px;
-    padding: clamp(12px, 1.5vw, 16px);
-    margin-top: 20px;
-}
-
-.info-icon-wrapper {
-    background-color: var(--info-icon-bg);
-    border-radius: 50%;
-    width: clamp(32px, 3.5vw, 40px);
-    height: clamp(32px, 3.5vw, 40px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.info-icon-wrapper svg {
-    width: clamp(16px, 1.8vw, 22px);
-    height: clamp(16px, 1.8vw, 22px);
-    stroke: var(--bg-white); 
-}
-
-.info-text {
-    font-size: clamp(12px, 1.2vw, 14px);
-    color: var(--info-text);
-    line-height: 1.6;
-    font-weight: 500;
-}
-
-/* KOLOM KANAN */
-div[data-testid="stColumn"]:has(.kpi-grid-marker) {
-    display: flex !important;
-    flex-direction: column !important;
-    height: auto !important;
-}
-
-div[data-testid="stColumn"]:has(.kpi-grid-marker) > div[data-testid="stVerticalBlock"] {
-    display: flex !important;
-    flex-direction: column !important;
-    flex-grow: 1 !important;
-    height: 100% !important;
-}
-
+/* --- BAGIAN 2: KPI GRID --- */
 .kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: clamp(6px, 1vw, 12px); 
-    margin-bottom: 20px;
+    gap: clamp(10px, 1.2vw, 16px); 
+    margin-bottom: 40px;
 }
 
 .kpi-card {
-    background: var(--bg-white);
-    padding: clamp(10px, 1.2vw, 16px) clamp(6px, 0.8vw, 12px); 
-    border-radius: 16px;
-    border: none;
-    box-shadow: 0 4px 20px var(--shadow-card);
+    background: var(--bg-main); 
+    padding: clamp(12px, 1.2vw, 16px) clamp(10px, 1vw, 14px); 
+    border-radius: 12px;
+    border: 1px solid #e2e8f0; 
     display: flex;
     align-items: center;
-    gap: clamp(6px, 0.8vw, 10px); 
+    gap: clamp(8px, 1vw, 12px); 
     overflow: hidden; 
 }
 
 .kpi-icon-wrapper {
-    width: clamp(28px, 2.5vw, 38px); 
-    height: clamp(28px, 2.5vw, 38px); 
+    width: clamp(34px, 3vw, 42px); 
+    height: clamp(34px, 3vw, 42px); 
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -290,17 +209,12 @@ div[data-testid="stColumn"]:has(.kpi-grid-marker) > div[data-testid="stVerticalB
     box-shadow: 0 4px 10px var(--shadow-icon);
 }
 
-.kpi-icon-wrapper.actual {
-    background: linear-gradient(135deg, var(--kpi-actual-start) 0%, var(--kpi-actual-end) 100%);
-}
-
-.kpi-icon-wrapper.pred {
-    background: linear-gradient(135deg, var(--kpi-pred-start) 0%, var(--kpi-pred-end) 100%);
-}
+.kpi-icon-wrapper.actual { background: linear-gradient(135deg, var(--kpi-actual-start) 0%, var(--kpi-actual-end) 100%); }
+.kpi-icon-wrapper.pred { background: linear-gradient(135deg, var(--kpi-pred-start) 0%, var(--kpi-pred-end) 100%); }
 
 .kpi-icon-wrapper svg {
-    width: clamp(14px, 1.2vw, 18px); 
-    height: clamp(14px, 1.2vw, 18px); 
+    width: clamp(16px, 1.5vw, 20px); 
+    height: clamp(16px, 1.5vw, 20px); 
 }
 
 .kpi-content {
@@ -310,17 +224,17 @@ div[data-testid="stColumn"]:has(.kpi-grid-marker) > div[data-testid="stVerticalB
 }
 
 .kpi-label {
-    font-size: clamp(11px, 0.9vw, 15px) !important; 
+    font-size: clamp(11px, 0.9vw, 13px) !important; 
     color: var(--text-muted) !important; 
-    font-weight: 800 !important; 
-    margin-bottom: 2px;
+    font-weight: 700 !important; 
+    margin-bottom: 4px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis; 
 }
 
 .kpi-value {
-    font-size: clamp(16px, 1.5vw, 24px) !important; 
+    font-size: clamp(16px, 1.6vw, 22px) !important; 
     font-weight: 800 !important;
     color: var(--text-dark) !important;
     line-height: 1.2;
@@ -328,15 +242,15 @@ div[data-testid="stColumn"]:has(.kpi-grid-marker) > div[data-testid="stVerticalB
 }
 
 .kpi-value .unit {
-    font-size: clamp(10px, 0.8vw, 14px) !important; 
-    font-weight: 700 !important;
+    font-size: clamp(10px, 0.8vw, 13px) !important; 
+    font-weight: 600 !important;
     color: var(--text-light) !important;
     margin-left: 2px;
 }
 
 .kpi-trend {
-    font-size: clamp(10px, 0.8vw, 13px) !important; 
-    font-weight: 700 !important;
+    font-size: clamp(10px, 0.8vw, 12px) !important; 
+    font-weight: 600 !important;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -344,70 +258,41 @@ div[data-testid="stColumn"]:has(.kpi-grid-marker) > div[data-testid="stVerticalB
     white-space: nowrap;
 }
 
-.trend-up { 
-    color: var(--trend-up) !important; 
-}
+.trend-up { color: var(--trend-up) !important; }
+.trend-down { color: var(--trend-down) !important; }
+.trend-neutral { color: var(--trend-neutral) !important; font-weight: 500 !important; }
 
-.trend-down { 
-   color: var(--trend-down) !important; 
-}
-
-    .trend-neutral { 
-    color: var(--trend-neutral) !important; 
-    font-weight: 500 !important; 
-}
-
-
-div[data-testid="stColumn"]:has(.chart-card-marker):not(:has(div[data-testid="stColumn"])) {
-    background-color: var(--bg-white) !important;
-    border-radius: 16px !important;
-    padding: 24px clamp(16px, 2vw, 24px) !important;
-    box-shadow: 0 4px 20px var(--shadow-card) !important;
-    flex-grow: 1 !important;
-}
-
-div[data-testid="stColumn"]:has(.chart-card-marker):not(:has(div[data-testid="stColumn"])) > div,
-div[data-testid="stColumn"]:has(.chart-card-marker):not(:has(div[data-testid="stColumn"])) div[data-testid="stVerticalBlock"] {
-    background-color: transparent !important;
-}
-
-div[data-testid="stColumn"]:has(.chart-card-marker):not(:has(div[data-testid="stColumn"])) div[data-testid="stVerticalBlock"] > div:last-child {
-    margin-bottom: 0 !important;
-    padding-bottom: 0 !important;
-}
-
+/* --- BAGIAN 3: CHART --- */
 .chart-title {
-    margin: 0 0 12px 0 !important;  
-    padding-top: 0 !important;
-    font-size: 24px !important; 
-    color: var(--secondary-green) !important;
+    margin: 0 0 15px 0 !important;  
+    font-size: clamp(18px, 2.2vw, 22px) !important; 
+    color: var(--tertiary-green) !important;
     font-weight: 800 !important;
     line-height: 1.2 !important;
 }
 
-
 /* ========================================================
-   BOTTOM SECTION
+   BOTTOM SECTION (INTERPRETASI & CATATAN)
 ======================================================== */
+div.element-container:has(.bottom-marker) {
+    display: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
 .unified-bottom-card {
     background-color: var(--bottom-card-bg); 
     border-radius: 16px;
-    padding: clamp(20px, 3vw, 30px) clamp(20px, 4vw, 40px);
-    gap: clamp(20px, 3vw, 40px);
+    padding: 24px;
+    gap: 20px;
     display: flex;
     flex-direction: row;
     border: 1px solid var(--bottom-card-border);
-    margin: 0 clamp(20px, 4vw, 60px) 40px;
-    box-shadow: 0 4px 15px var(--shadow-bottom);
+    margin: 0 clamp(20px, 4vw, 60px) 40px !important; 
 }
 
-.interpretasi-section { 
-    flex: 1.8; 
-}
-
-.catatan-section { 
-    flex: 1; 
-}
+.interpretasi-section { flex: 1.5; } 
+.catatan-section { flex: 1; }
 
 .vertical-divider {
     width: 1px;
@@ -418,13 +303,13 @@ div[data-testid="stColumn"]:has(.chart-card-marker):not(:has(div[data-testid="st
 .section-header {
     display: flex;
     align-items: center;
-    gap: clamp(8px, 1.5vw, 12px);
-    margin-bottom: clamp(12px, 2vw, 16px);
+    gap: 12px;
+    margin-bottom: 12px;
 }
 
 .icon-circle {
-    width: clamp(34px, 4vw, 44px);
-    height: clamp(34px, 4vw, 44px);
+    width: 48px; 
+    height: 48px;
     border-radius: 50%;
     color: var(--bg-white);
     display: flex;
@@ -434,28 +319,28 @@ div[data-testid="stColumn"]:has(.chart-card-marker):not(:has(div[data-testid="st
 }
 
 .icon-circle.green-dark,
-.icon-circle.green-light {
-    background-color: var(--primary-green) !important; 
+.icon-circle.green-light { 
+    background-color: #22c55e !important; 
 }
 
 .icon-circle svg {
-    width: clamp(16px, 2vw, 22px);
-    height: clamp(16px, 2vw, 22px);
+    width: 24px;
+    height: 24px;
 }
 
 .section-title {
-    font-size: clamp(17px, 2vw, 20px) !important;
-    font-weight: 800;
-    color: var(--tertiary-green);
-    margin: 0;
+    font-size: 16px !important; 
+    font-weight: 800 !important;
+    color: var(--text-list); 
+    margin: 0 !important;
 }
 
 .custom-check-list li,
 .catatan-text {
-    font-size: clamp(15px, 1.5vw, 17px) !important;
+    font-size: 15px !important; 
     color: var(--text-list) !important; 
-    line-height: 1.4 !important; 
-    font-weight: 500 !important;
+    line-height: 1.6 !important; 
+    font-weight: 400 !important;
     margin-top: 0 !important;
 }
 
@@ -467,8 +352,8 @@ div[data-testid="stColumn"]:has(.chart-card-marker):not(:has(div[data-testid="st
 
 .custom-check-list li {
     position: relative;
-    padding-left: clamp(28px, 3vw, 34px);
-    margin-bottom: clamp(6px, 1vw, 10px) !important; 
+    padding-left: 28px;
+    margin-bottom: 8px !important; 
 }
 
 .custom-check-list li:last-child {
@@ -480,10 +365,9 @@ div[data-testid="stColumn"]:has(.chart-card-marker):not(:has(div[data-testid="st
     position: absolute;
     left: 0;
     top: 4px; 
-    width: clamp(16px, 2vw, 20px) !important;
-    height: clamp(16px, 2vw, 20px) !important;
-    /* Catatan: Karena menggunakan inline SVG, warna icon ceklis adalah %231b5e20 yang merupakan versi URL-encoded dari var(--primary-green) / #1b5e20 */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b5e20' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+    width: 18px !important;
+    height: 18px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23166534' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
     background-size: contain;
     background-repeat: no-repeat;
 }
@@ -492,200 +376,63 @@ div[data-testid="stColumn"]:has(.chart-card-marker):not(:has(div[data-testid="st
    RESPONSIVE DESIGN
 ======================================================== */
 @media (max-width: 1024px) {
-
-    /* HERO SECTION */
     .hero-wrapper {
         padding-left: clamp(20px, 4vw, 60px) !important;
         padding-right: clamp(20px, 4vw, 60px) !important;
     }
 
-    /* MAIN LAYOUT */
-    div[data-testid="stHorizontalBlock"]:has(.filter-title) {
-        gap: 15px !important; 
-        flex-wrap: nowrap !important;
-    }
-    
-    div[data-testid="stHorizontalBlock"]:has(.filter-title) > div[data-testid="stColumn"]:nth-child(1) {
-        width: 38% !important; 
-        min-width: 38% !important;
-        flex: 0 0 38% !important;
-    }
-
-    .filter-title {
-        font-size: 18px !important; 
-        margin-bottom: 16px !important;
-    }
-
-    div[data-testid="stColumn"]:has(.filter-title) div.stSelectbox > label p,
-    div[data-testid="stColumn"]:has(.filter-title) div.stRadio > label p {
-        font-size: 14px !important; 
-    }
-
-    div[data-testid="stColumn"]:has(.filter-title) div[role="radiogroup"] label p,
-    div[data-testid="stColumn"]:has(.filter-title) div[data-baseweb="select"] * {
-        font-size: 13px !important; 
-    }
-
-    .info-box { 
-        padding: 14px !important; 
-    }
-    
-    .info-text {
-        font-size: 13px !important; 
-        line-height: 1.5 !important;
-    }
-
-    div[data-testid="stHorizontalBlock"]:has(.filter-title) > div[data-testid="stColumn"]:nth-child(2) {
-        width: calc(62% - 15px) !important; 
-        min-width: calc(62% - 15px) !important;
-        flex: 0 0 calc(62% - 15px) !important;
-    }
-
     .kpi-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px !important; 
-    }
-
-    .kpi-card { 
-        padding: 12px 10px !important; 
-    }
-    
-    .kpi-icon-wrapper {
-        width: clamp(32px, 3.5vw, 38px) !important;
-        height: clamp(32px, 3.5vw, 38px) !important;
-    }
-    
-    .kpi-icon-wrapper svg {
-        width: clamp(14px, 1.5vw, 18px) !important;
-        height: clamp(14px, 1.5vw, 18px) !important;
-    }
-    
-    .kpi-label {
-        font-size: clamp(11px, 1.5vw, 13px) !important; 
-        white-space: normal !important; 
-        line-height: 1.2 !important;
-        margin-bottom: 2px !important;
-    }
-    
-    .kpi-value { 
-        font-size: clamp(16px, 2.2vw, 20px) !important; 
-    }
-    
-    .kpi-value .unit { 
-        font-size: clamp(10px, 1.2vw, 12px) !important; 
-    }
-    
-    .kpi-trend {
-        font-size: clamp(10px, 1.2vw, 12px) !important;
-        margin-top: 2px !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 16px !important; 
     }
 }
 
 @media (max-width: 768px) {
-    /* HERO SECTION */
     .hero-wrapper {
-            padding-left: 30px !important;
-            padding-right: 30px !important;
-        }
-
-   .hero-wrapper .hero-left .hero-title { 
-    font-size: 42px !important; 
+        padding-left: 30px !important;
+        padding-right: 30px !important;
     }
-
-    /* MAIN LAYOUT */
-    div[data-testid="stHorizontalBlock"]:has(.filter-title) {
-        flex-direction: column !important;
-        padding-left: 20px !important;
-        padding-right: 20px !important;
-        gap: 15px !important;
-        align-items: stretch !important; 
-    }
-
-    div[data-testid="stHorizontalBlock"]:has(.filter-title) > div[data-testid="stColumn"]:nth-child(1),
-    div[data-testid="stHorizontalBlock"]:has(.filter-title) > div[data-testid="stColumn"]:nth-child(2) {
-        width: 100% !important;
-        min-width: 100% !important;
-        flex: 1 1 100% !important;
-        height: auto !important;
+    .hero-wrapper .hero-left .hero-title { 
+        font-size: 42px !important; 
     }
     
-    .filter-title {
-        font-size: 22px !important; 
-        margin-bottom: 20px !important;
-    }
-
-    div[data-testid="stColumn"]:has(.filter-title) div.stSelectbox > label p,
-    div[data-testid="stColumn"]:has(.filter-title) div.stRadio > label p {
-        font-size: 16px !important; 
-    }
-
-    div[data-testid="stColumn"]:has(.filter-title) div[role="radiogroup"] label p,
-    div[data-testid="stColumn"]:has(.filter-title) div[data-baseweb="select"] * {
-        font-size: 15px !important; 
-    }
-
-    .info-box { 
-        padding: 16px !important; 
+    div[data-testid="stHorizontalBlock"]:has(.main-dashboard-marker) {
+        padding: 0 30px !important;
+        margin-bottom: 0 !important;
     }
     
-    .info-text {
-        font-size: 14px !important; 
-        line-height: 1.5 !important;
-    }
-
-    .spacer-radio {
-        height: 0px !important;
-        display: none !important;
-    }
-
-    div[data-testid="stColumn"]:has(.filter-title) div[data-testid="stVerticalBlock"] > div:has(div.stRadio) {
-        margin-top: -15px !important;
-    }
-
-    .kpi-card { 
-        padding: 14px 16px !important; 
-    }
+    .kpi-card { padding: 14px 16px !important; }
     
-    .kpi-icon-wrapper {
-        width: clamp(34px, 5.5vw, 40px) !important;
-        height: clamp(34px, 5.5vw, 40px) !important;
-    }
-    
-    .kpi-icon-wrapper svg {
-        width: clamp(16px, 2.5vw, 20px) !important;
-        height: clamp(16px, 2.5vw, 20px) !important;
-    }
+    .kpi-value { font-size: clamp(14px, 2.5vw, 18px) !important; } 
+    .kpi-value .unit { font-size: clamp(10px, 1.5vw, 12px) !important; }
+    .kpi-label { font-size: clamp(11px, 2vw, 13px) !important; }
 
-    .kpi-label {
-        font-size: clamp(12px, 2.5vw, 15px) !important; 
-        white-space: normal !important; 
-        line-height: 1.3 !important;
-        margin-bottom: 4px !important;
-    }
-
-    .kpi-value { 
-        font-size: clamp(18px, 4vw, 24px) !important; 
-    }
-    
-    .kpi-value .unit { 
-        font-size: clamp(11px, 2vw, 14px) !important; 
-    }
-    
-    .kpi-trend {
-        font-size: clamp(11px, 2vw, 13px) !important;
-        margin-top: 2px !important;
-    }
-
-    .chart-title { 
-        font-size: clamp(18px, 4.5vw, 24px) !important; 
-    }
-
-    /* --- BOTTOM SECTION --- */
+    /* --- BOTTOM SECTION (MOBILE) --- */
     .unified-bottom-card {
         flex-direction: column !important; 
-        padding: 24px !important;
-        gap: 20px !important;
-        margin: 0px 20px 30px 20px !important;
+        padding: 16px !important; 
+        gap: 12px !important;
+        margin: 0 30px 30px 30px !important; 
+    }
+    
+    .icon-circle { 
+        width: 36px !important; 
+        height: 36px !important; 
+    }
+    
+    .icon-circle svg { 
+        width: 18px !important; 
+        height: 18px !important; 
+    }
+
+    .section-title {
+        font-size: 14px !important;
+    }
+
+    .custom-check-list li,
+    .catatan-text {
+        font-size: 13px !important;
+        line-height: 1.5 !important;
     }
     
     .vertical-divider {
@@ -694,32 +441,17 @@ div[data-testid="stColumn"]:has(.chart-card-marker):not(:has(div[data-testid="st
         background: repeating-linear-gradient(to right, var(--divider-line) 0, var(--divider-line) 6px, transparent 6px, transparent 12px) !important;
         margin: 5px 0 !important;
     }
-    
-    .section-title {
-        font-size: clamp(16px, 3.5vw, 18px) !important; 
-    }
-    
-    .custom-check-list li,
-    .catatan-text {
-        font-size: clamp(14.5px, 3vw, 16px) !important;
-        color: var(--text-list) !important; 
-        line-height: 1.4 !important; 
-        font-weight: 500 !important;
-    }
-    
-    .custom-check-list li {
-        padding-left: 28px !important; 
-        margin-bottom: 8px !important;
-    }
-    
-    .custom-check-list li::before {
-        width: 16px !important;
-        height: 16px !important;
-        top: 2px !important;
-    }
 }
 
-@media (max-width: 480px) {
-    /* MAIN LAYOUT */
-    .kpi-grid { grid-template-columns: 1fr; }
+@media (max-width: 640px) {
+    .kpi-grid { 
+        grid-template-columns: 1fr !important; 
+    }
+    
+    div[data-testid="stHorizontalBlock"]:has(.main-dashboard-marker) {
+        padding: 0 20px !important;
+    }
+    .unified-bottom-card {
+        margin: 0 20px 30px 20px !important;
+    }
 }

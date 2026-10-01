@@ -1,4 +1,4 @@
-# components/maps.py
+# maps.py
 import streamlit as st
 import plotly.express as px
 import os
@@ -89,6 +89,23 @@ def render_peta_zonasi(df_detail, tahun_basis_data=""):
         )
         
         fig_map.update_layout(margin=dict(l=0, r=0, t=20, b=20), showlegend=False)
+
+        # =========================================================================
+        # INJEKSI CSS UNTUK MENYEMBUNYIKAN NOTIFIKASI PLOTLY "Snapshot Succeeded"
+        # =========================================================================
+        st.markdown(
+            """
+            <style>
+            /* Menyembunyikan seluruh kontainer notifikasi bawaan Plotly */
+            .plotly-notifier {
+                display: none !important;
+                visibility: hidden !important;
+                opacity: 0 !important;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True
+        )
         
         if tahun_basis_data:
             nama_file_download = f'Peta_Zonasi_Banyumas({tahun_basis_data})'

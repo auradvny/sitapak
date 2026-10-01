@@ -1,3 +1,4 @@
+# charts.py
 import streamlit as st
 import plotly.graph_objects as go
 import pandas as pd
@@ -128,6 +129,23 @@ def render_grafik_prediksi(df_detail, komoditas=""):
         ),
         
         hovermode="x unified"
+    )
+
+    # =========================================================================
+    # INJEKSI CSS UNTUK MENYEMBUNYIKAN NOTIFIKASI PLOTLY "Snapshot Succeeded"
+    # =========================================================================
+    st.markdown(
+        """
+        <style>
+        /* Menyembunyikan seluruh kontainer notifikasi bawaan Plotly */
+        .plotly-notifier {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True
     )
 
     nama_file = f"Grafik_Prediksi_{komoditas.replace(' ', '_')}" if komoditas else "Grafik_Prediksi"

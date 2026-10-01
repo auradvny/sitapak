@@ -32,6 +32,7 @@ def show_zonasi():
         ORDER BY updated_at DESC
         LIMIT 1
     """
+    
     df_simulasi = conn.query(simulasi_query, ttl=0)
 
     if df_simulasi.empty:

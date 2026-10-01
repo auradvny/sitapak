@@ -88,7 +88,7 @@ def show_navbar():
             st.switch_page("views/landing/zonasi.py")
 
     with col_m3:
-        if st.button("Proyeksi", key="prediksi", use_container_width=True):
+        if st.button("Prediksi", key="prediksi", use_container_width=True):
             st.switch_page("views/landing/prediksi.py")
             
     with spacer2:
@@ -111,7 +111,7 @@ def show_navbar():
         if st.button("Zonasi", key="mob_zonasi", use_container_width=True):
             st.switch_page("views/landing/zonasi.py")
             
-        if st.button("Proyeksi", key="mob_prediksi", use_container_width=True):
+        if st.button("Prediksi", key="mob_prediksi", use_container_width=True):
             st.switch_page("views/landing/prediksi.py")
             
         st.markdown("<hr style='margin: 15px 0;'>", unsafe_allow_html=True)
