@@ -1,4 +1,5 @@
 /* navbar.css */
+
 /* ========================================================
    RESPONSIVE DESIGN NAVBAR (navbar.css)
 ======================================================== */
@@ -12,11 +13,13 @@
         position: fixed !important; 
         top: 0 !important;          
         left: 0 !important;
+        right: 0 !important; /* KUNCI: pastikan membentang penuh 100% */
         width: 100% !important;     
         height: 80px !important;    
         
         background-color: #163A2E !important;
-        padding: 0 40px !important; 
+        /* PERBAIKAN: Samakan persis padding kiri & kanan dengan footer */
+        padding: 0 clamp(30px, 4vw, 40px) !important; 
         border-bottom: 1px solid rgba(255,255,255,.08) !important;
         box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
         
@@ -27,65 +30,77 @@
         display: flex !important;
         align-items: center !important;
         flex-direction: row !important;
-        flex-wrap: nowrap !important; /* Mencegah elemen turun baris */
-        gap: 5px !important;
+        flex-wrap: nowrap !important;
+        justify-content: space-between !important;
+        gap: 15px !important;
     }
 
     /* 2. Dorong konten halaman ke bawah agar tidak tertutup navbar */
-.block-container {
-    padding-top: 80px !important; /* UBAH: dari 100px menjadi 80px (sama persis dengan tinggi navbar) */ 
-    margin-top: 0 !important;
-}
-
-/* TAMBAHKAN KODE INI: 
-   Menghilangkan "ghost space" dari div pembungkus st.columns navbar */
-div[data-testid="stVerticalBlock"] > div.element-container:has(.navbar-logo-container) {
-    position: absolute !important;
-    top: 0 !important;
-    height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-}
-
-    /* 3. Atur Kolom Logo (Kolom Pertama) */
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:first-child,
-    div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:first-child {
-        flex: 0 0 auto !important; /* Paksa ukuran agar tidak mengecil */
-        width: max-content !important;
+    .block-container {
+        padding-top: 80px !important; 
+        margin-top: 0 !important;
     }
 
-    /* 4. Atur Kolom Menu Agar Fleksibel */
+    /* Menghilangkan "ghost space" dari div pembungkus st.columns navbar */
+    div[data-testid="stVerticalBlock"] > div.element-container:has(.navbar-logo-container) {
+        position: absolute !important;
+        top: 0 !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* PERBAIKAN LAYOUT: Hapus pengaturan width/persentase bawaan Streamlit di SEMUA kolom Navbar */
     div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"],
     div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"] {
         width: auto !important;
-        flex: 0 1 auto !important; /* Izinkan mengecil jika sempit */
-        padding: 0 5px !important; /* Jarak dikurangi agar tidak saling tabrak */
-        display: flex !important;
-        align-items: center !important;
+        min-width: 0 !important;
+        max-width: none !important;
     }
 
-    /* 5. Spacer Kiri & Kanan (agar menu terdorong & fleksibel menyusut) */
+    /* 3. Atur Kolom Logo (Kolom Pertama) - Dorong Logo mentok ke KIRI */
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:first-child,
+    div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:first-child {
+        flex: 1 1 0% !important; /* Memakan 1/2 ruang sisa (mengimbangi kolom Login) */
+        display: flex !important;
+        justify-content: flex-start !important; /* Posisi kiri */
+        padding-left: 0 !important;
+    }
+
+    /* 4. Sembunyikan Spacer Bawaan Python (Kolom ke-2 dan ke-6) */
     div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(2),
     div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(2),
     div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(6),
     div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(6) {
-        flex: 1 1 auto !important;
-        min-width: 0px !important; /* DIUBAH: jadi 0px agar bisa hilang sepenuhnya jika layar sempit */
-        padding: 0 !important;
+        display: none !important; /* Kita serahkan pembagian ruang pada Flexbox */
     }
 
-    /* 6. PAKSA KOLOM TERAKHIR (LOGIN) TETAP KANAN DENGAN FLEXBOX */
+    /* 5. Kolom Menu (Kolom 3, 4, 5) - Posisikan tepat di TENGAH */
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(n+3):nth-child(-n+5),
+    div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(n+3):nth-child(-n+5) {
+        flex: 0 0 auto !important; /* Ukuran sesuai kontennya saja */
+        padding: 0 5px !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+    }
+
+    /* 6. PERBAIKAN: KOLOM TERAKHIR (LOGIN) - Dorong Tombol mentok ke KANAN */
     div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:last-child,
     div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:last-child {
-        position: relative !important; /* DIUBAH: Hapus absolute yang membuat elemen keluar batas */
-        margin-left: auto !important;  /* Otomatis menolak elemen sejauh mungkin ke kanan */
-        flex: 0 0 auto !important;     /* Cegah tombol login mengecil */
+        flex: 1 1 0% !important; /* Memakan 1/2 ruang sisa (mengimbangi kolom Logo) */
+        display: flex !important;
+        justify-content: flex-end !important; /* Posisi kanan, mentok sejajar footer */
+        padding-right: 0 !important;
+        margin: 0 !important;
+        position: relative !important;
         right: auto !important; 
         top: auto !important;
         transform: none !important;
-        padding-right: 0 !important; 
-        width: max-content !important;
     }
+
+    /* SISA KODE DI BAWAH INI SAMA SEPERTI MILIK ANDA (Styling Tombol, Teks, Hover, Logo dll) */
+    /* ... (Tetap gunakan styling div untuk text, warna, dan .navbar-logo-container dst di sini) ... */
 
     /* Styling Teks dan Tombol */
     div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) .element-container,
@@ -160,7 +175,9 @@ div[data-testid="stVerticalBlock"] > div.element-container:has(.navbar-logo-cont
         border: none !important;
         box-shadow: none !important;
         padding: 0 !important;
-        width: max-content !important;
+        width: 100% !important; /* Diubah: Mengisi penuh kolom yang sudah seimbang */
+        display: flex !important;
+        justify-content: center !important; /* Ditambahkan: Memastikan teks persis di tengah */
         transition: all 0.3s ease !important;
     }
     
@@ -211,31 +228,7 @@ div[data-testid="stVerticalBlock"] > div.element-container:has(.navbar-logo-cont
 /* ========================================================
    BREAKPOINT: TABLET & MOBILE
 ======================================================== */
-@media (min-width: 769px) and (max-width: 1024px) {
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container),
-    div[data-testid="stColumns"]:has(.navbar-logo-container) {
-        padding: 0 15px !important; 
-    }
-    .navbar-logo { font-size: 22px !important; }
 
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="secondary"] p,
-    div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="secondary"] p {
-        font-size: 13px !important; /* Perkecil font menu agak tidak menabrak di tablet */
-    }
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="primary"],
-    div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="primary"] {
-        padding: 6px 14px !important;
-    }
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="primary"] p,
-    div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="primary"] p {
-        font-size: 13.5px !important;
-    }
-    
-    .logo-title { font-size: 22px !important; }
-    .logo-subtitle { font-size: 12px !important; }
-    .logo-img { width: 40px !important; height: 40px !important; margin-right: 10px !important; }
-    /* HAPUS right: 20px karena tidak dibutuhkan lagi berkat margin-left: auto */
-}
 
 @media (max-width: 768px) {
     div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container),
@@ -257,7 +250,7 @@ div[data-testid="stVerticalBlock"] > div.element-container:has(.navbar-logo-cont
     }
 
     .block-container {
-        padding-top: 65px !important; /* UBAH: dari 85px menjadi 65px (sama dengan tinggi header mobile) */ 
+        padding-top: 65px !important;  
     }
     
     [data-testid="collapsedControl"],

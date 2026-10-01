@@ -11,16 +11,29 @@ def show_navbar():
     # 1. SUNTIKKAN CSS LANGSUNG (Menjamin style selalu dimuat bersama navbar)
     st.markdown("""
         <style>
+        /* TAMBAHAN: Class baru untuk bundaran putih di belakang logo */
+        .navbar-logo-circle {
+            background-color: white !important;
+            width: 48px !important;
+            height: 48px !important;
+            border-radius: 50% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            margin-right: 12px !important;
+            flex-shrink: 0 !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15) !important;
+        }
+        
         .logo-img {
-            width: 42px !important;
+            width: 42px !important;  /* Diperkecil dari 42px agar pas di dalam bundaran 48px */
             height: 42px !important;
             min-width: 42px !important;
             max-width: 42px !important;
             min-height: 42px !important;
             max-height: 42px !important;
             object-fit: contain !important;
-            border-radius: 4px !important;
-            margin-right: 12px !important;
+            /* margin-right dan border-radius dihapus karena sudah diatur di pembungkus bundaran */
             display: block !important;
             flex-shrink: 0 !important;
         }
@@ -34,17 +47,19 @@ def show_navbar():
 
     if os.path.exists(logo_path):
         logo_base64 = get_image_base64(logo_path)
-        # 2. TAMBAHKAN ATRIBUT width & height SEBAGAI FALLBACK
         logo_html = f'<img width="42" height="42" class="logo-img" src="data:image/png;base64,{logo_base64}">'
     else:
-        # 2. TAMBAHKAN ATRIBUT width & height SEBAGAI FALLBACK
-        logo_html = '<svg width="42" height="42" class="logo-img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#a3e635" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8"/><path d="M12 12c-2 0-3-1-3-3"/><path d="M12 16c-2.5 0-4-1.5-4-3"/></svg>'
+        # Fallback SVG: Warna stroke diubah menjadi gelap (#0f291e) agar terlihat jelas di atas latar putih
+        logo_html = '<svg width="42" height="42" class="logo-img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0f291e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8"/><path d="M12 12c-2 0-3-1-3-3"/><path d="M12 16c-2.5 0-4-1.5-4-3"/></svg>'
+
+    # Menggabungkan logo ke dalam div bundaran putih
+    logo_with_circle = f'<div class="navbar-logo-circle">{logo_html}</div>'
 
     # ==========================================
     # 1. NAVBAR DESKTOP
     # ==========================================
     col_logo, spacer1, col_m1, col_m2, col_m3, spacer2, col_login = st.columns(
-        [3, 2, 1, 1.4, 1.6, 3, 1.5],
+        [3, 2, 1.5, 1.5, 1.5, 1, 1.8], 
         vertical_alignment="center"
     )
 
@@ -52,7 +67,7 @@ def show_navbar():
         st.markdown(f'''
             <div class="navbar-logo-container">
                 <div class="navbar-logo">
-                    {logo_html}
+                    {logo_with_circle}
                     <div class="logo-text-wrapper">
                         <span class="logo-title">SITAPAK</span>
                         <span class="logo-subtitle">Kabupaten Banyumas</span>
@@ -87,7 +102,8 @@ def show_navbar():
     # 2. HAMBURGER MENU (MOBILE)
     # ==========================================
     with st.sidebar:
-        st.markdown(f"<h2 style='color:#163A2E; margin-bottom:20px; display:flex; align-items:center;'>{logo_html} SITAPAK</h2>", unsafe_allow_html=True)
+        # Menampilkan logo berbundaran juga di sidebar menu mobile
+        st.markdown(f"<h2 style='color:#163A2E; margin-bottom:20px; display:flex; align-items:center;'>{logo_with_circle} SITAPAK</h2>", unsafe_allow_html=True)
         
         if st.button("Beranda", key="mob_beranda", use_container_width=True):
             st.switch_page("views/landing/beranda.py")

@@ -118,9 +118,8 @@
 }
 
 /* ========================================================
-   MAIN LAYOUT
+   MAIN LAYOUT (MAP & SUMMARY)
 ======================================================== */
-/* PETA */
 div[data-testid="stHorizontalBlock"]:has(.summary-wrapper) {
     align-items: stretch !important;
     padding-left: clamp(20px, 4vw, 60px) !important;
@@ -161,7 +160,6 @@ div[data-testid="stColumn"]:has(.summary-wrapper) div[data-testid="stMarkdownCon
     line-height: 1.2 !important;
 }
 
-/* SUB-JUDUL MAP (META DATA) */
 .map-subtitle {
     font-size: 14px;
     color: #64748b;
@@ -171,7 +169,9 @@ div[data-testid="stColumn"]:has(.summary-wrapper) div[data-testid="stMarkdownCon
     letter-spacing: 0.3px;
 }
 
-/* SUMMARY */
+/* ========================================================
+   SUMMARY LIST & SCROLL CONTAINER
+======================================================== */
 .summary-wrapper {
     width: 100%;
     display: flex;
@@ -209,6 +209,28 @@ div[data-testid="stColumn"]:has(.summary-wrapper) div[data-testid="stMarkdownCon
     font-weight: 500; 
 }
 
+.cluster-list-wrapper {
+    max-height: 480px; 
+    overflow-y: auto;
+    padding-right: 8px; 
+    margin-bottom: 10px;
+}
+
+.cluster-list-wrapper::-webkit-scrollbar {
+    width: 6px;
+}
+.cluster-list-wrapper::-webkit-scrollbar-track {
+    background: #f1f5f9; 
+    border-radius: 4px;
+}
+.cluster-list-wrapper::-webkit-scrollbar-thumb {
+    background: #cbd5e1; 
+    border-radius: 4px;
+}
+.cluster-list-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8; 
+}
+
 .summary-item { 
     display: flex; 
     align-items: center; 
@@ -240,7 +262,6 @@ div[data-testid="stColumn"]:has(.summary-wrapper) div[data-testid="stMarkdownCon
     height: clamp(16px, 1.8vw, 22px) !important;
 }
 
-/* Warga Background Baru */
 .bg-tinggi { background-color: var(--green-primary); }
 .bg-menengah { background-color: #f59e0b; }
 .bg-rendah { background-color: var(--red-danger); }
@@ -287,63 +308,6 @@ div[data-testid="stColumn"]:has(.summary-wrapper) div[data-testid="stMarkdownCon
     line-height: 1.0 !important; 
 }
 
-.info-card {
-    background-color: var(--alert-bg) !important; 
-    border: 1px solid var(--alert-border) !important;
-    border-left: 4px solid var(--green-primary) !important; 
-    border-radius: 12px;
-    padding: 16px 18px;
-    position: relative;
-    overflow: hidden;
-    margin-top: auto !important; 
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
-}
-
-.info-header { 
-    display: flex; 
-    align-items: center; 
-    gap: 8px; 
-    margin-bottom: 6px; 
-    position: relative; 
-    z-index: 2; 
-}
-
-.info-icon { 
-    width: 22px; 
-    height: 22px; 
-    background-color: var(--green-primary); 
-    color: var(--white); 
-    border-radius: 50%; 
-    display: flex; 
-    justify-content: center; 
-    align-items: center; 
-}
-
-.info-title { 
-    margin: 0 !important; 
-    font-size: 15px !important; 
-    color: var(--text-slate-800) !important; 
-    font-weight: 800 !important; 
-}
-
-.info-card p.info-text { 
-    margin: 0; 
-    font-size: 13px !important; 
-    color: var(--text-slate-600) !important; 
-    line-height: 1.5 !important; 
-    position: relative; 
-    z-index: 2; 
-    max-width: 88%; 
-}
-
-.info-bg-plant { 
-    position: absolute; 
-    bottom: -10px; 
-    right: -8px; 
-    z-index: 1; 
-    opacity: 0.35; 
-}
-
 /* ========================================================
    ALERT SECTION
 ======================================================== */
@@ -386,7 +350,7 @@ div[data-testid="stColumn"]:has(.summary-wrapper) div[data-testid="stMarkdownCon
 /* ========================================================
    RESPONSIVE DESIGN
 ======================================================== */
-@media (max-width: 768px) {
+@media (max-width: 992px) {
     /* HERO SECTION */
     .hero-wrapper { 
         padding: 70px 20px 40px 20px !important; 
@@ -452,11 +416,6 @@ div[data-testid="stColumn"]:has(.summary-wrapper) div[data-testid="stMarkdownCon
         gap: 12px; 
     }
 
-    .info-card {
-        margin-top: 20px !important;
-        padding: 16px 18px !important;
-    }
-    
     .map-title, .summary-title {
         font-size: clamp(18px, 4.5vw, 24px) !important;
     }
