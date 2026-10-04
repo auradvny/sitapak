@@ -67,17 +67,35 @@ def show_beranda():
                 </div>
             </div>
         """, unsafe_allow_html=True)
-        st.info("💡 Belum ada data analisis yang dipublikasikan. Silakan kembali lagi nanti atau login sebagai Admin untuk memproses data.")
+        
+        # Dibungkus dalam container agar tampilannya terbingkai seperti card putih
+        col_main, = st.columns(1)
+        with col_main:
+            st.markdown("""
+                <style>
+                div[data-testid="stColumn"]:has(.empty-card-marker) {
+                    background-color: #ffffff;
+                    border-radius: 16px;
+                    padding: 30px;
+                    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+                    margin: 0 clamp(20px, 4vw, 60px) 50px clamp(20px, 4vw, 60px);
+                }
+                </style>
+                <div class='empty-card-marker'></div>
+            """, unsafe_allow_html=True)
+            
+            st.markdown("<div style='font-size: 20px; font-weight: 800; color: #0b3d17; margin-bottom: 20px;'>Ringkasan Analisis</div>", unsafe_allow_html=True)
+            st.info("Belum ada data analisis yang dipublikasikan. Silakan kembali lagi nanti atau login sebagai Admin untuk memproses data.", icon=":material/info:")
+            
         show_footer()
         return
 
     # ==========================================
     # KUMPULKAN DATA METRIK BERDASARKAN TAHUN ACUAN
     # ==========================================
-    # KITA BYPASS PENCARIAN ID PERIODE. KITA LANGSUNG JOIN SAJA DI KUERI UTAMA!
     
     # 1. Kueri: Agregasi Total Panen per Komoditas di Tahun Acuan
-    # Catatan: Kita join tb_data_panen (dp) dengan tabel periode untuk mencocokkan angkanya
+    # Perbaikan: Tambahkan JOIN tb_kecamatan untuk memastikan data berasal dari kecamatan yang aktif
     query_agregat_komoditas = f"""
         SELECT 
             k.nama as komoditas, 
@@ -85,11 +103,11 @@ def show_beranda():
             SUM(dp.luas_panen) as total_lahan
         FROM tb_data_panen dp
         JOIN tb_komoditas k ON dp.komoditas_id = k.id
-        JOIN tb_periode_publikasi pp ON dp.tahun = pp.id 
-        WHERE pp.tahun = {tahun_acuan_int} 
-          AND dp.is_banned = 0 
-          AND k.is_banned = 0
-          AND pp.is_banned = 0
+        JOIN tb_kecamatan kec ON dp.kecamatan_id = kec.id
+        WHERE dp.tahun = {tahun_acuan_int} 
+        AND dp.is_banned = 0 
+        AND k.is_banned = 0
+        AND kec.is_banned = 0
         GROUP BY k.id
     """
     
@@ -97,17 +115,30 @@ def show_beranda():
     try:
         df_agregat = conn.query(query_agregat_komoditas, ttl=0)
     except Exception as e:
-        # Jika tabel tb_periode_publikasi salah nama, coba ganti ke tb_periode_panen
-        query_agregat_komoditas = query_agregat_komoditas.replace("tb_periode_publikasi", "tb_periode_panen")
-        try:
-            df_agregat = conn.query(query_agregat_komoditas, ttl=0)
-        except:
-            df_agregat = pd.DataFrame()
+        st.error(f"⚠ Gagal memuat data komoditas. Error Database: {e}")
+        df_agregat = pd.DataFrame()
 
     # Kalkulasi Metrik Global (KPI Cards)
     total_produksi_daerah = df_agregat['total_produksi'].sum() if not df_agregat.empty else 0
-    total_lahan_daerah = df_agregat['total_lahan'].sum() if not df_agregat.empty else 0
-    rata_produktivitas = (total_produksi_daerah / total_lahan_daerah) if total_lahan_daerah > 0 else 0
+    total_luas_panen = df_agregat['total_lahan'].sum() if not df_agregat.empty else 0
+    rata_produktivitas = (total_produksi_daerah / total_luas_panen) if total_luas_panen > 0 else 0
+
+    # 2. Kueri: Menghitung Total Luas Lahan Fisik (Infrastruktur)
+    query_lahan_fisik = f"""
+        SELECT 
+            SUM(ll.sawah_irigasi + ll.sawah_tadah_hujan + ll.bksawah_tegalan_ladang) as total_lahan_fisik
+        FROM tb_luas_lahan ll
+        JOIN tb_kecamatan kec ON ll.kecamatan_id = kec.id
+        WHERE ll.tahun = {tahun_acuan_int} 
+          AND ll.is_banned = 0
+          AND kec.is_banned = 0
+    """
+    try:
+        df_lahan = conn.query(query_lahan_fisik, ttl=0)
+        total_lahan_fisik = df_lahan.iloc[0]['total_lahan_fisik'] if not df_lahan.empty and pd.notna(df_lahan.iloc[0]['total_lahan_fisik']) else 0
+    except Exception as e:
+        st.error(f"⚠ Gagal memuat data luas lahan. Error Database: {e}")
+        total_lahan_fisik = 0
 
     # Kalkulasi Komoditas Utama (Berdasarkan produksi terbesar)
     komoditas_utama = "Belum Ada"
@@ -162,9 +193,9 @@ def show_beranda():
                     </svg>
                 </div>
                 <div class="metric-info">
-                    <p class="metric-title">Total Luas Panen {tahun_acuan_int}</p>
-                    <p class="metric-value">{format_angka(total_lahan_daerah)} <span>Ha</span></p>
-                    <div class="metric-trend trend-neutral">Akumulasi seluruh komoditas</div>
+                    <p class="metric-title">Total Luas Lahan Fisik {tahun_acuan_int}</p>
+                    <p class="metric-value">{format_angka(total_lahan_fisik)} <span>Ha</span></p>
+                    <div class="metric-trend trend-neutral">Sawah Irigasi, Tadah Hujan & Tegalan</div>
                 </div>
             </div>
             <div class="metric-card">
@@ -201,18 +232,27 @@ def show_beranda():
                 0
             )
             
-            # Berikan warna unik
-            colors = ["#16a34a", "#eab308", "#22c55e", "#ea580c", "#f97316", "#dc2626"]
-            df_agregat['Warna'] = [colors[i % len(colors)] for i in range(len(df_agregat))]
+            import altair as alt
             
-            st.bar_chart(
-                data=df_agregat, 
-                x="komoditas", 
-                y="Produktivitas (Ton/Ha)", 
-                color="Warna", 
-                use_container_width=True,
-                height=340  
+            # Berikan warna kustom
+            colors = ["#16a34a", "#eab308", "#22c55e", "#ea580c", "#f97316", "#dc2626"]
+            
+            # Buat grafik menggunakan Altair untuk kontrol tooltip yang sempurna
+            chart = alt.Chart(df_agregat).mark_bar(size=60).encode(
+                x=alt.X('komoditas:N', title=None, sort=None, axis=alt.Axis(labelAngle=-90)),
+                y=alt.Y('Produktivitas (Ton/Ha):Q', title='Produktivitas (Ton/Ha)'),
+                color=alt.Color('komoditas:N', scale=alt.Scale(range=colors), legend=None),
+                tooltip=[
+                    alt.Tooltip('komoditas:N', title='Komoditas'),
+                    alt.Tooltip('Produktivitas (Ton/Ha):Q', title='Produktivitas (Ton/Ha)', format=',.2f')
+                ]
+            ).properties(
+                height=340
+            ).configure_axis(
+                grid=False
             )
+
+            st.altair_chart(chart, use_container_width=True)
         else:
             st.info("Data komoditas belum tersedia.")
 
@@ -226,28 +266,24 @@ def show_beranda():
         # Kueri: Top 5 Kecamatan berdasarkan Produktivitas Agregat (Semua Komoditas)
         query_top_kec = f"""
             SELECT 
-                k.nama, 
+                kec.nama, 
                 SUM(dp.jumlah_produksi) as tot_prod,
                 SUM(dp.luas_panen) as tot_lahan
             FROM tb_data_panen dp
-            JOIN tb_kecamatan k ON dp.kecamatan_id = k.id
-            JOIN tb_periode_publikasi pp ON dp.tahun = pp.id
-            WHERE pp.tahun = {tahun_acuan_int} 
-              AND dp.is_banned = 0 
-              AND k.is_banned = 0
-              AND pp.is_banned = 0
-            GROUP BY k.id
+            JOIN tb_kecamatan kec ON dp.kecamatan_id = kec.id
+            JOIN tb_komoditas kom ON dp.komoditas_id = kom.id
+            WHERE dp.tahun = {tahun_acuan_int} 
+            AND dp.is_banned = 0 
+            AND kec.is_banned = 0
+            AND kom.is_banned = 0
+            GROUP BY kec.id
         """
         
         try:
             df_kec = conn.query(query_top_kec, ttl=0)
-        except Exception:
-            # Fallback jika nama tabelnya tb_periode_panen
-            query_top_kec = query_top_kec.replace("tb_periode_publikasi", "tb_periode_panen")
-            try:
-                df_kec = conn.query(query_top_kec, ttl=0)
-            except:
-                df_kec = pd.DataFrame()
+        except Exception as e:
+            st.error(f"⚠ Gagal memuat data kecamatan. Error Database: {e}")
+            df_kec = pd.DataFrame()
         
         if not df_kec.empty:
             df_kec['produktivitas'] = np.where(df_kec['tot_lahan'] > 0, df_kec['tot_prod'] / df_kec['tot_lahan'], 0)
@@ -262,16 +298,19 @@ def show_beranda():
                 # Gunakan gaya rank 1-3 dengan warna cerah, 4-5 warna abu-abu
                 rank_class = f"rank-{rank}" if rank <= 3 else ("rank-4" if rank == 4 else "rank-5")
                 
+                # Bersih dari Inline CSS, seluruh styling dipindah ke beranda.css
                 html_list += f"""
                     <div class="list-item">
                         <div class="list-left">
                             <div class="rank-circle {rank_class}">{rank}</div>
                             <div class="kec-info">
                                 <p class="kec-name">{nama_kec}</p>
-                                <div class="kec-trend trend-neutral">Ton/Hektar</div>
                             </div>
                         </div>
-                        <div class="list-right">{prod_val} <span class="arrow-icon">›</span></div>
+                        <div class="list-right-group">
+                            <div class="list-score">{prod_val}</div>
+                            <div class="list-unit">Ton/Hektar</div>
+                        </div>
                     </div>
                 """
             st.markdown(html_list, unsafe_allow_html=True)
@@ -292,7 +331,8 @@ def show_beranda():
                 <div class="interpretasi-section" style="flex: 1;">
                     <div class="section-header">
                         <div class="icon-circle green-light">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <!-- Ditambahkan stroke="white" agar warnanya konsisten dengan halaman zonasi -->
+                            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                                 <polyline points="14 2 14 8 20 8"></polyline>
                                 <line x1="16" y1="13" x2="8" y2="13"></line>

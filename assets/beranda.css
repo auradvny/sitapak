@@ -166,17 +166,17 @@
 .metric-card { 
     background: white; 
     border-radius: 16px; 
-    padding: clamp(8px, 1vw, 12px) clamp(10px, 1.5vw, 16px); 
+    padding: clamp(12px, 1.5vw, 16px) clamp(16px, 2vw, 20px); 
     display: flex; 
     align-items: center; 
-    gap: clamp(8px, 1vw, 12px); 
+    gap: clamp(12px, 1.5vw, 16px); 
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03); 
     border: 1px solid var(--border-light); 
 }
 
 .metric-icon { 
-    width: clamp(50px, 6vw, 75px); 
-    height: clamp(50px, 6vw, 75px); 
+    width: clamp(45px, 5.5vw, 65px); 
+    height: clamp(45px, 5.5vw, 65px); 
     border-radius: 50%; 
     display: flex; 
     justify-content: center; 
@@ -185,8 +185,8 @@
 }
 
 .metric-icon svg {
-    width: clamp(26px, 3vw, 40px) !important;
-    height: clamp(26px, 3vw, 40px) !important;
+    width: clamp(24px, 2.8vw, 36px) !important;
+    height: clamp(24px, 2.8vw, 36px) !important;
 }
 
 .icon-green { 
@@ -203,47 +203,46 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 0px !important;
-    margin-top: 10px;   
-    margin-bottom: 10px;
+    gap: 2px !important;
 }
 
+/* PERBAIKAN UKURAN FONT METRIC TITLE DAN VALUE */
 .metric-title { 
-    font-size: clamp(14px, 1.1vw, 16px) !important; 
+    font-size: clamp(12.5px, 1.1vw, 14.5px) !important; 
     color: var(--text-slate-600) !important; 
     margin: 0 !important; 
     padding: 0 !important;
-    font-weight: 800 !important;
+    font-weight: 700 !important;
     line-height: 1.2 !important;
 }
 
 .metric-value { 
-    font-size: clamp(18px, 2.5vw, 32px) !important;
+    font-size: clamp(20px, 2.8vw, 26px) !important; /* Dikecilkan sedikit agar lebih rapi */
     color: var(--text-dark) !important; 
     margin: 2px 0 !important; 
     padding: 0 !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
     letter-spacing: -0.5px; 
     line-height: 1 !important; 
     white-space: nowrap;
 }
 
 .metric-value span { 
-    font-size: clamp(12px, 1vw, 18px) !important; 
-    font-weight: 700 !important; 
+    font-size: clamp(11.5px, 0.9vw, 14px) !important; 
+    font-weight: 600 !important; 
     color: var(--text-slate-500) !important; 
-    margin-left: 4px;
+    margin-left: 2px;
 }
 
 .metric-trend { 
-    font-size: 14px !important; 
-    font-weight: 700 !important; 
+    font-size: clamp(11.5px, 0.95vw, 13px) !important; 
+    font-weight: 500 !important; 
     display: flex; 
     align-items: center; 
     gap: 4px; 
     margin: 0 !important; 
     padding: 0 !important;
-    line-height: 1 !important;
+    line-height: 1.2 !important;
 }
 
 .trend-up { 
@@ -275,7 +274,7 @@ div[data-testid="stColumn"]:has(.chart-column-marker),
 div[data-testid="stColumn"]:has(.dashboard-card) {
     background-color: white !important;
     border-radius: 16px !important;
-    padding: 12px clamp(10px, 2vw, 24px) !important;    
+    padding: 16px clamp(16px, 2.5vw, 24px) !important;    
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
 }
 
@@ -294,12 +293,12 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
 .card-title { 
     background: transparent !important; 
     background-color: transparent !important; 
-    font-size: clamp(16px, 2vw, 20px) !important; 
+    font-size: clamp(16px, 1.8vw, 18px) !important; 
     font-weight: 800 !important;
     color: var(--text-dark); 
     margin-top: 0 !important;
     padding-top: 0px !important; 
-    margin-bottom: 16px !important;
+    margin-bottom: 20px !important;
     display: block; 
 }
 
@@ -331,6 +330,7 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
     margin-bottom: 0;
 }
 
+/* SISI KIRI (Peringkat & Nama Kecamatan) */
 .list-left { 
     display: flex; 
     align-items: center; 
@@ -349,60 +349,53 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
     font-size: 14px; 
 }
 
-.rank-1 { 
-    background-color: var(--rank-1); 
-    color: white; 
-}
+.rank-1 { background-color: var(--rank-1); color: white; }
+.rank-2 { background-color: var(--rank-2); color: white; }
+.rank-3 { background-color: var(--rank-3); color: white; }
+.rank-4 { background-color: var(--border-medium); color: var(--text-slate-600); }
+.rank-5 { background-color: var(--border-light); color: var(--text-slate-500); }
 
-.rank-2 { 
-    background-color: var(--rank-2); 
-    color: white; 
-}
-
-.rank-3 { 
-    background-color: var(--rank-3); 
-    color: white; 
-}
-
-.rank-4 { 
-    background-color: var(--border-medium);
-    color: var(--text-slate-600); 
-}
-
-.rank-5 { 
-    background-color: var(--border-light); 
-    color: var(--text-slate-500); 
+.kec-info {
+    display: flex;
+    align-items: center; 
+    height: 100%;
 }
 
 .kec-name { 
-    margin: 0 0 4px 0 !important; 
+    margin: 0 !important; 
     padding: 0 !important;
-    font-size: clamp(14px, 1.5vw, 16px) !important; 
+    font-size: clamp(14px, 1.5vw, 15px) !important; 
     color: var(--text-dark) !important; 
-    font-weight: 800 !important; 
-    line-height: 1.1 !important;
-}
-
-.kec-trend { 
-    font-size: clamp(10px, 1vw, 12px) !important; 
     font-weight: 700 !important; 
-    display: flex; 
-    gap: 4px; 
+    line-height: 1 !important;
+    display: flex;
+    align-items: center;
 }
 
-.list-right { 
+.list-right-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end; 
+    justify-content: center;
+    gap: 2px; 
+}
+
+.list-score {
     font-weight: 800 !important; 
-    font-size: clamp(13px, 1.5vw, 16px) !important; 
+    font-size: clamp(13px, 1.5vw, 15px) !important; 
     color: var(--text-dark) !important; 
-    display: flex; 
-    align-items: center; 
-    gap: 8px;
+    line-height: 1 !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
-.arrow-icon { 
-    color: var(--text-slate-300); 
-    font-size: 18px; 
-    line-height: 1; 
+.list-unit {
+    font-size: 11px !important; 
+    font-weight: 600 !important;
+    color: var(--text-slate-500) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
 }
 
 /* ========================================================
@@ -457,10 +450,10 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
 }
 
 .catatan-text {
-    font-size: 15px !important; 
+    font-size: 14px !important; 
     color: #166534 !important; 
     line-height: 1.6 !important; 
-    font-weight: 400 !important;
+    font-weight: 500 !important;
     margin: 0 !important;
 }
 
@@ -530,19 +523,19 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
     }
 
     .metric-title { 
-        font-size: 15px !important; 
+        font-size: 13px !important; 
     }
 
     .metric-value { 
-        font-size: 24px !important; 
+        font-size: 22px !important; 
     }
 
     .metric-value span { 
-        font-size: 14px !important; 
+        font-size: 12px !important; 
     }
 
     .metric-trend { 
-        font-size: 13px !important;
+        font-size: 12px !important;
     }
 
   /* MAIN GRID */
@@ -636,19 +629,19 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
     }
 
     .card-title {
-        font-size: 18px !important;
+        font-size: 16px !important;
     }
      
     .kec-name {
-        font-size: 16px !important;
+        font-size: 14px !important;
     }
     
     .list-right {
-        font-size: 15px !important;
+        font-size: 14px !important;
     }
     
     .kec-trend {
-        font-size: 13px !important;
+        font-size: 12px !important;
     }
     
     .rank-circle {
