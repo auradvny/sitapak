@@ -3,6 +3,7 @@ import sys
 import os
 import pandas as pd
 import streamlit as st
+import numpy as np
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
 
@@ -10,11 +11,112 @@ from components.styles import load_css, load_beranda_css, load_footer_css
 from components.navbar import show_navbar
 from components.footer import show_footer
 
+# Helper format angka
+def format_angka(number):
+    if pd.isna(number):
+        return "0"
+    num_str = f"{float(number):,.2f}"
+    # Hilangkan desimal jika .00
+    if num_str.endswith(".00"):
+        num_str = f"{int(number):,}"
+    return num_str.replace(',', 'X').replace('.', ',').replace('X', '.')
+
 def show_beranda():
     load_css()
     load_beranda_css()
     load_footer_css() 
     show_navbar()
+
+    # ==========================================
+    # 0. KONEKSI & LOGIKA TAHUN ACUAN
+    # ==========================================
+    conn = st.connection('mysql', type='sql')
+
+    # Mencari Tahun Acuan (Tahun terakhir dari simulasi Zonasi yang Disetujui)
+    query_tahun = """
+        SELECT tahun_basis_data 
+        FROM tb_simulasi_zonasi 
+        WHERE is_banned = 0 
+          AND is_published = 1 
+          AND status_persetujuan = 'Disetujui'
+        ORDER BY updated_at DESC 
+        LIMIT 1
+    """
+    df_tahun = conn.query(query_tahun, ttl=0)
+
+    tahun_acuan_str = None
+    tahun_acuan_int = None
+
+    if not df_tahun.empty:
+        # Jika isinya "2020-2025", kita ambil bagian belakangnya "2025"
+        rentang = str(df_tahun.iloc[0]['tahun_basis_data']).split('-')
+        tahun_acuan_str = rentang[-1].strip()
+        try:
+            tahun_acuan_int = int(tahun_acuan_str)
+        except:
+            tahun_acuan_int = None
+
+    # FALLBACK JIKA BELUM ADA DATA SIMULASI (Tampilkan Pesan Peringatan)
+    if not tahun_acuan_int:
+        # Tampilkan Hero Section dasar
+        st.markdown("""
+            <div class="hero-wrapper" style="margin-bottom: 20px;">
+                <div class="hero-left">
+                    <div class="hero-title">SITAPAK<br><span class="subtitle">Sistem Informasi Tanaman Pangan Kabupaten Banyumas</span></div>
+                    <p class="hero-desc">Platform digital untuk memetakan karakteristik wilayah dan memprediksi tren produktivitas tanaman pangan guna mendukung strategi ketahanan pangan daerah.</p>                
+                </div>
+            </div>
+        """, unsafe_allow_html=True)
+        st.info("💡 Belum ada data analisis yang dipublikasikan. Silakan kembali lagi nanti atau login sebagai Admin untuk memproses data.")
+        show_footer()
+        return
+
+    # ==========================================
+    # KUMPULKAN DATA METRIK BERDASARKAN TAHUN ACUAN
+    # ==========================================
+    # KITA BYPASS PENCARIAN ID PERIODE. KITA LANGSUNG JOIN SAJA DI KUERI UTAMA!
+    
+    # 1. Kueri: Agregasi Total Panen per Komoditas di Tahun Acuan
+    # Catatan: Kita join tb_data_panen (dp) dengan tabel periode untuk mencocokkan angkanya
+    query_agregat_komoditas = f"""
+        SELECT 
+            k.nama as komoditas, 
+            SUM(dp.jumlah_produksi) as total_produksi,
+            SUM(dp.luas_panen) as total_lahan
+        FROM tb_data_panen dp
+        JOIN tb_komoditas k ON dp.komoditas_id = k.id
+        JOIN tb_periode_publikasi pp ON dp.tahun = pp.id 
+        WHERE pp.tahun = {tahun_acuan_int} 
+          AND dp.is_banned = 0 
+          AND k.is_banned = 0
+          AND pp.is_banned = 0
+        GROUP BY k.id
+    """
+    
+    # Eksekusi Kueri
+    try:
+        df_agregat = conn.query(query_agregat_komoditas, ttl=0)
+    except Exception as e:
+        # Jika tabel tb_periode_publikasi salah nama, coba ganti ke tb_periode_panen
+        query_agregat_komoditas = query_agregat_komoditas.replace("tb_periode_publikasi", "tb_periode_panen")
+        try:
+            df_agregat = conn.query(query_agregat_komoditas, ttl=0)
+        except:
+            df_agregat = pd.DataFrame()
+
+    # Kalkulasi Metrik Global (KPI Cards)
+    total_produksi_daerah = df_agregat['total_produksi'].sum() if not df_agregat.empty else 0
+    total_lahan_daerah = df_agregat['total_lahan'].sum() if not df_agregat.empty else 0
+    rata_produktivitas = (total_produksi_daerah / total_lahan_daerah) if total_lahan_daerah > 0 else 0
+
+    # Kalkulasi Komoditas Utama (Berdasarkan produksi terbesar)
+    komoditas_utama = "Belum Ada"
+    persen_komoditas = 0
+    if not df_agregat.empty:
+        df_agregat_sorted = df_agregat.sort_values(by='total_produksi', ascending=False)
+        komoditas_utama = df_agregat_sorted.iloc[0]['komoditas']
+        if total_produksi_daerah > 0:
+            persen_komoditas = (df_agregat_sorted.iloc[0]['total_produksi'] / total_produksi_daerah) * 100
 
     # ==========================================
     # 1. HERO SECTION
@@ -36,7 +138,7 @@ def show_beranda():
     # ==========================================
     # 2. METRICS CARDS
     # ==========================================
-    st.markdown("""
+    st.markdown(f"""
         <div class="metrics-grid">
             <div class="metric-card">
                 <div class="metric-icon icon-green">
@@ -47,12 +149,9 @@ def show_beranda():
                     </svg>
                 </div>
                 <div class="metric-info">
-                    <p class="metric-title">Rata-rata Produktivitas</p>
-                    <p class="metric-value">340,000 <span>Ton/Ha</span></p>
-                    <div class="metric-trend">
-                        <span class="trend-up">▲ 2.5%</span> 
-                        <span class="trend-neutral">dari 2023</span>
-                    </div>
+                    <p class="metric-title">Rata-rata Produktivitas {tahun_acuan_int}</p>
+                    <p class="metric-value">{format_angka(rata_produktivitas)} <span>Ton/Ha</span></p>
+                    <div class="metric-trend trend-neutral">Angka agregat kab. Banyumas</div>
                 </div>
             </div>    
             <div class="metric-card">
@@ -63,12 +162,9 @@ def show_beranda():
                     </svg>
                 </div>
                 <div class="metric-info">
-                    <p class="metric-title">Total Luas Lahan 2025</p>
-                    <p class="metric-value">1,250,000 <span>Ha</span></p>
-                    <div class="metric-trend">
-                        <span class="trend-down">▼ 1.2%</span> 
-                        <span class="trend-neutral">dari 2023</span>
-                    </div>
+                    <p class="metric-title">Total Luas Panen {tahun_acuan_int}</p>
+                    <p class="metric-value">{format_angka(total_lahan_daerah)} <span>Ha</span></p>
+                    <div class="metric-trend trend-neutral">Akumulasi seluruh komoditas</div>
                 </div>
             </div>
             <div class="metric-card">
@@ -82,8 +178,8 @@ def show_beranda():
                 </div>
                 <div class="metric-info">
                     <p class="metric-title">Komoditas Utama</p>
-                    <p class="metric-value">Padi</p>
-                    <div class="metric-trend trend-neutral">66% dari total produksi</div>
+                    <p class="metric-value">{komoditas_utama}</p>
+                    <div class="metric-trend trend-neutral">{format_angka(persen_komoditas)}% dari total produksi daerah</div>
                 </div>
             </div>
         </div>
@@ -95,78 +191,94 @@ def show_beranda():
     col_chart, col_list = st.columns([1.5, 1])
 
     with col_chart:
-        st.markdown('<div class="chart-column-marker"></div>\n<div class="card-title">Perbandingan Produktivitas Komoditas (2024)</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="chart-column-marker"></div>\n<div class="card-title">Perbandingan Produktivitas Komoditas ({tahun_acuan_int})</div>', unsafe_allow_html=True)
         
-        df_panen = pd.DataFrame({
-            "Komoditas": ["Padi Sawah", "Padi Ladang", "Jagung", "Ketela Pohon", "Ubi Jalar", "Kedelai"],
-            "Produktivitas (Ton/Ha)": [850000, 100000, 450000, 400000, 150000, 300000],
-            "Warna": ["#16a34a", "#22c55e", "#eab308", "#ea580c", "#f97316", "#dc2626"] 
-        })
-        
-        st.bar_chart(
-            data=df_panen, 
-            x="Komoditas", 
-            y="Produktivitas (Ton/Ha)", 
-            color="Warna", 
-            use_container_width=True,
-            height=340  
-        )
+        # Persiapkan Data Chart (Hitung Produktivitas masing-masing komoditas)
+        if not df_agregat.empty:
+            df_agregat['Produktivitas (Ton/Ha)'] = np.where(
+                df_agregat['total_lahan'] > 0, 
+                df_agregat['total_produksi'] / df_agregat['total_lahan'], 
+                0
+            )
+            
+            # Berikan warna unik
+            colors = ["#16a34a", "#eab308", "#22c55e", "#ea580c", "#f97316", "#dc2626"]
+            df_agregat['Warna'] = [colors[i % len(colors)] for i in range(len(df_agregat))]
+            
+            st.bar_chart(
+                data=df_agregat, 
+                x="komoditas", 
+                y="Produktivitas (Ton/Ha)", 
+                color="Warna", 
+                use_container_width=True,
+                height=340  
+            )
+        else:
+            st.info("Data komoditas belum tersedia.")
 
     with col_list:
-        st.markdown("""
+        st.markdown(f"""
             <div class="dashboard-card">
-                <div class="card-title">Top 5 Kecamatan Produktif (2024)</div>
+                <div class="card-title">Top 5 Kecamatan Produktif ({tahun_acuan_int})</div>
                 <div class="top-list">
+        """, unsafe_allow_html=True)
+        
+        # Kueri: Top 5 Kecamatan berdasarkan Produktivitas Agregat (Semua Komoditas)
+        query_top_kec = f"""
+            SELECT 
+                k.nama, 
+                SUM(dp.jumlah_produksi) as tot_prod,
+                SUM(dp.luas_panen) as tot_lahan
+            FROM tb_data_panen dp
+            JOIN tb_kecamatan k ON dp.kecamatan_id = k.id
+            JOIN tb_periode_publikasi pp ON dp.tahun = pp.id
+            WHERE pp.tahun = {tahun_acuan_int} 
+              AND dp.is_banned = 0 
+              AND k.is_banned = 0
+              AND pp.is_banned = 0
+            GROUP BY k.id
+        """
+        
+        try:
+            df_kec = conn.query(query_top_kec, ttl=0)
+        except Exception:
+            # Fallback jika nama tabelnya tb_periode_panen
+            query_top_kec = query_top_kec.replace("tb_periode_publikasi", "tb_periode_panen")
+            try:
+                df_kec = conn.query(query_top_kec, ttl=0)
+            except:
+                df_kec = pd.DataFrame()
+        
+        if not df_kec.empty:
+            df_kec['produktivitas'] = np.where(df_kec['tot_lahan'] > 0, df_kec['tot_prod'] / df_kec['tot_lahan'], 0)
+            df_top5 = df_kec.sort_values(by='produktivitas', ascending=False).head(5)
+            
+            html_list = ""
+            for i, row in df_top5.reset_index().iterrows():
+                rank = i + 1
+                nama_kec = row['nama']
+                prod_val = format_angka(row['produktivitas'])
+                
+                # Gunakan gaya rank 1-3 dengan warna cerah, 4-5 warna abu-abu
+                rank_class = f"rank-{rank}" if rank <= 3 else ("rank-4" if rank == 4 else "rank-5")
+                
+                html_list += f"""
                     <div class="list-item">
                         <div class="list-left">
-                            <div class="rank-circle rank-1">1</div>
+                            <div class="rank-circle {rank_class}">{rank}</div>
                             <div class="kec-info">
-                                <p class="kec-name">Rawalo</p>
-                                <div class="kec-trend trend-up">▲ 62,500 Ton/Ha</div>
+                                <p class="kec-name">{nama_kec}</p>
+                                <div class="kec-trend trend-neutral">Ton/Hektar</div>
                             </div>
                         </div>
-                        <div class="list-right">62,500 Ton/Ha <span class="arrow-icon">›</span></div>
+                        <div class="list-right">{prod_val} <span class="arrow-icon">›</span></div>
                     </div>
-                    <div class="list-item">
-                        <div class="list-left">
-                            <div class="rank-circle rank-2">2</div>
-                            <div class="kec-info">
-                                <p class="kec-name">Sumbang</p>
-                                <div class="kec-trend trend-down">▼ 57,200 Ton/Ha</div>
-                            </div>
-                        </div>
-                        <div class="list-right">57,200 Ton/Ha <span class="arrow-icon">›</span></div>
-                    </div>
-                    <div class="list-item">
-                        <div class="list-left">
-                            <div class="rank-circle rank-3">3</div>
-                            <div class="kec-info">
-                                <p class="kec-name">Kembaran</p>
-                                <div class="kec-trend trend-up">▲ 51,800 Ton/Ha</div>
-                            </div>
-                        </div>
-                        <div class="list-right">51,800 Ton/Ha <span class="arrow-icon">›</span></div>
-                    </div>
-                    <div class="list-item">
-                        <div class="list-left">
-                            <div class="rank-circle rank-4">4</div>
-                            <div class="kec-info">
-                                <p class="kec-name">Wangon</p>
-                                <div class="kec-trend trend-down">▼ 48,100 Ton/Ha</div>
-                            </div>
-                        </div>
-                        <div class="list-right">48,100 Ton/Ha <span class="arrow-icon">›</span></div>
-                    </div>
-                    <div class="list-item">
-                        <div class="list-left">
-                            <div class="rank-circle rank-5">5</div>
-                            <div class="kec-info">
-                                <p class="kec-name">Sokaraja</p>
-                                <div class="kec-trend trend-up">▲ 45,300 Ton/Ha</div>
-                            </div>
-                        </div>
-                        <div class="list-right">45,300 Ton/Ha <span class="arrow-icon">›</span></div>
-                    </div>
+                """
+            st.markdown(html_list, unsafe_allow_html=True)
+        else:
+            st.markdown("<p style='padding: 10px; color:#64748b;'>Belum ada data kecamatan.</p>", unsafe_allow_html=True)
+            
+        st.markdown("""
                 </div>
             </div>
         """, unsafe_allow_html=True)

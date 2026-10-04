@@ -34,11 +34,11 @@ def show_prediksi():
     try:
         conn = st.connection('mysql', type='sql')
     except Exception as e:
-        st.error(f"Gagal menghubungkan ke database: {e}")
+        st.error(f"Gagal menghubungkan ke database: {e}", icon=":material/database_off:")
         st.stop()
 
     # ==========================================
-    # AMBIL DATA KOMODITAS DARI DATABASE
+    # AMBIL DATA KOMODITAS
     # ==========================================
     query_simulasi = """
         WITH RankedSimulasi AS (
@@ -68,7 +68,7 @@ def show_prediksi():
         if not df_simulasi.empty:
             df_simulasi = df_simulasi.drop_duplicates(subset=['nama_komoditas'])
     except Exception as e:
-        st.error(f"Gagal mengambil data simulasi: {e}")
+        st.error(f"Gagal mengambil data simulasi: {e}", icon=":material/error:")
         df_simulasi = pd.DataFrame()
 
     # ==========================================
@@ -144,7 +144,7 @@ def show_prediksi():
             try:
                 df_detail = conn.query(query_detail, params={"sim_id": int(sim_id)}, ttl=0)
             except Exception as e:
-                st.error(f"Gagal mengambil detail prediksi: {e}")
+                st.error(f"Gagal mengambil detail prediksi: {e}", icon=":material/error:")
                 df_detail = pd.DataFrame()
 
             # Persiapan Data KPI
@@ -245,54 +245,55 @@ def show_prediksi():
             if not df_detail.empty:
                 render_grafik_prediksi(df_detail, komoditas_terpilih)
             else:
-                st.info("Visualisasi grafik tidak tersedia karena data detail belum ada.")
+                st.info("Visualisasi grafik tidak tersedia karena data detail belum ada.", icon=":material/info:")
+
+            # ==========================================
+            # 3. BOTTOM SECTION (INTERPRETASI & CATATAN)
+            # ==========================================
+            st.markdown("<div class='bottom-marker'></div>", unsafe_allow_html=True)
+
+            status_perubahan = "peningkatan" if growth >= 0 else "penurunan"
+
+            st.markdown(f"""
+                <div class="unified-bottom-card">
+                    <div class="interpretasi-section">
+                        <div class="section-header">
+                            <div class="icon-circle green-dark">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                                    <polyline points="4 7 10 3 16 7 20 5"></polyline>
+                                </svg>
+                            </div>
+                            <div class="section-title">Interpretasi Hasil Prediksi</div>
+                        </div>
+                        <ul class="custom-check-list">
+                            <li>Secara agregat, tingkat produktivitas komoditas ini menunjukkan tren <strong>{str(tren_makro).lower()}</strong> hingga akhir periode prediksi.</li>
+                            <li>Pada tahun <strong>{selected_pred_year}</strong>, produktivitas diestimasikan berada pada level <strong>{format_id(val_pred)}</strong> Ton/Ha, mengalami <strong>{status_perubahan}</strong> sebesar <strong>{format_id(abs(growth))}%</strong> dibandingkan tahun dasar <strong>{last_hist_year}</strong>.</li>
+                            <li>Hasil prediksi ini dapat dijadikan acuan bagi Dinas Pertanian dalam mengevaluasi efisiensi lahan dan ketahanan pangan daerah.</li>
+                        </ul>
+                    </div>
+                    <div class="vertical-divider"></div>            
+                    <div class="catatan-section">
+                        <div class="section-header">
+                            <div class="icon-circle green-light">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                </svg>
+                            </div>
+                            <div class="section-title">Catatan</div>
+                        </div>
+                        <p class="catatan-text">Hasil prediksi ini bersifat estimasi statistik berdasarkan analisis rekam jejak data historis (ARIMA). Hasil aktual dapat berfluktuasi menyesuaikan kondisi faktual di lapangan, seperti iklim, ketersediaan pupuk, serangan hama/penyakit, maupun intervensi kebijakan pemerintah daerah.</p>
+                    </div>
+                </div>
+            """, unsafe_allow_html=True)
 
         else:
-            st.warning("Data simulasi proyeksi belum tersedia.")
-
-    # ==========================================
-    # 3. BOTTOM SECTION (INTERPRETASI & CATATAN)
-    # ==========================================
-    st.markdown("<div class='bottom-marker'></div>", unsafe_allow_html=True)
-
-    status_perubahan = "peningkatan" if growth >= 0 else "penurunan"
-
-    st.markdown(f"""
-        <div class="unified-bottom-card">
-            <div class="interpretasi-section">
-                <div class="section-header">
-                    <div class="icon-circle green-dark">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="18" y1="20" x2="18" y2="10"></line>
-                            <line x1="12" y1="20" x2="12" y2="4"></line>
-                            <line x1="6" y1="20" x2="6" y2="14"></line>
-                            <polyline points="4 7 10 3 16 7 20 5"></polyline>
-                        </svg>
-                    </div>
-                    <div class="section-title">Interpretasi Hasil Prediksi</div>
-                </div>
-                <ul class="custom-check-list">
-                    <li>Secara agregat, tingkat produktivitas komoditas ini menunjukkan tren <strong>{str(tren_makro).lower()}</strong> hingga akhir periode prediksi.</li>
-                    <li>Pada tahun <strong>{selected_pred_year}</strong>, produktivitas diestimasikan berada pada level <strong>{format_id(val_pred)}</strong> Ton/Ha, mengalami <strong>{status_perubahan}</strong> sebesar <strong>{format_id(abs(growth))}%</strong> dibandingkan tahun dasar <strong>{last_hist_year}</strong>.</li>
-                    <li>Hasil prediksi ini dapat dijadikan acuan bagi Dinas Pertanian dalam mengevaluasi efisiensi lahan dan ketahanan pangan daerah.</li>
-                </ul>
-            </div>
-            <div class="vertical-divider"></div>            
-            <div class="catatan-section">
-                <div class="section-header">
-                    <div class="icon-circle green-light">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <line x1="12" y1="16" x2="12" y2="12"></line>
-                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                        </svg>
-                    </div>
-                    <div class="section-title">Catatan</div>
-                </div>
-                <p class="catatan-text">Hasil prediksi ni bersifat estimasi statistik berdasarkan analisis rekam jejak data historis (ARIMA). Hasil aktual dapat berfluktuasi menyesuaikan kondisi faktual di lapangan, seperti iklim, ketersediaan pupuk, serangan hama/penyakit, maupun intervensi kebijakan pemerintah daerah.</p>
-            </div>
-        </div>
-    """, unsafe_allow_html=True)
+            st.info("Data simulasi proyeksi belum tersedia saat ini.", icon=":material/info:")
+            st.markdown("<div style='margin-bottom: 50px;'></div>", unsafe_allow_html=True) 
 
     show_footer()
 

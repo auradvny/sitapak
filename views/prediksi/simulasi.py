@@ -1,3 +1,4 @@
+# prediksi/simulasi.py
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -7,22 +8,22 @@ import plotly.graph_objects as go
 from sqlalchemy import text
 from datetime import datetime
 import math
+import warnings
 
 # --- IMPORT ALGORITMA ARIMA & EVALUASI ---
 try:
     from pmdarima import auto_arima
     from sklearn.metrics import mean_absolute_percentage_error, mean_squared_error
 except ImportError:
-    st.error("Silakan install library untuk peramalan terlebih dahulu: pip install pmdarima scikit-learn")
+    st.error("Silakan install library untuk peramalan terlebih dahulu: pip install pmdarima scikit-learn", icon=":material/extension_off:")
 
 # --- IMPORT FPDF UNTUK EXPORT PDF ---
 try:
     from fpdf import FPDF
 except ImportError:
     FPDF = None
-    st.warning("Silakan install library fpdf untuk mengaktifkan export PDF: pip install fpdf")
+    st.warning("Silakan install library fpdf untuk mengaktifkan export PDF: pip install fpdf", icon=":material/warning:")
 
-import warnings
 warnings.filterwarnings('ignore')
 
 from components.styles import load_arima_css 
@@ -173,7 +174,7 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
         df_raw = conn.query(query, params=params, ttl=0)
         
         if df_raw.empty:
-            st.error("Gagal memuat data dari database.")
+            st.error("Gagal memuat data dari database.", icon=":material/database_off:")
             return False
             
         df_raw['Produktivitas'] = np.where(df_raw['luas'] == 0, 0, df_raw['prod'] / df_raw['luas'])
@@ -278,7 +279,7 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
         return True
         
     except Exception as e:
-        st.error(f"Terjadi kesalahan saat pemrosesan algoritma ARIMA: {e}")
+        st.error(f"Terjadi kesalahan saat pemrosesan algoritma ARIMA: {e}", icon=":material/error:")
         return False
 
 # ==========================================
@@ -921,7 +922,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                             }
                             st.rerun()
                 except Exception as e:
-                    st.error(f"Gagal menyimpan data simulasi: {e}")
+                    st.error(f"Gagal menyimpan data simulasi: {e}", icon=":material/save_as:")
             
         with c_export:
             st.markdown('<span class="btn-export-marker"></span>', unsafe_allow_html=True)
@@ -1067,7 +1068,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                     p_cols = st.columns(len(visible_pages) + 2)
                     
                     with p_cols[0]: 
-                        if st.button("❮", key="prev_t1", disabled=(st.session_state.page_arima_t1 == 1)):
+                        if st.button(" ", icon=":material/chevron_left:", key="prev_t1", disabled=(st.session_state.page_arima_t1 == 1)):
                             st.session_state.page_arima_t1 -= 1; st.rerun()
                     for idx, i in enumerate(visible_pages):
                         with p_cols[idx + 1]:
@@ -1075,7 +1076,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                             if st.button(str(i), key=f"pg_t1_{i}", type=btn_type):
                                 st.session_state.page_arima_t1 = i; st.rerun()
                     with p_cols[-1]: 
-                        if st.button("❯", key="next_t1", disabled=(st.session_state.page_arima_t1 == total_pages)):
+                        if st.button(" ", icon=":material/chevron_right:", key="next_t1", disabled=(st.session_state.page_arima_t1 == total_pages)):
                             st.session_state.page_arima_t1 += 1; st.rerun()
 
         # ==========================================
@@ -1153,7 +1154,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                     p_cols = st.columns(len(visible_pages) + 2)
                     
                     with p_cols[0]: 
-                        if st.button("❮", key="prev_t2", disabled=(st.session_state.page_arima_t2 == 1)):
+                        if st.button(" ", icon=":material/chevron_left:", key="prev_t2", disabled=(st.session_state.page_arima_t2 == 1)):
                             st.session_state.page_arima_t2 -= 1; st.rerun()
                     for idx, i in enumerate(visible_pages):
                         with p_cols[idx + 1]:
@@ -1161,7 +1162,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                             if st.button(str(i), key=f"pg_t2_{i}", type=btn_type):
                                 st.session_state.page_arima_t2 = i; st.rerun()
                     with p_cols[-1]: 
-                        if st.button("❯", key="next_t2", disabled=(st.session_state.page_arima_t2 == total_pages)):
+                        if st.button(" ", icon=":material/chevron_right:", key="next_t2", disabled=(st.session_state.page_arima_t2 == total_pages)):
                             st.session_state.page_arima_t2 += 1; st.rerun()
 
         # ==========================================
@@ -1250,7 +1251,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                     p_cols = st.columns(len(visible_pages) + 2)
                     
                     with p_cols[0]: 
-                        if st.button("❮", key="prev_t3", disabled=(st.session_state.page_arima_t3 == 1)):
+                        if st.button(" ", icon=":material/chevron_left:", key="prev_t3", disabled=(st.session_state.page_arima_t3 == 1)):
                             st.session_state.page_arima_t3 -= 1; st.rerun()
                     for idx, i in enumerate(visible_pages):
                         with p_cols[idx + 1]:
@@ -1258,7 +1259,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
                             if st.button(str(i), key=f"pg_t3_{i}", type=btn_type):
                                 st.session_state.page_arima_t3 = i; st.rerun()
                     with p_cols[-1]: 
-                        if st.button("❯", key="next_t3", disabled=(st.session_state.page_arima_t3 == total_pages)):
+                        if st.button(" ", icon=":material/chevron_right:", key="next_t3", disabled=(st.session_state.page_arima_t3 == total_pages)):
                             st.session_state.page_arima_t3 += 1; st.rerun()
 
 else:

@@ -19,37 +19,7 @@ def show_zonasi():
     show_navbar()
 
     # ==========================================
-    # AMBIL DATA SIMULASI TERBARU (HANYA 1 DATA)
-    # ==========================================
-    conn = st.connection('mysql', type='sql')
-
-    simulasi_query = """
-        SELECT id, tahun_basis_data, updated_at
-        FROM tb_simulasi_zonasi
-        WHERE is_banned = 0 
-          AND is_published = 1 
-          AND status_persetujuan = 'Disetujui'
-        ORDER BY updated_at DESC
-        LIMIT 1
-    """
-    
-    df_simulasi = conn.query(simulasi_query, ttl=0)
-
-    if df_simulasi.empty:
-        st.warning("Belum ada data simulasi zonasi yang diterbitkan.")
-        show_footer()
-        return
-
-    simulasi_id = df_simulasi.iloc[0]['id']
-    tahun_basis = df_simulasi.iloc[0]['tahun_basis_data']
-    
-    try:
-        tanggal_publish = pd.to_datetime(df_simulasi.iloc[0]['updated_at']).strftime('%d %B %Y')
-    except:
-        tanggal_publish = str(df_simulasi.iloc[0]['updated_at'])
-
-    # ==========================================
-    # HERO SECTION
+    # HERO SECTION 
     # ==========================================
     hero_html = f"""
 <div class="hero-wrapper">
@@ -68,7 +38,54 @@ def show_zonasi():
 </div>
 """
     st.markdown(hero_html, unsafe_allow_html=True)
-        
+
+    # ==========================================
+    # AMBIL DATA SIMULASI TERBARU (HANYA 1 DATA)
+    # ==========================================
+    conn = st.connection('mysql', type='sql')
+
+    simulasi_query = """
+        SELECT id, tahun_basis_data, updated_at
+        FROM tb_simulasi_zonasi
+        WHERE is_banned = 0 
+          AND is_published = 1 
+          AND status_persetujuan = 'Disetujui'
+        ORDER BY updated_at DESC
+        LIMIT 1
+    """
+    
+    df_simulasi = conn.query(simulasi_query, ttl=0)
+
+    if df_simulasi.empty:
+        col_main, = st.columns(1)
+        with col_main:
+            st.markdown("""
+                <style>
+                div[data-testid="stColumn"]:has(.empty-card-marker) {
+                    background-color: #ffffff;
+                    border-radius: 16px;
+                    padding: 30px;
+                    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+                    margin: 0 clamp(20px, 4vw, 60px) 50px clamp(20px, 4vw, 60px);
+                }
+                </style>
+                <div class='empty-card-marker'></div>
+            """, unsafe_allow_html=True)
+            
+            st.markdown("<div style='font-size: 20px; font-weight: 800; color: #0b3d17; margin-bottom: 20px;'>Data Zonasi</div>", unsafe_allow_html=True)
+            st.info("Belum ada data simulasi zonasi yang diterbitkan saat ini.", icon=":material/info:")
+
+        show_footer()
+        return
+
+    simulasi_id = df_simulasi.iloc[0]['id']
+    tahun_basis = df_simulasi.iloc[0]['tahun_basis_data']
+    
+    try:
+        tanggal_publish = pd.to_datetime(df_simulasi.iloc[0]['updated_at']).strftime('%d %B %Y')
+    except:
+        tanggal_publish = str(df_simulasi.iloc[0]['updated_at'])
+
     # ==========================================
     # MAIN LAYOUT
     # ==========================================
@@ -103,7 +120,7 @@ def show_zonasi():
             df_detail = conn.query(detail_query, params={"simulasi_id": simulasi_id}, ttl=0)
             render_peta_zonasi(df_detail, str(tahun_basis))
         except Exception as e:
-            st.error(f"Gagal mengambil detail data kecamatan: {e}")
+            st.error(f"Gagal mengambil detail data kecamatan: {e}", icon=":material/error:")
 
     with summary_col:
         # ==========================================
