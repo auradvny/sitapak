@@ -107,7 +107,7 @@ def show_zonasi():
                 k.nama AS Kecamatan,
                 dz.nama_klaster AS Klaster,
                 dz.luas_lahan AS `Luas Lahan (Ha)`,
-                dz.produktivitas AS `Produktivitas (Ton/Ha)`,
+                dz.produktivitas AS `Indeks Produktivitas`,
                 dz.ketinggian AS `Ketinggian (mdpl)`,
                 'Telah Dianalisis' AS Status
             FROM tb_detail_zonasi dz
@@ -167,7 +167,7 @@ def show_zonasi():
             bg_color = peta_colors.get(nama_klaster, '#94a3b8')
 
             klaster_html_list.append(
-                f'<div class="summary-item"><div class="item-left"><div class="color-dot" style="background-color: {bg_color};"></div><div class="item-text"><div class="zona-name">{nama_klaster}</div><p>{jml_kec} Kecamatan ({persen:.1f}%)</p></div></div><div class="item-value"><p class="val">{rata_prod:.2f} Ton/Ha</p><p class="lbl">Rata-rata Produktivitas</p></div></div>'
+                f'<div class="summary-item"><div class="item-left"><div class="color-dot" style="background-color: {bg_color};"></div><div class="item-text"><div class="zona-name">{nama_klaster}</div><p>{jml_kec} Kecamatan ({persen:.1f}%)</p></div></div><div class="item-value"><p class="val">{rata_prod:.2f}</p><p class="lbl">Rata-rata Indeks</p></div></div>'
             )
 
         klaster_html_list.append('</div>')

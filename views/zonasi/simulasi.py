@@ -42,7 +42,7 @@ def generate_excel(df, page_title_val, thn_text, k_val, sil_score, filter_teks):
     df_export = df[['Kecamatan', 'Total_Luas_Lahan', 'Produktivitas', 'Ketinggian_mdpl', 'Klaster', 'Status']].copy()
     df_export['Klaster'] = 'Klaster ' + df_export['Klaster'].astype(str)
     df_export['Status'] = df_export['Status'].apply(lambda x: "Pusat Klaster" if x != 'Anggota' else "Anggota")
-    df_export.columns = ['Kecamatan', 'Luas Lahan (Ha)', 'Produktivitas (T/Ha)', 'Ketinggian (mdpl)', 'Klaster', 'Status']
+    df_export.columns = ['Kecamatan', 'Luas Lahan (Ha)', 'Indeks Produktivitas', 'Ketinggian (mdpl)', 'Klaster', 'Status']
     
     with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
         offset = 1 if filter_teks != "" else 0
@@ -138,7 +138,7 @@ def generate_pdf(df, page_title_val, thn_text, k_val, sil_score, filter_teks):
     pdf.set_text_color(0, 0, 0)
     pdf.set_font("Arial", 'B', 9)
     
-    columns = ['No', 'Kecamatan', 'Luas Lahan (Ha)', 'Produktivitas (T/Ha)', 'Ketinggian (mdpl)', 'Klaster', 'Status']
+    columns = ['No', 'Kecamatan', 'Luas Lahan (Ha)', 'Indeks Produktivitas', 'Ketinggian (mdpl)', 'Klaster', 'Status']
     col_widths = [10, 50, 40, 45, 35, 30, 45] 
     
     total_width = sum(col_widths)
@@ -248,11 +248,43 @@ def run_kmedoids_process(k_option, valid_years_list):
         params = {f'y{i}': year for i, year in enumerate(valid_years_list)}
         
         query_data = f"""
+            WITH ProdPerKomoditas AS (
+                -- 1. Hitung produktivitas asli per kecamatan per komoditas
+                SELECT 
+                    kecamatan_id, 
+                    komoditas_id,
+                    (SUM(jumlah_produksi) / NULLIF(SUM(luas_panen), 0)) AS prod_asli
+                FROM tb_data_panen
+                WHERE is_banned = 0 
+                  AND tahun IN ({format_strings})
+                GROUP BY kecamatan_id, komoditas_id
+                HAVING prod_asli IS NOT NULL
+            ),
+            MaxProdKomoditas AS (
+                -- 2. Cari produktivitas TERTINGGI untuk setiap komoditas di seluruh kabupaten
+                SELECT 
+                    komoditas_id, 
+                    MAX(prod_asli) as max_prod
+                FROM ProdPerKomoditas
+                GROUP BY komoditas_id
+            ),
+            SkorProduktivitas AS (
+                -- 3. Hitung SKOR (0-1) dengan membagi prod_asli dengan max_prod komoditas tersebut
+                -- Lalu ambil rata-rata skor dari seluruh komoditas yang ditanam kecamatan tersebut
+                SELECT 
+                    p.kecamatan_id,
+                    AVG(p.prod_asli / NULLIF(m.max_prod, 0)) AS skor_produktivitas_agregat
+                FROM ProdPerKomoditas p
+                JOIN MaxProdKomoditas m ON p.komoditas_id = m.komoditas_id
+                GROUP BY p.kecamatan_id
+            )
+            
+            -- 4. Gabungkan kembali dengan data Lahan dan Ketinggian
             SELECT 
                 k.id AS kecamatan_id,
                 k.nama AS Kecamatan,
                 l.avg_luas AS Total_Luas_Lahan,
-                p.avg_produktivitas AS Produktivitas,
+                COALESCE(sp.skor_produktivitas_agregat, 0) AS Produktivitas, -- Ini sekarang berupa skor index 0.0 - 1.0
                 k.ketinggian_mdpl AS Ketinggian_mdpl
             FROM tb_kecamatan k
             INNER JOIN (
@@ -262,15 +294,7 @@ def run_kmedoids_process(k_option, valid_years_list):
                 WHERE is_banned = 0 AND tahun IN ({format_strings})
                 GROUP BY kecamatan_id
             ) l ON k.id = l.kecamatan_id
-            INNER JOIN (
-                SELECT kecamatan_id, 
-                    COALESCE(SUM(jumlah_produksi) / NULLIF(SUM(luas_panen), 0), 0) AS avg_produktivitas
-                FROM tb_data_panen
-                WHERE is_banned = 0 
-                  AND tahun IN ({format_strings})
-                  AND komoditas_id IN (SELECT id FROM tb_komoditas WHERE is_banned = 0)
-                GROUP BY kecamatan_id
-            ) p ON k.id = p.kecamatan_id
+            LEFT JOIN SkorProduktivitas sp ON k.id = sp.kecamatan_id
             WHERE k.is_banned = 0 AND k.ketinggian_mdpl IS NOT NULL
         """
         
@@ -753,7 +777,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                     <div class="step-circle">1</div>
                     <div class="step-content">
                         <div class="step-title">Agregasi Data</div>
-                        <div class="step-desc">Ekstraksi & penggabungan dataset</div>
+                        <div class="step-desc">Ekstraksi luas lahan & perhitungan Indeks Produktivitas</div>
                     </div>
                 </div>
                 <div class="step-item">
@@ -862,7 +886,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             df_plot = df_hasil.copy()
             df_plot['Nama Klaster'] = 'Klaster ' + df_plot['Klaster'].astype(str)
             df_plot['Lahan (Ha)'] = df_plot['Total_Luas_Lahan'].apply(lambda x: f"{x:,.2f}")
-            df_plot['Prod (Ton/Ha)'] = df_plot['Produktivitas'].apply(lambda x: f"{x:,.2f}")
+            df_plot['Indeks Prod'] = df_plot['Produktivitas'].apply(lambda x: f"{x:,.2f}")
             df_plot['Tinggi (mdpl)'] = df_plot['Ketinggian_mdpl'].apply(lambda x: f"{x:,.2f}")
             
             color_discrete_map = {f'Klaster {i+1}': colors[i % len(colors)] for i in range(res['best_k'])}
@@ -871,7 +895,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                 df_plot, x=x_col, y=y_col, color='Nama Klaster', text='Kecamatan',
                 hover_data={
                     x_col: False, y_col: False, 'Nama Klaster': False,
-                    'Lahan (Ha)': True, 'Prod (Ton/Ha)': True, 'Tinggi (mdpl)': True
+                    'Lahan (Ha)': True, 'Indeks Prod': True, 'Tinggi (mdpl)': True
                 },
                 color_discrete_map=color_discrete_map, height=450
             )
@@ -1114,7 +1138,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
             hc[0].markdown("<div class='header-text center table-header-marker'>No.</div>", unsafe_allow_html=True)        
             hc[1].markdown("<div class='header-text'>Kecamatan</div>", unsafe_allow_html=True)
             hc[2].markdown("<div class='header-text center'>Luas Lahan (Ha)</div>", unsafe_allow_html=True)
-            hc[3].markdown("<div class='header-text center'>Produktivitas (T/Ha)</div>", unsafe_allow_html=True)
+            hc[3].markdown("<div class='header-text center'>Indeks Produktivitas</div>", unsafe_allow_html=True)
             hc[4].markdown("<div class='header-text center'>Ketinggian (mdpl)</div>", unsafe_allow_html=True)
             hc[5].markdown("<div class='header-text center'>Klaster</div>", unsafe_allow_html=True)
             hc[6].markdown("<div class='header-text center'>Status</div>", unsafe_allow_html=True)
@@ -1153,7 +1177,7 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
                             st.markdown(f"""
                             <div class="expanded-row-container">
                                 <div class="expanded-row-item"><span>Luas Lahan:</span> <strong>{row['Total_Luas_Lahan']:,.2f} Ha</strong></div>
-                                <div class="expanded-row-item"><span>Produktivitas:</span> <strong>{row['Produktivitas']:,.2f} T/Ha</strong></div>
+                                <div class="expanded-row-item"><span>Indeks Produktivitas:</span> <strong>{row['Produktivitas']:,.2f}</strong></div>
                                 <div class="expanded-row-item"><span>Ketinggian:</span> <strong>{row['Ketinggian_mdpl']} mdpl</strong></div>
                                 <div class="expanded-row-item"><span>Klaster:</span> <strong>Klaster {row['Klaster']}</strong></div>
                                 <div class="expanded-row-item no-mb"><span>Status:</span> <strong>{s_text_plain}</strong></div>

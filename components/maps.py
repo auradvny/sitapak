@@ -71,7 +71,7 @@ def render_peta_zonasi(df_detail, tahun_basis_data=""):
             hover_data={
                 'Klaster': True, 
                 'Luas Lahan (Ha)': ':.2f',      
-                'Produktivitas (Ton/Ha)': ':.2f',
+                'Indeks Produktivitas': ':.2f',
                 'Ketinggian (mdpl)': ':.2f',     
                 'Kecamatan_Clean': False, 
                 'Kecamatan': False
@@ -83,7 +83,7 @@ def render_peta_zonasi(df_detail, tahun_basis_data=""):
             hovertemplate="<b>%{hovertext}</b><br><br>" +
                           "Kelompok: %{customdata[0]}<br>" +
                           "Luas Lahan: %{customdata[1]:.2f} Ha<br>" +
-                          "Produktivitas: %{customdata[2]:.2f} Ton/Ha<br>" +
+                          "Indeks Produktivitas: %{customdata[2]:.2f}<br>" + # <- Label diubah, Ton/Ha dihapus
                           "Ketinggian: %{customdata[3]:.2f} mdpl" +
                           "<extra></extra>"
         )
