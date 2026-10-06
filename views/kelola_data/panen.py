@@ -34,7 +34,7 @@ def modal_tambah():
     total_baris = jml_kec * jml_kom
     
     tahun_sekarang = datetime.now().year
-    batas_atas = tahun_sekarang + 2
+    batas_atas = tahun_sekarang + 1
     batas_bawah = 1990
     list_tahun = list(range(batas_atas, batas_bawah - 1, -1))
     
