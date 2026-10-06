@@ -11,12 +11,10 @@ from components.styles import load_css, load_beranda_css, load_footer_css
 from components.navbar import show_navbar
 from components.footer import show_footer
 
-# Helper format angka
 def format_angka(number):
     if pd.isna(number):
         return "0"
     num_str = f"{float(number):,.2f}"
-    # Hilangkan desimal jika .00
     if num_str.endswith(".00"):
         num_str = f"{int(number):,}"
     return num_str.replace(',', 'X').replace('.', ',').replace('X', '.')
@@ -28,7 +26,7 @@ def show_beranda():
     show_navbar()
 
     # ==========================================
-    # 0. KONEKSI & LOGIKA TAHUN ACUAN
+    # LOGIKA TAHUN ACUAN
     # ==========================================
     conn = st.connection('mysql', type='sql')
 
@@ -48,7 +46,6 @@ def show_beranda():
     tahun_acuan_int = None
 
     if not df_tahun.empty:
-        # Jika isinya "2020-2025", kita ambil bagian belakangnya "2025"
         rentang = str(df_tahun.iloc[0]['tahun_basis_data']).split('-')
         tahun_acuan_str = rentang[-1].strip()
         try:
@@ -56,11 +53,10 @@ def show_beranda():
         except:
             tahun_acuan_int = None
 
-    # FALLBACK JIKA BELUM ADA DATA SIMULASI (Tampilkan Pesan Peringatan)
+    # FALLBACK JIKA BELUM ADA DATA SIMULASI
     if not tahun_acuan_int:
-        # Tampilkan Hero Section dasar
         st.markdown("""
-            <div class="hero-wrapper" style="margin-bottom: 20px;">
+            <div class="hero-wrapper hero-fallback">
                 <div class="hero-left">
                     <div class="hero-title">SITAPAK<br><span class="subtitle">Sistem Informasi Tanaman Pangan Kabupaten Banyumas</span></div>
                     <p class="hero-desc">Platform digital untuk memetakan karakteristik wilayah dan memprediksi tren produktivitas tanaman pangan guna mendukung strategi ketahanan pangan daerah.</p>                
@@ -68,24 +64,20 @@ def show_beranda():
             </div>
         """, unsafe_allow_html=True)
         
-        # Dibungkus dalam container agar tampilannya terbingkai seperti card putih
         col_main, = st.columns(1)
         with col_main:
             st.markdown("""
-                <style>
-                div[data-testid="stColumn"]:has(.empty-card-marker) {
-                    background-color: #ffffff;
-                    border-radius: 16px;
-                    padding: 30px;
-                    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-                    margin: 0 clamp(20px, 4vw, 60px) 50px clamp(20px, 4vw, 60px);
-                }
-                </style>
                 <div class='empty-card-marker'></div>
+                <div class='fallback-title'>Ringkasan Analisis</div>
+                <div class='fallback-alert'>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    <span>Belum ada data analisis yang dipublikasikan. Silakan kembali lagi nanti atau login sebagai Admin untuk memproses data.</span>
+                </div>
             """, unsafe_allow_html=True)
-            
-            st.markdown("<div style='font-size: 20px; font-weight: 800; color: #0b3d17; margin-bottom: 20px;'>Ringkasan Analisis</div>", unsafe_allow_html=True)
-            st.info("Belum ada data analisis yang dipublikasikan. Silakan kembali lagi nanti atau login sebagai Admin untuk memproses data.", icon=":material/info:")
             
         show_footer()
         return
@@ -95,7 +87,6 @@ def show_beranda():
     # ==========================================
     
     # 1. Kueri: Agregasi Total Panen per Komoditas di Tahun Acuan
-    # Perbaikan: Tambahkan JOIN tb_kecamatan untuk memastikan data berasal dari kecamatan yang aktif
     query_agregat_komoditas = f"""
         SELECT 
             k.nama as komoditas, 
@@ -111,19 +102,18 @@ def show_beranda():
         GROUP BY k.id
     """
     
-    # Eksekusi Kueri
     try:
         df_agregat = conn.query(query_agregat_komoditas, ttl=0)
     except Exception as e:
-        st.error(f"⚠ Gagal memuat data komoditas. Error Database: {e}")
+        st.error(f"Gagal memuat data komoditas. Error Database: {e}")
         df_agregat = pd.DataFrame()
 
-    # Kalkulasi Metrik Global (KPI Cards)
+    # Metrik Global (KPI Cards)
     total_produksi_daerah = df_agregat['total_produksi'].sum() if not df_agregat.empty else 0
     total_luas_panen = df_agregat['total_lahan'].sum() if not df_agregat.empty else 0
     rata_produktivitas = (total_produksi_daerah / total_luas_panen) if total_luas_panen > 0 else 0
 
-    # 2. Kueri: Menghitung Total Luas Lahan Fisik (Infrastruktur)
+    # 2. Kueri: Menghitung Total Luas Lahan 
     query_lahan_fisik = f"""
         SELECT 
             SUM(ll.sawah_irigasi + ll.sawah_tadah_hujan + ll.bksawah_tegalan_ladang) as total_lahan_fisik
@@ -137,7 +127,7 @@ def show_beranda():
         df_lahan = conn.query(query_lahan_fisik, ttl=0)
         total_lahan_fisik = df_lahan.iloc[0]['total_lahan_fisik'] if not df_lahan.empty and pd.notna(df_lahan.iloc[0]['total_lahan_fisik']) else 0
     except Exception as e:
-        st.error(f"⚠ Gagal memuat data luas lahan. Error Database: {e}")
+        st.error(f"Gagal memuat data luas lahan. Error Database: {e}")
         total_lahan_fisik = 0
 
     # Kalkulasi Komoditas Utama (Berdasarkan produksi terbesar)
@@ -150,7 +140,7 @@ def show_beranda():
             persen_komoditas = (df_agregat_sorted.iloc[0]['total_produksi'] / total_produksi_daerah) * 100
 
     # ==========================================
-    # 1. HERO SECTION
+    # HERO SECTION
     # ==========================================
     st.markdown("""
         <div class="hero-wrapper">
@@ -167,16 +157,15 @@ def show_beranda():
     """, unsafe_allow_html=True)
 
     # ==========================================
-    # 2. METRICS CARDS
+    # METRICS CARDS
     # ==========================================
     st.markdown(f"""
         <div class="metrics-grid">
             <div class="metric-card">
                 <div class="metric-icon icon-green">
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <ellipse cx="12" cy="5" rx="9" ry="3"/>
-                        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
-                        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                        <polyline points="17 6 23 6 23 12"></polyline>
                     </svg>
                 </div>
                 <div class="metric-info">
@@ -188,8 +177,9 @@ def show_beranda():
             <div class="metric-card">
                 <div class="metric-icon icon-green">
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-                        <path d="M12 4v16M2 12h20M8 7l4 4 4-4M8 17l4-4 4 4"/>
+                        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+                        <line x1="8" y1="2" x2="8" y2="18"></line>
+                        <line x1="16" y1="6" x2="16" y2="22"></line>
                     </svg>
                 </div>
                 <div class="metric-info">
@@ -201,10 +191,7 @@ def show_beranda():
             <div class="metric-card">
                 <div class="metric-icon icon-orange">
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22V2"/>
-                        <path d="M12 2c-3 0-5 3-5 5v10c0 3 2 5 5 5z"/>
-                        <path d="M12 2c3 0 5 3 5 5v10c0 3-2 5-5 5z"/>
-                        <path d="M12 6l-2 2M12 6l2 2M12 10l-2 2M12 10l2 2M12 14l-2 2M12 14l2 2"/>
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                     </svg>
                 </div>
                 <div class="metric-info">
@@ -217,14 +204,13 @@ def show_beranda():
     """, unsafe_allow_html=True)
 
     # ==========================================
-    # 3. MAIN GRID (Chart & Top List)
+    # MAIN GRID (Chart & Top List)
     # ==========================================
     col_chart, col_list = st.columns([1.5, 1])
 
     with col_chart:
         st.markdown(f'<div class="chart-column-marker"></div>\n<div class="card-title">Perbandingan Produktivitas Komoditas ({tahun_acuan_int})</div>', unsafe_allow_html=True)
         
-        # Persiapkan Data Chart (Hitung Produktivitas masing-masing komoditas)
         if not df_agregat.empty:
             df_agregat['Produktivitas (Ton/Ha)'] = np.where(
                 df_agregat['total_lahan'] > 0, 
@@ -234,12 +220,18 @@ def show_beranda():
             
             import altair as alt
             
-            # Berikan warna kustom
-            colors = ["#16a34a", "#eab308", "#22c55e", "#ea580c", "#f97316", "#dc2626"]
+            colors = [
+                "#16a34a", "#eab308", "#22c55e", "#ea580c", "#f97316", 
+                "#dc2626", "#2563eb", "#8b5cf6", "#06b6d4", "#ec4899"
+            ]
             
-            # Buat grafik menggunakan Altair untuk kontrol tooltip yang sempurna
+            jumlah_komoditas = len(df_agregat)
+            label_angle = 0 if jumlah_komoditas <= 5 else -45
+                        
+            download_filename = f"Produktivitas_Komoditas_Banyumas_{tahun_acuan_int}"
+            
             chart = alt.Chart(df_agregat).mark_bar(size=60).encode(
-                x=alt.X('komoditas:N', title=None, sort=None, axis=alt.Axis(labelAngle=-90)),
+                x=alt.X('komoditas:N', title=None, sort=None, axis=alt.Axis(labelAngle=label_angle)),
                 y=alt.Y('Produktivitas (Ton/Ha):Q', title='Produktivitas (Ton/Ha)'),
                 color=alt.Color('komoditas:N', scale=alt.Scale(range=colors), legend=None),
                 tooltip=[
@@ -247,12 +239,18 @@ def show_beranda():
                     alt.Tooltip('Produktivitas (Ton/Ha):Q', title='Produktivitas (Ton/Ha)', format=',.2f')
                 ]
             ).properties(
-                height=340
+                height=340,
+                width=alt.Step(120),
+                usermeta={
+                    "embedOptions": {
+                        "downloadFileName": download_filename
+                    }
+                }
             ).configure_axis(
                 grid=False
             )
 
-            st.altair_chart(chart, use_container_width=True)
+            st.altair_chart(chart, use_container_width=False)
         else:
             st.info("Data komoditas belum tersedia.")
 
@@ -282,7 +280,7 @@ def show_beranda():
         try:
             df_kec = conn.query(query_top_kec, ttl=0)
         except Exception as e:
-            st.error(f"⚠ Gagal memuat data kecamatan. Error Database: {e}")
+            st.error(f"Gagal memuat data kecamatan. Error Database: {e}")
             df_kec = pd.DataFrame()
         
         if not df_kec.empty:
@@ -295,10 +293,8 @@ def show_beranda():
                 nama_kec = row['nama']
                 prod_val = format_angka(row['produktivitas'])
                 
-                # Gunakan gaya rank 1-3 dengan warna cerah, 4-5 warna abu-abu
                 rank_class = f"rank-{rank}" if rank <= 3 else ("rank-4" if rank == 4 else "rank-5")
                 
-                # Bersih dari Inline CSS, seluruh styling dipindah ke beranda.css
                 html_list += f"""
                     <div class="list-item">
                         <div class="list-left">
@@ -315,7 +311,7 @@ def show_beranda():
                 """
             st.markdown(html_list, unsafe_allow_html=True)
         else:
-            st.markdown("<p style='padding: 10px; color:#64748b;'>Belum ada data kecamatan.</p>", unsafe_allow_html=True)
+            st.markdown("<p class='empty-state-text'>Belum ada data kecamatan.</p>", unsafe_allow_html=True)
             
         st.markdown("""
                 </div>
@@ -323,16 +319,15 @@ def show_beranda():
         """, unsafe_allow_html=True)
 
     # ==========================================
-    # 4. ALERT SECTION 
+    # ALERT SECTION 
     # ==========================================
     st.markdown("""
         <div class="alert-card-wrapper">
             <div class="unified-bottom-card">
-                <div class="interpretasi-section" style="flex: 1;">
+                <div class="interpretasi-section">
                     <div class="section-header">
                         <div class="icon-circle green-light">
-                            <!-- Ditambahkan stroke="white" agar warnanya konsisten dengan halaman zonasi -->
-                            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                                 <polyline points="14 2 14 8 20 8"></polyline>
                                 <line x1="16" y1="13" x2="8" y2="13"></line>
@@ -343,9 +338,9 @@ def show_beranda():
                         <div class="section-title">Informasi Analisis</div>
                     </div>
                     <p class="catatan-text">Dashboard ini menyajikan ringkasan data produktivitas tanaman pangan Kabupaten Banyumas.</p>
-                    <p class="catatan-text" style="margin-top: 8px !important;">Gunakan menu <b><a href="/zonasi" target="_self" style="color:#166534; font-weight:800;">Zonasi Wilayah</a></b> 
+                    <p class="catatan-text catatan-margin">Gunakan menu <b><a href="/zonasi" target="_self">Zonasi Wilayah</a></b> 
                     untuk melihat hasil pengelompokan wilayah menggunakan algoritma K-Medoids, dan menu 
-                    <b><a href="/prediksi" target="_self" style="color:#166534; font-weight:800;">Prediksi</a></b> 
+                    <b><a href="/prediksi" target="_self">Prediksi</a></b> 
                     untuk memantau peramalan tingkat produktivitas di masa depan menggunakan pemodelan ARIMA.</p>
                 </div>
             </div>

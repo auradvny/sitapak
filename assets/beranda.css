@@ -15,20 +15,16 @@
     --text-slate-800: #1e293b;   
     --text-slate-600: #475569;   
     --text-slate-500: #64748b;   
-    --text-slate-300: #cbd5e1;   
-
+    
     /* Green Accents */
     --green-light-bg: #e8f5e9;   
-    --green-badge-text: #1b5e20;
     --green-icon: #2e7d32;
-    --green-trend: #16a34a;
 
     /* Orange / Red Accents */
     --orange-light-bg: #fff8e1;
     --orange-icon: #d97706;
-    --red-trend: #dc2626;
 
-    /* Borders & Backgrounds */
+    /* Borders */
     --border-light: #f1f5f9;     
     --border-medium: #e2e8f0;    
 
@@ -36,12 +32,6 @@
     --rank-1: #eab308;
     --rank-2: #94a3b8;
     --rank-3: #b45309;
-
-    /* Alert Colors */
-    --alert-bg: #f0fdf4;
-    --alert-border: #bbf7d0;
-    --alert-icon-bg: #22c55e;
-    --alert-text: #166534;
 }
 
 /* ========================================================
@@ -60,7 +50,11 @@
     overflow: hidden;
 }
 
-/* DEKORASI KANAN */
+.hero-fallback {
+    margin-bottom: 20px;
+}
+
+/* DEKORASI KANAN & KIRI */
 .hero-wrapper::before {
     content: "";
     position: absolute;
@@ -86,14 +80,13 @@
     z-index: 1;
 }
 
-/* DEKORASI KIRI */
 .hero-left { 
     max-width: 800px; 
     z-index: 2; 
     position: relative; 
 }
 
-.hero-wrapper .hero-left .hero-title {
+.hero-title {
     font-size: 82px;    
     font-weight: 900;
     color: var(--hero-title-color) !important; 
@@ -103,7 +96,7 @@
     text-transform: uppercase;
 }
 
-.hero-wrapper .hero-left .hero-title .subtitle {
+.hero-title .subtitle {
     font-size: 48px;    
     font-weight: 700;
     color: var(--text-slate-800) !important; 
@@ -123,7 +116,7 @@
 }
 
 /* TOMBOL */
-.hero-wrapper .hero-left a.hero-btn { 
+a.hero-btn { 
     background-color: var(--hero-btn-bg) !important; 
     color: white !important; 
     padding: 12px 28px !important; 
@@ -141,15 +134,51 @@
     width: max-content !important;
 }
 
-.hero-wrapper .hero-left a.hero-btn:hover { 
+a.hero-btn:hover { 
     background-color: var(--hero-btn-hover) !important; 
     transform: translateY(-2px) !important; 
     box-shadow: 0 6px 20px rgba(17, 94, 52, 0.35) !important; 
-    color: white !important;
 }
 
-.hero-wrapper .hero-left a.hero-btn svg {
+a.hero-btn svg {
     stroke-width: 2.5px !important;
+}
+
+/* ========================================================
+   FALLBACK SECTION (Empty State)
+======================================================== */
+div[data-testid="stColumn"]:has(.empty-card-marker) {
+    background-color: #ffffff;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    margin: 0 clamp(20px, 4vw, 60px) 50px clamp(20px, 4vw, 60px);
+}
+
+.fallback-title {
+    font-size: 20px; 
+    font-weight: 800; 
+    color: #0b3d17; 
+    margin-bottom: 20px;
+}
+
+.fallback-alert {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background-color: #eef2ff;
+    color: #3730a3;
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid #c7d2fe;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.fallback-alert svg {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
 }
 
 /* ========================================================
@@ -206,7 +235,6 @@
     gap: 2px !important;
 }
 
-/* PERBAIKAN UKURAN FONT METRIC TITLE DAN VALUE */
 .metric-title { 
     font-size: clamp(12.5px, 1.1vw, 14.5px) !important; 
     color: var(--text-slate-600) !important; 
@@ -217,7 +245,7 @@
 }
 
 .metric-value { 
-    font-size: clamp(20px, 2.8vw, 26px) !important; /* Dikecilkan sedikit agar lebih rapi */
+    font-size: clamp(20px, 2.8vw, 26px) !important; 
     color: var(--text-dark) !important; 
     margin: 2px 0 !important; 
     padding: 0 !important;
@@ -245,23 +273,13 @@
     line-height: 1.2 !important;
 }
 
-.trend-up { 
-    color: var(--green-trend) !important; 
-}
-
-.trend-down { 
-    color: var(--red-trend) !important; 
-}
-
 .trend-neutral { 
     color: var(--text-slate-500) !important; 
-    font-weight: 500 !important; 
 }
 
 /* ========================================================
    MAIN GRID
 ======================================================== */
-
 div[data-testid="stHorizontalBlock"]:has(.dashboard-card) {
     padding-left: clamp(20px, 4vw, 60px) !important;
     padding-right: clamp(20px, 4vw, 60px) !important;
@@ -292,7 +310,6 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
 
 .card-title { 
     background: transparent !important; 
-    background-color: transparent !important; 
     font-size: clamp(16px, 1.8vw, 18px) !important; 
     font-weight: 800 !important;
     color: var(--text-dark); 
@@ -316,21 +333,13 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
     border: 1px solid var(--border-medium);
     padding: 12px 16px;
     background-color: transparent; 
-    box-shadow: none;            
     margin-bottom: -1px; 
     transition: background-color 0.2s ease;
 }
 
-.list-item:first-child {
-    border-radius: 12px 12px 0 0;
-}
+.list-item:first-child { border-radius: 12px 12px 0 0; }
+.list-item:last-child { border-radius: 0 0 12px 12px; margin-bottom: 0; }
 
-.list-item:last-child {
-    border-radius: 0 0 12px 12px;
-    margin-bottom: 0;
-}
-
-/* SISI KIRI (Peringkat & Nama Kecamatan) */
 .list-left { 
     display: flex; 
     align-items: center; 
@@ -349,9 +358,9 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
     font-size: 14px; 
 }
 
-.rank-1 { background-color: var(--rank-1); color: white; }
-.rank-2 { background-color: var(--rank-2); color: white; }
-.rank-3 { background-color: var(--rank-3); color: white; }
+.rank-1 { background-color: var(--rank-1); }
+.rank-2 { background-color: var(--rank-2); }
+.rank-3 { background-color: var(--rank-3); }
 .rank-4 { background-color: var(--border-medium); color: var(--text-slate-600); }
 .rank-5 { background-color: var(--border-light); color: var(--text-slate-500); }
 
@@ -398,8 +407,47 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
     line-height: 1 !important;
 }
 
+.empty-state-text {
+    padding: 10px; 
+    color:#64748b; 
+    margin: 0;
+}
+
 /* ========================================================
-   ALERT SECTION (UNIFIED BOTTOM CARD DESIGN)
+   CHART SCROLLING
+======================================================== */
+div[data-testid="stVegaLiteChart"] {
+    overflow-x: auto !important;
+    overflow-y: visible !important; 
+    width: 100% !important;
+    padding-bottom: 25px !important; 
+}
+
+div[data-testid="stVegaLiteChart"] .vega-embed {
+    width: max-content !important;
+    min-width: 100%;
+    height: auto !important;
+}
+
+div[data-testid="stVegaLiteChart"] .vega-embed canvas {
+    height: auto !important;
+    max-width: none !important;
+}
+
+.st-emotion-cache-140j12g {
+    display: none !important;
+}
+
+.vega-embed details {
+    display: block !important;
+    position: absolute;
+    top: -10px;
+    right: 0;
+    z-index: 1000;
+}
+
+/* ========================================================
+   ALERT SECTION 
 ======================================================== */
 .alert-card-wrapper {
     width: 100%;
@@ -418,6 +466,10 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
 }
 
+.interpretasi-section {
+    flex: 1;
+}
+
 .section-header {
     display: flex;
     align-items: center;
@@ -425,11 +477,11 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
     margin-bottom: 12px;
 }
 
-.unified-bottom-card .icon-circle {
+.icon-circle {
     width: 48px; 
     height: 48px;
     border-radius: 50%;
-    color: var(--white);
+    color: white;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -437,7 +489,7 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
     background-color: #22c55e !important; 
 }
 
-.unified-bottom-card .icon-circle svg {
+.icon-circle svg {
     width: 24px;
     height: 24px;
 }
@@ -457,7 +509,13 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
     margin: 0 !important;
 }
 
+.catatan-margin {
+    margin-top: 8px !important;
+}
+
 .catatan-text a {
+    color: #166534; 
+    font-weight: 800;
     text-decoration: none !important;
     transition: opacity 0.2s;
 }
@@ -479,35 +537,12 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
     }
 
     /* HERO SECTION */
-    .hero-wrapper {
-        padding: 70px 20px 40px 20px !important;    
-    }
-
-    .hero-wrapper .hero-left .hero-title {
-        font-size: 56px !important; 
-        line-height: 1.1 !important; 
-    }
-    
-    .hero-wrapper .hero-left .hero-title .subtitle {
-        font-size: 32px !important; 
-        margin-top: 8px !important;
-    }
-
-    .hero-desc {
-        margin-bottom: 18px !important; 
-    }
-
-    .hero-wrapper .hero-left a.hero-btn {
-        margin-top: -5px !important; 
-        padding: 10px 20px !important;
-        font-size: 14px !important;
-        gap: 8px !important;
-    }
-    
-    .hero-wrapper .hero-left a.hero-btn svg {
-        width: 16px !important;
-        height: 16px !important;
-    }
+    .hero-wrapper { padding: 70px 20px 40px 20px !important; }
+    .hero-title { font-size: 56px !important; line-height: 1.1 !important; }
+    .hero-title .subtitle { font-size: 32px !important; margin-top: 8px !important; }
+    .hero-desc { margin-bottom: 18px !important; }
+    a.hero-btn { margin-top: -5px !important; padding: 10px 20px !important; font-size: 14px !important; gap: 8px !important; }
+    a.hero-btn svg { width: 16px !important; height: 16px !important; }
 
     /* METRICS GRID */
     .metrics-grid {
@@ -516,34 +551,13 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
         margin-top: 20px !important; 
         gap: 8px !important; 
     }
-    
-    .metric-card {
-        padding: 10px 10px !important;
-        gap: 8px !important; 
-    }
+    .metric-card { padding: 10px 10px !important; gap: 8px !important; }
+    .metric-title { font-size: 13px !important; }
+    .metric-value { font-size: 22px !important; }
+    .metric-value span { font-size: 12px !important; }
+    .metric-trend { font-size: 12px !important; }
 
-    .metric-title { 
-        font-size: 13px !important; 
-    }
-
-    .metric-value { 
-        font-size: 22px !important; 
-    }
-
-    .metric-value span { 
-        font-size: 12px !important; 
-    }
-
-    .metric-trend { 
-        font-size: 12px !important;
-    }
-
-  /* MAIN GRID */
-    .st-emotion-cache-140j12g, 
-    .vega-embed details {
-        display: none !important;
-    }
-
+    /* MAIN GRID */
     div[data-testid="stHorizontalBlock"],
     div[data-testid="stHorizontalBlock"] > div {
         display: block !important;
@@ -561,25 +575,12 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
         width: 100% !important;
         margin: 0 auto !important;
     }
-
-    .vega-embed, .vega-embed svg {
-        width: 100% !important;
-        height: 100% !important;
-    }
     
-    [data-testid="stVegaLiteChart"] {
-        height: 280px !important;
-        width: 100% !important;
-        margin-bottom: 0 !important;
-        display: flex !important;
-        align-items: flex-start !important;
-    }
-
     div[data-testid="stColumn"]:has(.chart-column-marker) > div[data-testid="stVerticalBlock"] {
         gap: 0 !important;
-        padding-bottom: 0 !important;
-        max-height: 315px !important; 
-        overflow: hidden !important; 
+        padding-bottom: 10px !important; 
+        max-height: none !important; 
+        overflow: visible !important; 
     }
 
     div[data-testid="stColumn"]:has(.chart-column-marker) {
@@ -612,67 +613,18 @@ div[data-testid="stColumn"]:has(.dashboard-card) {
         margin: 0 0 8px 0 !important;
     }
 
-    .list-item {
-        padding: 6px 10px !important;
-    }
-
-    .dashboard-card .card-title {
-        margin-bottom: 5px !important;
-    }
-
-    .top-list {
-        gap: 0 !important;
-    } 
-    
-    .hero-right { 
-        display: none; 
-    }
-
-    .card-title {
-        font-size: 16px !important;
-    }
-     
-    .kec-name {
-        font-size: 14px !important;
-    }
-    
-    .list-right {
-        font-size: 14px !important;
-    }
-    
-    .kec-trend {
-        font-size: 12px !important;
-    }
-    
-    .rank-circle {
-        width: 28px !important;
-        height: 28px !important;
-        font-size: 13px !important;
-    }  
+    .list-item { padding: 6px 10px !important; }
+    .dashboard-card .card-title { margin-bottom: 5px !important; }
+    .top-list { gap: 0 !important; } 
+    .card-title { font-size: 16px !important; }
+    .kec-name { font-size: 14px !important; }
+    .list-score { font-size: 14px !important; }
+    .rank-circle { width: 28px !important; height: 28px !important; font-size: 13px !important; }  
 
     /* ALERT SECTION */
-    .alert-icon {
-        width: 36px !important;
-        height: 36px !important;
-    }
-    
-    .alert-icon svg {
-        width: 18px !important;
-        height: 18px !important;
-    }
-
-    .alert-title {
-        font-size: 14px !important;
-    }
-
-    .alert-text {
-        font-size: 13px !important;
-        line-height: 1.5 !important;
-    }
-
-    .alert-card {
-        padding: 16px !important;
-        gap: 12px !important;
-        margin: 20px 20px !important; 
-    }
+    .icon-circle { width: 36px !important; height: 36px !important; }
+    .icon-circle svg { width: 18px !important; height: 18px !important; }
+    .section-title { font-size: 14px !important; }
+    .catatan-text { font-size: 13px !important; line-height: 1.5 !important; }
+    .unified-bottom-card { padding: 16px !important; gap: 12px !important; margin: 20px 20px !important; }
 }
