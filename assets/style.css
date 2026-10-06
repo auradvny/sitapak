@@ -12,23 +12,36 @@ header[data-testid="stHeader"] .stActionButton {
     display: none !important;
 }
 
+.stApp {
+    /* background: linear-gradient(180deg, #f8faf8 0%, #eef8ef 100%); */
+background: red;
+}
+
+header[data-testid="stHeader"] {
+    display: none !important;
+}
+
+/* 🚀 1. INI KUNCI UTAMANYA: Bunuh kotak gaib penyuntik CSS */
+div.element-container:has(style) {
+    display: none !important;
+    position: absolute !important;
+    height: 0 !important;
+    width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    visibility: hidden !important;
+}
+
+/* KUNCI DESKTOP: Padding-top harus sama persis dengan tinggi navbar desktop (85px) */
 .block-container {
-    padding-top: 0 !important;
+    padding-top: 85px !important; 
     padding-left: 0 !important;
     padding-right: 0 !important;
     max-width: 100% !important;
     min-height: 100vh !important;
     position: relative !important;
     padding-bottom: 350px !important;
-}
-
-.stApp {
-    background: linear-gradient(180deg, #f8faf8 0%, #eef8ef 100%);
-/* background: red; */
-}
-
-header[data-testid="stHeader"] {
-    display: none !important;
+    margin-top: 0 !important;
 }
 
 /* ========================================================
@@ -248,17 +261,27 @@ header[data-testid="stHeader"] {
         padding: 0 !important;
     }
 
-    /* 4. Matikan Header Bawaan Streamlit agar Tidak Membuat Celah Merah */
+    /* 1. Atur tinggi Navbar Mobile (65px) */
     header[data-testid="stHeader"] {
-        display: none !important;
+        display: block !important;
+        background-color: #163A2E !important; 
+        border-bottom: 1px solid rgba(255,255,255,.08) !important;
+        box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
+        height: 65px !important; /* TINGGI NAVBAR MOBILE */
+        width: 100% !important; 
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        z-index: 999999 !important;
     }
 
-    /* 5. Atur Jarak Konten Utama (Block Container) agar Tepat di Bawah Navbar 85px */
+    /* 2. KUNCI MOBILE: Dorong konten pas 65px (Menghilangkan celah merah) */
     .block-container {
-        padding-top: 85px !important; /* Pas mengikuti tinggi navbar */
+        padding-top: 65px !important; /* HARUS SAMA DENGAN TINGGI HEADER (65px) */
         margin-top: 0 !important;
     }
     
+    /* Memastikan tidak ada margin/padding gaib dari elemen Streamlit pertama */
     .block-container > div:first-child {
         margin-top: 0 !important;
         padding-top: 0 !important;

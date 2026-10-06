@@ -25,7 +25,7 @@ def modal_tambah():
     conn = st.connection("mysql", type="sql")
     
     tahun_sekarang = datetime.now().year
-    batas_atas = tahun_sekarang + 3
+    batas_atas = tahun_sekarang + 1
     batas_bawah = 1990
     list_tahun = list(range(batas_atas, batas_bawah - 1, -1))
     idx_default = list_tahun.index(tahun_sekarang) if tahun_sekarang in list_tahun else 0
@@ -713,7 +713,7 @@ with st.container():
             p_cols = st.columns(total_columns)
             
             with p_cols[0]:
-                if st.button("❮", key="prev_page", disabled=(st.session_state.page_lahan == 1)):
+                if st.button("", icon=":material/chevron_left:", key="prev_page", disabled=(st.session_state.page_lahan == 1)):
                     st.session_state.page_lahan -= 1
                     st.rerun()
             for idx, i in enumerate(visible_pages):
@@ -724,6 +724,6 @@ with st.container():
                         st.session_state.page_lahan = i
                         st.rerun()
             with p_cols[-1]:
-                if st.button("❯", key="next_page", disabled=(st.session_state.page_lahan == total_pages)):
+                if st.button("", icon=":material/chevron_right:", key="next_page", disabled=(st.session_state.page_lahan == total_pages)):
                     st.session_state.page_lahan += 1
                     st.rerun()

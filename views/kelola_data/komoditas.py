@@ -642,7 +642,7 @@ with st.container():
             p_cols = st.columns(total_columns)
             
             with p_cols[0]:
-                if st.button("❮", key="prev_page", disabled=(st.session_state.page_komoditas == 1)):
+                if st.button("", icon=":material/chevron_left:", key="prev_page", disabled=(st.session_state.page_komoditas == 1)):
                     st.session_state.page_komoditas -= 1
                     st.rerun()
             
@@ -655,6 +655,6 @@ with st.container():
                         st.rerun()
                         
             with p_cols[-1]:
-                if st.button("❯", key="next_page", disabled=(st.session_state.page_komoditas == total_pages)):
+                if st.button("", icon=":material/chevron_right:", key="next_page", disabled=(st.session_state.page_komoditas == total_pages)):
                     st.session_state.page_komoditas += 1
                     st.rerun()
