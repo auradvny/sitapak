@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS `tb_data_panen` (
   CONSTRAINT `FK__tb_kecamatan` FOREIGN KEY (`kecamatan_id`) REFERENCES `tb_kecamatan` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `FK__tb_komoditas` FOREIGN KEY (`komoditas_id`) REFERENCES `tb_komoditas` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `FK_tb_data_panen_tb_periode_publikasi` FOREIGN KEY (`tahun`) REFERENCES `tb_periode_panen` (`tahun`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=1627 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2599 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- Pengeluaran data tidak dipilih.
 
@@ -140,7 +140,7 @@ CREATE TABLE IF NOT EXISTS `tb_luas_lahan` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `Index 2` (`kecamatan_id`,`tahun`),
   CONSTRAINT `FK__tb_kecamatan2` FOREIGN KEY (`kecamatan_id`) REFERENCES `tb_kecamatan` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=218 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=353 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- Pengeluaran data tidak dipilih.
 
@@ -153,7 +153,7 @@ CREATE TABLE IF NOT EXISTS `tb_periode_panen` (
   `is_banned` tinyint unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `Index 2` (`tahun`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- Pengeluaran data tidak dipilih.
 
