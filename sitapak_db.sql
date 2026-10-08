@@ -140,7 +140,7 @@ CREATE TABLE IF NOT EXISTS `tb_luas_lahan` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `Index 2` (`kecamatan_id`,`tahun`),
   CONSTRAINT `FK__tb_kecamatan2` FOREIGN KEY (`kecamatan_id`) REFERENCES `tb_kecamatan` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=353 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=434 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- Pengeluaran data tidak dipilih.
 
