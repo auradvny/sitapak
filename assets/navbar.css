@@ -3,237 +3,233 @@
 /* ========================================================
    RESPONSIVE DESIGN NAVBAR (navbar.css)
 ======================================================== */
+
+/* HAPUS BARIS INI: section[data-testid="stSidebar"] { display: none !important; } 
+   Karena akan membuat sidebar tidak bisa dibuka sama sekali */
+
+/* Sembunyikan header default SAAT DI DESKTOP SAJA */
 @media (min-width: 769px) {
     header[data-testid="stHeader"] { display: none !important; }
-    section[data-testid="stSidebar"] { display: none !important; }
-    
-    /* 1. Atur Kontainer Navbar Utama */
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container),
-    div[data-testid="stColumns"]:has(.navbar-logo-container) {
-        position: fixed !important; 
-        top: 0 !important;          
-        left: 0 !important;
-        right: 0 !important; /* KUNCI: pastikan membentang penuh 100% */
-        width: 100% !important;     
-        height: 80px !important;    
-        
-        background-color: #163A2E !important;
-        /* PERBAIKAN: Samakan persis padding kiri & kanan dengan footer */
-        padding: 0 clamp(30px, 4vw, 40px) !important; 
-        border-bottom: 1px solid rgba(255,255,255,.08) !important;
-        box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
-        
-        margin: 0 !important;       
-        z-index: 999999 !important; 
-        box-sizing: border-box !important;
-        
-        display: flex !important;
-        align-items: center !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        justify-content: space-between !important;
-        gap: 15px !important;
-    }
-
-    /* 2. Dorong konten halaman ke bawah agar tidak tertutup navbar */
-    .block-container {
-        padding-top: 80px !important; 
-        margin-top: 0 !important;
-    }
-
-    /* Menghilangkan "ghost space" dari div pembungkus st.columns navbar */
-    div[data-testid="stVerticalBlock"] > div.element-container:has(.navbar-logo-container) {
-        position: absolute !important;
-        top: 0 !important;
-        height: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-    /* PERBAIKAN LAYOUT: Hapus pengaturan width/persentase bawaan Streamlit di SEMUA kolom Navbar */
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"],
-    div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"] {
-        width: auto !important;
-        min-width: 0 !important;
-        max-width: none !important;
-    }
-
-    /* 3. Atur Kolom Logo (Kolom Pertama) - Dorong Logo mentok ke KIRI */
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:first-child,
-    div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:first-child {
-        flex: 1 1 0% !important; /* Memakan 1/2 ruang sisa (mengimbangi kolom Login) */
-        display: flex !important;
-        justify-content: flex-start !important; /* Posisi kiri */
-        padding-left: 0 !important;
-    }
-
-    /* 4. Sembunyikan Spacer Bawaan Python (Kolom ke-2 dan ke-6) */
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(2),
-    div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(2),
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(6),
-    div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(6) {
-        display: none !important; /* Kita serahkan pembagian ruang pada Flexbox */
-    }
-
-    /* 5. Kolom Menu (Kolom 3, 4, 5) - Posisikan tepat di TENGAH */
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(n+3):nth-child(-n+5),
-    div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(n+3):nth-child(-n+5) {
-        flex: 0 0 auto !important; /* Ukuran sesuai kontennya saja */
-        padding: 0 5px !important;
-        display: flex !important;
-        justify-content: center !important;
-        align-items: center !important;
-    }
-
-    /* 6. PERBAIKAN: KOLOM TERAKHIR (LOGIN) - Dorong Tombol mentok ke KANAN */
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:last-child,
-    div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:last-child {
-        flex: 1 1 0% !important; /* Memakan 1/2 ruang sisa (mengimbangi kolom Logo) */
-        display: flex !important;
-        justify-content: flex-end !important; /* Posisi kanan, mentok sejajar footer */
-        padding-right: 0 !important;
-        margin: 0 !important;
-        position: relative !important;
-        right: auto !important; 
-        top: auto !important;
-        transform: none !important;
-    }
-
-    /* SISA KODE DI BAWAH INI SAMA SEPERTI MILIK ANDA (Styling Tombol, Teks, Hover, Logo dll) */
-    /* ... (Tetap gunakan styling div untuk text, warna, dan .navbar-logo-container dst di sini) ... */
-
-    /* Styling Teks dan Tombol */
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) .element-container,
-    div[data-testid="stColumns"]:has(.navbar-logo-container) .element-container,
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) .stButton,
-    div[data-testid="stColumns"]:has(.navbar-logo-container) .stButton {
-        margin-bottom: 0 !important;
-        margin-top: 0 !important;
-        padding-bottom: 0 !important;
-        padding-top: 0 !important;
-        width: 100% !important;
-    }
-
-    /* STYLING LOGO & SUBTITLE */
-    .navbar-logo-container {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: flex-start;
-        line-height: 1.1;
-    }
-
-    .navbar-logo {
-        display: flex !important;
-        align-items: center !important;
-        white-space: nowrap !important;
-    }
-
-    /* PERBAIKAN: Kunci dimensi gambar secara mutlak agar tidak melar */
-    .logo-img,
-    img.logo-img,
-    svg.logo-img {
-        width: 42px !important;
-        height: 42px !important;
-        min-width: 42px !important;
-        max-width: 42px !important;
-        min-height: 42px !important;
-        max-height: 42px !important;
-        object-fit: contain !important;
-        border-radius: 4px !important;
-        margin-right: 12px !important;
-        display: block !important;
-        flex-shrink: 0 !important; /* Mencegah Flexbox menekan/mengecilkan gambar */
-    }
-
-    .logo-text-wrapper {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        line-height: 1.1;
-    }
-
-    .logo-title {
-        color: white !important;
-        font-size: 26px !important;
-        font-weight: 700 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-    .logo-subtitle {
-        color: #A7F3D0 !important;
-        font-size: 13px !important;
-        font-weight: 500 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-    
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="secondary"],
-    div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="secondary"] {
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-        width: 100% !important; /* Diubah: Mengisi penuh kolom yang sudah seimbang */
-        display: flex !important;
-        justify-content: center !important; /* Ditambahkan: Memastikan teks persis di tengah */
-        transition: all 0.3s ease !important;
-    }
-    
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="secondary"] p,
-    div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="secondary"] p {
-        color: #E5E7EB !important;
-        font-size: 14.5px !important;
-        font-weight: 600 !important;
-        margin: 0 !important;
-        white-space: nowrap !important;
-        transition: all 0.4s ease-in-out !important;
-    }
-    
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="secondary"]:hover p,
-    div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="secondary"]:hover p {
-        color: white !important;
-    }
-
-    /* Styling Tombol Login Admin */
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="primary"],
-    div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="primary"] {
-        background-color: #D4A017 !important;
-        border: none !important;
-        border-radius: 6px !important;
-        padding: 8px 18px !important;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.15) !important;
-        width: max-content !important;
-        transition: all 0.4s ease-in-out !important;
-    }
-    
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="primary"] p,
-    div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="primary"] p {
-        color: white !important;
-        font-weight: 700 !important;
-        font-size: 15px !important;
-        margin: 0 !important;
-        white-space: nowrap !important;
-        transition: font-size 0.4s ease-in-out !important;
-    }
-    
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="primary"]:hover,
-    div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="primary"]:hover {
-        background-color: #B88A12 !important;
-        transform: translateY(-2px) !important;
-    }
+    /* Sembunyikan tombol >> di desktop agar bersih */
+    [data-testid="collapsedControl"] { display: none !important; }
 }
+
+/* 1. Atur Kontainer Navbar Utama (Desktop) */
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container),
+div[data-testid="stColumns"]:has(.navbar-logo-container) {
+    position: fixed !important; 
+    top: 0 !important;          
+    left: 0 !important;
+    right: 0 !important; 
+    width: 100% !important;     
+    height: 85px !important;  
+    background-color: #163A2E !important;
+    padding: 0 clamp(30px, 4vw, 40px) !important; 
+    border-bottom: 1px solid rgba(255,255,255,.08) !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
+    margin: 0 !important;       
+    z-index: 999999 !important; 
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    gap: 15px !important;
+}
+
+/* 2. Dorong konten halaman ke bawah agar tidak tertutup navbar */
+.block-container {
+    padding-top: 85px !important; 
+    margin-top: 0 !important;
+}
+
+/* Menghilangkan "ghost space" dari div pembungkus st.columns navbar */
+div[data-testid="stVerticalBlock"] > div.element-container:has(.navbar-logo-container) {
+    position: absolute !important;
+    top: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Pengaturan Kolom Navbar (Lebar otomatis) */
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"],
+div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"] {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+}
+
+/* Kolom Logo (Kolom Pertama) */
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:first-child,
+div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:first-child {
+    flex: 1 1 0% !important; 
+    display: flex !important;
+    justify-content: flex-start !important; 
+    padding-left: 0 !important;
+}
+
+/* Sembunyikan Spacer Bawaan (Kolom ke-2 dan ke-6) */
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(2),
+div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(2),
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(6),
+div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(6) {
+    display: none !important;
+}
+
+/* Kolom Menu Tengah (Kolom 3, 4, 5) */
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(n+3):nth-child(-n+5),
+div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(n+3):nth-child(-n+5) {
+    flex: 0 0 auto !important; 
+    padding: 0 5px !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+}
+
+/* Kolom Terakhir (Login) */
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:last-child,
+div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:last-child {
+    flex: 1 1 0% !important; 
+    display: flex !important;
+    justify-content: flex-end !important; 
+    padding-right: 0 !important;
+    margin: 0 !important;
+    position: relative !important;
+    right: auto !important; 
+    top: auto !important;
+    transform: none !important;
+}
+
+/* Styling Teks dan Tombol */
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) .element-container,
+div[data-testid="stColumns"]:has(.navbar-logo-container) .element-container,
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) .stButton,
+div[data-testid="stColumns"]:has(.navbar-logo-container) .stButton {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+}
+
+/* STYLING LOGO & SUBTITLE */
+.navbar-logo-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    line-height: 1.1;
+}
+
+.navbar-logo {
+    display: flex !important;
+    align-items: center !important;
+    white-space: nowrap !important;
+}
+
+.logo-img, img.logo-img, svg.logo-img {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    object-fit: contain !important;
+    border-radius: 4px !important;
+    margin-right: 12px !important;
+    display: block !important;
+    flex-shrink: 0 !important; 
+}
+
+.logo-text-wrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.1;
+}
+
+.logo-title {
+    color: white !important;
+    font-size: 26px !important;
+    font-weight: 700 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.logo-subtitle {
+    color: #A7F3D0 !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Tombol Navbar Desktop */
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="secondary"],
+div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="secondary"] {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    width: 100% !important; 
+    display: flex !important;
+    justify-content: center !important; 
+    transition: all 0.3s ease !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="secondary"] p,
+div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="secondary"] p {
+    color: #E5E7EB !important;
+    font-size: 14.5px !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    transition: all 0.4s ease-in-out !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="secondary"]:hover p,
+div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="secondary"]:hover p {
+    color: white !important;
+}
+
+/* Tombol Login Admin */
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="primary"],
+div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="primary"] {
+    background-color: #D4A017 !important;
+    border: none !important;
+    border-radius: 6px !important;
+    padding: 8px 18px !important;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15) !important;
+    width: max-content !important;
+    transition: all 0.4s ease-in-out !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="primary"] p,
+div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="primary"] p {
+    color: white !important;
+    font-weight: 700 !important;
+    font-size: 15px !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    transition: font-size 0.4s ease-in-out !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="primary"]:hover,
+div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="primary"]:hover {
+    background-color: #B88A12 !important;
+    transform: translateY(-2px) !important;
+}
+
 
 /* ========================================================
    BREAKPOINT: TABLET & MOBILE
 ======================================================== */
 
-
 @media (max-width: 768px) {
+    div[data-testid="stVerticalBlock"] > div.element-container:has(.navbar-logo-container),
     div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container),
     div[data-testid="stColumns"]:has(.navbar-logo-container) {
-        display: none !important;
+        display: none !important; /* Sembunyikan navbar desktop kustom */
     }
     
     header[data-testid="stHeader"] {
@@ -241,7 +237,7 @@
         background-color: #163A2E !important; 
         border-bottom: 1px solid rgba(255,255,255,.08) !important;
         box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
-        height: 65px !important; 
+        height: 85px !important;  
         width: 100% !important; 
         position: fixed !important;
         top: 0 !important;
@@ -250,9 +246,10 @@
     }
 
     .block-container {
-        padding-top: 65px !important;  
+        padding-top: 85px !important; 
     }
     
+    /* 1. PERBAIKAN: Posisi dan Box Tombol Expand (Hamburger) */
     [data-testid="collapsedControl"],
     [data-testid="stSidebarCollapsedControl"],
     header[data-testid="stHeader"] button[data-testid="stBaseButton-header"] {
@@ -268,32 +265,23 @@
         visibility: visible !important;
         align-items: center !important;
         justify-content: center !important;
-        background-color: rgba(255, 255, 255, 0.1) !important; 
+        background-color: rgba(255, 255, 255, 0.2) !important; /* Box slightly visible */
         border-radius: 8px !important; 
         padding: 6px 10px !important;
-    }
-    
-    header[data-testid="stHeader"]::after {
-        content: "🌾 SITAPAK";
-        color: white;
-        font-size: 20px;
-        font-weight: 700;
-        position: absolute;
-        left: 20px !important; 
-        top: 35% !important; 
-        pointer-events: none; 
-        z-index: 999999 !important;
+        transition: 0.3s ease !important;
     }
 
-    header[data-testid="stHeader"]::before {
-        content: "Kabupaten Banyumas";
-        color: #A7F3D0;
-        font-size: 11px;
-        font-weight: 500;
-        position: absolute;
-        left: 46px !important; 
-        top: 65% !important; 
-        pointer-events: none; 
-        z-index: 999999 !important;
+    /* 2. PERBAIKAN UTAMA: Paksa warna ikon SVG (>>) di dalam tombol menjadi Putih mutlak */
+    [data-testid="collapsedControl"] svg,
+    [data-testid="stSidebarCollapsedControl"] svg,
+    header[data-testid="stHeader"] button[data-testid="stBaseButton-header"] svg {
+        color: #ffffff !important;
+        fill: #ffffff !important;
+        stroke: #ffffff !important;
+    }
+
+    [data-testid="collapsedControl"]:hover,
+    [data-testid="stSidebarCollapsedControl"]:hover {
+        background-color: rgba(255, 255, 255, 0.35) !important;
     }
 }

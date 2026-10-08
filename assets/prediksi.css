@@ -44,17 +44,12 @@
 /* ========================================================
    HERO SECTION 
 ======================================================== */
-div.element-container:has(.hero-wrapper) {
-    margin-top: -14px !important;
-}
-
 .hero-wrapper {
     display: flex;
     justify-content: space-between;
     align-items: center;
     background: linear-gradient(135deg, var(--bg-hero-start) 0%, var(--bg-hero-end) 100%);
     padding: 50px 60px;
-    margin-top: 0px !important; 
     margin-bottom: 25px; 
     box-shadow: 0 10px 30px var(--shadow-hero);
     position: relative;

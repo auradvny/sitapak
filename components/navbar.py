@@ -3,6 +3,7 @@ import streamlit as st
 import base64
 import os
 
+@st.cache_data 
 def get_image_base64(img_path):
     with open(img_path, "rb") as img_file:
         return base64.b64encode(img_file.read()).decode()
@@ -26,16 +27,22 @@ def show_navbar():
         }
         
         .logo-img {
-            width: 42px !important;  /* Diperkecil dari 42px agar pas di dalam bundaran 48px */
+            width: 42px !important;  
             height: 42px !important;
             min-width: 42px !important;
             max-width: 42px !important;
             min-height: 42px !important;
             max-height: 42px !important;
             object-fit: contain !important;
-            /* margin-right dan border-radius dihapus karena sudah diatur di pembungkus bundaran */
             display: block !important;
             flex-shrink: 0 !important;
+        }
+
+        /* Mempercantik tombol di dalam Sidebar Mobile agar rata kiri mirip menu navigasi */
+        section[data-testid="stSidebar"] .stButton button {
+            justify-content: flex-start !important;
+            padding-left: 15px !important;
+            border: 1px solid rgba(0,0,0,0.1);
         }
         </style>
     """, unsafe_allow_html=True)
@@ -49,10 +56,8 @@ def show_navbar():
         logo_base64 = get_image_base64(logo_path)
         logo_html = f'<img width="42" height="42" class="logo-img" src="data:image/png;base64,{logo_base64}">'
     else:
-        # Fallback SVG: Warna stroke diubah menjadi gelap (#0f291e) agar terlihat jelas di atas latar putih
         logo_html = '<svg width="42" height="42" class="logo-img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0f291e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8"/><path d="M12 12c-2 0-3-1-3-3"/><path d="M12 16c-2.5 0-4-1.5-4-3"/></svg>'
 
-    # Menggabungkan logo ke dalam div bundaran putih
     logo_with_circle = f'<div class="navbar-logo-circle">{logo_html}</div>'
 
     # ==========================================
@@ -99,22 +104,25 @@ def show_navbar():
             st.switch_page("auth/login.py")
 
     # ==========================================
-    # 2. HAMBURGER MENU (MOBILE)
+    # 2. HAMBURGER MENU (MOBILE SIDEBAR)
     # ==========================================
     with st.sidebar:
-        # Menampilkan logo berbundaran juga di sidebar menu mobile
+        # Menampilkan logo berbundaran
         st.markdown(f"<h2 style='color:#163A2E; margin-bottom:20px; display:flex; align-items:center;'>{logo_with_circle} SITAPAK</h2>", unsafe_allow_html=True)
         
-        if st.button("Beranda", key="mob_beranda", use_container_width=True):
+        # Menu Navigasi disusun vertikal ke bawah
+        st.write("### Menu Navigasi")
+        
+        if st.button("🏠 Beranda", key="mob_beranda", use_container_width=True):
             st.switch_page("views/landing/beranda.py")
             
-        if st.button("Zonasi", key="mob_zonasi", use_container_width=True):
+        if st.button("🗺️ Zonasi", key="mob_zonasi", use_container_width=True):
             st.switch_page("views/landing/zonasi.py")
             
-        if st.button("Prediksi", key="mob_prediksi", use_container_width=True):
+        if st.button("📈 Prediksi", key="mob_prediksi", use_container_width=True):
             st.switch_page("views/landing/prediksi.py")
             
         st.markdown("<hr style='margin: 15px 0;'>", unsafe_allow_html=True)
         
-        if st.button("Login Admin", key="mob_login", type="primary", use_container_width=True):
+        if st.button("🔐 Login Admin", key="mob_login", type="primary", use_container_width=True):
             st.switch_page("auth/login.py")

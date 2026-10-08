@@ -13,8 +13,7 @@ header[data-testid="stHeader"] .stActionButton {
 }
 
 .stApp {
-    /* background: linear-gradient(180deg, #f8faf8 0%, #eef8ef 100%); */
-background: red;
+    background: linear-gradient(180deg, #f8faf8 0%, #eef8ef 100%);
 }
 
 header[data-testid="stHeader"] {
@@ -44,10 +43,12 @@ div.element-container:has(style) {
     margin-top: 0 !important;
 }
 
-/* ========================================================
-   1. MODE DESKTOP & LAPTOP (Layar Lebar)
-======================================================== */
-@media (min-width: 769px) {
+
+    .block-container > div:first-child {
+        margin-top: -2.5rem !important; 
+        padding-top: 0 !important;
+    }
+    
     header[data-testid="stHeader"] { display: none !important; }
     section[data-testid="stSidebar"] { display: none !important; }
     
@@ -185,7 +186,7 @@ div.element-container:has(style) {
         margin: 0 !important;
         padding: 0 !important;
     }
-}
+
 
 /* ========================================================
    BREAKPOINT: TABLET & MOBILE (max-width: 768px)
@@ -194,7 +195,7 @@ div.element-container:has(style) {
     /* 1. Samakan Tinggi & Properti Navbar dengan Desktop (85px) */
     div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container),
     div[data-testid="stColumns"]:has(.navbar-logo-container) {
-        display: flex !important;
+        display: none !important;
         position: fixed !important;
         top: 0 !important;
         left: 0 !important;
@@ -209,65 +210,13 @@ div.element-container:has(style) {
         flex-direction: row !important;
         flex-wrap: nowrap !important;
     }
-
-    /* 2. Sembunyikan Menu Navigasi Lain Jika Terlalu Sempit, Sisakan Logo */
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"] ~ div[data-testid="column"],
-    div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"] ~ div[data-testid="column"] {
-        display: flex !important;
-    }
-
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:first-child,
-    div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:first-child {
-        display: flex !important;
-        width: auto !important;
-        align-items: center !important;
-    }
-
-    /* 3. Posisi Container Logo Agar Pas di Tengah Secara Vertikal */
-    .navbar-logo-container {
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: center !important;
-        align-items: flex-start !important;
-        line-height: 1.1 !important;
-        transform: translateY(-8px) !important; /* Menyelaraskan posisi tengah dengan desktop */
-    }
-
-    .navbar-logo {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        white-space: nowrap !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-    .logo-text-wrapper {
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: center !important;
-        line-height: 1.1 !important;
-    }
-
-    .logo-title { 
-        font-size: 22px !important; 
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-    
-    .logo-subtitle { 
-        font-size: 12px !important; 
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-    /* 1. Atur tinggi Navbar Mobile (65px) */
+    /* 1. Atur tinggi Navbar Mobile bawaan Streamlit (Samakan jadi 85px) */
     header[data-testid="stHeader"] {
         display: block !important;
         background-color: #163A2E !important; 
         border-bottom: 1px solid rgba(255,255,255,.08) !important;
         box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
-        height: 65px !important; /* TINGGI NAVBAR MOBILE */
+        height: 85px !important; /* 🟢 PERBAIKAN: Ubah dari 65px jadi 85px */
         width: 100% !important; 
         position: fixed !important;
         top: 0 !important;
@@ -275,16 +224,22 @@ div.element-container:has(style) {
         z-index: 999999 !important;
     }
 
-    /* 2. KUNCI MOBILE: Dorong konten pas 65px (Menghilangkan celah merah) */
+    /* 2. KUNCI MOBILE: Dorong konten pas 85px agar tepat di bawah navbar */
     .block-container {
-        padding-top: 65px !important; /* HARUS SAMA DENGAN TINGGI HEADER (65px) */
+        padding-top: 85px !important; /* 🟢 PERBAIKAN: Harus sama dengan tinggi header (85px) */
         margin-top: 0 !important;
     }
     
-    /* Memastikan tidak ada margin/padding gaib dari elemen Streamlit pertama */
+    /* 3. Tarik hero section ke atas menutupi gap Streamlit (Menghilangkan celah merah) */
     .block-container > div:first-child {
-        margin-top: 0 !important;
+        margin-top: -3.5rem !important; /* 🟢 PERBAIKAN: Tarik lebih dalam (sekitar -3.5rem atau -4rem) agar rapat */
         padding-top: 0 !important;
+    }
+
+    /* Hapus margin bawaan tag <p> dari Streamlit markdown */
+    div[data-testid="stMarkdownContainer"] > p {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
     }
 }
 
