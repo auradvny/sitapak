@@ -4,14 +4,11 @@
    RESPONSIVE DESIGN NAVBAR (navbar.css)
 ======================================================== */
 
-/* HAPUS BARIS INI: section[data-testid="stSidebar"] { display: none !important; } 
-   Karena akan membuat sidebar tidak bisa dibuka sama sekali */
-
-/* Sembunyikan header default SAAT DI DESKTOP SAJA */
+/* Sembunyikan header & sidebar bawaan SAAT DI DESKTOP SAJA */
 @media (min-width: 769px) {
     header[data-testid="stHeader"] { display: none !important; }
-    /* Sembunyikan tombol >> di desktop agar bersih */
-    [data-testid="collapsedControl"] { display: none !important; }
+    section[data-testid="stSidebar"] { display: none !important; }
+    [data-testid="stExpandSidebarButton"] { display: none !important; }
 }
 
 /* 1. Atur Kontainer Navbar Utama (Desktop) */
@@ -220,68 +217,3 @@ div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="primary"]:
     transform: translateY(-2px) !important;
 }
 
-
-/* ========================================================
-   BREAKPOINT: TABLET & MOBILE
-======================================================== */
-
-@media (max-width: 768px) {
-    div[data-testid="stVerticalBlock"] > div.element-container:has(.navbar-logo-container),
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container),
-    div[data-testid="stColumns"]:has(.navbar-logo-container) {
-        display: none !important; /* Sembunyikan navbar desktop kustom */
-    }
-    
-    header[data-testid="stHeader"] {
-        display: block !important;
-        background-color: #163A2E !important; 
-        border-bottom: 1px solid rgba(255,255,255,.08) !important;
-        box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
-        height: 85px !important;  
-        width: 100% !important; 
-        position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        z-index: 999999 !important;
-    }
-
-    .block-container {
-        padding-top: 85px !important; 
-    }
-    
-    /* 1. PERBAIKAN: Posisi dan Box Tombol Expand (Hamburger) */
-    [data-testid="collapsedControl"],
-    [data-testid="stSidebarCollapsedControl"],
-    header[data-testid="stHeader"] button[data-testid="stBaseButton-header"] {
-        position: absolute !important;
-        left: auto !important;
-        right: 15px !important;
-        margin-left: auto !important; 
-        top: 50% !important;
-        transform: translateY(-50%) !important;
-        z-index: 999999 !important;
-        
-        display: flex !important;
-        visibility: visible !important;
-        align-items: center !important;
-        justify-content: center !important;
-        background-color: rgba(255, 255, 255, 0.2) !important; /* Box slightly visible */
-        border-radius: 8px !important; 
-        padding: 6px 10px !important;
-        transition: 0.3s ease !important;
-    }
-
-    /* 2. PERBAIKAN UTAMA: Paksa warna ikon SVG (>>) di dalam tombol menjadi Putih mutlak */
-    [data-testid="collapsedControl"] svg,
-    [data-testid="stSidebarCollapsedControl"] svg,
-    header[data-testid="stHeader"] button[data-testid="stBaseButton-header"] svg {
-        color: #ffffff !important;
-        fill: #ffffff !important;
-        stroke: #ffffff !important;
-    }
-
-    [data-testid="collapsedControl"]:hover,
-    [data-testid="stSidebarCollapsedControl"]:hover {
-        background-color: rgba(255, 255, 255, 0.35) !important;
-    }
-}

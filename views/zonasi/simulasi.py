@@ -192,14 +192,28 @@ def reset_process():
 # =====================================================================
 # FUNGSI K-MEDOIDS
 # =====================================================================
+def pam_build(dist_matrix, k):
+    medoids = [int(np.argmin(dist_matrix.sum(axis=1)))]
+    n = dist_matrix.shape[0]
+    while len(medoids) < k:
+        d_near = np.min(dist_matrix[:, medoids], axis=1)
+        best_gain, best_c = -1, None
+        for c in range(n):
+            if c in medoids:
+                continue
+            gain = np.maximum(d_near - dist_matrix[:, c], 0).sum()
+            if gain > best_gain:
+                best_gain, best_c = gain, c
+        medoids.append(best_c)
+    return np.array(medoids)
+
 def pam_kmedoids_pure(X, k, max_iter=100):
     # 1. Hitung matriks jarak antar semua kecamatan
     dist_matrix = euclidean_distances(X)
     n = X.shape[0]
     
-    # 2. Inisialisasi Titik Awal
-    np.random.seed(42)
-    medoids = np.random.choice(n, k, replace=False)
+    # 2. Inisialisasi titik awal dengan tahap BUILD (deterministik)
+    medoids = pam_build(dist_matrix, k)
     
     # 3. Tahap SWAP (Pertukaran untuk mencari Total Jarak Terkecil)
     for _ in range(max_iter):
@@ -284,12 +298,12 @@ def run_kmedoids_process(k_option, valid_years_list):
                 k.id AS kecamatan_id,
                 k.nama AS Kecamatan,
                 l.avg_luas AS Total_Luas_Lahan,
-                COALESCE(sp.skor_produktivitas_agregat, 0) AS Produktivitas, -- Ini sekarang berupa skor index 0.0 - 1.0
+                sp.skor_produktivitas_agregat AS Produktivitas,   
                 k.ketinggian_mdpl AS Ketinggian_mdpl
             FROM tb_kecamatan k
-            INNER JOIN (
+            LEFT JOIN (                                          
                 SELECT kecamatan_id, 
-                       AVG(sawah_irigasi + sawah_tadah_hujan + bksawah_tegalan_ladang) AS avg_luas
+                    AVG(sawah_irigasi + sawah_tadah_hujan + bksawah_tegalan_ladang) AS avg_luas
                 FROM tb_luas_lahan
                 WHERE is_banned = 0 AND tahun IN ({format_strings})
                 GROUP BY kecamatan_id
@@ -297,14 +311,22 @@ def run_kmedoids_process(k_option, valid_years_list):
             LEFT JOIN SkorProduktivitas sp ON k.id = sp.kecamatan_id
             WHERE k.is_banned = 0 AND k.ketinggian_mdpl IS NOT NULL
         """
-        
-        df_agregasi = conn.query(query_data, params=params, ttl=0)
-        
-        if df_agregasi.empty:
+                
+        df_semua = conn.query(query_data, params=params, ttl=0)
+
+        if df_semua.empty:
             st.error("Data kosong setelah diagregasi. Pastikan tabel lahan dan panen terisi dengan benar.")
             return
-            
-        df_agregasi = df_agregasi.dropna().reset_index(drop=True)
+
+        kolom_fitur = ['Total_Luas_Lahan', 'Produktivitas', 'Ketinggian_mdpl']
+        mask_lengkap = df_semua[kolom_fitur].notna().all(axis=1)
+
+        kecamatan_dikeluarkan = df_semua.loc[~mask_lengkap, 'Kecamatan'].tolist()
+        df_agregasi = df_semua[mask_lengkap].reset_index(drop=True)
+
+        if len(df_agregasi) < 3:
+            st.error("Jumlah kecamatan dengan data lengkap terlalu sedikit untuk diklasterkan.")
+            return
 
     except Exception as e:
         st.error(f"Gagal mengambil data dari database: {e}")
@@ -390,12 +412,12 @@ def run_kmedoids_process(k_option, valid_years_list):
     df_agregasi['Ketinggian_Scaled'] = X_scaled[:, 2]
 
     st.session_state.clustering_result = {
-        # Hierarki Sort: Klaster (1->2) -> Status (Pusat->Anggota) -> Produktivitas (Besar->Kecil) -> Lahan (Besar->Kecil)
         'df': df_agregasi.sort_values(by=['Klaster', 'Status', 'Produktivitas', 'Total_Luas_Lahan'], ascending=[True, False, False, False]).reset_index(drop=True),
         'best_k': best_k,
         'sil_score': best_sil_score,
         'dbi_score': best_dbi_score,
-        'medoids': ", ".join(medoid_names)
+        'medoids': ", ".join(medoid_names),
+        'excluded': kecamatan_dikeluarkan      
     }
     
     st.session_state.is_processed = True
@@ -532,16 +554,17 @@ except Exception as e:
 
 # --- Format Teks Rentang Tahun (Mencegah "2025 - 2025") ---
 if all_years:
-    min_thn = min(all_years)
-    max_thn = max(all_years)
     jml_valid = len(valid_years)
-    
     skipped_years = [y for y in all_years if y not in valid_years]
-    
-    if min_thn == max_thn:
-        thn_text = str(min_thn)
+
+    if not valid_years:
+        thn_text = "-"
+    elif len(valid_years) == 1:
+        thn_text = str(valid_years[0])
+    elif len(valid_years) <= 3:
+        thn_text = ", ".join(map(str, valid_years))
     else:
-        thn_text = f"{min_thn} - {max_thn}"
+        thn_text = f"{min(valid_years)} - {max(valid_years)}"
 else:
     thn_text = "-"
     jml_valid = 0
@@ -705,6 +728,12 @@ if st.session_state.is_processed and st.session_state.clustering_result is not N
     
     res = st.session_state.clustering_result
     df_hasil = res['df']
+
+    if res.get('excluded'):
+        st.warning(
+            f"{len(res['excluded'])} kecamatan tidak diikutkan karena data lahan atau produktivitas kosong: "
+            f"{', '.join(res['excluded'])}"
+        )
 
     # ==========================================
     # RINGKASAN EVALUASI

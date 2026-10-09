@@ -79,7 +79,7 @@ st.set_page_config(
     page_title="SITAPAK - Sistem Informasi Tanaman Pangan", 
     page_icon=page_icon_config,
     layout="wide", 
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="auto"
 )
 
 set_browser_title_and_favicon("SITAPAK - Kabupaten Banyumas")

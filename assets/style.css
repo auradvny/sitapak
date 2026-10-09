@@ -13,7 +13,8 @@ header[data-testid="stHeader"] .stActionButton {
 }
 
 .stApp {
-    background: linear-gradient(180deg, #f8faf8 0%, #eef8ef 100%);
+    /* background: linear-gradient(180deg, #f8faf8 0%, #eef8ef 100%); */
+background: red;
 }
 
 header[data-testid="stHeader"] {
@@ -48,9 +49,6 @@ div.element-container:has(style) {
         margin-top: -2.5rem !important; 
         padding-top: 0 !important;
     }
-    
-    header[data-testid="stHeader"] { display: none !important; }
-    section[data-testid="stSidebar"] { display: none !important; }
     
     div[data-testid="stHorizontalBlock"]:has(.navbar-logo),
     div[data-testid="stColumns"]:has(.navbar-logo) {
