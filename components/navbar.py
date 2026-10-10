@@ -103,7 +103,7 @@ def show_navbar():
             margin: 0 !important;
         }
 
-        /* Drawer manual di sisi kanan. */
+        /* Drawer manual di sisi kanan dengan warna ijo muda (#E8F5E9) */
         .st-key-landing_drawer {
             position: fixed !important;
             top: 0 !important;
@@ -116,10 +116,10 @@ def show_navbar():
             height: 100vh !important;
             height: 100dvh !important;
             box-sizing: border-box !important;
-            padding: 30px 22px 24px !important;
+            padding: 6px 22px 24px !important;
             overflow-x: hidden !important;
             overflow-y: auto !important;
-            background: #F8FAF8 !important;
+            background: #E8F5E9 !important;
             box-shadow: -12px 0 35px rgba(0,0,0,0.20) !important;
             z-index: 10000004 !important;
             transform: translateX(110%) !important;
@@ -134,9 +134,35 @@ def show_navbar():
             pointer-events: auto !important;
         }
 
+        /* Saat drawer terbuka: matikan scroll halaman utama (body/html) dan buat tombol silang jadi hitam */
+        body:has(.landing-drawer-state-open),
+        html:has(.landing-drawer-state-open) {
+            overflow: hidden !important;
+            height: 100vh !important;
+        }
+
+        .st-key-landing_drawer:has(.landing-drawer-state-open) ~ div .st-key-landing_menu_toggle button,
+        body:has(.landing-drawer-state-open) .st-key-landing_menu_toggle button {
+            background: rgba(22, 58, 46, 0.1) !important;
+            border-color: rgba(22, 58, 46, 0.2) !important;
+        }
+        body:has(.landing-drawer-state-open) .st-key-landing_menu_toggle button p {
+            color: #163A2E !important;
+        }
+
         .landing-drawer-state-open,
         .landing-drawer-state-closed {
             display: none !important;
+        }
+
+        /* Header Drawer sejajar persis dengan tombol silang di kanan */
+        .drawer-header-container {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            width: 100% !important;
+            margin-bottom: 22px !important;
+            min-height: 44px !important;
         }
 
         .st-key-landing_drawer h3,
@@ -178,26 +204,26 @@ def show_navbar():
             }
 
             .landing-mobile-bar {
-    display: block !important;
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    height: 85px !important;
-    background-color: #163A2E !important;
-    border-bottom: 1px solid rgba(255,255,255,.08) !important;
-    box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
-    z-index: 10000002 !important;   /* paling bawah di antara elemen navbar mobile */
-    pointer-events: none !important;
-}
+                display: block !important;
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                height: 85px !important;
+                background-color: #163A2E !important;
+                border-bottom: 1px solid rgba(255,255,255,.08) !important;
+                box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
+                z-index: 10000002 !important;   /* paling bawah di antara elemen navbar mobile */
+                pointer-events: none !important;
+            }
 
-.landing-mobile-brand {
-    z-index: 10000003 !important;   /* di atas bar */
-}
+            .landing-mobile-brand {
+                z-index: 10000003 !important;   /* di atas bar */
+            }
 
-.st-key-landing_menu_toggle {
-    z-index: 10000005 !important;   /* di atas bar DAN di atas drawer, supaya tetap bisa diklik */
-}
+            .st-key-landing_menu_toggle {
+                z-index: 10000005 !important;   /* di atas bar DAN di atas drawer, supaya tetap bisa diklik */
+            }
 
             .landing-mobile-brand .navbar-logo-circle {
                 width: 40px !important;
@@ -277,7 +303,7 @@ def show_navbar():
 
     # Brand untuk navbar mobile.
     st.markdown(
-    f'''
+        f'''
     <div class="landing-mobile-bar"></div>
     <div class="landing-mobile-brand">
         {logo_with_circle}
@@ -287,8 +313,8 @@ def show_navbar():
         </div>
     </div>
     ''',
-    unsafe_allow_html=True,
-)
+        unsafe_allow_html=True,
+    )
 
     # ==========================================
     # TOMBOL MENU MANUAL + DRAWER DARI KANAN
@@ -298,7 +324,6 @@ def show_navbar():
     st.button(
         menu_label,
         key="landing_menu_toggle",
-        help="Buka atau tutup menu navigasi",
         on_click=_toggle_landing_drawer,
         type="secondary",
     )
@@ -310,9 +335,12 @@ def show_navbar():
             st.markdown('<div class="landing-drawer-state-closed"></div>', unsafe_allow_html=True)
 
         st.markdown(
-            '<p style="margin: 0 0 6px; font-size: 23px;">Menu Navigasi</p>'
-            '<p style="margin: 0 0 22px; color: #64748B; font-size: 13px;">'
-            'Sistem Informasi Tanaman Pangan</p>',
+            '<div class="drawer-header-container">'
+            '<div>'
+            '<p style="margin: 0 0 2px; font-size: 22px; font-weight: 700; color: #163A2E; line-height: 1.2;">Menu Navigasi</p>'
+            '<p style="margin: 0; color: #52796F; font-size: 12px; line-height: 1.2;">Sistem Informasi Tanaman Pangan</p>'
+            '</div>'
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -325,7 +353,7 @@ def show_navbar():
         if st.button("Prediksi", key="landing_drawer_prediksi", use_container_width=True):
             _go_to_page("views/landing/prediksi.py")
 
-        st.markdown('<div style="height: 12px;"></div><hr style="border-color: #E2E8F0; margin: 8px 0 16px;">', unsafe_allow_html=True)
+        st.markdown('<div style="height: 12px;"></div><hr style="border-color: rgba(22,58,46,0.15); margin: 8px 0 16px;">', unsafe_allow_html=True)
 
         if st.button(
             "Login Admin",
