@@ -1,30 +1,28 @@
-/* navbar.css */
+/* navbar.css / Inline CSS di navbar.py */
 
 /* ========================================================
-   RESPONSIVE DESIGN NAVBAR (navbar.css)
+   NAVBAR DESKTOP & MOBILE STYLING
 ======================================================== */
-
-/* Sembunyikan header & sidebar bawaan SAAT DI DESKTOP SAJA */
 @media (min-width: 769px) {
     header[data-testid="stHeader"] { display: none !important; }
     section[data-testid="stSidebar"] { display: none !important; }
     [data-testid="stExpandSidebarButton"] { display: none !important; }
 }
 
-/* 1. Atur Kontainer Navbar Utama (Desktop) */
+/* Kontainer Utama Navbar Desktop */
 div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container),
 div[data-testid="stColumns"]:has(.navbar-logo-container) {
     position: fixed !important; 
-    top: 0 !important;          
+    top: 0 !important;           
     left: 0 !important;
     right: 0 !important; 
-    width: 100% !important;     
+    width: 100% !important;    
     height: 85px !important;  
     background-color: #163A2E !important;
-    padding: 0 clamp(30px, 4vw, 40px) !important; 
+    padding: 0 clamp(20px, 4vw, 40px) !important; 
     border-bottom: 1px solid rgba(255,255,255,.08) !important;
     box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
-    margin: 0 !important;       
+    margin: 0 !important;      
     z-index: 999999 !important; 
     box-sizing: border-box !important;
     display: flex !important;
@@ -35,13 +33,7 @@ div[data-testid="stColumns"]:has(.navbar-logo-container) {
     gap: 15px !important;
 }
 
-/* 2. Dorong konten halaman ke bawah agar tidak tertutup navbar */
-.block-container {
-    padding-top: 85px !important; 
-    margin-top: 0 !important;
-}
-
-/* Menghilangkan "ghost space" dari div pembungkus st.columns navbar */
+/* Menghilangkan ghost space st.columns navbar */
 div[data-testid="stVerticalBlock"] > div.element-container:has(.navbar-logo-container) {
     position: absolute !important;
     top: 0 !important;
@@ -50,72 +42,48 @@ div[data-testid="stVerticalBlock"] > div.element-container:has(.navbar-logo-cont
     padding: 0 !important;
 }
 
-/* Pengaturan Kolom Navbar (Lebar otomatis) */
+/* Kolom Navbar */
 div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"],
 div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"] {
     width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
+    display: flex !important;
+    align-items: center !important;
 }
 
-/* Kolom Logo (Kolom Pertama) */
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:first-child,
-div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:first-child {
+/* Kolom Logo (Pertama) */
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:first-child {
     flex: 1 1 0% !important; 
-    display: flex !important;
     justify-content: flex-start !important; 
-    padding-left: 0 !important;
 }
 
 /* Sembunyikan Spacer Bawaan (Kolom ke-2 dan ke-6) */
 div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(2),
-div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(2),
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(6),
-div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(6) {
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(6) {
     display: none !important;
 }
 
 /* Kolom Menu Tengah (Kolom 3, 4, 5) */
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(n+3):nth-child(-n+5),
-div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(n+3):nth-child(-n+5) {
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(n+3):nth-child(-n+5) {
     flex: 0 0 auto !important; 
     padding: 0 5px !important;
-    display: flex !important;
     justify-content: center !important;
-    align-items: center !important;
 }
 
-/* Kolom Terakhir (Login) */
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:last-child,
-div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"]:last-child {
+/* Kolom Login Terakhir */
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:last-child {
     flex: 1 1 0% !important; 
-    display: flex !important;
     justify-content: flex-end !important; 
-    padding-right: 0 !important;
-    margin: 0 !important;
-    position: relative !important;
-    right: auto !important; 
-    top: auto !important;
-    transform: none !important;
 }
 
-/* Styling Teks dan Tombol */
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) .element-container,
-div[data-testid="stColumns"]:has(.navbar-logo-container) .element-container,
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) .stButton,
-div[data-testid="stColumns"]:has(.navbar-logo-container) .stButton {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100% !important;
-}
-
-/* STYLING LOGO & SUBTITLE */
+/* Logo & Subtitle Component */
 .navbar-logo-container {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    line-height: 1.1;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+    line-height: 1.1 !important;
 }
 
 .navbar-logo {
@@ -124,96 +92,170 @@ div[data-testid="stColumns"]:has(.navbar-logo-container) .stButton {
     white-space: nowrap !important;
 }
 
-.logo-img, img.logo-img, svg.logo-img {
+.navbar-logo-circle {
+    background-color: #FFFFFF !important;
     width: 42px !important;
     height: 42px !important;
-    min-width: 42px !important;
-    max-width: 42px !important;
-    min-height: 42px !important;
-    max-height: 42px !important;
-    object-fit: contain !important;
-    border-radius: 4px !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     margin-right: 12px !important;
-    display: block !important;
-    flex-shrink: 0 !important; 
+    flex-shrink: 0 !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15) !important;
 }
 
-.logo-text-wrapper {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    line-height: 1.1;
+.logo-img {
+    width: 34px !important;
+    height: 34px !important;
+    object-fit: contain !important;
+    display: block !important;
 }
 
 .logo-title {
     color: white !important;
-    font-size: 26px !important;
+    font-size: 24px !important;
     font-weight: 700 !important;
     margin: 0 !important;
-    padding: 0 !important;
 }
 
 .logo-subtitle {
     color: #A7F3D0 !important;
-    font-size: 13px !important;
+    font-size: 12px !important;
     font-weight: 500 !important;
     margin: 0 !important;
-    padding: 0 !important;
 }
 
-/* Tombol Navbar Desktop */
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="secondary"],
-div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="secondary"] {
+/* Tombol Menu Desktop (Secondary) */
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="secondary"] {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
     width: 100% !important; 
-    display: flex !important;
-    justify-content: center !important; 
-    transition: all 0.3s ease !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="secondary"] p,
-div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="secondary"] p {
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="secondary"] p {
     color: #E5E7EB !important;
-    font-size: 14.5px !important;
+    font-size: 15px !important;
     font-weight: 600 !important;
     margin: 0 !important;
-    white-space: nowrap !important;
-    transition: all 0.4s ease-in-out !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="secondary"]:hover p,
-div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="secondary"]:hover p {
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="secondary"]:hover p {
     color: white !important;
 }
 
-/* Tombol Login Admin */
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="primary"],
-div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="primary"] {
+/* Tombol Login Admin (Primary) */
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="primary"] {
     background-color: #D4A017 !important;
     border: none !important;
     border-radius: 6px !important;
     padding: 8px 18px !important;
     box-shadow: 0 2px 5px rgba(0,0,0,0.15) !important;
     width: max-content !important;
-    transition: all 0.4s ease-in-out !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="primary"] p,
-div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="primary"] p {
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="primary"] p {
     color: white !important;
     font-weight: 700 !important;
     font-size: 15px !important;
     margin: 0 !important;
-    white-space: nowrap !important;
-    transition: font-size 0.4s ease-in-out !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="primary"]:hover,
-div[data-testid="stColumns"]:has(.navbar-logo-container) button[kind="primary"]:hover {
+div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="primary"]:hover {
     background-color: #B88A12 !important;
     transform: translateY(-2px) !important;
 }
 
+/* ========================================================
+   RESPONSIVE MOBILE NAVBAR & DRAWER
+======================================================== */
+.landing-mobile-bar, .landing-mobile-brand {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container),
+    div[data-testid="stColumns"]:has(.navbar-logo-container) {
+        display: none !important;
+    }
+
+    .landing-mobile-bar {
+        display: block !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: 85px !important;
+        background-color: #163A2E !important;
+        border-bottom: 1px solid rgba(255,255,255,.08) !important;
+        box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
+        z-index: 10000002 !important;
+        pointer-events: none !important;
+    }
+
+    .landing-mobile-brand {
+        display: flex !important;
+        align-items: center !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 20px !important;
+        height: 85px !important;
+        z-index: 10000003 !important;
+    }
+
+    .mobile-brand-title {
+        font-size: 18px !important;
+        font-weight: 750 !important;
+        color: #FFFFFF !important;
+        line-height: 1.1 !important;
+    }
+
+    .mobile-brand-subtitle {
+        font-size: 10px !important;
+        font-weight: 500 !important;
+        color: #A7F3D0 !important;
+        margin-top: 3px !important;
+    }
+
+    .st-key-landing_menu_toggle {
+        display: block !important;
+        position: fixed !important;
+        top: 20px !important;
+        right: 18px !important;
+        width: 44px !important;
+        height: 44px !important;
+        z-index: 10000005 !important;
+    }
+
+    .st-key-landing_menu_toggle button {
+        width: 44px !important;
+        height: 44px !important;
+        border-radius: 10px !important;
+        border: 1px solid rgba(255,255,255,0.28) !important;
+        background: rgba(255,255,255,0.12) !important;
+        color: #FFFFFF !important;
+    }
+
+    .st-key-landing_drawer {
+        position: fixed !important;
+        top: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: min(340px, 88vw) !important;
+        height: 100vh !important;
+        padding: 20px 22px !important;
+        background: #E8F5E9 !important;
+        box-shadow: -12px 0 35px rgba(0,0,0,0.20) !important;
+        z-index: 10000004 !important;
+        transform: translateX(110%) !important;
+        visibility: hidden !important;
+        transition: transform 0.28s ease-in-out, visibility 0.28s ease-in-out !important;
+    }
+
+    .st-key-landing_drawer:has(.landing-drawer-state-open) {
+        transform: translateX(0) !important;
+        visibility: visible !important;
+    }
+}
