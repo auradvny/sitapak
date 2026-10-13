@@ -83,7 +83,7 @@ def render_peta_zonasi(df_detail, tahun_basis_data=""):
             hovertemplate="<b>%{hovertext}</b><br><br>" +
                           "Kelompok: %{customdata[0]}<br>" +
                           "Luas Lahan: %{customdata[1]:.2f} Ha<br>" +
-                          "Indeks Produktivitas: %{customdata[2]:.2f}<br>" + # <- Label diubah, Ton/Ha dihapus
+                          "Indeks Produktivitas: %{customdata[2]:.2f}<br>" + 
                           "Ketinggian: %{customdata[3]:.2f} mdpl" +
                           "<extra></extra>"
         )
@@ -91,12 +91,11 @@ def render_peta_zonasi(df_detail, tahun_basis_data=""):
         fig_map.update_layout(margin=dict(l=0, r=0, t=20, b=20), showlegend=False)
 
         # =========================================================================
-        # INJEKSI CSS UNTUK MENYEMBUNYIKAN NOTIFIKASI PLOTLY "Snapshot Succeeded"
+        # MENYEMBUNYIKAN NOTIFIKASI PLOTLY "Snapshot Succeeded"
         # =========================================================================
         st.markdown(
             """
             <style>
-            /* Menyembunyikan seluruh kontainer notifikasi bawaan Plotly */
             .plotly-notifier {
                 display: none !important;
                 visibility: hidden !important;

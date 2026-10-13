@@ -1,6 +1,6 @@
 /* style.css */
 /* ========================================================
-   GLOBAL LAYOUT & STREAMLIT RESET
+   GLOBAL LAYOUT
 ======================================================== */
 #MainMenu, 
 footer, 
@@ -14,7 +14,6 @@ header[data-testid="stHeader"] {
 
 .stApp {
     background: linear-gradient(180deg, #f8faf8 0%, #eef8ef 100%) !important;
-/* background: red; */
 }
 
 .block-container {
@@ -28,7 +27,13 @@ header[data-testid="stHeader"] {
     margin-top: 0 !important;
 }
 
-.block-container > div:first-child {
+.block-container div[data-testid="stVerticalBlock"] {
+    gap: 0px !important;
+}
+
+.block-container > div:first-child,
+.block-container div[data-testid="stVerticalBlock"] > div:first-child,
+.block-container .element-container:first-child {
     margin-top: 0 !important; 
     padding-top: 0 !important;
 }
@@ -36,12 +41,15 @@ header[data-testid="stHeader"] {
 /* ========================================================
    HIDING COOKIE MANAGER & EXTRA ELEMENTS
 ======================================================== */
-div[data-testid="stElementContainer"]:has(iframe[title*="cookie_manager"]) {
+div[data-testid="stElementContainer"]:has(iframe[title*="cookie_manager"]),
+div[data-testid="stElementContainer"]:has(iframe) {
     display: none !important;
     height: 0px !important;
+    max-height: 0px !important;
     margin: 0px !important;
     padding: 0px !important;
     position: absolute !important;
+    pointer-events: none !important;
 }
 
 div[class*="st-key-sistem_cookie_manager"],
@@ -51,6 +59,7 @@ div[class*="st-key-del_login"],
 div[class*="st-key-del_role"] {
     display: none !important;
     height: 0px !important;
+    max-height: 0px !important;
     margin: 0px !important;
     padding: 0px !important;
 }

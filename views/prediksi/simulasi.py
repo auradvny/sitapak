@@ -743,11 +743,25 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
         
         fig = go.Figure()
         
-        pred_x_ci = res['pred_x'] + res['pred_x'][::-1]
-        pred_y_ci = res['upper_y'] + res['lower_y'][::-1]
+        last_hist_x = res['hist_x'][-1]
+        last_hist_y = res['hist_y'][-1]
         
-        sambungan_x = [res['hist_x'][-1]] + res['pred_x']
-        sambungan_y = [res['hist_y'][-1]] + res['pred_y']
+        x_rentang = [last_hist_x] + res['pred_x']
+        y_upper = [last_hist_y] + res['upper_y']
+        y_lower = [last_hist_y] + res['lower_y']
+        
+        pred_x_ci = x_rentang + x_rentang[::-1]
+        pred_y_ci = y_upper + y_lower[::-1]
+        
+        sambungan_x = [last_hist_x] + res['pred_x']
+        sambungan_y = [last_hist_y] + res['pred_y']
+        
+        customdata_pred = list(zip(y_upper, y_lower))
+        hovertemplate_pred = (
+            'Batas Atas (Optimis): %{customdata[0]:.2f} Ton/Ha<br>'
+            'Proyeksi ARIMA: %{y:.2f} Ton/Ha<br>'
+            'Batas Bawah (Pesimis): %{customdata[1]:.2f} Ton/Ha<extra></extra>'
+        )
         
         fig.add_trace(go.Scatter(
             x=pred_x_ci, y=pred_y_ci,
@@ -764,7 +778,8 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
             marker=dict(size=8),
             text=[f"{val:.2f}" for val in res['hist_y']],
             textposition="top center",
-            textfont=dict(color="#1e293b", size=11)
+            textfont=dict(color="#1e293b", size=11),
+            hovertemplate='Data Aktual: %{y:.2f} Ton/Ha<extra></extra>' 
         ))
         
         fig.add_trace(go.Scatter(
@@ -775,7 +790,9 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
             marker=dict(size=8),
             text=[""] + [f"{val:.2f}" for val in res['pred_y']],
             textposition="top center",
-            textfont=dict(color="#1e293b", size=11)
+            textfont=dict(color="#1e293b", size=11),
+            customdata=customdata_pred, 
+            hovertemplate=hovertemplate_pred 
         ))
 
         min_y_axis = min(min(res['hist_y']), min(res['lower_y'])) * 0.95
@@ -787,7 +804,8 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
             xaxis=dict(title="Tahun", showgrid=True, gridcolor="#f1f5f9", tickmode='linear', dtick=1),
             yaxis=dict(title="Produktivitas (Ton/Ha)", showgrid=True, gridcolor="#f1f5f9", range=[min_y_axis, max_y_axis]),
-            height=380
+            height=380,
+            hovermode="x unified"
         )
         
         st.markdown('<span class="chart-wrapper-marker" style="display:none;"></span>', unsafe_allow_html=True)

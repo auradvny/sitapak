@@ -2,18 +2,15 @@ import base64
 import os
 import streamlit as st
 
-
 @st.cache_data
 def get_image_base64(img_path):
     with open(img_path, "rb") as img_file:
         return base64.b64encode(img_file.read()).decode()
 
-
 def _toggle_landing_drawer():
     st.session_state["landing_drawer_open"] = not st.session_state.get(
         "landing_drawer_open", False
     )
-
 
 def _go_to_page(page_path):
     st.session_state["landing_drawer_open"] = False
@@ -24,7 +21,6 @@ def _go_to_page(page_path):
     else:
         st.session_state["active_page"] = "beranda"
     st.switch_page(page_path)
-
 
 def show_navbar(current_path=None):
     if not current_path:
@@ -58,6 +54,7 @@ def show_navbar(current_path=None):
 
     active_desktop_css = ""
 
+    # PENGATURAN CSS HALAMAN AKTIF (Desktop & Mobile Drawer)
     if active_page == "beranda":
         active_desktop_css = """
         .st-key-beranda button, div.st-key-beranda button,
@@ -71,9 +68,10 @@ def show_navbar(current_path=None):
         }
         .st-key-landing_drawer_beranda button, div.st-key-landing_drawer_beranda button,
         .st-key-landing_drawer_beranda button *, div.st-key-landing_drawer_beranda button * {
-            background-color: #163A2E !important;
-            color: #FFFFFF !important;
+            background-color: #EAF5F0 !important;
+            color: #163A2E !important; /* Warna font disamakan dengan navbar */
             font-weight: 700 !important;
+            border: none !important;
         }
         """
     elif active_page == "zonasi":
@@ -89,9 +87,10 @@ def show_navbar(current_path=None):
         }
         .st-key-landing_drawer_zonasi button, div.st-key-landing_drawer_zonasi button,
         .st-key-landing_drawer_zonasi button *, div.st-key-landing_drawer_zonasi button * {
-            background-color: #163A2E !important;
-            color: #FFFFFF !important;
+            background-color: #EAF5F0 !important;
+            color: #163A2E !important; /* Warna font disamakan dengan navbar */
             font-weight: 700 !important;
+            border: none !important;
         }
         """
     elif active_page == "prediksi":
@@ -107,15 +106,32 @@ def show_navbar(current_path=None):
         }
         .st-key-landing_drawer_prediksi button, div.st-key-landing_drawer_prediksi button,
         .st-key-landing_drawer_prediksi button *, div.st-key-landing_drawer_prediksi button * {
-            background-color: #163A2E !important;
-            color: #FFFFFF !important;
+            background-color: #EAF5F0 !important;
+            color: #163A2E !important; /* Warna font disamakan dengan navbar */
             font-weight: 700 !important;
+            border: none !important;
         }
         """
 
     st.markdown(
         f"""
         <style>
+        /* ==========================================
+            PENGATURAN TAMPILAN DESKTOP (>= 769px)
+            ========================================== */
+        @media (min-width: 769px) {{
+            .st-key-landing_drawer,
+            .st-key-landing_drawer:has(.landing-drawer-state-open) {{
+                display: none !important;
+                visibility: hidden !important;
+                transform: translateX(110%) !important;
+            }}
+            
+            .st-key-landing_menu_toggle {{
+                display: none !important;
+            }}
+        }}
+
         /* ==========================================
             NAVBAR DESKTOP (Tinggi 85px, Presisi Center)
             ========================================== */
@@ -124,7 +140,7 @@ def show_navbar(current_path=None):
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container),
         div[data-testid="stColumns"]:has(.navbar-logo-container) {{
             background-color: #163A2E !important;
-            padding: 0 30px !important; 
+            padding: 0 40px !important; 
             height: 85px !important; 
             min-height: 85px !important; 
             max-height: 85px !important;
@@ -137,7 +153,7 @@ def show_navbar(current_path=None):
             border-radius: 0 !important;
             display: flex !important;
             flex-direction: row !important;
-            gap: 15px !important;
+            gap: 15px !important; 
             position: fixed !important;
             top: 0;
             left: 0;
@@ -156,6 +172,16 @@ def show_navbar(current_path=None):
             padding-bottom: 0 !important;
             margin-top: 0 !important;
             margin-bottom: 0 !important;
+            width: auto !important;
+            flex: 0 0 auto !important; 
+        }}
+
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="column"]:nth-child(2),
+        div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="column"]:nth-child(2),
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="column"]:nth-child(6),
+        div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="column"]:nth-child(6) {{
+            flex: 1 1 auto !important;
+            min-width: 10px !important;
         }}
 
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) .element-container,
@@ -224,7 +250,6 @@ def show_navbar(current_path=None):
             display: block !important;
         }}
 
-        /* Tombol Menu Navbar Desktop */
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"],
         div[data-testid="stColumns"]:has(.navbar-logo) button[kind="secondary"] {{
             background: transparent !important;
@@ -254,7 +279,6 @@ def show_navbar(current_path=None):
 
         {active_desktop_css}
 
-        /* Tombol Login Admin */
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"],
         div[data-testid="stColumns"]:has(.navbar-logo) button[kind="primary"] {{
             background-color: #D4A017 !important;
@@ -290,7 +314,6 @@ def show_navbar(current_path=None):
             display: none !important;
         }}
 
-        /* Sidebar Active Page Styling */
         section[data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"],
         section[data-testid="stSidebar"] a[aria-current="page"] {{
             background-color: #163A2E !important;
@@ -328,10 +351,10 @@ def show_navbar(current_path=None):
             bottom: 0 !important;
             width: min(340px, 88vw) !important;
             height: 100vh !important;
-            padding: 20px 22px !important;
-            background: #E8F5E9 !important;
-            box-shadow: -12px 0 35px rgba(0,0,0,0.20) !important;
-            z-index: 10000004 !important;
+            padding: 24px 22px !important;
+            background: #FFFFFF !important; 
+            box-shadow: -12px 0 35px rgba(0,0,0,0.12) !important;
+            z-index: 10000005 !important;
             transform: translateX(110%) !important;
             visibility: hidden !important;
             transition: transform 0.28s ease-in-out, visibility 0.28s ease-in-out !important;
@@ -349,26 +372,37 @@ def show_navbar(current_path=None):
 
         .drawer-header-container {{
             display: flex !important;
-            justify-content: space-between !important;
             align-items: center !important;
             width: 100% !important;
-            margin-bottom: 22px !important;
+            margin-bottom: 28px !important;
         }}
 
+        /* Styling Tombol Menu Biasa di Drawer */
         .st-key-landing_drawer button {{
             width: 100% !important;
-            min-height: 43px !important;
+            min-height: 46px !important;
             justify-content: flex-start !important;
             text-align: left !important;
-            padding: 8px 14px !important;
-            border-radius: 9px !important;
-            background: #FFFFFF !important;
-            color: #163A2E !important;
+            padding: 10px 16px !important;
+            border-radius: 12px !important;
+            background: transparent !important;
+            color: #163A2E !important; 
+            border: none !important;
+            font-weight: 600 !important;
+            font-size: 16px !important;
+            margin-bottom: 4px !important;
+            box-shadow: none !important;
         }}
 
+        /* Styling Tombol Login Admin di Drawer */
         .st-key-landing_drawer button[kind="primary"] {{
             background: #D4A017 !important;
-            border-color: #D4A017 !important;
+            border: none !important;
+            color: #FFFFFF !important;
+            justify-content: center !important; 
+            text-align: center !important;
+            font-weight: 700 !important;
+            margin-top: 10px !important; 
         }}
 
         /* Responsive Mobile Layout */
@@ -427,7 +461,41 @@ def show_navbar(current_path=None):
                 position: fixed !important;
                 top: 20px !important;
                 right: 18px !important;
-                z-index: 10000005 !important;
+                z-index: 10000006 !important;
+            }}
+            
+            /* ==========================================
+               EFEK OVERLAY GELAP & KUNCI SCROLL 
+               ========================================== */
+            
+            /* Mencegah background scroll saat sidebar terbuka */
+            body:has(.landing-drawer-state-open),
+            body:has(.landing-drawer-state-open) [data-testid="stApp"],
+            body:has(.landing-drawer-state-open) [data-testid="stMain"] {{
+                overflow: hidden !important;
+            }}
+
+            /* Elemen overlay hitam yang membentang seukuran layar */
+            body::after {{
+                content: "";
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background-color: rgba(0, 0, 0, 0.45);
+                z-index: 10000004; /* Berada tepat di bawah sidebar dan tombol close */
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+                pointer-events: none;
+            }}
+
+            /* Menampilkan overlay saat sidebar memiliki elemen state-open */
+            body:has(.landing-drawer-state-open)::after {{
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto; /* Memblokir interaksi klik dengan elemen di belakangnya */
             }}
         }}
         </style>
@@ -461,16 +529,24 @@ def show_navbar(current_path=None):
 
     # Drawer Menu Mobile
     drawer_open = st.session_state["landing_drawer_open"]
-    menu_label = "×" if drawer_open else "☰"
+    menu_label = "✕" if drawer_open else "☰"
 
     if drawer_open:
         st.markdown(
             """
             <style>
             .st-key-landing_menu_toggle button {
+                color: #163A2E !important; /* Tombol silang hitam menyesuaikan background putih */
+                background: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+                font-size: 22px !important;
+                padding: 0 !important;
+            }
+            .st-key-landing_menu_toggle button:hover, 
+            .st-key-landing_menu_toggle button:focus {
+                background: transparent !important;
                 color: #163A2E !important;
-                background: rgba(0, 0, 0, 0.08) !important;
-                border: 1px solid rgba(22, 58, 46, 0.2) !important;
             }
             </style>
             """,
@@ -490,31 +566,37 @@ def show_navbar(current_path=None):
         else:
             st.markdown('<div class="landing-drawer-state-closed"></div>', unsafe_allow_html=True)
 
+        # Header Drawer 
         st.markdown(
-            '<div class="drawer-header-container">'
-            '<div>'
-            '<p style="margin: 0 0 2px; font-size: 22px; font-weight: 700; color: #163A2E; line-height: 1.2;">Menu Navigasi</p>'
-            '<p style="margin: 0; color: #52796F; font-size: 12px; line-height: 1.2;">Sistem Informasi Tanaman Pangan</p>'
-            '</div>'
-            '</div>',
+            f'''
+            <div class="drawer-header-container">
+                {logo_with_circle}
+                <div style="display: flex; flex-direction: column; justify-content: center;">
+                    <span style="font-size: 18px; font-weight: 800; color: #163A2E; line-height: 1.1; margin: 0;">SITAPAK</span>
+                    <span style="font-size: 11px; font-weight: 600; color: #52796F; line-height: 1.1; margin-top: 2px;">Kabupaten Banyumas</span>
+                </div>
+            </div>
+            ''',
             unsafe_allow_html=True,
         )
 
         if st.button("Beranda", key="landing_drawer_beranda", use_container_width=True):
             _go_to_page("views/landing/beranda.py")
-        if st.button("Peta Zonasi", key="landing_drawer_zonasi", use_container_width=True):
+        if st.button("Zonasi", key="landing_drawer_zonasi", use_container_width=True):
             _go_to_page("views/landing/zonasi.py")
         if st.button("Prediksi", key="landing_drawer_prediksi", use_container_width=True):
             _go_to_page("views/landing/prediksi.py")
 
-        st.markdown('<div style="height: 12px;"></div><hr style="border-color: rgba(22,58,46,0.15); margin: 8px 0 16px;">', unsafe_allow_html=True)
+        # PERBAIKAN: Menggunakan tag <div> agar lebih absolut posisinya (mengabaikan p-margin streamlit).
+        # Margin atas diturunkan jadi 12px dan margin bawah 24px untuk menarik garis naik sedikit secara visual.
+        st.markdown('<div style="height: 1px; background-color: rgba(0,0,0,0.08); margin: 12px 0 24px 0;"></div>', unsafe_allow_html=True)
 
         if st.button("Login Admin", key="landing_drawer_login", type="primary", use_container_width=True):
             _go_to_page("auth/login.py")
 
     # Navbar Desktop
     col_logo, spacer1, col_m1, col_m2, col_m3, spacer2, col_login = st.columns(
-        [3, 2, 1.5, 1.5, 1.5, 1, 1.8],
+        [1, 1, 1, 1, 1, 1, 1],
         vertical_alignment="center",
     )
 
@@ -554,316 +636,5 @@ def show_navbar(current_path=None):
         if st.button("Login Admin", key="login", type="primary", use_container_width=True):
             _go_to_page("auth/login.py")
 
-
 def render_navbar(current_path=None):
     return show_navbar(current_path)
-
-
-st.markdown(
-    """
-<style>
-/* ========================================================
-   NAVBAR DESKTOP & MOBILE STYLING
-======================================================== */
-@media (min-width: 769px) {
-    header[data-testid="stHeader"] { display: none !important; }
-    section[data-testid="stSidebar"] { display: none !important; }
-    [data-testid="stExpandSidebarButton"] { display: none !important; }
-    /* Memastikan drawer mobile otomatis tersembunyi di layar desktop */
-    .st-key-landing_drawer {
-        display: none !important;
-        visibility: hidden !important;
-    }
-}
-
-/* Kontainer Utama Navbar Desktop */
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container),
-div[data-testid="stColumns"]:has(.navbar-logo-container) {
-    position: fixed !important; 
-    top: 0 !important;           
-    left: 0 !important;
-    right: 0 !important; 
-    width: 100% !important;    
-    height: 85px !important;  
-    background-color: #163A2E !important;
-    padding: 0 clamp(20px, 4vw, 40px) !important; 
-    border-bottom: 1px solid rgba(255,255,255,.08) !important;
-    box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
-    margin: 0 !important;      
-    z-index: 999999 !important; 
-    box-sizing: border-box !important;
-    display: flex !important;
-    align-items: center !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    justify-content: space-between !important;
-    gap: 15px !important;
-}
-
-/* Menghilangkan ghost space st.columns navbar */
-div[data-testid="stVerticalBlock"] > div.element-container:has(.navbar-logo-container) {
-    position: absolute !important;
-    top: 0 !important;
-    height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-}
-
-/* Kolom Navbar */
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"],
-div[data-testid="stColumns"]:has(.navbar-logo-container) > div[data-testid="column"] {
-    width: auto !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    display: flex !important;
-    align-items: center !important;
-}
-
-/* Kolom Logo (Pertama) */
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:first-child {
-    flex: 1 1 0% !important; 
-    justify-content: flex-start !important; 
-}
-
-/* Sembunyikan Spacer Bawaan (Kolom ke-2 dan ke-6) */
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(2),
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(6) {
-    display: none !important;
-}
-
-/* Kolom Menu Tengah (Kolom 3, 4, 5) */
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:nth-child(n+3):nth-child(-n+5) {
-    flex: 0 0 auto !important; 
-    padding: 0 5px !important;
-    justify-content: center !important;
-}
-
-/* Kolom Login Terakhir */
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) > div[data-testid="column"]:last-child {
-    flex: 1 1 0% !important; 
-    justify-content: flex-end !important; 
-}
-
-/* Logo & Subtitle Component */
-.navbar-logo-container {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-    align-items: flex-start !important;
-    line-height: 1.1 !important;
-}
-
-.navbar-logo {
-    display: flex !important;
-    align-items: center !important;
-    white-space: nowrap !important;
-}
-
-.navbar-logo-circle {
-    background-color: #FFFFFF !important;
-    width: 42px !important;
-    height: 42px !important;
-    border-radius: 50% !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    margin-right: 12px !important;
-    flex-shrink: 0 !important;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.15) !important;
-}
-
-.logo-img {
-    width: 34px !important;
-    height: 34px !important;
-    object-fit: contain !important;
-    display: block !important;
-}
-
-.logo-title {
-    color: white !important;
-    font-size: 24px !important;
-    font-weight: 700 !important;
-    margin: 0 !important;
-}
-
-.logo-subtitle {
-    color: #A7F3D0 !important;
-    font-size: 12px !important;
-    font-weight: 500 !important;
-    margin: 0 !important;
-}
-
-/* Tombol Menu Desktop (Secondary) */
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="secondary"] {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    width: 100% !important; 
-}
-
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="secondary"] p {
-    color: #E5E7EB !important;
-    font-size: 15px !important;
-    font-weight: 600 !important;
-    margin: 0 !important;
-}
-
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="secondary"]:hover p {
-    color: white !important;
-}
-
-/* Tombol Login Admin (Primary) */
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="primary"] {
-    background-color: #D4A017 !important;
-    border: none !important;
-    border-radius: 6px !important;
-    padding: 8px 18px !important;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.15) !important;
-    width: max-content !important;
-}
-
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="primary"] p {
-    color: white !important;
-    font-weight: 700 !important;
-    font-size: 15px !important;
-    margin: 0 !important;
-}
-
-div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="primary"]:hover {
-    background-color: #B88A12 !important;
-    transform: translateY(-2px) !important;
-}
-
-/* ========================================================
-   ACTIVE MENU STATE (Pill Shape, Hijau Muda & Teks Putih)
-======================================================== */
-body:has([data-active-page="beranda"]) .st-key-beranda button,
-body:has([data-active-page="beranda"]) .st-key-beranda button div,
-body:has([data-active-page="beranda"]) .st-key-beranda button p,
-body:has([data-active-page="beranda"]) .st-key-beranda button span,
-body:has([data-active-page="zonasi"]) .st-key-zonasi button,
-body:has([data-active-page="zonasi"]) .st-key-zonasi button div,
-body:has([data-active-page="zonasi"]) .st-key-zonasi button p,
-body:has([data-active-page="zonasi"]) .st-key-zonasi button span,
-body:has([data-active-page="prediksi"]) .st-key-prediksi button,
-body:has([data-active-page="prediksi"]) .st-key-prediksi button div,
-body:has([data-active-page="prediksi"]) .st-key-prediksi button p,
-body:has([data-active-page="prediksi"]) .st-key-prediksi button span {
-    background-color: #A7F3D0 !important;
-    color: #FFFFFF !important;
-    border-radius: 20px !important;
-    border: 1px solid #A7F3D0 !important;
-    font-weight: 700 !important;
-}
-
-body:has([data-active-page="beranda"]) .st-key-beranda button p,
-body:has([data-active-page="beranda"]) .st-key-beranda button span,
-body:has([data-active-page="zonasi"]) .st-key-zonasi button p,
-body:has([data-active-page="zonasi"]) .st-key-zonasi button span,
-body:has([data-active-page="prediksi"]) .st-key-prediksi button p,
-body:has([data-active-page="prediksi"]) .st-key-prediksi button span {
-    color: #FFFFFF !important;
-}
-
-/* ========================================================
-   RESPONSIVE MOBILE NAVBAR & DRAWER
-======================================================== */
-.landing-mobile-bar, .landing-mobile-brand {
-    display: none !important;
-}
-
-@media (max-width: 768px) {
-    div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container),
-    div[data-testid="stColumns"]:has(.navbar-logo-container) {
-        display: none !important;
-    }
-
-    .landing-mobile-bar {
-        display: block !important;
-        position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
-        height: 85px !important;
-        background-color: #163A2E !important;
-        border-bottom: 1px solid rgba(255,255,255,.08) !important;
-        box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
-        z-index: 10000002 !important;
-        pointer-events: none !important;
-    }
-
-    .landing-mobile-brand {
-        display: flex !important;
-        align-items: center !important;
-        position: fixed !important;
-        top: 0 !important;
-        left: 20px !important;
-        height: 85px !important;
-        z-index: 10000003 !important;
-    }
-
-    .mobile-brand-title {
-        font-size: 24px !important;
-        font-weight: 700 !important;
-        color: #FFFFFF !important;
-        line-height: 1.1 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        display: block !important;
-    }
-
-    .mobile-brand-subtitle {
-        font-size: 12px !important;
-        font-weight: 500 !important;
-        color: #A7F3D0 !important;
-        margin: 2px 0 0 0 !important;
-        padding: 0 !important;
-        line-height: 1.1 !important;
-        display: block !important;
-    }
-
-    .st-key-landing_menu_toggle {
-        display: block !important;
-        position: fixed !important;
-        top: 20px !important;
-        right: 18px !important;
-        width: 44px !important;
-        height: 44px !important;
-        z-index: 10000005 !important;
-    }
-
-    .st-key-landing_menu_toggle button {
-        width: 44px !important;
-        height: 44px !important;
-        border-radius: 10px !important;
-        border: 1px solid rgba(255,255,255,0.28) !important;
-        background: rgba(255,255,255,0.12) !important;
-        color: #FFFFFF !important;
-    }
-
-    .st-key-landing_drawer {
-        position: fixed !important;
-        top: 0 !important;
-        right: 0 !important;
-        bottom: 0 !important;
-        width: min(340px, 88vw) !important;
-        height: 100vh !important;
-        padding: 20px 22px !important;
-        background: #E8F5E9 !important;
-        box-shadow: -12px 0 35px rgba(0,0,0,0.20) !important;
-        z-index: 10000004 !important;
-        transform: translateX(110%) !important;
-        visibility: hidden !important;
-        transition: transform 0.28s ease-in-out, visibility 0.28s ease-in-out !important;
-    }
-
-    .st-key-landing_drawer:has(.landing-drawer-state-open) {
-        transform: translateX(0) !important;
-        visibility: visible !important;
-    }
-}
-</style>
-""",
-    unsafe_allow_html=True,
-)

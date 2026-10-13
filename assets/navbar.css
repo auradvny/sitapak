@@ -261,7 +261,7 @@ body:has([data-active-page="prediksi"]) .st-key-prediksi button span {
         right: 18px !important;
         width: 44px !important;
         height: 44px !important;
-        z-index: 10000005 !important;
+        z-index: 10000006 !important;
     }
 
     .st-key-landing_menu_toggle button {
@@ -280,10 +280,10 @@ body:has([data-active-page="prediksi"]) .st-key-prediksi button span {
         bottom: 0 !important;
         width: min(340px, 88vw) !important;
         height: 100vh !important;
-        padding: 20px 22px !important;
-        background: #E8F5E9 !important;
-        box-shadow: -12px 0 35px rgba(0,0,0,0.20) !important;
-        z-index: 10000004 !important;
+        padding: 24px 22px !important;
+        background: #FFFFFF !important; 
+        box-shadow: -12px 0 35px rgba(0,0,0,0.12) !important;
+        z-index: 10000005 !important;
         transform: translateX(110%) !important;
         visibility: hidden !important;
         transition: transform 0.28s ease-in-out, visibility 0.28s ease-in-out !important;
@@ -292,5 +292,64 @@ body:has([data-active-page="prediksi"]) .st-key-prediksi button span {
     .st-key-landing_drawer:has(.landing-drawer-state-open) {
         transform: translateX(0) !important;
         visibility: visible !important;
+    }
+    
+    /* Styling Tombol Menu Biasa di Drawer */
+    .st-key-landing_drawer button {
+        width: 100% !important;
+        min-height: 46px !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        padding: 10px 16px !important;
+        border-radius: 12px !important;
+        background: transparent !important;
+        color: #163A2E !important; 
+        border: none !important;
+        font-weight: 600 !important;
+        font-size: 16px !important;
+        margin-bottom: 4px !important;
+        box-shadow: none !important;
+    }
+
+    /* Styling Tombol Login Admin di Drawer */
+    .st-key-landing_drawer button[kind="primary"] {
+        background: #D4A017 !important;
+        border: none !important;
+        color: #FFFFFF !important;
+        justify-content: center !important; 
+        text-align: center !important;
+        font-weight: 700 !important;
+        margin-top: 0 !important; /* Dinetralkan agar imbang dengan pembatas */
+    }
+
+    /* ==========================================
+       EFEK OVERLAY GELAP & KUNCI SCROLL 
+       ========================================== */
+    
+    body:has(.landing-drawer-state-open),
+    body:has(.landing-drawer-state-open) [data-testid="stApp"],
+    body:has(.landing-drawer-state-open) [data-testid="stMain"] {
+        overflow: hidden !important;
+    }
+
+    body::after {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.45);
+        z-index: 10000004;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+        pointer-events: none;
+    }
+
+    body:has(.landing-drawer-state-open)::after {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
     }
 }

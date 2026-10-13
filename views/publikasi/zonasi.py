@@ -203,7 +203,7 @@ def get_detail_data(sim_id):
         conn = st.connection("mysql", type="sql")
         query = """
             SELECT k.nama as 'Kecamatan', d.luas_lahan as 'Luas Lahan (Ha)', 
-                   d.produktivitas as 'Produktivitas (Ton/Ha)', d.ketinggian as 'Ketinggian (mdpl)', 
+                   d.produktivitas as 'Indeks Produktivitas', d.ketinggian as 'Ketinggian (mdpl)', 
                    d.nama_klaster as 'Klaster',
                    CASE WHEN d.is_medoid = 1 THEN 'Pusat Klaster' ELSE 'Anggota' END as 'Status'
             FROM tb_detail_zonasi d
