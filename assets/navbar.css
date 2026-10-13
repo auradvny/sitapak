@@ -1,5 +1,3 @@
-/* navbar.css 
-
 /* ========================================================
    NAVBAR DESKTOP & MOBILE STYLING
 ======================================================== */
@@ -169,6 +167,37 @@ div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="pr
 }
 
 /* ========================================================
+   ACTIVE MENU STATE (Pill Shape, Hijau Muda & Teks Putih)
+======================================================== */
+body:has([data-active-page="beranda"]) .st-key-beranda button,
+body:has([data-active-page="beranda"]) .st-key-beranda button div,
+body:has([data-active-page="beranda"]) .st-key-beranda button p,
+body:has([data-active-page="beranda"]) .st-key-beranda button span,
+body:has([data-active-page="zonasi"]) .st-key-zonasi button,
+body:has([data-active-page="zonasi"]) .st-key-zonasi button div,
+body:has([data-active-page="zonasi"]) .st-key-zonasi button p,
+body:has([data-active-page="zonasi"]) .st-key-zonasi button span,
+body:has([data-active-page="prediksi"]) .st-key-prediksi button,
+body:has([data-active-page="prediksi"]) .st-key-prediksi button div,
+body:has([data-active-page="prediksi"]) .st-key-prediksi button p,
+body:has([data-active-page="prediksi"]) .st-key-prediksi button span {
+    background-color: #A7F3D0 !important;
+    color: #FFFFFF !important;
+    border-radius: 20px !important;
+    border: 1px solid #A7F3D0 !important;
+    font-weight: 700 !important;
+}
+
+body:has([data-active-page="beranda"]) .st-key-beranda button p,
+body:has([data-active-page="beranda"]) .st-key-beranda button span,
+body:has([data-active-page="zonasi"]) .st-key-zonasi button p,
+body:has([data-active-page="zonasi"]) .st-key-zonasi button span,
+body:has([data-active-page="prediksi"]) .st-key-prediksi button p,
+body:has([data-active-page="prediksi"]) .st-key-prediksi button span {
+    color: #FFFFFF !important;
+}
+
+/* ========================================================
    RESPONSIVE MOBILE NAVBAR & DRAWER
 ======================================================== */
 .landing-mobile-bar, .landing-mobile-brand {
@@ -206,17 +235,23 @@ div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) button[kind="pr
     }
 
     .mobile-brand-title {
-        font-size: 18px !important;
-        font-weight: 750 !important;
+        font-size: 24px !important;
+        font-weight: 700 !important;
         color: #FFFFFF !important;
         line-height: 1.1 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
     }
 
     .mobile-brand-subtitle {
-        font-size: 10px !important;
+        font-size: 12px !important;
         font-weight: 500 !important;
         color: #A7F3D0 !important;
-        margin-top: 3px !important;
+        margin: 2px 0 0 0 !important;
+        padding: 0 !important;
+        line-height: 1.1 !important;
+        display: block !important;
     }
 
     .st-key-landing_menu_toggle {
