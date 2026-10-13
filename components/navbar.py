@@ -18,23 +18,109 @@ def _toggle_landing_drawer():
 
 def _go_to_page(page_path):
     st.session_state["landing_drawer_open"] = False
+    if "zonasi" in page_path:
+        st.session_state["active_page"] = "zonasi"
+    elif "prediksi" in page_path:
+        st.session_state["active_page"] = "prediksi"
+    else:
+        st.session_state["active_page"] = "beranda"
     st.switch_page(page_path)
 
 
-def show_navbar():
+def show_navbar(current_path=None):
+    if not current_path:
+        try:
+            current_path = st.context.url.path.lower()
+        except Exception:
+            current_path = ""
+    else:
+        current_path = str(current_path).lower()
+
+    query_str = str(st.query_params).lower()
+
+    # Deteksi halaman aktif secara akurat dari URL, query params, atau session state
+    if "zonasi" in current_path or "zonasi" in query_str:
+        active_page = "zonasi"
+        st.session_state["active_page"] = "zonasi"
+    elif "prediksi" in current_path or "prediksi" in query_str:
+        active_page = "prediksi"
+        st.session_state["active_page"] = "prediksi"
+    elif current_path in ["/", ""] and not ("zonasi" in query_str or "prediksi" in query_str):
+        if "active_page" not in st.session_state:
+            active_page = "beranda"
+            st.session_state["active_page"] = "beranda"
+        else:
+            active_page = st.session_state.get("active_page", "beranda")
+    else:
+        active_page = st.session_state.get("active_page", "beranda")
+
     if "landing_drawer_open" not in st.session_state:
         st.session_state["landing_drawer_open"] = False
 
-    st.markdown(
+    active_desktop_css = ""
+
+    if active_page == "beranda":
+        active_desktop_css = """
+        .st-key-beranda button, div.st-key-beranda button,
+        .st-key-beranda button *, div.st-key-beranda button * {
+            background-color: #A7F3D0 !important;
+            color: #163A2E !important;
+            border-radius: 8px !important;
+            border: 1px solid #A7F3D0 !important;
+            font-weight: 700 !important;
+        }
+        .st-key-landing_drawer_beranda button, div.st-key-landing_drawer_beranda button,
+        .st-key-landing_drawer_beranda button *, div.st-key-landing_drawer_beranda button * {
+            background-color: #163A2E !important;
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
+        }
         """
+    elif active_page == "zonasi":
+        active_desktop_css = """
+        .st-key-zonasi button, div.st-key-zonasi button,
+        .st-key-zonasi button *, div.st-key-zonasi button * {
+            background-color: #A7F3D0 !important;
+            color: #163A2E !important;
+            border-radius: 8px !important;
+            border: 1px solid #A7F3D0 !important;
+            font-weight: 700 !important;
+        }
+        .st-key-landing_drawer_zonasi button, div.st-key-landing_drawer_zonasi button,
+        .st-key-landing_drawer_zonasi button *, div.st-key-landing_drawer_zonasi button * {
+            background-color: #163A2E !important;
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
+        }
+        """
+    elif active_page == "prediksi":
+        active_desktop_css = """
+        .st-key-prediksi button, div.st-key-prediksi button,
+        .st-key-prediksi button *, div.st-key-prediksi button * {
+            background-color: #A7F3D0 !important;
+            color: #163A2E !important;
+            border-radius: 8px !important;
+            border: 1px solid #A7F3D0 !important;
+            font-weight: 700 !important;
+        }
+        .st-key-landing_drawer_prediksi button, div.st-key-landing_drawer_prediksi button,
+        .st-key-landing_drawer_prediksi button *, div.st-key-landing_drawer_prediksi button * {
+            background-color: #163A2E !important;
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
+        }
+        """
+
+    st.markdown(
+        f"""
         <style>
         /* ==========================================
-           NAVBAR DESKTOP (Tinggi 85px, Presisi Center)
-           ========================================== */
+            NAVBAR DESKTOP (Tinggi 85px, Presisi Center)
+            ========================================== */
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo),
         div[data-testid="stColumns"]:has(.navbar-logo),
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container),
-        div[data-testid="stColumns"]:has(.navbar-logo-container) {
+        div[data-testid="stColumns"]:has(.navbar-logo-container) {{
             background-color: #163A2E !important;
             padding: 0 30px !important; 
             height: 85px !important; 
@@ -56,10 +142,10 @@ def show_navbar():
             width: 100%;
             z-index: 999999;
             box-sizing: border-box !important;
-        }
+        }}
 
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="column"],
-        div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="column"] {
+        div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="column"] {{
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -68,22 +154,22 @@ def show_navbar():
             padding-bottom: 0 !important;
             margin-top: 0 !important;
             margin-bottom: 0 !important;
-        }
+        }}
 
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) .element-container,
         div[data-testid="stColumns"]:has(.navbar-logo) .element-container,
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) .stMarkdown,
         div[data-testid="stColumns"]:has(.navbar-logo) .stMarkdown,
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) [data-testid="stMarkdownContainer"],
-        div[data-testid="stColumns"]:has(.navbar-logo) [data-testid="stMarkdownContainer"] {
+        div[data-testid="stColumns"]:has(.navbar-logo) [data-testid="stMarkdownContainer"] {{
             margin: 0 !important;
             padding: 0 !important;
             display: flex !important;
             align-items: center !important;
             height: auto !important;
-        }
+        }}
 
-        .navbar-logo {
+        .navbar-logo {{
             color: white !important;
             font-size: 26px !important;
             font-weight: 700 !important;    
@@ -93,9 +179,9 @@ def show_navbar():
             white-space: nowrap !important;
             display: flex !important;
             align-items: center !important; 
-        }
+        }}
 
-        .navbar-logo-circle {
+        .navbar-logo-circle {{
             background-color: #FFFFFF !important;
             width: 48px !important;
             height: 48px !important;
@@ -106,17 +192,17 @@ def show_navbar():
             margin-right: 12px !important;
             flex-shrink: 0 !important;
             box-shadow: 0 2px 4px rgba(0,0,0,0.15) !important;
-        }
+        }}
 
-        .logo-img {
+        .logo-img {{
             width: 42px !important;
             height: 42px !important;
             object-fit: contain !important;
             display: block !important;
             flex-shrink: 0 !important;
-        }
+        }}
 
-        .logo-title {
+        .logo-title {{
             color: #FFFFFF !important;
             font-size: 24px !important;
             font-weight: 700 !important;
@@ -124,9 +210,9 @@ def show_navbar():
             padding: 0 !important;
             line-height: 1.1 !important;
             display: block !important;
-        }
+        }}
 
-        .logo-subtitle {
+        .logo-subtitle {{
             color: #A7F3D0 !important;
             font-size: 12px !important;
             font-weight: 500 !important;
@@ -134,35 +220,41 @@ def show_navbar():
             padding: 0 !important;
             line-height: 1.1 !important;
             display: block !important;
-        }
+        }}
 
         /* Tombol Menu Navbar Desktop */
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"],
-        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="secondary"] {
+        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="secondary"] {{
             background: transparent !important;
             border: none !important;
             box-shadow: none !important;
-            padding: 0 !important;
+            padding: 6px 14px !important;
             width: max-content !important;
-        }
+        }}
 
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"] p,
-        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="secondary"] p {
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"] span,
+        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="secondary"] p,
+        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="secondary"] span {{
             color: #E5E7EB !important;
             font-size: 15px !important;
             font-weight: 600 !important;
             margin: 0 !important;
             white-space: nowrap !important;
-        }
+        }}
 
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"]:hover p,
-        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="secondary"]:hover p {
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="secondary"]:hover span,
+        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="secondary"]:hover p,
+        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="secondary"]:hover span {{
             color: white !important;
-        }
+        }}
+
+        {active_desktop_css}
 
         /* Tombol Login Admin */
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"],
-        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="primary"] {
+        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="primary"] {{
             background-color: #D4A017 !important;
             border: none !important;
             border-radius: 6px !important;
@@ -170,50 +262,64 @@ def show_navbar():
             font-size: 14px !important;
             box-shadow: 0 2px 5px rgba(0,0,0,0.15) !important;
             width: max-content !important;
-        }
+        }}
 
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"] p,
-        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="primary"] p {
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"] span,
+        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="primary"] p,
+        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="primary"] span {{
             color: white !important;
             font-weight: 700 !important;
             font-size: 15px !important;
             margin: 0 !important;
             white-space: nowrap !important; 
-        }
+        }}
 
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"]:hover,
-        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="primary"]:hover {
+        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="primary"]:hover {{
             background-color: #B88A12 !important;
             transform: translateY(-2px) !important;
-        }
+        }}
 
         header[data-testid="stHeader"],
-        section[data-testid="stSidebar"],
         [data-testid="stExpandSidebarButton"],
         [data-testid="collapsedControl"],
-        [data-testid="stSidebarCollapsedControl"] {
+        [data-testid="stSidebarCollapsedControl"] {{
             display: none !important;
-        }
+        }}
 
-        .landing-mobile-brand {
+        /* Sidebar Active Page Styling */
+        section[data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"],
+        section[data-testid="stSidebar"] a[aria-current="page"] {{
+            background-color: #163A2E !important;
+            color: #FFFFFF !important;
+            border-radius: 8px !important;
+            font-weight: 700 !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"] span,
+        section[data-testid="stSidebar"] a[aria-current="page"] p {{
+            color: #FFFFFF !important;
+        }}
+
+        .landing-mobile-brand {{
             display: none !important;
-        }
+        }}
 
-        .st-key-landing_menu_toggle {
+        .st-key-landing_menu_toggle {{
             display: none !important;
-        }
+        }}
 
-        .st-key-landing_menu_toggle button {
+        .st-key-landing_menu_toggle button {{
             width: 44px !important;
             height: 44px !important;
             border-radius: 10px !important;
             border: 1px solid rgba(255,255,255,0.28) !important;
             background: rgba(255,255,255,0.12) !important;
             color: #FFFFFF !important;
-        }
+        }}
 
         /* Drawer Manual Sisi Kanan */
-        .st-key-landing_drawer {
+        .st-key-landing_drawer {{
             position: fixed !important;
             top: 0 !important;
             right: 0 !important;
@@ -227,27 +333,27 @@ def show_navbar():
             transform: translateX(110%) !important;
             visibility: hidden !important;
             transition: transform 0.28s ease-in-out, visibility 0.28s ease-in-out !important;
-        }
+        }}
 
-        .st-key-landing_drawer:has(.landing-drawer-state-open) {
+        .st-key-landing_drawer:has(.landing-drawer-state-open) {{
             transform: translateX(0) !important;
             visibility: visible !important;
-        }
+        }}
 
         .landing-drawer-state-open,
-        .landing-drawer-state-closed {
+        .landing-drawer-state-closed {{
             display: none !important;
-        }
+        }}
 
-        .drawer-header-container {
+        .drawer-header-container {{
             display: flex !important;
             justify-content: space-between !important;
             align-items: center !important;
             width: 100% !important;
             margin-bottom: 22px !important;
-        }
+        }}
 
-        .st-key-landing_drawer button {
+        .st-key-landing_drawer button {{
             width: 100% !important;
             min-height: 43px !important;
             justify-content: flex-start !important;
@@ -256,21 +362,21 @@ def show_navbar():
             border-radius: 9px !important;
             background: #FFFFFF !important;
             color: #163A2E !important;
-        }
+        }}
 
-        .st-key-landing_drawer button[kind="primary"] {
+        .st-key-landing_drawer button[kind="primary"] {{
             background: #D4A017 !important;
             border-color: #D4A017 !important;
-        }
+        }}
 
         /* Responsive Mobile Layout */
-        @media (max-width: 768px) {
+        @media (max-width: 768px) {{
             div[data-testid="stHorizontalBlock"]:has(.navbar-logo),
-            div[data-testid="stColumns"]:has(.navbar-logo) {
+            div[data-testid="stColumns"]:has(.navbar-logo) {{
                 display: none !important;
-            }
+            }}
 
-            .landing-mobile-bar {
+            .landing-mobile-bar {{
                 display: block !important;
                 position: fixed !important;
                 top: 0 !important;
@@ -282,9 +388,9 @@ def show_navbar():
                 box-shadow: 0 4px 15px rgba(0,0,0,.08) !important;
                 z-index: 10000002 !important;
                 pointer-events: none !important;
-            }
+            }}
 
-            .landing-mobile-brand {
+            .landing-mobile-brand {{
                 display: flex !important;
                 align-items: center !important;
                 position: fixed !important;
@@ -292,30 +398,30 @@ def show_navbar():
                 left: 20px !important;
                 height: 85px !important;
                 z-index: 10000003 !important;
-            }
+            }}
 
-            .mobile-brand-title {
+            .mobile-brand-title {{
                 font-size: 18px !important;
                 font-weight: 750 !important;
                 color: #FFFFFF !important;
                 line-height: 1.1 !important;
-            }
+            }}
 
-            .mobile-brand-subtitle {
+            .mobile-brand-subtitle {{
                 font-size: 10px !important;
                 font-weight: 500 !important;
                 color: #A7F3D0 !important;
                 margin-top: 3px !important;
-            }
+            }}
 
-            .st-key-landing_menu_toggle {
+            .st-key-landing_menu_toggle {{
                 display: block !important;
                 position: fixed !important;
                 top: 20px !important;
                 right: 18px !important;
                 z-index: 10000005 !important;
-            }
-        }
+            }}
+        }}
         </style>
         """,
         unsafe_allow_html=True,
@@ -348,6 +454,21 @@ def show_navbar():
     # Drawer Menu Mobile
     drawer_open = st.session_state["landing_drawer_open"]
     menu_label = "×" if drawer_open else "☰"
+
+    if drawer_open:
+        st.markdown(
+            """
+            <style>
+            .st-key-landing_menu_toggle button {
+                color: #163A2E !important;
+                background: rgba(0, 0, 0, 0.08) !important;
+                border: 1px solid rgba(22, 58, 46, 0.2) !important;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
+
     st.button(
         menu_label,
         key="landing_menu_toggle",
@@ -424,3 +545,7 @@ def show_navbar():
     with col_login:
         if st.button("Login Admin", key="login", type="primary", use_container_width=True):
             _go_to_page("auth/login.py")
+
+
+def render_navbar(current_path=None):
+    return show_navbar(current_path)

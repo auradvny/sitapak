@@ -7,7 +7,7 @@ import urllib.parse
 import streamlit.components.v1 as components 
 
 # =========================
-# HELPER: FUNGSI LOGO & TITLE
+# LOGO & TITLE
 # =========================
 def get_image_base64(img_path):
     with open(img_path, "rb") as img_file:
@@ -96,14 +96,12 @@ cookie_manager = stx.CookieManager(key="sistem_cookie_manager")
 st.session_state['cookie_manager'] = cookie_manager
 
 if st.query_params.get("action") == "logout":
-    # 1. Hapus Session State
     st.session_state['logged_in'] = False
     st.session_state['role'] = ''
     st.session_state['role_id'] = 0
     st.session_state['user_nama'] = ''
     st.session_state['user_foto'] = ''
     
-    # 2. Hapus Cookie dengan penanganan error (try-except)
     try: cookie_manager.delete("logged_in", key="del_login_nav")
     except KeyError: pass
     try: cookie_manager.delete("role", key="del_role_nav")
@@ -128,7 +126,6 @@ cookie_role = instan_cookies.get("role")
 cookie_role_id = instan_cookies.get("role_id")
 cookie_user_id = instan_cookies.get("user_id")
 
-# AMBIL DAN DECODE NAMA & FOTO DARI COOKIE
 cookie_user_nama = instan_cookies.get("user_nama") 
 if cookie_user_nama:
     cookie_user_nama = urllib.parse.unquote(cookie_user_nama) 
@@ -138,7 +135,7 @@ if cookie_user_foto:
     cookie_user_foto = urllib.parse.unquote(cookie_user_foto)
 
 # =========================
-# 2. INISIALISASI SESI 
+# INISIALISASI SESI 
 # =========================
 if 'logged_in' not in st.session_state:
     st.session_state['logged_in'] = (cookie_logged_in == "true")
@@ -150,7 +147,7 @@ if 'logged_in' not in st.session_state:
         st.session_state['user_foto'] = cookie_user_foto if cookie_user_foto else ""
 
 # =========================
-# 3. SINKRONISASI COOKIE 
+# SINKRONISASI COOKIE 
 # =========================
 if st.session_state['logged_in'] and cookie_logged_in != "true":
     cookie_manager.set("logged_in", "true", key="set_cookie_login")
@@ -175,7 +172,7 @@ elif not st.session_state['logged_in'] and cookie_logged_in == "true":
     except KeyError: pass
 
 # =========================
-# 4. ROUTING HALAMAN
+# ROUTING HALAMAN
 # =========================
 if not st.session_state['logged_in']:
     # --- AREA PUBLIK (Belum Login) ---
@@ -229,7 +226,7 @@ else:
         admin_pages = {}
         first_page_obj = None
         
-        # 1. Daftarkan Menu dari Database 
+        # Daftarkan Menu dari Database 
         for index, row in df_menus.iterrows():
             category = str(row['menu_category']).strip().upper() 
             title = row['page_title']
@@ -264,12 +261,10 @@ else:
                 admin_pages[category] = []
             admin_pages[category].append(page)
             
-        # 2. FUNGSI JEBAKAN (ROUTE GUARD)
         def force_redirect_to_dashboard():
             if 'dashboard_page' in st.session_state:
                 st.switch_page(st.session_state['dashboard_page'])
 
-        # 3. Ganti file asli halaman publik dengan Fungsi Jebakan saat posisi Login
         admin_pages["HIDDEN_SYSTEM"] = [
             st.Page(force_redirect_to_dashboard, title="Redirecting...", url_path="/", default=True),
             st.Page(force_redirect_to_dashboard, title="Redirecting...", url_path="zonasi"),
@@ -277,7 +272,7 @@ else:
             st.Page(force_redirect_to_dashboard, title="Redirecting...", url_path="login")
         ]
             
-        # 4. LOGIKA MENGURUTKAN KATEGORI MENU
+        # MENGURUTKAN KATEGORI MENU
         sorted_admin_pages = {}
         for cat, pages in admin_pages.items():
             if "DASHBOARD" in cat or "BERANDA" in cat:

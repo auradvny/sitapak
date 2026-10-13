@@ -13,8 +13,8 @@ header[data-testid="stHeader"] {
 }
 
 .stApp {
-    /* background: linear-gradient(180deg, #f8faf8 0%, #eef8ef 100%) !important; */
-background: red;
+    background: linear-gradient(180deg, #f8faf8 0%, #eef8ef 100%) !important;
+/* background: red; */
 }
 
 .block-container {

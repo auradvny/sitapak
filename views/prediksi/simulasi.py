@@ -183,17 +183,33 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
         full_index = pd.Index(range(min_year, max_year + 1), name='tahun')
         df_ts = df_raw.reindex(full_index)
         
-        df_ts['Produktivitas'] = df_ts['Produktivitas'].interpolate(method='linear', limit_direction='both')
-        
-        model_arima = auto_arima(df_ts['Produktivitas'].values, seasonal=False, stepwise=True, suppress_warnings=True, error_action="ignore", trace=False)
-        
-        pred_hist = model_arima.predict_in_sample()
+        # --- Interpolasi ---
+        df_ts['Produktivitas'] = df_ts['Produktivitas'].interpolate(
+            method='linear', limit_direction='both'
+        ).bfill().ffill()
+
         actual = df_ts['Produktivitas'].values
-        
-        mape_val = mean_absolute_percentage_error(actual, pred_hist) * 100
-        akurasi_val = 100 - mape_val
-        rmse_val = np.sqrt(mean_squared_error(actual, pred_hist))
-        
+        n_obs = len(actual)
+
+        n_test = 2 if n_obs >= 7 else 1
+        train_vals = actual[:-n_test]
+        test_vals = actual[-n_test:]
+
+        model_eval = auto_arima(train_vals, seasonal=False, stepwise=True,
+                                 suppress_warnings=True, error_action="ignore", trace=False)
+        pred_test = model_eval.predict(n_periods=n_test)
+
+        mask_valid = test_vals != 0
+        if mask_valid.sum() > 0:
+            mape_val = mean_absolute_percentage_error(test_vals[mask_valid], pred_test[mask_valid]) * 100
+        else:
+            mape_val = mean_absolute_percentage_error(test_vals, pred_test) * 100
+        akurasi_val = max(0, 100 - mape_val)
+        rmse_val = np.sqrt(mean_squared_error(test_vals, pred_test))
+
+        model_arima = auto_arima(actual, seasonal=False, stepwise=True,
+                                  suppress_warnings=True, error_action="ignore", trace=False)
+
         pred_future, conf_int = model_arima.predict(n_periods=n_periods, return_conf_int=True)
         
         trend_diff = pred_future[-1] - actual[-1]
@@ -648,7 +664,7 @@ if st.session_state.is_arima_processed and st.session_state.arima_result is not 
             <div class="metric-content">
                 <div class="metric-title">Evaluasi Teknis (RMSE)</div>
                 <div class="metric-value">{res['rmse']:.3f} <span class="metric-value-sub">Ton/Ha</span></div>
-                <div class="metric-desc">Penyimpangan absolut data latih</div>
+                <div class="metric-desc">Penyimpangan absolut data uji</div>
             </div>
         </div>
         """, unsafe_allow_html=True)
