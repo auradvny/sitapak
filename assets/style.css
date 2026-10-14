@@ -13,7 +13,7 @@ header[data-testid="stHeader"] {
 }
 
 .stApp {
-    background: linear-gradient(180deg, #f8faf8 0%, #eef8ef 100%) !important;
+    background: linear-gradient(180deg, #f8faf8 0%, #eef8ef 100%) !important; 
 }
 
 .block-container {
@@ -23,8 +23,18 @@ header[data-testid="stHeader"] {
     max-width: 100% !important;
     min-height: 100vh !important;
     position: relative !important;
-    padding-bottom: 150px !important;
+    padding-bottom: 0px !important; 
     margin-top: 0 !important;
+    margin-bottom: 0 !important; 
+    display: flex !important; 
+    flex-direction: column !important; 
+}
+
+.block-container > div[data-testid="stVerticalBlock"] {
+    min-height: calc(100vh - 85px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
 }
 
 .block-container div[data-testid="stVerticalBlock"] {
@@ -36,6 +46,26 @@ header[data-testid="stHeader"] {
 .block-container .element-container:first-child {
     margin-top: 0 !important; 
     padding-top: 0 !important;
+}
+
+div[data-testid="stElementContainer"]:has(.footer-container) {
+    margin-top: auto !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    width: 100% !important;
+}
+
+#vg-tooltip-element {
+    position: fixed !important;
+    z-index: 1000000 !important;
+    pointer-events: none !important;
+}
+
+#vg-tooltip-element:not(.visible),
+body:not(:has([data-testid="stVegaLiteChart"])) #vg-tooltip-element {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
 }
 
 /* ========================================================

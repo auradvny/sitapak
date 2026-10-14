@@ -230,8 +230,14 @@ def show_beranda():
                         
             download_filename = f"Produktivitas_Komoditas_Banyumas_{tahun_acuan_int}"
             
-            chart = alt.Chart(df_agregat).mark_bar(size=60).encode(
-                x=alt.X('komoditas:N', title=None, sort=None, axis=alt.Axis(labelAngle=label_angle)),
+            chart = alt.Chart(df_agregat).mark_bar(size=55).encode(
+                x=alt.X(
+                    'komoditas:N',
+                    title=None,
+                    sort=None,
+                    axis=alt.Axis(labelAngle=label_angle),
+                    scale=alt.Scale(paddingInner=0.2, paddingOuter=0.15) 
+                ),
                 y=alt.Y('Produktivitas (Ton/Ha):Q', title='Produktivitas (Ton/Ha)'),
                 color=alt.Color('komoditas:N', scale=alt.Scale(range=colors), legend=None),
                 tooltip=[
@@ -240,7 +246,7 @@ def show_beranda():
                 ]
             ).properties(
                 height=340,
-                width=alt.Step(120),
+                width=alt.Step(80), 
                 usermeta={
                     "embedOptions": {
                         "downloadFileName": download_filename
