@@ -1,3 +1,4 @@
+# navbar.py
 import base64
 import os
 import streamlit as st
@@ -57,57 +58,84 @@ def show_navbar(current_path=None):
     # PENGATURAN CSS HALAMAN AKTIF (Desktop & Mobile Drawer)
     if active_page == "beranda":
         active_desktop_css = """
-        .st-key-beranda button, div.st-key-beranda button,
-        .st-key-beranda button *, div.st-key-beranda button * {
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) div.st-key-beranda button[kind="secondary"],
+        div[data-testid="stColumns"]:has(.navbar-logo) div.st-key-beranda button[kind="secondary"],
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) div.st-key-beranda button[kind="secondary"],
+        .st-key-beranda button, div.st-key-beranda button {
+            background: #3C7051 !important;
             background-color: #3C7051 !important;
             color: #FFFFFF !important;
             border-radius: 20px !important;
             border: 1px solid #3C7051 !important;
             font-weight: 700 !important;
-            padding: 1px 5px !important;
+            padding: 6px 18px !important;
+        }
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) div.st-key-beranda button[kind="secondary"] *,
+        div[data-testid="stColumns"]:has(.navbar-logo) div.st-key-beranda button[kind="secondary"] *,
+        .st-key-beranda button *, div.st-key-beranda button * {
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
         }
         .st-key-landing_drawer_beranda button, div.st-key-landing_drawer_beranda button,
         .st-key-landing_drawer_beranda button *, div.st-key-landing_drawer_beranda button * {
             background-color: #EAF5F0 !important;
-            color: #163A2E !important; /* Warna font disamakan dengan navbar */
+            color: #163A2E !important; 
             font-weight: 700 !important;
             border: none !important;
         }
         """
     elif active_page == "zonasi":
         active_desktop_css = """
-        .st-key-zonasi button, div.st-key-zonasi button,
-        .st-key-zonasi button *, div.st-key-zonasi button * {
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) div.st-key-zonasi button[kind="secondary"],
+        div[data-testid="stColumns"]:has(.navbar-logo) div.st-key-zonasi button[kind="secondary"],
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) div.st-key-zonasi button[kind="secondary"],
+        .st-key-zonasi button, div.st-key-zonasi button {
+            background: #3C7051 !important;
             background-color: #3C7051 !important;
             color: #FFFFFF !important;
             border-radius: 20px !important;
             border: 1px solid #3C7051 !important;
             font-weight: 700 !important;
-            padding: 1px 5px !important;
+            padding: 6px 18px !important;
+        }
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) div.st-key-zonasi button[kind="secondary"] *,
+        div[data-testid="stColumns"]:has(.navbar-logo) div.st-key-zonasi button[kind="secondary"] *,
+        .st-key-zonasi button *, div.st-key-zonasi button * {
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
         }
         .st-key-landing_drawer_zonasi button, div.st-key-landing_drawer_zonasi button,
         .st-key-landing_drawer_zonasi button *, div.st-key-landing_drawer_zonasi button * {
             background-color: #EAF5F0 !important;
-            color: #163A2E !important; /* Warna font disamakan dengan navbar */
+            color: #163A2E !important; 
             font-weight: 700 !important;
             border: none !important;
         }
         """
     elif active_page == "prediksi":
         active_desktop_css = """
-        .st-key-prediksi button, div.st-key-prediksi button,
-        .st-key-prediksi button *, div.st-key-prediksi button * {
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) div.st-key-prediksi button[kind="secondary"],
+        div[data-testid="stColumns"]:has(.navbar-logo) div.st-key-prediksi button[kind="secondary"],
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container) div.st-key-prediksi button[kind="secondary"],
+        .st-key-prediksi button, div.st-key-prediksi button {
+            background: #3C7051 !important;
             background-color: #3C7051 !important;
             color: #FFFFFF !important;
             border-radius: 20px !important;
             border: 1px solid #3C7051 !important;
             font-weight: 700 !important;
-            padding: 1px 5px !important;
+            padding: 6px 18px !important;
+        }
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) div.st-key-prediksi button[kind="secondary"] *,
+        div[data-testid="stColumns"]:has(.navbar-logo) div.st-key-prediksi button[kind="secondary"] *,
+        .st-key-prediksi button *, div.st-key-prediksi button * {
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
         }
         .st-key-landing_drawer_prediksi button, div.st-key-landing_drawer_prediksi button,
         .st-key-landing_drawer_prediksi button *, div.st-key-landing_drawer_prediksi button * {
             background-color: #EAF5F0 !important;
-            color: #163A2E !important; /* Warna font disamakan dengan navbar */
+            color: #163A2E !important; 
             font-weight: 700 !important;
             border: none !important;
         }
@@ -117,8 +145,8 @@ def show_navbar(current_path=None):
         f"""
         <style>
         /* ==========================================
-            PENGATURAN TAMPILAN DESKTOP (>= 769px)
-            ========================================== */
+           PENGATURAN TAMPILAN DESKTOP (>= 769px)
+           ========================================== */
         @media (min-width: 769px) {{
             .st-key-landing_drawer,
             .st-key-landing_drawer:has(.landing-drawer-state-open) {{
@@ -133,14 +161,14 @@ def show_navbar(current_path=None):
         }}
 
         /* ==========================================
-            NAVBAR DESKTOP (Tinggi 85px, Presisi Center)
-            ========================================== */
+           NAVBAR DESKTOP (Tinggi 85px, Presisi Center)
+           ========================================== */
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo),
         div[data-testid="stColumns"]:has(.navbar-logo),
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo-container),
         div[data-testid="stColumns"]:has(.navbar-logo-container) {{
             background-color: #163A2E !important;
-            padding: 0 40px !important; 
+            padding: 0 60px !important;
             height: 85px !important; 
             min-height: 85px !important; 
             max-height: 85px !important;
@@ -153,7 +181,8 @@ def show_navbar(current_path=None):
             border-radius: 0 !important;
             display: flex !important;
             flex-direction: row !important;
-            gap: 15px !important; 
+            flex-wrap: nowrap !important;
+            gap: 8px !important; /* Jarak dasar antar kolom dibuat rapat */
             position: fixed !important;
             top: 0;
             left: 0;
@@ -162,7 +191,9 @@ def show_navbar(current_path=None):
             box-sizing: border-box !important;
         }}
 
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="stColumn"],
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="column"],
+        div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="stColumn"],
         div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="column"] {{
             display: flex !important;
             align-items: center !important;
@@ -172,26 +203,70 @@ def show_navbar(current_path=None):
             padding-bottom: 0 !important;
             margin-top: 0 !important;
             margin-bottom: 0 !important;
-            width: auto !important;
-            flex: 0 0 auto !important; 
         }}
 
+        /* Logo ke paling kiri sejajar dengan padding 60px */
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="stColumn"]:first-child,
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="column"]:first-child,
+        div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="stColumn"]:first-child,
+        div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="column"]:first-child {{
+            flex: 0 0 auto !important;
+            width: max-content !important;
+            min-width: max-content !important;
+            max-width: max-content !important;
+            justify-content: flex-start !important;
+        }}
+
+        /* Tombol Login Admin ke paling kanan sejajar dengan padding 60px */
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="stColumn"]:last-child,
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="column"]:last-child,
+        div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="stColumn"]:last-child,
+        div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="column"]:last-child {{
+            flex: 0 0 auto !important;
+            width: max-content !important;
+            min-width: max-content !important;
+            max-width: max-content !important;
+            justify-content: flex-end !important;
+        }}
+
+        /* Spacer (Kolom 2 & 6) menyerap seluruh ruang kosong agar jarak ke Logo & Login jauh */
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="stColumn"]:nth-child(2),
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="column"]:nth-child(2),
+        div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="stColumn"]:nth-child(2),
         div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="column"]:nth-child(2),
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="stColumn"]:nth-child(6),
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="column"]:nth-child(6),
+        div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="stColumn"]:nth-child(6),
         div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="column"]:nth-child(6) {{
-            flex: 1 1 auto !important;
+            flex: 1 1 0% !important;
+            width: auto !important;
             min-width: 10px !important;
         }}
+        
+        /* Tombol Navbar (Beranda, Zonasi, Prediksi) dikunci rapat & ukurannya selalu tetap */
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="stColumn"]:nth-child(n+3):nth-child(-n+5),
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) > div[data-testid="column"]:nth-child(n+3):nth-child(-n+5),
+        div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="stColumn"]:nth-child(n+3):nth-child(-n+5),
+        div[data-testid="stColumns"]:has(.navbar-logo) > div[data-testid="column"]:nth-child(n+3):nth-child(-n+5) {{
+            flex: 0 0 auto !important;
+            width: max-content !important;
+            min-width: max-content !important;
+            max-width: max-content !important;
+            padding: 0 2px !important;
+        }}
 
+        /* Pastikan wrapper internal Streamlit di dalam kolom mengikuti ukuran konten */
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) [data-testid="stVerticalBlockBorderWrapper"],
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) [data-testid="stVerticalBlock"],
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) [data-testid="stElementContainer"],
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) .element-container,
-        div[data-testid="stColumns"]:has(.navbar-logo) .element-container,
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) [data-testid="stButton"],
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) .stButton,
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) .stMarkdown,
-        div[data-testid="stColumns"]:has(.navbar-logo) .stMarkdown,
-        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) [data-testid="stMarkdownContainer"],
-        div[data-testid="stColumns"]:has(.navbar-logo) [data-testid="stMarkdownContainer"] {{
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) [data-testid="stMarkdownContainer"] {{
             margin: 0 !important;
             padding: 0 !important;
+            width: max-content !important;
             display: flex !important;
             align-items: center !important;
             height: auto !important;
@@ -255,7 +330,7 @@ def show_navbar(current_path=None):
             background: transparent !important;
             border: none !important;
             box-shadow: none !important;
-            padding: 6px 14px !important;
+            padding: 6px 18px !important;
             width: max-content !important;
         }}
 
@@ -288,17 +363,25 @@ def show_navbar(current_path=None):
             font-size: 14px !important;
             box-shadow: 0 2px 5px rgba(0,0,0,0.15) !important;
             width: max-content !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
         }}
 
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"] p,
-        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"] span,
-        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="primary"] p,
-        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="primary"] span {{
+        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="primary"] p {{
             color: white !important;
             font-weight: 700 !important;
             font-size: 15px !important;
             margin: 0 !important;
             white-space: nowrap !important; 
+        }}
+
+        div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"] [data-testid="stIconMaterial"],
+        div[data-testid="stColumns"]:has(.navbar-logo) button[kind="primary"] [data-testid="stIconMaterial"] {{
+            color: white !important;
+            font-size: 18px !important;
+            margin: 0 !important;
         }}
 
         div[data-testid="stHorizontalBlock"]:has(.navbar-logo) button[kind="primary"]:hover,
@@ -337,10 +420,21 @@ def show_navbar(current_path=None):
         .st-key-landing_menu_toggle button {{
             width: 44px !important;
             height: 44px !important;
+            min-height: 44px !important;
+            padding: 0 !important;
             border-radius: 10px !important;
             border: 1px solid rgba(255,255,255,0.28) !important;
             background: rgba(255,255,255,0.12) !important;
             color: #FFFFFF !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }}
+
+        .st-key-landing_menu_toggle button [data-testid="stIconMaterial"] {{
+            color: #FFFFFF !important;
+            font-size: 24px !important;
+            margin: 0 !important;
         }}
 
         /* Drawer Manual Sisi Kanan */
@@ -402,7 +496,13 @@ def show_navbar(current_path=None):
             justify-content: center !important; 
             text-align: center !important;
             font-weight: 700 !important;
-            margin-top: 10px !important; 
+            margin-top: 10px !important;
+            gap: 6px !important;
+        }}
+
+        .st-key-landing_drawer button[kind="primary"] [data-testid="stIconMaterial"] {{
+            color: #FFFFFF !important;
+            font-size: 18px !important;
         }}
 
         /* Responsive Mobile Layout */
@@ -460,7 +560,7 @@ def show_navbar(current_path=None):
                 display: block !important;
                 position: fixed !important;
                 top: 20px !important;
-                right: 18px !important;
+                right: 20px !important;
                 z-index: 10000006 !important;
             }}
             
@@ -468,14 +568,12 @@ def show_navbar(current_path=None):
                EFEK OVERLAY GELAP & KUNCI SCROLL 
                ========================================== */
             
-            /* Mencegah background scroll saat sidebar terbuka */
             body:has(.landing-drawer-state-open),
             body:has(.landing-drawer-state-open) [data-testid="stApp"],
             body:has(.landing-drawer-state-open) [data-testid="stMain"] {{
                 overflow: hidden !important;
             }}
 
-            /* Elemen overlay hitam yang membentang seukuran layar */
             body::after {{
                 content: "";
                 position: fixed;
@@ -484,18 +582,17 @@ def show_navbar(current_path=None):
                 width: 100vw;
                 height: 100vh;
                 background-color: rgba(0, 0, 0, 0.45);
-                z-index: 10000004; /* Berada tepat di bawah sidebar dan tombol close */
+                z-index: 10000004;
                 opacity: 0;
                 visibility: hidden;
                 transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
                 pointer-events: none;
             }}
 
-            /* Menampilkan overlay saat sidebar memiliki elemen state-open */
             body:has(.landing-drawer-state-open)::after {{
                 opacity: 1;
                 visibility: visible;
-                pointer-events: auto; /* Memblokir interaksi klik dengan elemen di belakangnya */
+                pointer-events: auto;
             }}
         }}
         </style>
@@ -527,24 +624,27 @@ def show_navbar(current_path=None):
         unsafe_allow_html=True,
     )
 
-    # Drawer Menu Mobile
+    # Drawer Menu Mobile (Menggunakan Material Icon, tanpa karakter emoji/simbol teks)
     drawer_open = st.session_state["landing_drawer_open"]
-    menu_label = "✕" if drawer_open else "☰"
+    menu_icon = ":material/close:" if drawer_open else ":material/menu:"
 
     if drawer_open:
         st.markdown(
             """
             <style>
-            .st-key-landing_menu_toggle button {
-                color: #163A2E !important; /* Tombol silang hitam menyesuaikan background putih */
+            .st-key-landing_menu_toggle button,
+            .st-key-landing_menu_toggle button [data-testid="stIconMaterial"] {
+                color: #163A2E !important;
                 background: transparent !important;
                 border: none !important;
                 box-shadow: none !important;
-                font-size: 22px !important;
+                font-size: 24px !important;
                 padding: 0 !important;
             }
             .st-key-landing_menu_toggle button:hover, 
-            .st-key-landing_menu_toggle button:focus {
+            .st-key-landing_menu_toggle button:focus,
+            .st-key-landing_menu_toggle button:hover [data-testid="stIconMaterial"],
+            .st-key-landing_menu_toggle button:focus [data-testid="stIconMaterial"] {
                 background: transparent !important;
                 color: #163A2E !important;
             }
@@ -554,8 +654,9 @@ def show_navbar(current_path=None):
         )
 
     st.button(
-        menu_label,
+        "",
         key="landing_menu_toggle",
+        icon=menu_icon,
         on_click=_toggle_landing_drawer,
         type="secondary",
     )
@@ -587,11 +688,9 @@ def show_navbar(current_path=None):
         if st.button("Prediksi", key="landing_drawer_prediksi", use_container_width=True):
             _go_to_page("views/landing/prediksi.py")
 
-        # PERBAIKAN: Menggunakan tag <div> agar lebih absolut posisinya (mengabaikan p-margin streamlit).
-        # Margin atas diturunkan jadi 12px dan margin bawah 24px untuk menarik garis naik sedikit secara visual.
         st.markdown('<div style="height: 1px; background-color: rgba(0,0,0,0.08); margin: 12px 0 24px 0;"></div>', unsafe_allow_html=True)
 
-        if st.button("Login Admin", key="landing_drawer_login", type="primary", use_container_width=True):
+        if st.button("Login Admin", key="landing_drawer_login", icon=":material/account_circle:", type="primary", use_container_width=True):
             _go_to_page("auth/login.py")
 
     # Navbar Desktop
@@ -603,7 +702,7 @@ def show_navbar(current_path=None):
     with col_logo:
         st.markdown(
             f'''
-            <div class="navbar-logo">
+            <div class="navbar-logo navbar-logo-container" data-active-page="{active_page}">
                 {logo_with_circle}
                 <div style="display: flex; flex-direction: column; justify-content: center;">
                     <span class="logo-title">SITAPAK</span>
@@ -633,7 +732,7 @@ def show_navbar(current_path=None):
         st.empty()
 
     with col_login:
-        if st.button("Login Admin", key="login", type="primary", use_container_width=True):
+        if st.button("Login Admin", key="login", icon=":material/account_circle:", type="primary", use_container_width=True):
             _go_to_page("auth/login.py")
 
 def render_navbar(current_path=None):
