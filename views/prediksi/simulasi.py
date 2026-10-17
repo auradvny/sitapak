@@ -13,9 +13,10 @@ import warnings
 # --- IMPORT ALGORITMA ARIMA & EVALUASI ---
 try:
     from pmdarima import auto_arima
+    from statsmodels.tsa.stattools import adfuller
     from sklearn.metrics import mean_absolute_percentage_error, mean_squared_error
 except ImportError:
-    st.error("Silakan install library untuk peramalan terlebih dahulu: pip install pmdarima scikit-learn", icon=":material/extension_off:")
+    st.error("Silakan install library untuk peramalan terlebih dahulu: pip install pmdarima scikit-learn statsmodels", icon=":material/extension_off:")
 
 # --- IMPORT FPDF UNTUK EXPORT PDF ---
 try:
@@ -177,7 +178,9 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
             st.error("Gagal memuat data dari database.", icon=":material/database_off:")
             return False
             
-        df_raw['Produktivitas'] = np.where(df_raw['luas'] == 0, 0, df_raw['prod'] / df_raw['luas'])
+        prod_float = df_raw['prod'].astype(float)
+        luas_float = df_raw['luas'].astype(float)
+        df_raw['Produktivitas'] = np.where(luas_float == 0, 0.0, prod_float / luas_float)
         df_raw.set_index('tahun', inplace=True)
         
         full_index = pd.Index(range(min_year, max_year + 1), name='tahun')
@@ -186,31 +189,47 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
         # --- Interpolasi ---
         df_ts['Produktivitas'] = df_ts['Produktivitas'].interpolate(
             method='linear', limit_direction='both'
-        ).bfill().ffill()
+        ).bfill().ffill().round(4)
 
         actual = df_ts['Produktivitas'].values
         n_obs = len(actual)
 
+        # --- 1. Pembagian Data Latih dan Data Uji ---
         n_test = 2 if n_obs >= 7 else 1
         train_vals = actual[:-n_test]
         test_vals = actual[-n_test:]
 
-        model_eval = auto_arima(train_vals, seasonal=False, stepwise=True,
-                                 suppress_warnings=True, error_action="ignore", trace=False)
-        pred_test = model_eval.predict(n_periods=n_test)
+        # --- 2. Uji Stasioneritas ADF pada Data Latih  ---
+        d_adf = 0
+        data_adf = pd.Series(train_vals).dropna()
+        while d_adf < 2:
+            try:
+                p_val = adfuller(data_adf)[1]
+            except ValueError:
+                p_val = adfuller(data_adf, maxlag=1)[1]
+            if p_val <= 0.05:
+                break
+            d_adf += 1
+            data_adf = data_adf.diff().dropna()
+
+        # --- 3. Pembentukan Model pada Data Latih & Evaluasi ---
+        model_eval = auto_arima(train_vals, d=d_adf, seasonal=False, stepwise=True,
+                                suppress_warnings=True, error_action="ignore", trace=False)
+        pred_test = np.asarray(model_eval.predict(n_periods=n_test))
 
         mask_valid = test_vals != 0
         if mask_valid.sum() > 0:
             mape_val = mean_absolute_percentage_error(test_vals[mask_valid], pred_test[mask_valid]) * 100
         else:
             mape_val = mean_absolute_percentage_error(test_vals, pred_test) * 100
-        akurasi_val = max(0, 100 - mape_val)
-        rmse_val = np.sqrt(mean_squared_error(test_vals, pred_test))
+        akurasi_val = max(0.0, 100.0 - mape_val)
+        rmse_val = float(np.sqrt(mean_squared_error(test_vals, pred_test)))
 
-        model_arima = auto_arima(actual, seasonal=False, stepwise=True,
-                                  suppress_warnings=True, error_action="ignore", trace=False)
+        # --- 4. Prediksi Masa Depan ---
+        model_arima = model_eval.fit(actual)
 
         pred_future, conf_int = model_arima.predict(n_periods=n_periods, return_conf_int=True)
+        pred_future = np.asarray(pred_future)
         
         trend_diff = pred_future[-1] - actual[-1]
         if trend_diff > 0.05:
@@ -235,7 +254,7 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
                 
             tabel_data.append({
                 "tahun": int(year),
-                "produktivitas": val,
+                "produktivitas": float(val),
                 "pesimis": "-",
                 "optimis": "-",
                 "status": status,
@@ -243,7 +262,7 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
                 "icon": icon,
                 "keterangan": "Data Aktual"
             })
-            last_val = val
+            last_val = float(val)
             
         pred_years = [max_year + j + 1 for j in range(n_periods)]
         
@@ -258,15 +277,15 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
                 
             tabel_data.append({
                 "tahun": int(year),
-                "produktivitas": val,
-                "pesimis": conf_int[i][0],
-                "optimis": conf_int[i][1],
+                "produktivitas": float(val),
+                "pesimis": float(conf_int[i][0]),
+                "optimis": float(conf_int[i][1]),
                 "status": status,
                 "color": color,
                 "icon": icon,
                 "keterangan": "Proyeksi ARIMA"
             })
-            last_val = val
+            last_val = float(val)
             
         st.session_state.arima_result = {
             "komoditas": komoditas_terpilih,
@@ -276,9 +295,9 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
             "hist_y": df_ts['Produktivitas'].tolist(),
             "pred_x": pred_years,   
             "pred_y": pred_future.tolist(),
-            "upper_y": [c[1] for c in conf_int],
-            "lower_y": [c[0] for c in conf_int],
-            "order": model_arima.order,
+            "upper_y": [float(c[1]) for c in conf_int],
+            "lower_y": [float(c[0]) for c in conf_int],
+            "order": tuple(model_arima.order),
             "mape": mape_val,
             "akurasi": akurasi_val,
             "rmse": rmse_val,
@@ -287,7 +306,7 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
         }
         
         st.session_state.notif_toast = {
-            "pesan": f"Peramalan berhasil! Sistem menggunakan model ARIMA{model_arima.order}.", 
+            "pesan": f"Peramalan berhasil! Sistem menggunakan model ARIMA{tuple(model_arima.order)}.", 
             "icon": ":material/auto_awesome:"
         }
         
