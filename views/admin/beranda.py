@@ -251,18 +251,18 @@ df_akses = conn.query(query_cek_akses, params={"role_id": role_id}, ttl=0)
 user_urls = df_akses['url'].tolist() if not df_akses.empty else []
 
 has_kelola_access = 'kelola_data-panen' in user_urls or 'kelola_data/panen' in user_urls
-has_zonasi_access = 'analisis-zonasi' in user_urls or 'analisis/zonasi' in user_urls
-has_prediksi_access = 'analisis-prediksi' in user_urls or 'analisis/prediksi' in user_urls
+has_zonasi_access = 'zonasi-riwayat' in user_urls or 'analisis/zonasi' in user_urls
+has_prediksi_access = 'prediksi-riwayat' in user_urls or 'analisis/prediksi' in user_urls
 
 btn_kelola_html = '<a href="/kelola_data-panen" target="_self" class="btn-solid"><i class="fa-solid fa-table-list"></i> Kelola Semua Data</a>' if has_kelola_access else ""
 
 if has_zonasi_access:
-    action_zonasi_html = '<div class="analysis-action"><a href="/analisis-zonasi" target="_self" class="btn-small-outline">Lihat Hasil <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>'
+    action_zonasi_html = '<div class="analysis-action"><a href="/zonasi-riwayat" target="_self" class="btn-small-outline">Lihat Hasil <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>'
 else:
     action_zonasi_html = "" 
 
 if has_prediksi_access:
-    action_prediksi_html = '<div class="analysis-action"><a href="/analisis-prediksi" target="_self" class="btn-small-outline">Lihat Hasil <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>'
+    action_prediksi_html = '<div class="analysis-action"><a href="/prediksi-riwayat" target="_self" class="btn-small-outline">Lihat Hasil <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>'
 else:
     action_prediksi_html = "" 
 
