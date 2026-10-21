@@ -160,7 +160,7 @@ div[data-testid="stColumn"]:has(.main-dashboard-marker) > div {
     font-weight: 800;
     color: var(--tertiary-green);
     margin-top: 0 !important;
-    margin-bottom: 5px;
+    margin-bottom: 20px;
 }
 
 div[data-testid="stColumn"]:has(.main-dashboard-marker) div.stSelectbox > label p {

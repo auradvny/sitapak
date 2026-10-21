@@ -293,7 +293,6 @@ def show_prediksi():
 
         else:
             st.info("Data simulasi proyeksi belum tersedia saat ini.", icon=":material/info:")
-            st.markdown("<div style='margin-bottom: 50px;'></div>", unsafe_allow_html=True) 
 
     show_footer()
 

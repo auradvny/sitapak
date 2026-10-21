@@ -183,7 +183,7 @@ def show_beranda():
                     </svg>
                 </div>
                 <div class="metric-info">
-                    <p class="metric-title">Total Luas Lahan Fisik {tahun_acuan_int}</p>
+                    <p class="metric-title">Total Luas Lahan {tahun_acuan_int}</p>
                     <p class="metric-value">{format_angka(total_lahan_fisik)} <span>Ha</span></p>
                     <div class="metric-trend trend-neutral">Sawah Irigasi, Tadah Hujan & Tegalan</div>
                 </div>
