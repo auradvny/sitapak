@@ -189,19 +189,32 @@ def show_zonasi():
     alert_html = """
     <div class="alert-card-wrapper">
         <div class="unified-bottom-card">
-            <div class="interpretasi-section" style="flex: 1;">
-                <div class="section-header">
-                    <div class="icon-circle green-light">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <line x1="12" y1="16" x2="12" y2="12"></line>
-                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                        </svg>
-                    </div>
-                    <div class="section-title">Catatan Visualisasi</div>
+            <div class="interpretasi-header">
+                <div class="icon-circle green-light">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
                 </div>
-                <p class="catatan-text">Warna pada peta membedakan pengelompokan (klaster) wilayah berdasarkan karakteristik potensi pertaniannya.</p>
-                <p class="catatan-text" style="margin-top: 8px !important;">Silakan arahkan kursor (hover) pada area kecamatan di peta untuk melihat detail metrik (Produktivitas, Luas Lahan, & Ketinggian) dari wilayah tersebut.</p>
+                <div class="header-text-content">
+                    <div class="section-title">Panduan Interpretasi Peta Zonasi</div>
+                    <p class="catatan-text">Warna pada peta membedakan pengelompokan (klaster) wilayah berdasarkan karakteristik potensi pertaniannya.<br>Arahkan kursor (hover) pada peta untuk melihat detail spesifik setiap kecamatan:</p>
+                </div>
+            </div>
+            <div class="interpretasi-grid">
+                <div class="grid-item">
+                    <div class="item-title">Indeks Produktivitas (0,00 - 1,00)</div>
+                    <div class="item-desc">Menunjukkan tingkat efisiensi dan hasil panen. Semakin mendekati nilai 1,00, menandakan hasil pertanian di wilayah tersebut semakin optimal.</div>
+                </div>
+                <div class="grid-item">
+                    <div class="item-title">Luas Lahan</div>
+                    <div class="item-desc">Total luas area tanah yang aktif ditanami (dalam satuan Hektar). Wilayah dengan lahan terbatas namun memiliki indeks tinggi menandakan pengelolaan pertanian yang maksimal.</div>
+                </div>
+                <div class="grid-item border-none">
+                    <div class="item-title">Ketinggian (mdpl)</div>
+                    <div class="item-desc">Tingkat ketinggian wilayah dari permukaan laut. Data ini digunakan untuk menentukan jenis tanaman yang paling sesuai dengan kondisi lingkungan setempat.</div>
+                </div>
             </div>
         </div>
     </div>

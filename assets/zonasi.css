@@ -317,24 +317,23 @@ div[data-testid="stColumn"]:has(.summary-wrapper) div[data-testid="stMarkdownCon
 .unified-bottom-card {
     background-color: #dcfce7; 
     border-radius: 12px;
-    padding: 24px;
-    gap: 20px;
+    padding: 24px 30px;
     display: flex;
-    flex-direction: row;
+    flex-direction: column; 
     border: 1px solid #bbf7d0; 
     border-left: 6px solid #16a34a; 
     margin: 20px clamp(20px, 4vw, 60px) 40px !important; 
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05); 
 }
 
-.section-header {
+.interpretasi-header {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 12px;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
 }
 
-.unified-bottom-card .icon-circle {
+.interpretasi-header .icon-circle {
     width: 48px; 
     height: 48px;
     border-radius: 50%;
@@ -346,24 +345,62 @@ div[data-testid="stColumn"]:has(.summary-wrapper) div[data-testid="stMarkdownCon
     background-color: #22c55e !important; 
 }
 
-.unified-bottom-card .icon-circle svg {
+.interpretasi-header .icon-circle svg {
     width: 24px;
     height: 24px;
 }
 
-.section-title {
-    font-size: 16px !important; 
+.header-text-content {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.header-text-content .section-title {
+    font-size: 17px !important; 
     font-weight: 800 !important;
-    color: #166534;
+    color: #166534 !important; 
     margin: 0 !important;
 }
 
-.catatan-text {
-    font-size: 15px !important; 
+.header-text-content .catatan-text {
+    font-size: 14.5px !important; 
     color: #166534 !important; 
     line-height: 1.6 !important; 
     font-weight: 400 !important;
     margin: 0 !important;
+}
+
+.interpretasi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-left: 64px; 
+}
+
+.grid-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 24px;
+    border-right: 1px solid #16a34a40; 
+}
+
+.grid-item.border-none {
+    border-right: none;
+    padding-right: 0;
+}
+
+.grid-item .item-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #166534;
+}
+
+.grid-item .item-desc {
+    font-size: 13.5px;
+    color: #166534; 
+    line-height: 1.6;
 }
 
 /* ========================================================
@@ -458,30 +495,40 @@ div[data-testid="stColumn"]:has(.summary-wrapper) div[data-testid="stMarkdownCon
         font-size: clamp(14px, 4vw, 18px) !important; 
     }
     
-    /* ALERT SECTION */
-    .alert-icon { 
-        width: 36px !important; 
-        height: 36px !important; 
-    }
-    
-    .alert-icon svg { 
-        width: 18px !important; 
-        height: 18px !important; 
-    }
-    
-    .alert-title { 
-        font-size: 14px !important; 
-    }
-    
-    .alert-text { 
-        font-size: 13px !important; 
-        line-height: 1.5 !important; 
-    }
-    
-    .alert-card {
-        padding: 16px !important;
-        gap: 12px !important;
+   /* ALERT SECTION */
+    .unified-bottom-card {
+        padding: 20px !important;
         margin: 20px 20px 30px 20px !important; 
+    }
+
+    .interpretasi-header {
+        margin-bottom: 20px;
+    }
+
+    .interpretasi-grid {
+        grid-template-columns: 1fr; 
+        margin-left: 0; 
+        gap: 16px;
+    }
+
+    .grid-item {
+        border-right: none;
+        border-bottom: 1px solid #16a34a40;
+        padding-right: 0;
+        padding-bottom: 16px;
+    }
+
+    .grid-item.border-none {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .header-text-content .section-title { 
+        font-size: 16px !important; 
+    }
+
+    .header-text-content .catatan-text { 
+        font-size: 13.5px !important; 
     }
 }
 

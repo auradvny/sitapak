@@ -194,12 +194,13 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
         actual = df_ts['Produktivitas'].values
         n_obs = len(actual)
 
-        # --- 1. Pembagian Data Latih dan Data Uji ---
-        n_test = 2 if n_obs >= 7 else 1
+        # --- 1. Pembagian Data Latih dan Data Uji (Rasio 80:20) ---
+        rasio_uji = 0.20
+        n_test = max(1, int(round(n_obs * rasio_uji)))
         train_vals = actual[:-n_test]
         test_vals = actual[-n_test:]
 
-        # --- 2. Uji Stasioneritas ADF pada Data Latih  ---
+        # --- 2. Uji Stasioneritas ADF pada Data Latih ---
         d_adf = 0
         data_adf = pd.Series(train_vals).dropna()
         while d_adf < 2:
@@ -214,6 +215,7 @@ def run_arima_calculation(komoditas_terpilih, durasi_str, min_year, max_year):
 
         # --- 3. Pembentukan Model pada Data Latih & Evaluasi ---
         model_eval = auto_arima(train_vals, d=d_adf, seasonal=False, stepwise=True,
+                                start_p=0, start_q=0, max_p=1, max_q=1,
                                 suppress_warnings=True, error_action="ignore", trace=False)
         pred_test = np.asarray(model_eval.predict(n_periods=n_test))
 
