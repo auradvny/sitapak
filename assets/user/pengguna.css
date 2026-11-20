@@ -1,0 +1,1403 @@
+/* pengguna.css */
+/* ==========================================
+   BREADCRUMB & WELCOME BANNER SECTION
+   ========================================== */
+.breadcrumb-container {
+    margin-top: -10px;
+    margin-bottom: 15px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.bc-menu {
+    color: #94a3b8;
+}
+
+.bc-separator {
+    font-size: 10px;
+    color: #cbd5e1;
+}
+
+.bc-submenu {
+    color: #10b981;
+    font-weight: 600;
+}
+
+.banner-icon {
+    font-size: 34px !important;
+    color: #10b981;
+}
+
+/* WELCOME BANNER */
+.welcome-banner {
+    background: linear-gradient(135deg, #f0fdf4 0%, #d1fae5 100%);
+    border: 1px solid #e6f2ea;
+    border-radius: 12px;
+    padding: 30px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.1), 0 2px 4px -1px rgba(16, 185, 129, 0.06);
+}
+
+.welcome-banner::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320' preserveAspectRatio='none'%3E%3Cpath fill='%236ee7b7' fill-opacity='0.4' d='M0,160L48,170.7C96,181,192,203,288,197.3C384,192,480,160,576,165.3C672,171,768,213,864,224C960,235,1056,213,1152,181.3C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3Cpath fill='%2310b981' fill-opacity='0.2' d='M0,256L60,245.3C120,235,240,213,360,213.3C480,213,600,235,720,224C840,213,960,171,1080,165.3C1200,160,1320,192,1380,208L1440,224L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: cover;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 20%, black 70%);
+    mask-image: linear-gradient(to right, transparent 0%, transparent 20%, black 70%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.welcome-logo-container {
+    width: 68px;
+    height: 68px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+    border: 1px solid #d1fae5;
+    z-index: 2;
+}
+
+.welcome-img {
+    width: 75%;
+    height: 75%;
+    object-fit: contain;
+}
+
+.welcome-text {
+    position: relative;
+    z-index: 2;
+    max-width: 750px;
+    padding-left: 20px;
+    border-left: 3px solid #34d399;
+}
+
+.welcome-title {
+    font-size: clamp(22px, 2.5vw, 26px);
+    font-weight: 700;
+    color: #064e3b;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.welcome-subtitle {
+    font-size: clamp(14px, 1.5vw, 16px);
+    color: #0f766e;
+    font-weight: 500;
+}
+
+/* ==========================================
+   STATISTIC CARDS
+   ========================================== */
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(12px, 1.5vw, 20px);
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: clamp(12px, 1.5vw, 20px);
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 1.5vw, 16px);
+    box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    transition: transform 0.2s, box-shadow 0.2s;
+    overflow: hidden;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 10px -2px rgba(0, 0, 0, 0.05);
+}
+
+.card-green  { background-color: #f2fcf5; border-color: #e6f6eb; }
+.card-blue   { background-color: #f0f7ff; border-color: #e0f0fe; }
+.card-orange { background-color: #fffaf0; border-color: #fef1db; }
+.card-purple { background-color: #f9f5ff; border-color: #f3eaff; }
+
+.stat-icon {
+    width: clamp(38px, 4vw, 55px);
+    height: clamp(38px, 4vw, 55px);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: clamp(16px, 1.8vw, 22px);
+    flex-shrink: 0;
+}
+
+.icon-total  { background-color: #218838; color: #ffffff; }
+.icon-aktif  { background-color: #dbeafe; color: #3b82f6; }
+.icon-nonakt { background-color: #fef3c7; color: #d97706; }
+.icon-role   { background-color: #f3e8ff; color: #7e22ce; }
+
+.stat-info {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.stat-title {
+    font-size: clamp(12px, 1vw, 15px);
+    color: #475569;
+    font-weight: 600;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+
+.stat-value-group {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.stat-value {
+    font-size: clamp(18px, 2.5vw, 26px);
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.1;
+}
+
+.stat-unit {
+    font-size: clamp(10px, 1vw, 12px);
+    color: #64748b;
+    font-weight: 500;
+}
+
+/* ==========================================
+   TABLE SECTION
+   ========================================== */
+div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px 24px 24px 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) > div {
+    gap: 0.4rem;
+}
+
+div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="input"] {
+    border-radius: 8px !important;
+    border-color: #cbd5e1 !important;
+    background-color: #ffffff !important;
+}
+
+div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="input"]:focus-within {
+    border-color: #10b981 !important;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2) !important;
+}
+
+div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) input[type="text"] {
+    padding-left: 36px !important;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%2394a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>') no-repeat 12px center !important;
+    background-size: 16px !important;
+}
+
+/* ------------------------------------------
+   TOOLBAR
+   ------------------------------------------ */
+div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="input"],
+div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) div[data-baseweb="select"] {
+    min-height: 42px !important;
+    height: 42px !important;
+}
+
+div[data-testid="stElementContainer"]:has(iframe[title="st_keyup.st_keyup"]) {
+    height: 42px !important;
+    min-height: 42px !important;
+    position: relative;
+    z-index: 10;
+}
+
+iframe[title="st_keyup.st_keyup"] {
+    height: 46px !important;
+    min-height: 46px !important;
+    position: absolute !important;
+    top: -2px !important;
+    left: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) .stButton > button,
+div[data-testid="stVerticalBlock"]:has(.unified-card-marker):not(:has(div[data-testid="stVerticalBlock"] .unified-card-marker)) .stDownloadButton > button {
+    min-height: 42px !important;
+    height: 42px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* BUTTON TOOLBAR */
+div[data-testid="stElementContainer"]:has(.btn-tambah-marker),
+div[data-testid="stElementContainer"]:has(.btn-export-marker),
+div[data-testid="stElementContainer"]:has(.spacer-marker) {
+    display: none !important;
+    height: 0 !important;
+    width: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+}
+
+div[data-testid="stColumn"]:has(.btn-tambah-marker) button {
+    background-color: #166534 !important;
+    border-color: #166534 !important;
+    color: #ffffff !important;
+}
+
+div[data-testid="stColumn"]:has(.btn-tambah-marker) button:hover {
+    background-color: #14532d !important;
+    border-color: #14532d !important;
+    color: #ffffff !important;
+}
+
+div[data-testid="stColumn"]:has(.btn-export-marker) button {
+    background-color: #ffffff !important;
+    border-color: #166534 !important;
+    color: #166534 !important;
+}
+
+div[data-testid="stColumn"]:has(.btn-export-marker) button p,
+div[data-testid="stColumn"]:has(.btn-export-marker) button span,
+div[data-testid="stColumn"]:has(.btn-export-marker) button div {
+    color: #166534 !important;
+}
+
+div[data-testid="stColumn"]:has(.btn-export-marker) button:hover {
+    background-color: #f0fdf4 !important;
+    border-color: #166534 !important;
+}
+
+div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] {
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #94a3b8 !important;
+    cursor: not-allowed !important;
+}
+
+div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] p,
+div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] span,
+div[data-testid="stColumn"]:has(.btn-export-marker) button[disabled] div {
+    color: #94a3b8 !important;
+}
+
+div[data-testid="stColumn"]:has(.btn-tambah-marker) button span,
+div[data-testid="stColumn"]:has(.btn-export-marker) button span {
+    gap: 4px !important;
+}
+
+div[data-testid="stColumn"]:has(.btn-tambah-marker) button p,
+div[data-testid="stColumn"]:has(.btn-tambah-marker) button span,
+div[data-testid="stColumn"]:has(.btn-export-marker) button p,
+div[data-testid="stColumn"]:has(.btn-export-marker) button span {
+    white-space: nowrap !important;
+}
+
+/* ------------------------------------------
+   TABLE
+   ------------------------------------------ */
+div[data-testid="stElementContainer"]:has(.table-wrapper-marker) {
+    display: none !important;
+    position: absolute !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .table-wrapper-marker) {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    background-color: #ffffff !important;
+    margin-top: 0px !important;
+    margin-bottom: 0px !important;
+    overflow: hidden !important;
+    gap: 0 !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker),
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) {
+    gap: 0 !important;
+    align-items: stretch !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) {
+    background-color: #f4f5f7 !important;
+    border-bottom: 2px solid #cbd5e1 !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) {
+    border-bottom: 1px solid #cbd5e1 !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.baris-terakhir) {
+    border-bottom: none !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.baris-terakhir.row-expanded) {
+    border-bottom: 1px solid #cbd5e1 !important;
+}
+
+div[data-testid="stLayoutWrapper"]:has(.table-header-marker),
+div[data-testid="stLayoutWrapper"]:has(.table-row-marker) {
+    background-color: transparent !important;
+    border-bottom: none !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
+    background-color: transparent !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"],
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
+    border-right: 1px solid #e2e8f0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
+    padding: 14px 16px 22px 16px !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] {
+    padding: 8px 16px !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:last-child,
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:last-child {
+    border-right: none !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    height: 100% !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) p,
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) p,
+div[data-testid="stHorizontalBlock"]:has(.table-row-marker) .stMarkdown,
+div[data-testid="stHorizontalBlock"]:has(.table-header-marker) .stMarkdown {
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    height: 100% !important;
+}
+
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker.panel-terakhir) {
+    border-bottom: none !important;
+}
+
+/* TEXT */
+.header-text {
+    color: #1e293b;
+    font-weight: 700;
+    font-size: 15px;
+    margin: 0 !important;
+    padding-bottom: 3px !important;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+}
+
+.row-text {
+    color: #334155;
+    font-size: 14px;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 28px !important;
+    line-height: 1.2 !important;
+    transform: translateY(-7px) !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.row-text.bold {
+    color: #0f172a;
+    font-weight: 500;
+}
+
+.center {
+    justify-content: center;
+    text-align: center;
+}
+
+.mobile-expanded-panel {
+    padding: 0 0 12px 0;
+    font-size: 13px;
+    color: #475569;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 12px;
+}
+
+.me-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 10px;
+}
+
+.me-row:last-child {
+    margin-bottom: 0;
+}
+
+.me-label {
+    color: #64748b;
+    flex-shrink: 0;
+}
+
+.me-value {
+    color: #0f172a;
+    font-weight: 500;
+    text-align: right;
+    word-break: break-word;
+}
+
+/* ==========================================
+   MODAL DETAIL
+   ========================================== */
+.detail-header-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+    border: 1px solid #d1fae5;
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+
+.detail-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #ffffff;
+    box-shadow: 0 3px 10px rgba(16, 185, 129, 0.2);
+    flex-shrink: 0;
+}
+
+.detail-header-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow: hidden;
+}
+
+.detail-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #064e3b;
+    line-height: 1.2;
+}
+
+.detail-username {
+    font-size: 13px;
+    color: #0f766e;
+    font-weight: 500;
+}
+
+.detail-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.badge-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
+.badge-active {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.badge-inactive {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.detail-item {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.detail-item.full-width {
+    grid-column: span 2;
+}
+
+.detail-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #64748b;
+}
+
+.detail-val {
+    font-size: 14px;
+    font-weight: 500;
+    color: #0f172a;
+    word-break: break-word;
+}
+
+.detail-val.empty {
+    color: #94a3b8;
+    font-style: italic;
+    font-weight: 400;
+}
+
+.password-hint-box {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.5;
+}
+
+/* BUTTON AKSI & MODAL */
+div[data-testid="stElementContainer"]:has(.btn-detail-marker-desktop),
+div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop),
+div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop),
+div[data-testid="stElementContainer"]:has(.btn-detail-marker-mobile),
+div[data-testid="stElementContainer"]:has(.btn-edit-marker-mobile),
+div[data-testid="stElementContainer"]:has(.btn-delete-marker-mobile),
+div[data-testid="stElementContainer"]:has(.btn-expand-marker),
+div[data-testid="stElementContainer"]:has(.mobile-action-marker) {
+    display: none !important;
+    position: absolute !important;
+}
+
+/* Tombol Primary (Modal) */
+div[data-testid="stDialog"] .stButton > button[kind="primary"] {
+    background-color: #166534 !important;
+    border-color: #166534 !important;
+    color: white !important;
+    font-weight: 600 !important;
+}
+
+div[data-testid="stDialog"] .stButton > button[kind="primary"]:hover {
+    background-color: #14532d !important;
+    border-color: #14532d !important;
+}
+
+/* Tombol Secondary (Modal) */
+div[data-testid="stDialog"] .stButton > button[kind="secondary"] {
+    background-color: #ffffff !important;
+    border-color: #166534 !important;
+    color: #166534 !important;
+    font-weight: 600 !important;
+}
+
+div[data-testid="stDialog"] .stButton > button[kind="secondary"]:hover {
+    background-color: #f0fdf4 !important;
+}
+
+/* Tombol Hapus (Modal) */
+div[data-testid="stDialog"]:has(.modal-hapus-marker) .stButton > button[kind="primary"] {
+    background-color: #dc2626 !important;
+    border-color: #dc2626 !important;
+}
+
+div[data-testid="stDialog"]:has(.modal-hapus-marker) .stButton > button[kind="primary"]:hover {
+    background-color: #b91c1c !important;
+    border-color: #b91c1c !important;
+}
+
+div[data-testid="stDialog"]:has(.modal-hapus-marker) .stButton > button[kind="secondary"] {
+    border-color: #dc2626 !important;
+    color: #dc2626 !important;
+}
+
+div[data-testid="stDialog"]:has(.modal-hapus-marker) .stButton > button[kind="secondary"]:hover {
+    background-color: #fef2f2 !important;
+}
+
+/* ------------------------------------------
+   PAGINATION
+   ------------------------------------------ */
+div[data-testid="stHorizontalBlock"]:has(.footer-info-text),
+div[data-testid="stHorizontalBlock"]:has(.pagination-marker) {
+    margin-top: -12px !important;
+    padding-top: 0 !important;
+}
+
+.footer-info-text {
+    font-size: 14px;
+    color: #64748b;
+    margin: 0;
+    display: flex;
+    align-items: center;
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] {
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button {
+    min-height: 40px !important;
+    height: 40px !important;
+    width: 40px !important;
+    padding: 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="primary"] {
+    background-color: #166534 !important;
+    border-color: #166534 !important;
+    color: #ffffff !important;
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="primary"]:hover {
+    background-color: #14532d !important;
+    border-color: #14532d !important;
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="secondary"] {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #334155 !important;
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[kind="secondary"]:hover {
+    background-color: #f8fafc !important;
+    border-color: #94a3b8 !important;
+    color: #0f172a !important;
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] {
+    background-color: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+    cursor: not-allowed !important;
+    box-shadow: none !important;
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled] * {
+    color: #94a3b8 !important;
+}
+
+div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]:hover {
+    background-color: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+    color: #94a3b8 !important;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+   ========================================== */
+
+@media screen and (max-width: 1360px) {
+    /* Layout stats-container saat sidebar terbuka */
+    [data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"] .stats-container,
+    [data-testid="stSidebar"][aria-expanded="true"] + div .stats-container {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+
+    /* Icon-only tombol aksi saat sidebar terbuka */
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-detail-marker-desktop) + div[data-testid="stElementContainer"] button div[data-testid="stMarkdownContainer"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button div[data-testid="stMarkdownContainer"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button div[data-testid="stMarkdownContainer"] {
+        display: none !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-detail-marker-desktop) + div[data-testid="stElementContainer"] button,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button {
+        width: 32px !important;
+        min-width: 32px !important;
+        padding: 0 !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-detail-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] {
+        gap: 0 !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-edit-marker-desktop) {
+        gap: 6px !important;
+    }
+}
+
+@media screen and (max-width: 992px) {
+    .stats-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* --- Mode mobile saat sidebar terbuka --- */
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-detail-marker-desktop),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-edit-marker-desktop),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-delete-marker-desktop) {
+        display: none !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-expand-marker),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) {
+        display: block !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) {
+        flex-wrap: nowrap !important;
+        flex-direction: row !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] {
+        min-width: 0 !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
+        padding: 12px 6px 16px 6px !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] {
+        padding: 12px 6px 8px 6px !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(1),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(1) {
+        width: 12% !important;
+        flex: 0 0 12% !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2) {
+        width: 88% !important;
+        flex: 0 0 88% !important;
+        border-right: none !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) {
+        width: 78% !important;
+        flex: 0 0 78% !important;
+        border-right: none !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3) {
+        display: none !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4) {
+        display: none !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4) {
+        width: 10% !important;
+        flex: 0 0 10% !important;
+        padding: 0 !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-expand-marker) button {
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        height: 40px !important;
+        width: 100% !important;
+        padding: 0 !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-expand-marker) button span {
+        color: #1e293b !important;
+        font-size: 22px !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stLayoutWrapper"]:has(.row-expanded) {
+        background-color: transparent !important;
+        border-bottom: none !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) {
+        display: block !important;
+        background-color: #f8fafc !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        padding: 16px !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: center !important;
+        align-items: center !important;
+        gap: 8px !important;
+        background-color: transparent !important;
+        border-top: none !important;
+        margin-top: 0px !important;
+        box-shadow: none !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] div[data-testid="stColumn"] {
+        width: auto !important;
+        flex: 0 1 auto !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) button {
+        height: 28px !important;
+        min-height: 28px !important;
+        padding: 0 10px !important;
+        border-radius: 6px !important;
+        box-shadow: none !important;
+        width: auto !important;
+        line-height: 1 !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) button p {
+        display: block !important;
+        font-size: 13px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-detail-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-edit-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-delete-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        height: 100% !important;
+        gap: 4px !important;
+        margin: 0 !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-detail-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] > span:first-child,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-edit-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] > span:first-child,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-delete-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] > span:first-child {
+        margin: 0 !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-detail-marker-mobile) button {
+        color: #0284c7 !important;
+        background-color: #f0f9ff !important;
+        border: 1px solid #bae6fd !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-detail-marker-mobile) button:active {
+        background-color: #e0f2fe !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-edit-marker-mobile) button {
+        color: #10b981 !important;
+        background-color: #ecfdf5 !important;
+        border: 1px solid #a7f3d0 !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-edit-marker-mobile) button:active {
+        background-color: #d1fae5 !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-delete-marker-mobile) button {
+        color: #ef4444 !important;
+        background-color: #fef2f2 !important;
+        border: 1px solid #fecaca !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-delete-marker-mobile) button:active {
+        background-color: #fee2e2 !important;
+    }
+}
+
+@media screen and (min-width: 769px) and (max-width: 992px) {
+    div[data-testid="stElementContainer"]:has(.btn-detail-marker-desktop) + div[data-testid="stElementContainer"] button div[data-testid="stMarkdownContainer"],
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button div[data-testid="stMarkdownContainer"],
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button div[data-testid="stMarkdownContainer"] {
+        display: none !important;
+    }
+
+    div[data-testid="stElementContainer"]:has(.btn-detail-marker-desktop) + div[data-testid="stElementContainer"] button,
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button,
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button {
+        width: 32px !important;
+        min-width: 32px !important;
+        padding: 0 !important;
+    }
+
+    div[data-testid="stElementContainer"]:has(.btn-detail-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] {
+        gap: 0 !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-edit-marker-desktop) {
+        gap: 6px !important;
+    }
+}
+
+@media screen and (min-width: 769px) {
+    div[data-testid="stColumn"]:has(.btn-expand-marker),
+    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) {
+        display: none !important;
+    }
+
+    div[data-testid="stElementContainer"]:has(.btn-detail-marker-desktop) + div[data-testid="stElementContainer"] button,
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button,
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button {
+        height: 32px !important;
+        min-height: 32px !important;
+        width: auto !important;
+        min-width: 32px !important;
+        padding: 0 10px !important;
+        border-radius: 6px !important;
+    }
+
+    div[data-testid="stElementContainer"]:has(.btn-detail-marker-desktop) + div[data-testid="stElementContainer"] button p,
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button p,
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button p {
+        display: block !important;
+        font-size: 13px !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+    }
+
+    div[data-testid="stElementContainer"]:has(.btn-detail-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        gap: 4px !important;
+        margin: 0 !important;
+    }
+
+    div[data-testid="stElementContainer"]:has(.btn-detail-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] > span:first-child,
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] > span:first-child,
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] > span:first-child {
+        margin: 0 !important;
+    }
+
+    div[data-testid="stColumn"]:has(> div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-detail-marker-desktop),
+    div[data-testid="stColumn"]:has(> div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-edit-marker-desktop),
+    div[data-testid="stColumn"]:has(> div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-delete-marker-desktop) {
+        flex: 0 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-edit-marker-desktop) {
+        gap: 8px !important;
+        justify-content: center !important;
+        flex-wrap: nowrap !important;
+    }
+
+    /* Warna Detail (Biru) */
+    div[data-testid="stElementContainer"]:has(.btn-detail-marker-desktop) + div[data-testid="stElementContainer"] button {
+        color: #0284c7 !important;
+        border: 1px solid #bae6fd !important;
+        background-color: #f0f9ff !important;
+    }
+
+    div[data-testid="stElementContainer"]:has(.btn-detail-marker-desktop) + div[data-testid="stElementContainer"] button:hover {
+        background-color: #e0f2fe !important;
+    }
+
+    /* Warna Edit (Hijau) */
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button {
+        color: #10b981 !important;
+        border: 1px solid #a7f3d0 !important;
+        background-color: #ecfdf5 !important;
+    }
+
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button:hover {
+        background-color: #d1fae5 !important;
+    }
+
+    /* Warna Hapus (Merah) */
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button {
+        color: #ef4444 !important;
+        border: 1px solid #fecaca !important;
+        background-color: #fef2f2 !important;
+    }
+
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button:hover {
+        background-color: #fee2e2 !important;
+    }
+
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button[disabled] {
+        color: #94a3b8 !important;
+        border: 1px solid #e2e8f0 !important;
+        background-color: #f8fafc !important;
+        cursor: not-allowed !important;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .welcome-banner {
+        padding: 20px;
+        gap: 12px;
+    }
+
+    .welcome-logo-container {
+        width: 50px;
+        height: 50px;
+    }
+
+    .welcome-title {
+        font-size: 18px;
+    }
+
+    .welcome-banner::after {
+        display: none;
+    }
+
+    div[data-testid="column"]:has(.spacer-marker),
+    div[data-testid="stColumn"]:has(.spacer-marker) {
+        display: none !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) {
+        flex-wrap: nowrap !important;
+        flex-direction: row !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"],
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] {
+        min-width: 0 !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"] {
+        padding: 12px 6px 16px 6px !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"] {
+        padding: 12px 6px 8px 6px !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(1),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(1) {
+        width: 12% !important;
+        flex: 0 0 12% !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2) {
+        width: 88% !important;
+        flex: 0 0 88% !important;
+        border-right: none !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) {
+        width: 78% !important;
+        flex: 0 0 78% !important;
+        border-right: none !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3) {
+        display: none !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4) {
+        display: none !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4) {
+        width: 10% !important;
+        flex: 0 0 10% !important;
+        padding: 0 !important;
+    }
+
+    div[data-testid="stColumn"]:has(.btn-detail-marker-desktop),
+    div[data-testid="stColumn"]:has(.btn-edit-marker-desktop),
+    div[data-testid="stColumn"]:has(.btn-delete-marker-desktop) {
+        display: none !important;
+    }
+
+    div[data-testid="stColumn"]:has(.btn-expand-marker) button {
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        height: 40px !important;
+        width: 100% !important;
+        padding: 0 !important;
+    }
+
+    div[data-testid="stColumn"]:has(.btn-expand-marker) button span {
+        color: #1e293b !important;
+        font-size: 22px !important;
+    }
+
+    div[data-testid="stLayoutWrapper"]:has(.row-expanded) {
+        background-color: transparent !important;
+        border-bottom: none !important;
+    }
+
+    /* Aksi Mobile */
+    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) {
+        display: block !important;
+        background-color: #f8fafc !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        padding: 16px !important;
+    }
+
+    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: center !important;
+        align-items: center !important;
+        gap: 8px !important;
+        background-color: transparent !important;
+        border-top: none !important;
+        margin-top: 0px !important;
+        box-shadow: none !important;
+    }
+
+    div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] div[data-testid="stColumn"] {
+        width: auto !important;
+        flex: 0 1 auto !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+    }
+
+    div[data-testid="stVerticalBlock"]:has(.unified-card-marker) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) .stButton > button {
+        height: 28px !important;
+        min-height: 28px !important;
+        max-height: 28px !important;
+        padding: 0 12px !important;
+        border-radius: 6px !important;
+        box-shadow: none !important;
+        width: auto !important;
+        line-height: 1 !important;
+    }
+
+    div[data-testid="stVerticalBlock"]:has(.unified-card-marker) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) .stButton > button p {
+        display: block !important;
+        font-size: 13px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+    }
+
+    div[data-testid="stElementContainer"]:has(.btn-detail-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"],
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        height: 100% !important;
+        gap: 4px !important;
+        margin: 0 !important;
+    }
+
+    div[data-testid="stElementContainer"]:has(.btn-detail-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] > span:first-child,
+    div[data-testid="stElementContainer"]:has(.btn-edit-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] > span:first-child,
+    div[data-testid="stElementContainer"]:has(.btn-delete-marker-mobile) + div[data-testid="stElementContainer"] button span[data-has-shortcut="false"] > span:first-child {
+        margin: 0 !important;
+    }
+
+    div[data-testid="stColumn"]:has(.btn-detail-marker-mobile) button {
+        color: #0284c7 !important;
+        background-color: #f0f9ff !important;
+        border: 1px solid #bae6fd !important;
+    }
+
+    div[data-testid="stColumn"]:has(.btn-detail-marker-mobile) button:active {
+        background-color: #e0f2fe !important;
+    }
+
+    div[data-testid="stColumn"]:has(.btn-edit-marker-mobile) button {
+        color: #10b981 !important;
+        background-color: #ecfdf5 !important;
+        border: 1px solid #a7f3d0 !important;
+    }
+
+    div[data-testid="stColumn"]:has(.btn-edit-marker-mobile) button:active {
+        background-color: #d1fae5 !important;
+    }
+
+    div[data-testid="stColumn"]:has(.btn-delete-marker-mobile) button {
+        color: #ef4444 !important;
+        background-color: #fef2f2 !important;
+        border: 1px solid #fecaca !important;
+    }
+
+    div[data-testid="stColumn"]:has(.btn-delete-marker-mobile) button:active {
+        background-color: #fee2e2 !important;
+    }
+
+    div[data-testid="stColumn"]:has(.btn-delete-marker-mobile) button[disabled] {
+        color: #94a3b8 !important;
+        background-color: #f8fafc !important;
+        border: 1px solid #e2e8f0 !important;
+        cursor: not-allowed !important;
+    }
+}
+
+@media screen and (min-width: 641px) and (max-width: 992px) {
+    div[data-testid="stColumn"]:has(.btn-tambah-marker) button p,
+    div[data-testid="stColumn"]:has(.btn-export-marker) button p {
+        display: none !important;
+    }
+
+    div[data-testid="stColumn"]:has(.btn-tambah-marker) button,
+    div[data-testid="stColumn"]:has(.btn-export-marker) button {
+        width: 42px !important;
+        min-width: 42px !important;
+        padding: 0 !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        margin: 0 !important;
+    }
+
+    div[data-testid="stColumn"]:has(.btn-tambah-marker),
+    div[data-testid="stColumn"]:has(.btn-export-marker) {
+        flex: 0 0 42px !important;
+        width: 42px !important;
+        min-width: 42px !important;
+    }
+
+    div[data-testid="stColumn"]:has(.spacer-marker) {
+        display: none !important;
+        position: absolute !important;
+        width: 0 !important;
+        height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    div[data-testid="stColumn"]:has(.btn-tambah-marker) button > div,
+    div[data-testid="stColumn"]:has(.btn-export-marker) button > div,
+    div[data-testid="stColumn"]:has(.btn-tambah-marker) button span,
+    div[data-testid="stColumn"]:has(.btn-export-marker) button span {
+        gap: 0 !important;
+        margin: 0 !important;
+        justify-content: center !important;
+    }
+}
+
+@media screen and (max-width: 640px) {
+    .footer-info-text {
+        justify-content: center !important;
+        text-align: center !important;
+        margin-bottom: 3px !important;
+    }
+
+    div[data-testid="stColumn"]:has(.pagination-marker) div[data-testid="stHorizontalBlock"] {
+        justify-content: center !important;
+    }
+
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-item.full-width {
+        grid-column: span 1;
+    }
+}
+
+@media screen and (max-width: 520px) {
+    .stats-container {
+        grid-template-columns: 1fr;
+    }
+}

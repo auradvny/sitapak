@@ -177,3 +177,11 @@ def load_publikasi_prediksi_css():
             st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
     except FileNotFoundError:
         pass
+
+# USER:SUPER ADMIN
+def load_pengguna_css():
+    try:
+        with open("assets/user/pengguna.css", encoding="utf-8") as f:
+            st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+    except FileNotFoundError:
+        pass

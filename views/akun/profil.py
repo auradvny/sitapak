@@ -391,7 +391,7 @@ with col_kanan:
         
         cp1, cp2 = st.columns(2)
         with cp1:
-            st.text_input("NIK", value=nik, key=f"val_nik_{rk_p}")
+            st.text_input("NIK", value=nik, max_chars=16, placeholder="16 digit angka", key=f"val_nik_{rk_p}")
             
             jabatan_tampil = jabatan if jabatan else '-'
             st.markdown(f"""
@@ -404,7 +404,7 @@ with col_kanan:
             """, unsafe_allow_html=True)
             
         with cp2:
-            st.text_input("NIP", value=nip, key=f"val_nip_{rk_p}")
+            st.text_input("NIP", value=nip, max_chars=18, placeholder="18 digit angka", key=f"val_nip_{rk_p}")
             
             st.markdown(f"""
             <div class="readonly-row">
@@ -428,16 +428,18 @@ with col_kanan:
         st.markdown('<span class="btn-simpan-marker"></span>', unsafe_allow_html=True)
         if st.button("Simpan Perubahan", key="btn_simpan_pegawai", icon=":material/save:", use_container_width=True):
             
-            v_nik = st.session_state.get(f"val_nik_{rk_p}", "")
-            v_nip = st.session_state.get(f"val_nip_{rk_p}", "")
+            v_nik = st.session_state.get(f"val_nik_{rk_p}", "").strip()
+            v_nip = st.session_state.get(f"val_nip_{rk_p}", "").strip()
             
             is_error = False
             error_msg = ""
             
-            if v_nik and not v_nik.isdigit():
-                is_error = True; error_msg = "Gagal disimpan: NIK harus berupa angka!"
-            elif v_nip and not v_nip.isdigit():
-                is_error = True; error_msg = "Gagal disimpan: NIP harus berupa angka!"
+            if v_nik and (not v_nik.isdigit() or len(v_nik) != 16):
+                is_error = True
+                error_msg = "Gagal disimpan: NIK harus terdiri dari tepat 16 digit angka!"
+            elif v_nip and (not v_nip.isdigit() or len(v_nip) != 18):
+                is_error = True
+                error_msg = "Gagal disimpan: NIP harus terdiri dari tepat 18 digit angka!"
                 
             if is_error:
                 st.session_state['toast_pesan'] = error_msg
