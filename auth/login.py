@@ -26,7 +26,7 @@ def authenticate_user(username, password):
     try:
         conn = st.connection('mysql', type='sql')
         query = """
-            SELECT u.id, u.nama, u.username, u.password, u.role_id, r.role as role_name, u.foto
+            SELECT u.id, u.nama, u.username, u.password, u.role_id, r.role as role_name, u.foto, u.is_active
             FROM tb_user u
             JOIN tb_user_role r ON u.role_id = r.id
             WHERE u.username = :username 
@@ -41,7 +41,8 @@ def authenticate_user(username, password):
             user_nama = df_user.iloc[0]['nama']
             role_name = df_user.iloc[0]['role_name']
             role_id = df_user.iloc[0]['role_id']
-            user_foto = df_user.iloc[0]['foto'] 
+            user_foto = df_user.iloc[0]['foto']
+            is_active = int(df_user.iloc[0]['is_active']) if df_user.iloc[0]['is_active'] is not None else 0
             
             password_match = False
             
@@ -55,6 +56,11 @@ def authenticate_user(username, password):
                     pass
             
             if password_match:
+                if is_active != 1:
+                    return {
+                        "status": "error",
+                        "message": "Akun Anda sedang tidak aktif. Silakan hubungi administrator."
+                    }
                 return {
                     "status": "success", "user_id": int(user_id), "nama": user_nama, 
                     "role": role_name, "role_id": int(role_id), "foto": user_foto
@@ -105,10 +111,24 @@ Tim SITAPAK Banyumas
 def check_email_exists(email):
     try:
         conn = st.connection('mysql', type='sql')
-        query = "SELECT id, email, nama FROM tb_user WHERE email = :email AND is_banned = 0"
+        query = """
+            SELECT u.id, u.email, u.nama, u.is_active
+            FROM tb_user u
+            JOIN tb_user_role r ON u.role_id = r.id
+            WHERE u.email = :email
+              AND u.is_banned = 0
+              AND r.is_banned = 0
+            LIMIT 1
+        """
         df = conn.query(query, params={"email": email}, ttl=0)
         
         if not df.empty:
+            is_active = int(df.iloc[0]['is_active']) if df.iloc[0]['is_active'] is not None else 0
+            if is_active != 1:
+                return {
+                    "status": "error",
+                    "message": "Akun dengan email ini sedang tidak aktif. Silakan hubungi administrator."
+                }
             return {"status": "success", "user_id": int(df.iloc[0]['id']), "nama": df.iloc[0]['nama']}
         else:
             return {"status": "error", "message": "Email tidak terdaftar di sistem!"}

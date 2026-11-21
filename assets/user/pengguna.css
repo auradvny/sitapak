@@ -370,10 +370,6 @@ div[data-testid="stHorizontalBlock"]:has(.baris-terakhir) {
     border-bottom: none !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.baris-terakhir.row-expanded) {
-    border-bottom: 1px solid #cbd5e1 !important;
-}
-
 div[data-testid="stLayoutWrapper"]:has(.table-header-marker),
 div[data-testid="stLayoutWrapper"]:has(.table-row-marker) {
     background-color: transparent !important;
@@ -784,13 +780,11 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
    ========================================== */
 
 @media screen and (max-width: 1360px) {
-    /* Layout stats-container saat sidebar terbuka */
     [data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"] .stats-container,
     [data-testid="stSidebar"][aria-expanded="true"] + div .stats-container {
         grid-template-columns: repeat(2, 1fr) !important;
     }
 
-    /* Icon-only tombol aksi saat sidebar terbuka */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-detail-marker-desktop) + div[data-testid="stElementContainer"] button div[data-testid="stMarkdownContainer"],
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-edit-marker-desktop) + div[data-testid="stElementContainer"] button div[data-testid="stMarkdownContainer"],
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stElementContainer"]:has(.btn-delete-marker-desktop) + div[data-testid="stElementContainer"] button div[data-testid="stMarkdownContainer"] {
@@ -816,12 +810,44 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
     }
 }
 
+@media screen and (min-width: 993px) and (max-width: 1360px) {
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) {
+        flex-wrap: nowrap !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(1),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(1) {
+        width: 64px !important;
+        flex: 0 0 64px !important;
+        min-width: 64px !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) {
+        width: auto !important;
+        flex: 1 1 0% !important;
+        min-width: 0 !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3) {
+        display: none !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4) {
+        width: 168px !important;
+        flex: 0 0 168px !important;
+        min-width: 168px !important;
+    }
+}
+
 @media screen and (max-width: 992px) {
     .stats-container {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    /* --- Mode mobile saat sidebar terbuka --- */
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-detail-marker-desktop),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-edit-marker-desktop),
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-delete-marker-desktop) {
@@ -909,6 +935,14 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
         background-color: #f8fafc !important;
         border-bottom: 1px solid #cbd5e1 !important;
         padding: 16px !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker.panel-terakhir) {
+        border-bottom: none !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stHorizontalBlock"]:has(.baris-terakhir.row-expanded) {
+        border-bottom: 1px solid #cbd5e1 !important;
     }
 
     :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) div[data-testid="stHorizontalBlock"] {
@@ -1024,6 +1058,37 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
 
     div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] .btn-edit-marker-desktop) {
         gap: 6px !important;
+    }
+
+    :is([data-testid="stSidebar"]:not([aria-expanded="true"]) ~ [data-testid="stMain"], [data-testid="stSidebar"]:not([aria-expanded="true"]) + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker),
+    :is([data-testid="stSidebar"]:not([aria-expanded="true"]) ~ [data-testid="stMain"], [data-testid="stSidebar"]:not([aria-expanded="true"]) + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) {
+        flex-wrap: nowrap !important;
+    }
+
+    :is([data-testid="stSidebar"]:not([aria-expanded="true"]) ~ [data-testid="stMain"], [data-testid="stSidebar"]:not([aria-expanded="true"]) + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(1),
+    :is([data-testid="stSidebar"]:not([aria-expanded="true"]) ~ [data-testid="stMain"], [data-testid="stSidebar"]:not([aria-expanded="true"]) + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(1) {
+        width: 64px !important;
+        flex: 0 0 64px !important;
+        min-width: 64px !important;
+    }
+
+    :is([data-testid="stSidebar"]:not([aria-expanded="true"]) ~ [data-testid="stMain"], [data-testid="stSidebar"]:not([aria-expanded="true"]) + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(2),
+    :is([data-testid="stSidebar"]:not([aria-expanded="true"]) ~ [data-testid="stMain"], [data-testid="stSidebar"]:not([aria-expanded="true"]) + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(2) {
+        width: auto !important;
+        flex: 1 1 0% !important;
+        min-width: 0 !important;
+    }
+
+    :is([data-testid="stSidebar"]:not([aria-expanded="true"]) ~ [data-testid="stMain"], [data-testid="stSidebar"]:not([aria-expanded="true"]) + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(3),
+    :is([data-testid="stSidebar"]:not([aria-expanded="true"]) ~ [data-testid="stMain"], [data-testid="stSidebar"]:not([aria-expanded="true"]) + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(3) {
+        display: none !important;
+    }
+
+    :is([data-testid="stSidebar"]:not([aria-expanded="true"]) ~ [data-testid="stMain"], [data-testid="stSidebar"]:not([aria-expanded="true"]) + div) div[data-testid="stHorizontalBlock"]:has(.table-header-marker) > div[data-testid="stColumn"]:nth-child(4),
+    :is([data-testid="stSidebar"]:not([aria-expanded="true"]) ~ [data-testid="stMain"], [data-testid="stSidebar"]:not([aria-expanded="true"]) + div) div[data-testid="stHorizontalBlock"]:has(.table-row-marker) > div[data-testid="stColumn"]:nth-child(4) {
+        width: 168px !important;
+        flex: 0 0 168px !important;
+        min-width: 168px !important;
     }
 }
 
@@ -1227,6 +1292,10 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
         border-bottom: none !important;
     }
 
+    div[data-testid="stHorizontalBlock"]:has(.baris-terakhir.row-expanded) {
+        border-bottom: 1px solid #cbd5e1 !important;
+    }
+
     /* Aksi Mobile */
     div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .mobile-action-marker) {
         display: block !important;
@@ -1330,6 +1399,49 @@ div[data-testid="stColumn"]:has(.pagination-marker) .stButton > button[disabled]
         background-color: #f8fafc !important;
         border: 1px solid #e2e8f0 !important;
         cursor: not-allowed !important;
+    }
+}
+
+@media screen and (min-width: 993px) and (max-width: 1240px) {
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-tambah-marker) button p,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button p {
+        display: none !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-tambah-marker) button,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button {
+        width: 42px !important;
+        min-width: 42px !important;
+        padding: 0 !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        margin: 0 !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-tambah-marker),
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) {
+        flex: 0 0 42px !important;
+        width: 42px !important;
+        min-width: 42px !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.spacer-marker) {
+        display: none !important;
+        position: absolute !important;
+        width: 0 !important;
+        height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-tambah-marker) button > div,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button > div,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-tambah-marker) button span,
+    :is([data-testid="stSidebar"][aria-expanded="true"] ~ [data-testid="stMain"], [data-testid="stSidebar"][aria-expanded="true"] + div) div[data-testid="stColumn"]:has(.btn-export-marker) button span {
+        gap: 0 !important;
+        margin: 0 !important;
+        justify-content: center !important;
     }
 }
 

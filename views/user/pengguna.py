@@ -1,3 +1,4 @@
+# pengguna.py
 import streamlit as st
 import pandas as pd
 import os
@@ -350,6 +351,8 @@ def modal_edit(user_row, role_map):
         return
     
     id_user = int(user_row['id'])
+    logged_in_id = st.session_state.get("user_id")
+    is_self_edit = (logged_in_id is not None and int(logged_in_id) == id_user)
     role_ids = list(role_map.keys())
     cur_role = int(user_row['role_id']) if pd.notna(user_row.get('role_id')) and int(user_row['role_id']) in role_ids else role_ids[0]
     cur_status = int(user_row['is_active']) if pd.notna(user_row.get('is_active')) else 1
@@ -372,7 +375,9 @@ def modal_edit(user_row, role_map):
         options=status_options,
         index=status_options.index(cur_status) if cur_status in status_options else 0,
         format_func=lambda x: "Aktif" if x == 1 else "Tidak Aktif",
-        key=f"edit_status_{id_user}"
+        key=f"edit_status_{id_user}",
+        disabled=is_self_edit,
+        help="Status akun sendiri yang sedang login tidak dapat dinonaktifkan." if is_self_edit else None
     )
 
     cp1, cp2 = st.columns(2)
@@ -452,7 +457,7 @@ def modal_edit(user_row, role_map):
                                 "jabatan": v_jabatan or None,
                                 "foto": foto_update,
                                 "telp": v_telp or None,
-                                "is_active": int(status_edit),
+                                "is_active": cur_status if is_self_edit else int(status_edit),
                                 "id": id_user
                             }
 
@@ -476,6 +481,19 @@ def modal_edit(user_row, role_map):
 
                             s.execute(query_update, params)
                             s.commit()
+
+                            logged_in_id = st.session_state.get("user_id")
+                            if logged_in_id is not None and int(logged_in_id) == id_user:
+                                st.session_state["user_foto"] = foto_update or ""
+                                st.session_state["role"] = role_map.get(int(role_edit), st.session_state.get("role", ""))
+                                if "role_id" in st.session_state:
+                                    st.session_state["role_id"] = int(role_edit)
+                                if "nama" in st.session_state:
+                                    st.session_state["nama"] = v_nama
+                                if "user_nama" in st.session_state:
+                                    st.session_state["user_nama"] = v_nama
+                                if "username" in st.session_state:
+                                    st.session_state["username"] = v_username
 
                             st.session_state.notif_toast = {
                                 "pesan": "Data pengguna berhasil diperbarui!",
@@ -803,15 +821,19 @@ with st.container():
     df_filtered = df_pengguna.copy()
     if not df_filtered.empty:
         if sort_mode == "Nama (A-Z)":
-            df_filtered = df_filtered.sort_values('nama', ascending=True, key=lambda col: col.str.lower())
+            df_filtered = df_filtered.sort_values('nama', ascending=True, key=lambda col: col.fillna('').astype(str).str.lower())
         elif sort_mode == "Nama (Z-A)":
-            df_filtered = df_filtered.sort_values('nama', ascending=False, key=lambda col: col.str.lower())
+            df_filtered = df_filtered.sort_values('nama', ascending=False, key=lambda col: col.fillna('').astype(str).str.lower())
         elif sort_mode == "Email (A-Z)":
-            df_filtered = df_filtered.sort_values('email', ascending=True, key=lambda col: col.str.lower())
+            df_filtered = df_filtered.sort_values('email', ascending=True, key=lambda col: col.fillna('').astype(str).str.lower())
         elif sort_mode == "Terbaru":
             df_filtered = df_filtered.sort_values('created_at', ascending=False, na_position='last')
         elif sort_mode == "Status Aktif":
-            df_filtered = df_filtered.sort_values(['is_active', 'nama'], ascending=[False, True])
+            df_filtered = df_filtered.sort_values(
+                by=['is_active', 'nama'],
+                ascending=[False, True],
+                key=lambda col: col.fillna('').astype(str).str.lower() if col.name == 'nama' else col
+            )
 
     if search_query and not df_filtered.empty:
         mask = (
@@ -928,9 +950,12 @@ with st.container():
                 kelas_akhir = "baris-terakhir" if iterasi == (jumlah_baris - 1) else ""
                 kelas_expanded = "row-expanded" if is_expanded else ""
 
+                nama_tampil = "-" if pd.isna(row['nama']) or str(row['nama']).strip() == "" else str(row['nama'])
+                email_tampil = "-" if pd.isna(row['email']) or str(row['email']).strip() == "" else str(row['email'])
+
                 c1.markdown(f"<div class='row-text center table-row-marker {kelas_akhir} {kelas_expanded}'>{nomor_urut}</div>", unsafe_allow_html=True)
-                c2.markdown(f"<div class='row-text bold' title='{row['nama']}'>{row['nama']}</div>", unsafe_allow_html=True)
-                c3.markdown(f"<div class='row-text' title='{row['email']}'>{row['email']}</div>", unsafe_allow_html=True)
+                c2.markdown(f"<div class='row-text bold' title='{nama_tampil}'>{nama_tampil}</div>", unsafe_allow_html=True)
+                c3.markdown(f"<div class='row-text' title='{email_tampil}'>{email_tampil}</div>", unsafe_allow_html=True)
 
                 with c4:
                     b1, b2, b3, b4 = st.columns([1, 1, 1, 1])
@@ -963,15 +988,6 @@ with st.container():
                     with st.container():
                         kelas_panel = " panel-terakhir" if iterasi == (jumlah_baris - 1) else ""
                         st.markdown(f'<span class="mobile-action-marker{kelas_panel}" style="display:none;"></span>', unsafe_allow_html=True)
-
-                        st.markdown(f"""
-                        <div class="mobile-expanded-panel">
-                            <div class="me-row">
-                                <span class="me-label">Email:</span>
-                                <span class="me-value">{row['email']}</span>
-                            </div>
-                        </div>
-                        """, unsafe_allow_html=True)
 
                         m1, m2, m3 = st.columns(3)
                         with m1:
