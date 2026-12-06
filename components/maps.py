@@ -46,7 +46,7 @@ def render_peta_zonasi(df_detail, tahun_basis_data=""):
             return
 
         # 4. Buat dan Tampilkan Peta
-        fig_map = px.choropleth_mapbox(
+        fig_map = px.choropleth_map(
             df_detail, 
             geojson=geojson_banyumas, 
             locations='Kecamatan_Clean',           
@@ -63,7 +63,7 @@ def render_peta_zonasi(df_detail, tahun_basis_data=""):
                 'Klaster 9': '#0ea5e9',  
                 'Klaster 10': '#64748b' 
             },
-            mapbox_style="open-street-map",         
+            map_style="open-street-map",         
             zoom=9.2,                               
             center={"lat": -7.4500, "lon": 109.1500}, 
             opacity=0.65,                           
